@@ -105,12 +105,13 @@ const ClientProjectDetail = () => {
             {/* Comment form */}
             <div className="mt-6 pt-4 border-t border-border">
               <p className="text-sm font-medium text-foreground mb-2">Deixar um comentário</p>
-              <Textarea
-                placeholder="Escreva sua dúvida ou observação..."
+              <MentionTextarea
                 value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                className="mb-3"
+                onChange={setComment}
+                members={teamMembers}
+                placeholder="Escreva sua dúvida ou use @ para mencionar alguém..."
                 rows={3}
+                className="mb-3"
               />
               <Button size="sm" disabled={!comment.trim()}>Enviar</Button>
             </div>
