@@ -43,6 +43,16 @@ export function getStoreCalls() { return calls; }
 export function getStoreComments() { return comments; }
 export function getStoreDocuments() { return documents; }
 // Mutations
+export function updateProject(id: string, data: Partial<Omit<Project, 'id'>>) {
+  projects = projects.map((p) => (p.id === id ? { ...p, ...data } : p));
+  emit();
+}
+
+export function deleteProject(id: string) {
+  projects = projects.filter((p) => p.id !== id);
+  emit();
+}
+
 export function addProject(data: {
   name: string;
   clientId: string;

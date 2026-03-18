@@ -1,9 +1,9 @@
 import { getClient, getProjectStages, clients } from '@/data/mock';
-import { useProjectStore, addProject } from '@/stores/projectStore';
+import { useProjectStore, addProject, updateProject, deleteProject } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Link } from 'react-router-dom';
-import { Search, Plus } from 'lucide-react';
+import { Search, Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -12,6 +12,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
+} from '@/components/ui/alert-dialog';
+import type { Project } from '@/types';
 
 const InternalProjects = () => {
   useChecklistStore();
@@ -19,6 +27,8 @@ const InternalProjects = () => {
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [deletingProject, setDeletingProject] = useState<Project | null>(null);
 
   // Form state
   const [name, setName] = useState('');
@@ -38,6 +48,20 @@ const InternalProjects = () => {
   const resetForm = () => {
     setName(''); setClientId(''); setDescription(''); setAddress('');
     setStartDate(''); setDeadline(''); setBudget(''); setStatus('active');
+    setEditingProject(null);
+  };
+
+  const openEditDialog = (project: Project) => {
+    setEditingProject(project);
+    setName(project.name);
+    setClientId(project.clientId);
+    setDescription(project.description || '');
+    setAddress(project.address || '');
+    setStartDate(project.startDate);
+    setDeadline(project.deadline);
+    setBudget(String(project.budget));
+    setStatus(project.status);
+    setDialogOpen(true);
   };
 
   const handleSubmit = () => {
@@ -45,19 +69,41 @@ const InternalProjects = () => {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, cliente e prazo são obrigatórios.', variant: 'destructive' });
       return;
     }
-    addProject({
-      name,
-      clientId,
-      description,
-      address,
-      startDate: startDate || new Date().toISOString().slice(0, 10),
-      deadline,
-      budget: Number(budget) || 0,
-      status: status as any,
-    });
-    toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
+
+    if (editingProject) {
+      updateProject(editingProject.id, {
+        name,
+        clientId,
+        description,
+        address,
+        startDate: startDate || editingProject.startDate,
+        deadline,
+        budget: Number(budget) || 0,
+        status: status as Project['status'],
+      });
+      toast({ title: 'Projeto atualizado', description: `"${name}" foi atualizado com sucesso.` });
+    } else {
+      addProject({
+        name,
+        clientId,
+        description,
+        address,
+        startDate: startDate || new Date().toISOString().slice(0, 10),
+        deadline,
+        budget: Number(budget) || 0,
+        status: status as Project['status'],
+      });
+      toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
+    }
     resetForm();
     setDialogOpen(false);
+  };
+
+  const handleDelete = () => {
+    if (!deletingProject) return;
+    deleteProject(deletingProject.id);
+    toast({ title: 'Projeto excluído', description: `"${deletingProject.name}" foi removido.` });
+    setDeletingProject(null);
   };
 
   return (
@@ -67,7 +113,7 @@ const InternalProjects = () => {
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Projetos</h1>
           <p className="text-sm text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
         </div>
-        <Button className="gap-2" onClick={() => setDialogOpen(true)}>
+        <Button className="gap-2" onClick={() => { resetForm(); setDialogOpen(true); }}>
           <Plus className="h-4 w-4" />
           Novo Projeto
         </Button>
@@ -97,6 +143,7 @@ const InternalProjects = () => {
                 <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Progresso</th>
                 <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Orçamento</th>
                 <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Prazo</th>
+                <th className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -131,6 +178,28 @@ const InternalProjects = () => {
                     <td className="px-5 py-4 text-right font-mono-data text-sm text-muted-foreground">
                       {new Date(project.deadline).toLocaleDateString('pt-BR')}
                     </td>
+                    <td className="px-5 py-4 text-center">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => openEditDialog(project)}>
+                            <Pencil className="h-4 w-4 mr-2" />
+                            Editar
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onClick={() => setDeletingProject(project)}
+                          >
+                            <Trash2 className="h-4 w-4 mr-2" />
+                            Excluir
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </td>
                   </tr>
                 );
               })}
@@ -139,11 +208,11 @@ const InternalProjects = () => {
         </div>
       </div>
 
-      {/* Dialog Novo Projeto */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      {/* Dialog Criar / Editar Projeto */}
+      <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open) resetForm(); setDialogOpen(open); }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Novo Projeto</DialogTitle>
+            <DialogTitle>{editingProject ? 'Editar Projeto' : 'Novo Projeto'}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -199,11 +268,29 @@ const InternalProjects = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit}>Criar Projeto</Button>
+            <Button variant="outline" onClick={() => { resetForm(); setDialogOpen(false); }}>Cancelar</Button>
+            <Button onClick={handleSubmit}>{editingProject ? 'Salvar' : 'Criar Projeto'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* AlertDialog Excluir */}
+      <AlertDialog open={!!deletingProject} onOpenChange={(open) => { if (!open) setDeletingProject(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir projeto</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir <strong>"{deletingProject?.name}"</strong>? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
