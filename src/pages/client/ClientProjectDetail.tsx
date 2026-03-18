@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectProgress, getProjectTimeline, teamMembers, getTeamMember, clients } from '@/data/mock';
+import { projects, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectTimeline, teamMembers, getTeamMember, clients } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
@@ -31,7 +32,8 @@ const ClientProjectDetail = () => {
   const timeline = getProjectTimeline(project.id).filter(e => e.isClientVisible);
   const documents = getProjectDocuments(project.id);
   const projectCalls = getProjectCalls(project.id);
-  const progress = getProjectProgress(project.id);
+  useChecklistStore();
+  const progress = getProjectProgressWithChecklist(project.id);
   const currentStage = stages.find(s => s.id === project.currentStageId);
   const nextStage = stages.find(s => s.status === 'pending');
 

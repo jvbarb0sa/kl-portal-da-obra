@@ -1,4 +1,5 @@
-import { projects, getClient, getProjectProgress, getProjectStages } from '@/data/mock';
+import { projects, getClient, getProjectStages } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Link } from 'react-router-dom';
 import { Search, Plus } from 'lucide-react';
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 
 const InternalProjects = () => {
+  useChecklistStore();
   const [search, setSearch] = useState('');
   const filtered = projects.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -55,7 +57,7 @@ const InternalProjects = () => {
             <tbody className="divide-y divide-border">
               {filtered.map((project) => {
                 const client = getClient(project.clientId);
-                const progress = getProjectProgress(project.id);
+                const progress = getProjectProgressWithChecklist(project.id);
                 const stages = getProjectStages(project.id);
                 const currentStage = stages.find((s) => s.id === project.currentStageId);
 

@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, clients, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectCosts, getTeamMember, getProjectProgress, getProjectTimeline } from '@/data/mock';
+import { projects, clients, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
@@ -32,7 +33,8 @@ const InternalProjectDetail = () => {
   const documents = getProjectDocuments(project.id);
   const projectCalls = getProjectCalls(project.id);
   const projectCosts = getProjectCosts(project.id);
-  const progress = getProjectProgress(project.id);
+  useChecklistStore(); // subscribe to checklist changes
+  const progress = getProjectProgressWithChecklist(project.id);
   const timeline = getProjectTimeline(project.id);
   const currentStage = stages.find((s) => s.id === project.currentStageId);
   const nextStage = stages.find((s) => s.status === 'pending');
@@ -133,18 +135,6 @@ function MetaCard({ icon: Icon, label, value, mono }: { icon: typeof User; label
   );
 }
 
-// Session-level checklist overrides (persists across re-renders, resets on page reload)
-const checklistOverrides: Record<string, boolean> = {};
-
-function useChecklistState(itemId: string, defaultValue: boolean): [boolean, () => void] {
-  const current = itemId in checklistOverrides ? checklistOverrides[itemId] : defaultValue;
-  const [, rerender] = useState(0);
-  const toggle = () => {
-    checklistOverrides[itemId] = !current;
-    rerender(n => n + 1);
-  };
-  return [current, toggle];
-}
 
 function StagesTab({ stages }: { stages: import('@/types').Stage[] }) {
   return (
@@ -160,10 +150,11 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
   const hasChecklist = stage.checklist && stage.checklist.length > 0;
   const resolvedChecklist = stage.checklist?.map(i => ({
     ...i,
-    completed: i.id in checklistOverrides ? checklistOverrides[i.id] : i.completed,
+    completed: getChecklistItemState(i.id, i.completed),
   }));
   const completedCount = resolvedChecklist?.filter(i => i.completed).length ?? 0;
   const totalCount = resolvedChecklist?.length ?? 0;
+  const stageProgress = getStageProgressWithChecklist(stage);
 
   const rowContent = (
     <div className={`flex items-center px-5 py-4 gap-4 ${hasChecklist ? 'cursor-pointer hover:bg-muted/40 transition-colors' : ''}`}>
@@ -182,9 +173,9 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
       <StatusBadge status={stage.status} />
       <div className="w-24 flex items-center gap-2">
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${stage.progress}%` }} />
+          <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${stageProgress}%` }} />
         </div>
-        <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{stage.progress}%</span>
+        <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{stageProgress}%</span>
       </div>
       {hasChecklist && (
         <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
@@ -209,9 +200,9 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
 }
 
 function ChecklistItemRow({ item }: { item: import('@/types').ChecklistItem }) {
-  const [checked, toggle] = useChecklistState(item.id, item.completed);
+  const checked = getChecklistItemState(item.id, item.completed);
   return (
-    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggle(); }}>
+    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggleChecklistItem(item.id, item.completed); }}>
       <Checkbox checked={checked} className="h-3.5 w-3.5" />
       <span className={`text-xs ${checked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
         {item.label}

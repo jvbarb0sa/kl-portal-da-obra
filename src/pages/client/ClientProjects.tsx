@@ -1,4 +1,5 @@
-import { projects, getClient, getProjectProgress, getProjectStages } from '@/data/mock';
+import { projects, getClient, getProjectStages } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { Link } from 'react-router-dom';
@@ -10,6 +11,7 @@ import { ptBR } from 'date-fns/locale';
 const clientProjects = projects.filter(p => p.clientId === 'c1');
 
 const ClientProjects = () => {
+  useChecklistStore();
   return (
     <div className="p-8">
       <div className="mb-8">
@@ -20,7 +22,7 @@ const ClientProjects = () => {
       <div className="grid grid-cols-2 gap-6">
         {clientProjects.map((project, i) => {
           const stages = getProjectStages(project.id);
-          const progress = getProjectProgress(project.id);
+          const progress = getProjectProgressWithChecklist(project.id);
           const currentStage = stages.find(s => s.id === project.currentStageId);
 
           return (

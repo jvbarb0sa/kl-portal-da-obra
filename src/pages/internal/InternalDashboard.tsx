@@ -1,5 +1,6 @@
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
-import { projects, getProjectProgress, getProjectStages, getClient, costs, calls } from '@/data/mock';
+import { projects, getProjectStages, getClient, costs, calls } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Link } from 'react-router-dom';
 
@@ -43,6 +44,7 @@ const trendClass = {
 };
 
 const InternalDashboard = () => {
+  useChecklistStore();
   const upcomingCalls = calls.filter((c) => c.status === 'scheduled').slice(0, 3);
   const riskProjects = projects.filter((p) => p.status === 'risk');
 
@@ -87,7 +89,7 @@ const InternalDashboard = () => {
           <div className="divide-y divide-border">
             {projects.map((project) => {
               const client = getClient(project.clientId);
-              const progress = getProjectProgress(project.id);
+              const progress = getProjectProgressWithChecklist(project.id);
               const stages = getProjectStages(project.id);
               const currentStage = stages.find((s) => s.id === project.currentStageId);
 
