@@ -25,6 +25,7 @@ import ClientDocuments from "./pages/client/ClientDocuments";
 import ClientTeam from "./pages/client/ClientTeam";
 import ClientCalls from "./pages/client/ClientCalls";
 import ClientTimeline from "./pages/client/ClientTimeline";
+import ClientProfile from "./pages/client/ClientProfile";
 
 const queryClient = new QueryClient();
 
