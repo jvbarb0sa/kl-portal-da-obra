@@ -5,33 +5,6 @@ import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/che
 import { StatusBadge } from '@/components/StatusBadge';
 import { Link } from 'react-router-dom';
 
-const kpis = [
-  {
-    label: 'Orçamento Total',
-    value: `R$ ${(projects.reduce((s, p) => s + p.budget, 0) / 1000).toFixed(0)}k`,
-    trend: 'up' as const,
-    change: '+4.2%',
-  },
-  {
-    label: 'Realizado',
-    value: `R$ ${(projects.reduce((s, p) => s + p.spent, 0) / 1000).toFixed(0)}k`,
-    trend: 'down' as const,
-    change: '-2.1%',
-  },
-  {
-    label: 'Obras Ativas',
-    value: String(projects.filter((p) => p.status === 'active').length),
-    trend: 'stable' as const,
-    change: '0',
-  },
-  {
-    label: 'Custos Pendentes',
-    value: String(costs.filter((c) => c.status === 'pending').length),
-    trend: 'up' as const,
-    change: `R$ ${(costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0) / 1000).toFixed(0)}k`,
-  },
-];
-
 const trendIcon = {
   up: <TrendingUp className="h-4 w-4" />,
   down: <TrendingDown className="h-4 w-4" />,
@@ -49,6 +22,33 @@ const InternalDashboard = () => {
   const { projects, calls } = useProjectStore();
   const upcomingCalls = calls.filter((c) => c.status === 'scheduled').slice(0, 3);
   const riskProjects = projects.filter((p) => p.status === 'risk');
+
+  const kpis = [
+    {
+      label: 'Orçamento Total',
+      value: `R$ ${(projects.reduce((s, p) => s + p.budget, 0) / 1000).toFixed(0)}k`,
+      trend: 'up' as const,
+      change: '+4.2%',
+    },
+    {
+      label: 'Realizado',
+      value: `R$ ${(projects.reduce((s, p) => s + p.spent, 0) / 1000).toFixed(0)}k`,
+      trend: 'down' as const,
+      change: '-2.1%',
+    },
+    {
+      label: 'Obras Ativas',
+      value: String(projects.filter((p) => p.status === 'active').length),
+      trend: 'stable' as const,
+      change: '0',
+    },
+    {
+      label: 'Custos Pendentes',
+      value: String(costs.filter((c) => c.status === 'pending').length),
+      trend: 'up' as const,
+      change: `R$ ${(costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0) / 1000).toFixed(0)}k`,
+    },
+  ];
 
   return (
     <div className="p-8">
