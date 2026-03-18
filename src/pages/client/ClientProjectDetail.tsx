@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectProgress, getProjectTimeline, teamMembers, getTeamMember, clients } from '@/data/mock';
+import { projects, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectTimeline, teamMembers, getTeamMember, clients } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
