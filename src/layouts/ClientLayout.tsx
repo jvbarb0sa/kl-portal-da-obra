@@ -1,7 +1,9 @@
 import { Outlet } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
 import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import logoWhite from '@/assets/logo-white.svg';
+import logoDark from '@/assets/logo-dark.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 
 const navItems = [
@@ -13,6 +15,9 @@ const navItems = [
 ];
 
 export default function ClientLayout() {
+  const { resolvedTheme } = useTheme();
+  const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
+
   return (
     <div className="min-h-screen flex bg-background">
       {/* Sidebar */}
@@ -70,7 +75,7 @@ export default function ClientLayout() {
 
       {/* Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="border-b border-border px-8 py-3">
+        <header className="border-b border-border px-8 py-3 bg-card/50">
           <span className="text-sm uppercase tracking-wider text-muted-foreground">Portal do Cliente</span>
         </header>
         <main className="flex-1 overflow-auto">
