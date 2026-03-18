@@ -1,44 +1,37 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Sparkles, FolderKanban, CalendarDays, FileText, Users, Phone, Rocket, ArrowRight, ArrowLeft } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Sparkles, Building2, Camera, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { projects, stages } from '@/data/mock';
 
 const STORAGE_KEY = 'client-onboarding-done';
 
-const steps = [
-  {
-    icons: [Sparkles],
-    title: 'Bem-vindo ao Hub da Obra',
-    description: 'Aqui você acompanha tudo sobre seus projetos em tempo real. Progresso, documentos, equipe e muito mais — tudo num só lugar.',
-    accent: 'Olá, Ricardo 👋',
-  },
-  {
-    icons: [FolderKanban],
-    title: 'Suas Obras',
-    description: 'Veja o progresso de cada etapa, acompanhe o status atual e fique por dentro dos prazos dos seus projetos.',
-  },
-  {
-    icons: [CalendarDays, FileText],
-    title: 'Cronograma & Documentos',
-    description: 'Acompanhe o cronograma detalhado com visão Gantt e acesse todos os documentos do projeto organizados por categoria.',
-  },
-  {
-    icons: [Users, Phone],
-    title: 'Equipe & Chamadas',
-    description: 'Conheça os técnicos responsáveis pela sua obra e agende chamadas diretamente pelo portal.',
-  },
-  {
-    icons: [Rocket],
-    title: 'Tudo pronto!',
-    description: 'Você está pronto para acompanhar suas obras. Explore cada seção e fique sempre atualizado.',
-    cta: 'Começar a explorar',
-  },
-];
+const clientProjects = projects.filter(p => p.clientId === 'c1').map(p => {
+  const projectStages = stages.filter(s => s.projectId === p.id);
+  const progress = projectStages.length > 0
+    ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
+    : 0;
+  return { ...p, progress };
+});
+
+const companyData = {
+  name: 'Almeida Incorporações',
+  cnpj: '98.765.432/0001-10',
+};
 
 export default function ClientOnboarding() {
   const [visible, setVisible] = useState(false);
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<'next' | 'prev'>('next');
   const [animating, setAnimating] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [name, setName] = useState('');
+  const [role, setRole] = useState('');
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   useEffect(() => {
     if (!localStorage.getItem(STORAGE_KEY)) {
@@ -57,16 +50,16 @@ export default function ClientOnboarding() {
     setAnimating(true);
     setTimeout(() => {
       setStep(newStep);
-      setDirection(dir === 'next' ? 'prev' : 'next'); // enter from opposite side
+      setDirection(dir === 'next' ? 'prev' : 'next');
       requestAnimationFrame(() => {
         setAnimating(false);
-        setDirection(dir); // reset
+        setDirection(dir);
       });
     }, 200);
   }, [animating]);
 
   const next = () => {
-    if (step === steps.length - 1) {
+    if (step === 1) {
       dismiss();
     } else {
       transition(step + 1, 'next');
@@ -77,11 +70,14 @@ export default function ClientOnboarding() {
     transition(step - 1, 'prev');
   };
 
-  if (!visible) return null;
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setAvatarPreview(URL.createObjectURL(file));
+    }
+  };
 
-  const current = steps[step];
-  const isLast = step === steps.length - 1;
-  const isFirst = step === 0;
+  if (!visible) return null;
 
   const contentClass = `transition-all duration-300 ease-out ${
     animating
@@ -93,33 +89,93 @@ export default function ClientOnboarding() {
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className="relative w-full max-w-lg mx-4 bg-card rounded-2xl shadow-2xl border border-border overflow-hidden">
         <div className={`px-10 pt-12 pb-8 flex flex-col items-center text-center ${contentClass}`}>
-          {current.accent && (
-            <p className="text-sm font-medium text-primary mb-4 tracking-wide">{current.accent}</p>
+          {step === 0 && (
+            <>
+              <p className="text-sm font-medium text-primary mb-4 tracking-wide">Olá, bem-vindo 👋</p>
+              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+                <Sparkles className="h-8 w-8 text-primary" />
+              </div>
+              <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight mb-3">
+                Complete seu Perfil
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mb-6">
+                Precisamos de algumas informações para configurar sua conta.
+              </p>
+
+              <div className="w-full space-y-4 text-left">
+                <div className="flex items-center gap-4 justify-center">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="relative h-16 w-16 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 group border-2 border-dashed border-border hover:border-primary transition-colors"
+                  >
+                    {avatarPreview ? (
+                      <img src={avatarPreview} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <Camera className="h-5 w-5 text-muted-foreground" />
+                    )}
+                    <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-full">
+                      <Camera className="h-5 w-5 text-background" />
+                    </div>
+                  </button>
+                  <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+                  <p className="text-xs text-muted-foreground">Foto (opcional)</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="onboard-name">Nome completo</Label>
+                  <Input id="onboard-name" value={name} onChange={e => setName(e.target.value)} placeholder="Seu nome completo" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="onboard-role">Cargo</Label>
+                  <Input id="onboard-role" value={role} onChange={e => setRole(e.target.value)} placeholder="Ex: Diretor, Gerente" />
+                </div>
+              </div>
+            </>
           )}
 
-          <div className="flex items-center gap-3 mb-6">
-            {current.icons.map((Icon, i) => (
-              <div
-                key={i}
-                className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center"
-              >
-                <Icon className="h-8 w-8 text-primary" />
+          {step === 1 && (
+            <>
+              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+                <Building2 className="h-8 w-8 text-primary" />
               </div>
-            ))}
-          </div>
+              <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight mb-3">
+                Confirme seus Vínculos
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mb-6">
+                Você foi vinculado à empresa e projetos abaixo. Confirme para acessar o sistema.
+              </p>
 
-          <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight mb-3">
-            {current.title}
-          </h2>
+              <div className="w-full text-left space-y-4">
+                <div className="rounded-lg border border-border p-4 space-y-1">
+                  <p className="text-xs text-muted-foreground">Empresa</p>
+                  <p className="text-sm font-medium text-foreground">{companyData.name}</p>
+                  <p className="text-xs text-muted-foreground">CNPJ: {companyData.cnpj}</p>
+                </div>
 
-          <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-            {current.description}
-          </p>
+                <div className="space-y-2">
+                  <p className="text-xs text-muted-foreground font-medium">Projetos vinculados</p>
+                  {clientProjects.map((p, i) => (
+                    <div key={p.id}>
+                      {i > 0 && <Separator />}
+                      <div className="flex items-center justify-between py-2">
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{p.name}</p>
+                          <p className="text-xs text-muted-foreground">{p.progress}% concluído</p>
+                        </div>
+                        <Badge variant="outline">{p.status === 'active' ? 'Ativo' : p.status}</Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="px-10 pb-8 flex flex-col items-center gap-5">
           <div className="flex items-center gap-2">
-            {steps.map((_, i) => (
+            {[0, 1].map(i => (
               <div
                 key={i}
                 className={`h-2 rounded-full transition-all duration-300 ${
@@ -130,20 +186,34 @@ export default function ClientOnboarding() {
           </div>
 
           <div className="flex items-center gap-3 w-full">
-            {!isFirst && (
+            {step > 0 && (
               <Button variant="outline" size="sm" onClick={prev} className="gap-1.5" disabled={animating}>
                 <ArrowLeft className="h-4 w-4" />
                 Anterior
               </Button>
             )}
             <div className="flex-1" />
-            <Button onClick={next} size="sm" className="gap-1.5" disabled={animating}>
-              {isLast ? (current.cta || 'Concluir') : 'Próximo'}
-              {!isLast && <ArrowRight className="h-4 w-4" />}
+            <Button
+              onClick={next}
+              size="sm"
+              className="gap-1.5"
+              disabled={animating || (step === 0 && !name.trim())}
+            >
+              {step === 1 ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  Confirmar acesso
+                </>
+              ) : (
+                <>
+                  Próximo
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </Button>
           </div>
 
-          {!isLast && (
+          {step === 0 && (
             <button
               onClick={dismiss}
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
