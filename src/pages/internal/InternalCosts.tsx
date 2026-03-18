@@ -58,7 +58,7 @@ const InternalCosts = () => {
               {costs.map((cost) => {
                 const project = projects.find(p => p.id === cost.projectId);
                 return (
-                  <tr key={cost.id} className="hover:bg-muted/40 transition-colors">
+                  <tr key={cost.id} className="hover:bg-accent/40 transition-colors">
                     <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
                     <td className="px-5 py-3 text-sm text-muted-foreground">{project?.name || '—'}</td>
                     <td className="px-5 py-3 text-sm text-muted-foreground">{costCategoryLabel[cost.category]}</td>

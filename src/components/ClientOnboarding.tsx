@@ -87,7 +87,7 @@ export default function ClientOnboarding() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg mx-4 bg-card rounded-2xl shadow-2xl border border-border overflow-hidden">
+      <div className="relative w-full max-w-lg mx-4 bg-card rounded-2xl shadow-2xl border border-border dark:border-border/60 dark:shadow-[0_25px_60px_-12px_rgba(0,0,0,0.7)] overflow-hidden">
         <div className={`px-10 pt-12 pb-8 flex flex-col items-center text-center ${contentClass}`}>
           {step === 0 && (
             <>
