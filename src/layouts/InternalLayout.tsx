@@ -67,7 +67,7 @@ function InternalSidebar() {
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <NavLink to="/login" className="hover:bg-sidebar-accent/60 text-muted-foreground">
+              <NavLink to="/login" className="hover:bg-sidebar-accent/60 text-sidebar-foreground">
                 <LogOut className="h-[18px] w-[18px] mr-2" />
                 {!collapsed && <span>Sair</span>}
               </NavLink>

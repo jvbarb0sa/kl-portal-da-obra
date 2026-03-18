@@ -45,7 +45,7 @@ export default function ClientLayout() {
           </div>
           <NavLink
             to="/login"
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
           >
             <LogOut className="h-[18px] w-[18px]" />
             <span>Sair</span>
