@@ -146,13 +146,13 @@
     --shadow-card-hover: 0 4px 20px hsla(225, 30%, 3%, 0.65), 0 0 1px hsla(225, 30%, 30%, 0.20);
 
     /* Sidebar (dark) — richer navy */
-    --sidebar-background: 226 90% 10%;
-    --sidebar-foreground: 215 15% 60%;
+    --sidebar-background: 226 60% 16%;
+    --sidebar-foreground: 215 20% 70%;
     --sidebar-primary: 6 100% 62%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 226 75% 14%;
+    --sidebar-accent: 226 55% 22%;
     --sidebar-accent-foreground: 210 20% 93%;
-    --sidebar-border: 226 50% 18%;
+    --sidebar-border: 226 45% 24%;
     --sidebar-ring: 6 100% 62%;
   }
 }
