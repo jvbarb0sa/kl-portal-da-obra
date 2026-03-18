@@ -98,10 +98,10 @@ const InternalTimeline = () => {
                         />
                         {stage.status === 'in_progress' && (
                           <div
-                            className="absolute h-2 rounded-sm bg-primary/40"
+                            className="absolute h-3 rounded-sm bg-primary/50"
                             style={{
                               left: `${left}%`,
-                              width: `${Math.max(width * (stage.progress / 100), 0.3)}%`
+                              width: `${Math.max(width * (stage.progress / 100), 0.5)}%`
                             }}
                           />
                         )}
