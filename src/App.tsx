@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import Login from "./pages/Login";
+import Activate from "./pages/Activate";
 import NotFound from "./pages/NotFound";
 
 // Internal
@@ -16,6 +17,7 @@ import InternalProfile from "./pages/internal/InternalProfile";
 import InternalCosts from "./pages/internal/InternalCosts";
 import InternalTeam from "./pages/internal/InternalTeam";
 import InternalTimeline from "./pages/internal/InternalTimeline";
+import InternalUsers from "./pages/internal/InternalUsers";
 
 // Client
 import ClientLayout from "./layouts/ClientLayout";
