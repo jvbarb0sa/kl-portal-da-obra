@@ -4,6 +4,27 @@ export type DocumentType = 'contract' | 'technical' | 'report' | 'photo' | 'othe
 export type CallStatus = 'scheduled' | 'completed' | 'cancelled';
 export type CostStatus = 'pending' | 'approved' | 'paid';
 export type CostCategory = 'material' | 'labor' | 'equipment' | 'subcontract' | 'other';
+export type TimelineEntryType = 'update' | 'stage_change' | 'document' | 'call';
+
+export interface TimelineEntry {
+  id: string;
+  projectId: string;
+  type: TimelineEntryType;
+  title: string;
+  content: string;
+  createdAt: string;
+  authorId: string;
+  isClientVisible: boolean;
+  metadata?: {
+    updateId?: string;
+    stageId?: string;
+    documentType?: DocumentType;
+    callStatus?: CallStatus;
+    callDuration?: number;
+    attendees?: string[];
+    fileSize?: string;
+  };
+}
 
 export interface Client {
   id: string;

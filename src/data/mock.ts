@@ -1,4 +1,4 @@
-import type { Client, TeamMember, Project, Stage, Update, Comment, ProjectDocument, Call, Cost } from '@/types';
+import type { Client, TeamMember, Project, Stage, Update, Comment, ProjectDocument, Call, Cost, TimelineEntry } from '@/types';
 
 export const clients: Client[] = [
   { id: 'c1', name: 'Ricardo Almeida', company: 'Almeida Incorporações', email: 'ricardo@almeida.com.br', phone: '(11) 99812-3456' },
