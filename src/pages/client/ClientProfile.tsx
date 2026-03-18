@@ -1,24 +1,60 @@
 import { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Phone, Briefcase, Building2, Lock, Pencil, Camera } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { Switch } from '@/components/ui/switch';
+import {
+  Mail, Phone, Briefcase, Building2, Lock, Pencil, Camera,
+  Shield, Bell, Activity, Monitor, Smartphone, LogOut, ExternalLink,
+  FileText, FolderOpen, Clock, Eye,
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { projects, stages } from '@/data/mock';
 
 const initialProfile = {
   name: 'Ricardo Almeida',
   initials: 'RA',
   role: 'Cliente',
-  company: 'Almeida Inc.',
-  email: 'ricardo@almeidainc.com.br',
-  phone: '+55 21 98765-4321',
+  company: 'Almeida Incorporações',
+  email: 'ricardo@almeida.com.br',
+  phone: '+55 11 99812-3456',
   department: 'Diretoria',
+};
+
+const companyData = {
+  name: 'Almeida Incorporações',
+  cnpj: '98.765.432/0001-10',
+  contact: 'contato@almeidainc.com.br',
+};
+
+const sessions = [
+  { id: 's1', device: 'Desktop — Chrome', location: 'Rio de Janeiro, RJ', lastActive: 'Agora', icon: Monitor, current: true },
+  { id: 's2', device: 'iPhone 14 — Safari', location: 'Rio de Janeiro, RJ', lastActive: 'Há 4 horas', icon: Smartphone, current: false },
+];
+
+const activityLog = [
+  { id: 'a1', action: 'Visualizou atualização da Alvenaria', project: 'Ed. Aurora Tower', time: 'Hoje, 10:15', icon: Eye },
+  { id: 'a2', action: 'Comentou na atualização #1', project: 'Ed. Aurora Tower', time: 'Hoje, 10:20', icon: Activity },
+  { id: 'a3', action: 'Baixou documento Contrato Aurora Tower', project: 'Ed. Aurora Tower', time: 'Ontem, 16:30', icon: FileText },
+  { id: 'a4', action: 'Acessou documentos do projeto', project: 'Retrofit Cj. Comercial', time: 'Ontem, 09:00', icon: FolderOpen },
+  { id: 'a5', action: 'Visualizou cronograma geral', project: 'Ed. Aurora Tower', time: '15/03/2026, 14:45', icon: Clock },
+];
+
+const statusMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+  active: { label: 'Ativo', variant: 'default' },
+  cooling: { label: 'Esfriando', variant: 'secondary' },
+  risk: { label: 'Em risco', variant: 'destructive' },
+  completed: { label: 'Concluído', variant: 'outline' },
 };
 
 export default function ClientProfile() {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [profile, setProfile] = useState(initialProfile);
@@ -26,7 +62,7 @@ export default function ClientProfile() {
 
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(profile.name);
-  const [editEmail, setEditEmail] = useState(profile.email);
+  const [editRole, setEditRole] = useState(profile.role);
   const [editPhone, setEditPhone] = useState(profile.phone);
   const [editAvatarPreview, setEditAvatarPreview] = useState<string | null>(null);
 
@@ -34,9 +70,15 @@ export default function ClientProfile() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  const [notifications, setNotifications] = useState({
+    updates: true,
+    alerts: true,
+    documents: false,
+  });
+
   const handleStartEditing = () => {
     setEditName(profile.name);
-    setEditEmail(profile.email);
+    setEditRole(profile.role);
     setEditPhone(profile.phone);
     setEditAvatarPreview(avatarPreview);
     setIsEditing(true);
@@ -49,12 +91,12 @@ export default function ClientProfile() {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editName.trim() || !editEmail.trim()) {
-      toast({ title: 'Nome e e-mail são obrigatórios', variant: 'destructive' });
+    if (!editName.trim()) {
+      toast({ title: 'Nome é obrigatório', variant: 'destructive' });
       return;
     }
     const initials = editName.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-    setProfile(prev => ({ ...prev, name: editName.trim(), email: editEmail.trim(), phone: editPhone.trim(), initials }));
+    setProfile(prev => ({ ...prev, name: editName.trim(), role: editRole.trim(), phone: editPhone.trim(), initials }));
     if (editAvatarPreview) setAvatarPreview(editAvatarPreview);
     setIsEditing(false);
     toast({ title: 'Perfil atualizado com sucesso' });
@@ -87,17 +129,24 @@ export default function ClientProfile() {
     setConfirmPassword('');
   };
 
+  const handleLogoutAll = () => {
+    toast({ title: 'Todas as sessões foram encerradas' });
+  };
+
   const currentAvatar = isEditing ? (editAvatarPreview ?? avatarPreview) : avatarPreview;
 
-  const infoItems = [
-    { icon: Mail, label: 'E-mail', value: profile.email },
-    { icon: Phone, label: 'Telefone', value: profile.phone },
-    { icon: Briefcase, label: 'Cargo', value: `${profile.role} · ${profile.department}` },
-    { icon: Building2, label: 'Empresa', value: profile.company },
-  ];
+  const linkedProjects = projects.filter(p => p.clientId === 'c1').map(p => {
+    const projectStages = stages.filter(s => s.projectId === p.id);
+    const currentStage = projectStages.find(s => s.id === p.currentStageId);
+    const totalProgress = projectStages.length > 0
+      ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
+      : 0;
+    return { ...p, currentStageName: currentStage?.name ?? '—', totalProgress };
+  });
 
   return (
     <div className="p-6 md:p-10 max-w-2xl mx-auto space-y-6">
+      {/* 1. Identity Header */}
       <Card>
         <CardContent className="flex items-center gap-6 p-8">
           <div className="h-20 w-20 rounded-2xl bg-sidebar flex items-center justify-center shrink-0 overflow-hidden">
@@ -124,6 +173,7 @@ export default function ClientProfile() {
         </CardContent>
       </Card>
 
+      {/* Edit Profile Form */}
       {isEditing && (
         <Card>
           <CardHeader>
@@ -158,8 +208,13 @@ export default function ClientProfile() {
                 <Input id="edit-name" value={editName} onChange={e => setEditName(e.target.value)} placeholder="Seu nome" />
               </div>
               <div className="space-y-2">
+                <Label htmlFor="edit-role">Cargo</Label>
+                <Input id="edit-role" value={editRole} onChange={e => setEditRole(e.target.value)} placeholder="Seu cargo" />
+              </div>
+              <div className="space-y-2">
                 <Label htmlFor="edit-email">E-mail</Label>
-                <Input id="edit-email" type="email" value={editEmail} onChange={e => setEditEmail(e.target.value)} placeholder="seu@email.com" />
+                <Input id="edit-email" type="email" value={profile.email} disabled className="opacity-60" />
+                <p className="text-xs text-muted-foreground">O e-mail não pode ser alterado</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-phone">Telefone</Label>
@@ -175,18 +230,23 @@ export default function ClientProfile() {
         </Card>
       )}
 
+      {/* 2. Company (read-only) */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Informações</CardTitle>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Building2 className="h-4 w-4" />
+            Empresa
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-0">
-          {infoItems.map((item, i) => (
+          {[
+            { label: 'Razão Social', value: companyData.name },
+            { label: 'CNPJ', value: companyData.cnpj },
+            { label: 'Contato Principal', value: companyData.contact },
+          ].map((item, i) => (
             <div key={item.label}>
               {i > 0 && <Separator />}
               <div className="flex items-center gap-4 py-4">
-                <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                  <item.icon className="h-4 w-4 text-muted-foreground" />
-                </div>
                 <div>
                   <p className="text-xs text-muted-foreground">{item.label}</p>
                   <p className="text-sm font-medium text-foreground">{item.value}</p>
@@ -197,14 +257,115 @@ export default function ClientProfile() {
         </CardContent>
       </Card>
 
+      {/* 3. Linked Projects */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Briefcase className="h-4 w-4" />
+            Projetos Vinculados
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-0">
+          {linkedProjects.map((p, i) => {
+            const status = statusMap[p.status] ?? { label: p.status, variant: 'secondary' as const };
+            return (
+              <div key={p.id}>
+                {i > 0 && <Separator />}
+                <div className="py-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-foreground">{p.name}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Etapa atual: {p.currentStageName}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={status.variant}>{status.label}</Badge>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => navigate(`/client/projects/${p.id}`)}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Progress value={p.totalProgress} className="h-2 flex-1" />
+                    <span className="text-xs text-muted-foreground w-9 text-right">{p.totalProgress}%</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
+
+      {/* 4. Permissions */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Shield className="h-4 w-4" />
+            Permissões
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-4">
+            <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
+              <Shield className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-foreground">Cliente</p>
+              <p className="text-xs text-muted-foreground">
+                Acesso de leitura aos projetos vinculados, documentos, cronograma e atualizações.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* 5. Notifications */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Bell className="h-4 w-4" />
+            Notificações
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-0">
+          {[
+            { key: 'updates' as const, label: 'Atualizações de projetos', desc: 'Receber notificações sobre novas atualizações e comentários' },
+            { key: 'alerts' as const, label: 'Alertas de risco', desc: 'Ser notificado quando um projeto entrar em risco' },
+            { key: 'documents' as const, label: 'Novos documentos', desc: 'Receber aviso quando documentos forem enviados' },
+          ].map((item, i) => (
+            <div key={item.key}>
+              {i > 0 && <Separator />}
+              <div className="flex items-center justify-between py-4">
+                <div>
+                  <p className="text-sm font-medium text-foreground">{item.label}</p>
+                  <p className="text-xs text-muted-foreground">{item.desc}</p>
+                </div>
+                <Switch
+                  checked={notifications[item.key]}
+                  onCheckedChange={(checked) =>
+                    setNotifications(prev => ({ ...prev, [item.key]: checked }))
+                  }
+                />
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* 6. Security */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Lock className="h-4 w-4" />
-            Alterar Senha
+            Segurança
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <form onSubmit={handleChangePassword} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="current-password">Senha atual</Label>
@@ -220,6 +381,56 @@ export default function ClientProfile() {
             </div>
             <Button type="submit" className="w-full">Alterar Senha</Button>
           </form>
+
+          <Separator />
+
+          <div className="space-y-3">
+            <p className="text-sm font-medium text-foreground">Sessões ativas</p>
+            {sessions.map((s) => (
+              <div key={s.id} className="flex items-center gap-4 py-2">
+                <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                  <s.icon className="h-4 w-4 text-muted-foreground" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-foreground">
+                    {s.device}
+                    {s.current && <Badge variant="outline" className="ml-2 text-xs">Atual</Badge>}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{s.location} · {s.lastActive}</p>
+                </div>
+              </div>
+            ))}
+            <Button variant="destructive" size="sm" className="w-full" onClick={handleLogoutAll}>
+              <LogOut className="h-4 w-4 mr-1" />
+              Encerrar todas as sessões
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* 7. Activity */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Activity className="h-4 w-4" />
+            Atividade Recente
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-0">
+          {activityLog.map((a, i) => (
+            <div key={a.id}>
+              {i > 0 && <Separator />}
+              <div className="flex items-center gap-4 py-4">
+                <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                  <a.icon className="h-4 w-4 text-muted-foreground" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-foreground">{a.action}</p>
+                  <p className="text-xs text-muted-foreground">{a.project} · {a.time}</p>
+                </div>
+              </div>
+            </div>
+          ))}
         </CardContent>
       </Card>
     </div>
