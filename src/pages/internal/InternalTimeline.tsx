@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { projects, getProjectStages } from '@/data/mock';
 import { cn } from '@/lib/utils';
 import { format, differenceInDays, parseISO } from 'date-fns';
