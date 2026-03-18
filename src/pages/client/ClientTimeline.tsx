@@ -71,7 +71,7 @@ const ClientTimeline = () => {
                   </div>
                   <div className="flex-1 relative h-10 flex items-center">
                     <div
-                      className={cn('absolute h-3 rounded-sm opacity-20', `bg-status-${project.status}`)}
+                      className={cn('absolute h-4 rounded-sm opacity-40', `bg-status-${project.status}`)}
                       style={{ left: `${projectLeft}%`, width: `${projectWidth}%` }}
                     />
                   </div>
