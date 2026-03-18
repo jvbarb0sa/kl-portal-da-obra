@@ -25,6 +25,7 @@ import ClientDocuments from "./pages/client/ClientDocuments";
 import ClientTeam from "./pages/client/ClientTeam";
 import ClientCalls from "./pages/client/ClientCalls";
 import ClientTimeline from "./pages/client/ClientTimeline";
+import ClientProfile from "./pages/client/ClientProfile";
 
 const queryClient = new QueryClient();
 
@@ -59,6 +60,7 @@ const App = () => (
             <Route path="team" element={<ClientTeam />} />
             <Route path="calls" element={<ClientCalls />} />
             <Route path="timeline" element={<ClientTimeline />} />
+            <Route path="profile" element={<ClientProfile />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

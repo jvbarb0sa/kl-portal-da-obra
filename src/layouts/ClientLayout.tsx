@@ -35,8 +35,11 @@ export default function ClientLayout() {
           ))}
         </nav>
 
-        <div className="px-4 py-4 border-t border-sidebar-border">
-          <div className="flex items-center gap-3 px-2 py-2 mb-3">
+        <div className="mt-auto">
+          <NavLink
+            to="/client/profile"
+            className="flex items-center gap-3 px-6 py-4 hover:bg-sidebar-accent/60 transition-colors duration-150"
+          >
             <div className="h-10 w-10 rounded-lg bg-sidebar-accent flex items-center justify-center flex-shrink-0">
               <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">RA</span>
             </div>
@@ -44,14 +47,16 @@ export default function ClientLayout() {
               <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">Ricardo Almeida</p>
               <p className="text-xs text-sidebar-foreground/70 truncate">Almeida Inc.</p>
             </div>
-          </div>
-          <NavLink
-            to="/login"
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
-          >
-            <LogOut className="h-[18px] w-[18px]" />
-            <span>Sair</span>
           </NavLink>
+          <div className="px-4 py-3 border-t border-sidebar-border">
+            <NavLink
+              to="/login"
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
+            >
+              <LogOut className="h-[18px] w-[18px]" />
+              <span>Sair</span>
+            </NavLink>
+          </div>
         </div>
       </aside>
 
