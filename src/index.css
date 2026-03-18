@@ -94,39 +94,39 @@
   }
 
   .dark {
-    /* Layer 0 — Base: deep charcoal */
-    --background: 228 14% 7%;
+    /* Layer 0 — Base: deep ink */
+    --background: 228 16% 6%;
     --foreground: 210 20% 93%;
 
     /* Layer 3 — Card: clearly elevated */
-    --card: 226 13% 13%;
+    --card: 226 14% 12%;
     --card-foreground: 210 20% 93%;
 
     /* Layer 4 — Popover: highest elevation */
-    --popover: 226 13% 16%;
+    --popover: 226 14% 15%;
     --popover-foreground: 210 20% 93%;
 
     /* Functional */
     --primary: 6 100% 62%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 226 13% 16%;
+    --secondary: 226 14% 16%;
     --secondary-foreground: 210 18% 92%;
 
-    --muted: 226 12% 17%;
-    --muted-foreground: 215 12% 58%;
+    --muted: 226 12% 18%;
+    --muted-foreground: 215 14% 55%;
 
-    --accent: 226 13% 18%;
+    --accent: 226 14% 22%;
     --accent-foreground: 210 20% 93%;
 
     --destructive: 0 62% 52%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 226 10% 22%;
-    --input: 226 10% 20%;
+    --border: 226 12% 20%;
+    --input: 226 12% 18%;
     --ring: 6 100% 62%;
 
-    /* Status (dark) */
+    /* Status (dark) — vivid for readability */
     --status-active: 6 100% 65%;
     --status-cooling: 40 65% 58%;
     --status-risk: 20 80% 58%;
@@ -141,18 +141,18 @@
     --chart-axis: 215 10% 55%;
     --chart-grid: 226 10% 22%;
 
-    /* Shadows (dark) */
-    --shadow-card: 0 2px 8px hsla(228, 30%, 3%, 0.6), 0 0 1px hsla(226, 20%, 30%, 0.15);
-    --shadow-card-hover: 0 4px 20px hsla(228, 30%, 3%, 0.7), 0 0 1px hsla(226, 20%, 30%, 0.25);
+    /* Shadows (dark) — deeper, more dramatic */
+    --shadow-card: 0 2px 8px hsla(228, 40%, 2%, 0.7), 0 0 0 1px hsla(226, 20%, 24%, 0.25);
+    --shadow-card-hover: 0 8px 24px hsla(228, 40%, 2%, 0.8), 0 0 0 1px hsla(226, 20%, 28%, 0.35);
 
-    /* Sidebar (dark) — distinct navy */
-    --sidebar-background: 226 60% 16%;
-    --sidebar-foreground: 215 20% 70%;
+    /* Sidebar (dark) — distinct navy, richer */
+    --sidebar-background: 226 55% 14%;
+    --sidebar-foreground: 215 20% 68%;
     --sidebar-primary: 6 100% 62%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 226 55% 22%;
+    --sidebar-accent: 226 50% 20%;
     --sidebar-accent-foreground: 210 20% 93%;
-    --sidebar-border: 226 45% 24%;
+    --sidebar-border: 226 40% 22%;
     --sidebar-ring: 6 100% 62%;
   }
 }
