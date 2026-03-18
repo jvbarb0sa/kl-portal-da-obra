@@ -1,4 +1,5 @@
-import { projects, getClient, getProjectProgress, getProjectStages } from '@/data/mock';
+import { projects, getClient, getProjectStages } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { Link } from 'react-router-dom';

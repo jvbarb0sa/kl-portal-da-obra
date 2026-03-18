@@ -200,9 +200,9 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
 }
 
 function ChecklistItemRow({ item }: { item: import('@/types').ChecklistItem }) {
-  const [checked, toggle] = useChecklistState(item.id, item.completed);
+  const checked = getChecklistItemState(item.id, item.completed);
   return (
-    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggle(); }}>
+    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggleChecklistItem(item.id, item.completed); }}>
       <Checkbox checked={checked} className="h-3.5 w-3.5" />
       <span className={`text-xs ${checked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
         {item.label}
