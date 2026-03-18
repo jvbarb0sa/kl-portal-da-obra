@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { projects, getProjectStages } from '@/data/mock';
 import { cn } from '@/lib/utils';
 import { format, differenceInDays, parseISO } from 'date-fns';
@@ -11,6 +12,7 @@ const statusColor: Record<string, string> = {
 };
 
 const ClientTimeline = () => {
+  const navigate = useNavigate();
   const clientProjects = projects.filter(p => p.clientId === 'c1');
 
   const allDates = clientProjects.flatMap(p => [p.startDate, p.deadline]);
@@ -63,7 +65,7 @@ const ClientTimeline = () => {
 
             return (
               <div key={project.id} className="border-b border-border last:border-b-0">
-                <div className="flex items-center hover:bg-muted/40 transition-colors">
+                <div className="flex items-center hover:bg-muted/40 transition-colors cursor-pointer" onClick={() => navigate(`/client/projects/${project.id}`)}>
                   <div className="w-48 shrink-0 px-5 py-3">
                     <p className="text-sm font-medium text-foreground truncate">{project.name}</p>
                     <p className="text-xs text-muted-foreground font-mono-data">
