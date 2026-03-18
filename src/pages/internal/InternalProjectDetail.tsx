@@ -42,11 +42,43 @@ const InternalProjectDetail = () => {
   const documents = allDocuments.filter(d => d.projectId === project.id);
   const projectCalls = getProjectCalls(project.id);
   const projectCosts = getProjectCosts(project.id);
-  useChecklistStore(); // subscribe to checklist changes
+  useChecklistStore();
   const progress = getProjectProgressWithChecklist(project.id);
   const timeline = getProjectTimeline(project.id);
   const currentStage = stages.find((s) => s.id === project.currentStageId);
   const nextStage = stages.find((s) => s.status === 'pending');
+
+  // Upload state
+  const { toast } = useToast();
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
+  const [uploadName, setUploadName] = useState('');
+  const [uploadType, setUploadType] = useState<DocumentType>('technical');
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setUploadFile(f);
+    setUploadName(f.name);
+    setUploadPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
+  }
+
+  function handleUploadSubmit() {
+    if (!uploadFile || !uploadName) return;
+    addDocument({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
+    toast({ title: 'Documento enviado', description: uploadName });
+    resetUpload();
+  }
+
+  function resetUpload() {
+    setUploadFile(null);
+    setUploadPreview(null);
+    setUploadName('');
+    setUploadType('technical');
+    setUploadOpen(false);
+  }
 
   return (
     <div className="p-8">
@@ -106,28 +138,79 @@ const InternalProjectDetail = () => {
           <TabsTrigger value="calls">Chamadas ({projectCalls.length})</TabsTrigger>
         </TabsList>
 
-        {/* Stages */}
         <TabsContent value="stages">
           <StagesTab stages={stages} />
         </TabsContent>
 
-        {/* Costs */}
         <TabsContent value="costs">
           <CostsTab costs={projectCosts} />
         </TabsContent>
 
-        {/* Documents */}
         <TabsContent value="documents">
           <div className="panel">
+            <div className="px-5 py-3 border-b border-border flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">{documents.length} documentos</span>
+              <Button size="sm" onClick={() => setUploadOpen(true)}>
+                <Upload className="h-4 w-4 mr-1.5" /> Enviar Documento
+              </Button>
+            </div>
             <DocumentList documents={documents} />
           </div>
         </TabsContent>
 
-        {/* Calls */}
         <TabsContent value="calls">
           <CallsTab calls={projectCalls} />
         </TabsContent>
       </Tabs>
+
+      {/* Upload Dialog */}
+      <Dialog open={uploadOpen} onOpenChange={(open) => { if (!open) resetUpload(); setUploadOpen(open); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Enviar Documento</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div
+              className="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary/50 transition-colors"
+              onClick={() => fileRef.current?.click()}
+            >
+              <input ref={fileRef} type="file" className="hidden" onChange={handleFileChange} />
+              {uploadPreview ? (
+                <img src={uploadPreview} alt="Preview" className="mx-auto h-24 rounded-md object-cover mb-2" />
+              ) : uploadFile ? (
+                <div className="flex flex-col items-center gap-2">
+                  <FileText className="h-10 w-10 text-muted-foreground" />
+                  <span className="text-sm text-foreground">{uploadFile.name}</span>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <Upload className="h-8 w-8 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">Clique para selecionar um arquivo</span>
+                </div>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label>Nome do documento</Label>
+              <Input value={uploadName} onChange={(e) => setUploadName(e.target.value)} placeholder="Nome do arquivo" />
+            </div>
+            <div className="space-y-2">
+              <Label>Tipo</Label>
+              <Select value={uploadType} onValueChange={(v) => setUploadType(v as DocumentType)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="technical">Técnico</SelectItem>
+                  <SelectItem value="contract">Contrato</SelectItem>
+                  <SelectItem value="report">Relatório</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={resetUpload}>Cancelar</Button>
+            <Button onClick={handleUploadSubmit} disabled={!uploadFile || !uploadName}>Enviar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
@@ -143,38 +226,6 @@ function MetaCard({ icon: Icon, label, value, mono }: { icon: typeof User; label
     </div>
   );
 }
-
-  // Upload state
-  const { toast } = useToast();
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [uploadFile, setUploadFile] = useState<File | null>(null);
-  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
-  const [uploadName, setUploadName] = useState('');
-  const [uploadType, setUploadType] = useState<DocumentType>('technical');
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    setUploadFile(f);
-    setUploadName(f.name);
-    setUploadPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
-  }
-
-  function handleUploadSubmit() {
-    if (!uploadFile || !uploadName) return;
-    addDocument({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
-    toast({ title: 'Documento enviado', description: uploadName });
-    resetUpload();
-  }
-
-  function resetUpload() {
-    setUploadFile(null);
-    setUploadPreview(null);
-    setUploadName('');
-    setUploadType('technical');
-    setUploadOpen(false);
-  }
 
 function StagesTab({ stages }: { stages: import('@/types').Stage[] }) {
   return (
