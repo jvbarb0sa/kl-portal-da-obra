@@ -173,9 +173,9 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
       <StatusBadge status={stage.status} />
       <div className="w-24 flex items-center gap-2">
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${stage.progress}%` }} />
+          <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${stageProgress}%` }} />
         </div>
-        <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{stage.progress}%</span>
+        <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{stageProgress}%</span>
       </div>
       {hasChecklist && (
         <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
