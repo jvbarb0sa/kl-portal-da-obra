@@ -11,6 +11,7 @@ import { ptBR } from 'date-fns/locale';
 const clientProjects = projects.filter(p => p.clientId === 'c1');
 
 const ClientProjects = () => {
+  useChecklistStore();
   return (
     <div className="p-8">
       <div className="mb-8">

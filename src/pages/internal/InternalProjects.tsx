@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 
 const InternalProjects = () => {
+  useChecklistStore();
   const [search, setSearch] = useState('');
   const filtered = projects.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
