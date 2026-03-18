@@ -42,7 +42,7 @@ function InternalSidebar() {
                     <NavLink
                       to={item.url}
                       className="hover:bg-sidebar-accent/60"
-                      activeClassName="bg-sidebar-accent text-foreground font-medium border-l-[3px] border-primary -ml-px"
+                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-[3px] border-primary -ml-px"
                     >
                       <item.icon className="h-[18px] w-[18px] mr-2" />
                       {!collapsed && <span>{item.title}</span>}
