@@ -27,7 +27,7 @@ function InternalSidebar() {
       <div className="flex flex-col items-start gap-1 py-5 px-6 border-b border-sidebar-border shrink-0">
         <img src={logoWhite} alt="Logo" className={collapsed ? "h-8" : "h-12"} />
         {!collapsed && (
-          <span className="text-xs uppercase tracking-wider text-muted-foreground">Hub da Obra</span>
+          <span className="text-xs uppercase tracking-wider text-sidebar-foreground">Hub da Obra</span>
         )}
       </div>
 
@@ -42,7 +42,7 @@ function InternalSidebar() {
                     <NavLink
                       to={item.url}
                       className="hover:bg-sidebar-accent/60"
-                      activeClassName="bg-sidebar-accent text-foreground font-medium border-l-[3px] border-primary -ml-px"
+                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-[3px] border-primary -ml-px"
                     >
                       <item.icon className="h-[18px] w-[18px] mr-2" />
                       {!collapsed && <span>{item.title}</span>}
@@ -59,7 +59,7 @@ function InternalSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <NavLink to="/internal/settings" className="hover:bg-sidebar-accent/60" activeClassName="bg-sidebar-accent text-foreground">
+              <NavLink to="/internal/settings" className="hover:bg-sidebar-accent/60" activeClassName="bg-sidebar-accent text-sidebar-accent-foreground">
                 <Settings className="h-[18px] w-[18px] mr-2" />
                 {!collapsed && <span>Configurações</span>}
               </NavLink>
@@ -67,7 +67,7 @@ function InternalSidebar() {
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <NavLink to="/login" className="hover:bg-sidebar-accent/60 text-muted-foreground">
+              <NavLink to="/login" className="hover:bg-sidebar-accent/60 text-sidebar-foreground">
                 <LogOut className="h-[18px] w-[18px] mr-2" />
                 {!collapsed && <span>Sair</span>}
               </NavLink>
