@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, Bell, Palette, Plug, CreditCard, Upload, Globe, Clock, Mail, Smartphone, MessageSquare, FileText, Phone, AlertTriangle, Sun, Moon, Monitor } from 'lucide-react';
+import { Building2, Bell, Palette, Plug, Upload, Globe, Clock, Mail, Smartphone, MessageSquare, FileText, Phone, AlertTriangle, Sun, Moon, Monitor } from 'lucide-react';
 
 export default function InternalSettings() {
   const { toast } = useToast();
