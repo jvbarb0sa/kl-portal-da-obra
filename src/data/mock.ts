@@ -121,3 +121,75 @@ export function getProjectProgress(projectId: string) {
   if (!projectStages.length) return 0;
   return Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length);
 }
+
+export function getProjectTimeline(projectId: string): TimelineEntry[] {
+  const entries: TimelineEntry[] = [];
+
+  // Updates
+  const projectUpdates = getProjectUpdates(projectId);
+  for (const u of projectUpdates) {
+    entries.push({
+      id: `tl-u-${u.id}`,
+      projectId,
+      type: 'update',
+      title: u.title,
+      content: u.content,
+      createdAt: u.createdAt,
+      authorId: u.authorId,
+      isClientVisible: u.isClientVisible,
+      metadata: { updateId: u.id, stageId: u.stageId },
+    });
+  }
+
+  // Documents as upload events
+  const projectDocs = getProjectDocuments(projectId);
+  for (const d of projectDocs) {
+    entries.push({
+      id: `tl-d-${d.id}`,
+      projectId,
+      type: 'document',
+      title: `Documento enviado: ${d.name}`,
+      content: `Arquivo ${d.type} adicionado ao projeto.`,
+      createdAt: new Date(d.uploadedAt).toISOString(),
+      authorId: d.uploadedBy,
+      isClientVisible: true,
+      metadata: { documentType: d.type, fileSize: d.size },
+    });
+  }
+
+  // Calls as events
+  const projectCallsList = getProjectCalls(projectId);
+  for (const c of projectCallsList) {
+    entries.push({
+      id: `tl-c-${c.id}`,
+      projectId,
+      type: 'call',
+      title: c.title,
+      content: c.notes || 'Sem notas registradas.',
+      createdAt: c.date,
+      authorId: c.attendees[0] || 't1',
+      isClientVisible: true,
+      metadata: { callStatus: c.status, callDuration: c.duration, attendees: c.attendees },
+    });
+  }
+
+  // Completed stages as milestone events
+  const projectStages = getProjectStages(projectId);
+  for (const s of projectStages) {
+    if (s.status === 'completed') {
+      entries.push({
+        id: `tl-s-${s.id}`,
+        projectId,
+        type: 'stage_change',
+        title: `Etapa concluída: ${s.name}`,
+        content: `Etapa "${s.name}" finalizada com 100% de progresso.`,
+        createdAt: new Date(s.endDate).toISOString(),
+        authorId: s.leaderId,
+        isClientVisible: true,
+        metadata: { stageId: s.id },
+      });
+    }
+  }
+
+  return entries.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
