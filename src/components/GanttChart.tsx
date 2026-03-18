@@ -139,7 +139,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                     )}
                     style={{ left: `${m.offset}%`, width: `${m.width}%` }}
                   >
-                    <span className="text-[10px] font-medium text-muted-foreground capitalize whitespace-nowrap">
+                    <span className="text-[11px] font-medium text-muted-foreground capitalize whitespace-nowrap">
                       {format(m.date, 'MMM yyyy', { locale: ptBR })}
                     </span>
                   </div>
