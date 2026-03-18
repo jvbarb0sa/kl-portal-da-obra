@@ -176,7 +176,7 @@
 @layer components {
   /* Panel — standard card surface */
   .panel {
-    @apply bg-card border border-border rounded-xl;
+    @apply bg-card border border-border rounded-lg;
     box-shadow: var(--shadow-card);
   }
   .panel:hover {

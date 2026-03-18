@@ -23,7 +23,7 @@ export function StageProgress({ stages, currentStageId, className }: StageProgre
           <div key={stage.id} className="flex-1 flex flex-col gap-1.5">
             <div
               className={cn(
-                'h-2 rounded-full transition-all duration-500',
+                'h-1.5 rounded-full transition-all duration-500',
                 stageStatusColor[stage.status]
               )}
               style={stage.status === 'in_progress' ? { 
