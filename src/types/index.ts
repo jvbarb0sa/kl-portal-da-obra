@@ -5,6 +5,20 @@ export type CallStatus = 'scheduled' | 'completed' | 'cancelled';
 export type CostStatus = 'pending' | 'approved' | 'paid';
 export type CostCategory = 'material' | 'labor' | 'equipment' | 'subcontract' | 'other';
 export type TimelineEntryType = 'update' | 'stage_change' | 'document' | 'call';
+export type UserStatus = 'invited' | 'active' | 'suspended' | 'revoked';
+
+export interface SystemUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  phone?: string;
+  companyId: string;
+  projectIds: string[];
+  status: UserStatus;
+  invitedAt: string;
+  activatedAt?: string;
+}
 
 export interface TimelineEntry {
   id: string;
