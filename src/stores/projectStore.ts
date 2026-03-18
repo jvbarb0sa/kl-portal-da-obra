@@ -13,6 +13,7 @@ import type { Project, Call, Comment, ProjectDocument } from '@/types';
 let projects: Project[] = [...mockProjects];
 let calls: Call[] = [...mockCalls];
 let comments: Comment[] = [...mockComments];
+let documents: ProjectDocument[] = [...mockDocuments];
 let listeners: Set<() => void> = new Set();
 let version = 0;
 
