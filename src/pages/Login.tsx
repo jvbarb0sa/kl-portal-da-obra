@@ -45,8 +45,9 @@ const Login = () => {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <img src={logoDark} alt="KL Logo" className="h-7" />
-            <span className="font-display text-base font-semibold text-foreground">KL | Hub da Obra</span>
+            <img src={logoDark} alt="Logo" className="h-10" />
+            <span className="text-muted-foreground text-lg">|</span>
+            <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
           </div>
 
           <h2 className="font-display text-xl font-semibold text-foreground mb-1">Entrar</h2>
