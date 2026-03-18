@@ -39,12 +39,19 @@ export default function InternalUsers() {
   const { users } = useUserStore();
   const { toast } = useToast();
   const [tab, setTab] = useState('all');
+  const [search, setSearch] = useState('');
   const [inviteOpen, setInviteOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState<FormData>({ ...emptyForm });
 
-  const filtered = tab === 'all' ? users : users.filter((u) => u.status === tab);
+  const byStatus = tab === 'all' ? users : users.filter((u) => u.status === tab);
+  const filtered = search.trim()
+    ? byStatus.filter((u) => {
+        const q = search.toLowerCase();
+        return u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+      })
+    : byStatus;
   const counts = (s: string) => s === 'all' ? users.length : users.filter((u) => u.status === s).length;
 
   const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
