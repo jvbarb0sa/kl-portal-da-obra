@@ -13,37 +13,37 @@
     --font-display: 'IBM Plex Sans', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-    /* Layer 0 — Base */
-    --background: 0 0% 96.5%;
-    --foreground: 0 0% 12%;
+    /* Layer 0 — Base: warm off-white with subtle blue-grey tint */
+    --background: 220 20% 95%;
+    --foreground: 225 25% 12%;
 
-    /* Layer 3 — Card */
-    --card: 0 0% 99%;
-    --card-foreground: 0 0% 12%;
+    /* Layer 1 — Card: crisp white, clearly elevated */
+    --card: 0 0% 100%;
+    --card-foreground: 225 25% 12%;
 
-    /* Layer 4 — Popover */
+    /* Layer 2 — Popover: same as card */
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 12%;
+    --popover-foreground: 225 25% 12%;
 
     /* Functional */
-    --primary: 6 100% 64%;
+    --primary: 6 100% 58%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 93%;
-    --secondary-foreground: 0 0% 12%;
+    --secondary: 220 18% 91%;
+    --secondary-foreground: 225 20% 15%;
 
-    --muted: 220 14% 93%;
-    --muted-foreground: 215 12% 38%;
+    --muted: 220 16% 90%;
+    --muted-foreground: 220 10% 42%;
 
-    --accent: 220 14% 93%;
-    --accent-foreground: 0 0% 12%;
+    --accent: 220 18% 93%;
+    --accent-foreground: 225 20% 15%;
 
     --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 12% 86%;
-    --input: 220 12% 86%;
-    --ring: 6 100% 64%;
+    --border: 220 14% 82%;
+    --input: 220 14% 82%;
+    --ring: 6 100% 58%;
 
     --radius: 0.375rem;
 
@@ -63,34 +63,34 @@
     /* Navy */
     --navy: 226 93% 23%;
 
-    /* Status */
-    --status-active: 6 100% 64%;
-    --status-cooling: 40 60% 45%;
-    --status-risk: 20 70% 45%;
-    --status-lost: 0 72% 50%;
+    /* Status — deeper tones for light mode readability */
+    --status-active: 6 85% 52%;
+    --status-cooling: 40 65% 40%;
+    --status-risk: 20 75% 42%;
+    --status-lost: 0 72% 45%;
 
     /* Charts — orange/navy spectrum */
-    --chart-1: 6 100% 64%;
+    --chart-1: 6 100% 58%;
     --chart-2: 6 100% 70%;
     --chart-3: 226 93% 23%;
     --chart-4: 226 80% 35%;
     --chart-5: 8 88% 51%;
-    --chart-axis: 0 0% 38%;
+    --chart-axis: 220 10% 32%;
     --chart-grid: 220 12% 86%;
 
-    /* Shadows (light) */
-    --shadow-card: 0 1px 2px hsla(0, 0%, 12%, 0.04), 0 1px 4px hsla(0, 0%, 12%, 0.03);
-    --shadow-card-hover: 0 2px 8px hsla(0, 0%, 12%, 0.06), 0 1px 3px hsla(0, 0%, 12%, 0.04);
+    /* Shadows (light) — richer, more layered */
+    --shadow-card: 0 1px 3px hsla(225, 20%, 12%, 0.06), 0 2px 8px hsla(225, 20%, 12%, 0.04);
+    --shadow-card-hover: 0 4px 12px hsla(225, 20%, 12%, 0.10), 0 1px 4px hsla(225, 20%, 12%, 0.06);
 
     /* Sidebar — Navy */
     --sidebar-background: 226 93% 23%;
     --sidebar-foreground: 0 0% 85%;
-    --sidebar-primary: 6 100% 64%;
+    --sidebar-primary: 6 100% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 226 80% 18%;
     --sidebar-accent-foreground: 0 0% 95%;
     --sidebar-border: 226 60% 30%;
-    --sidebar-ring: 6 100% 64%;
+    --sidebar-ring: 6 100% 58%;
   }
 
   .dark {
@@ -274,10 +274,10 @@
     box-shadow: 0 0 40px hsl(var(--primary) / 0.4);
   }
   .shadow-premium {
-    box-shadow: 0 8px 30px hsla(225, 15%, 12%, 0.12);
+    box-shadow: 0 8px 30px hsla(225, 20%, 12%, 0.14), 0 2px 6px hsla(225, 20%, 12%, 0.06);
   }
   .shadow-premium-lg {
-    box-shadow: 0 20px 60px hsla(225, 15%, 12%, 0.15);
+    box-shadow: 0 20px 60px hsla(225, 20%, 12%, 0.18), 0 4px 12px hsla(225, 20%, 12%, 0.08);
   }
 
   :is(.dark) .shadow-premium {
@@ -315,6 +315,19 @@
   /* Dark mode — subtle card border glow on hover */
   :is(.dark) .panel:hover {
     border-color: hsl(var(--border) / 0.8);
+  }
+
+  /* Light mode — table header background for visual weight */
+  :not(.dark) table thead tr {
+    background-color: hsl(var(--muted) / 0.5);
+  }
+
+  /* Light mode — panel hover lift */
+  :not(.dark) .panel {
+    border-color: hsl(var(--border) / 0.8);
+  }
+  :not(.dark) .panel:hover {
+    border-color: hsl(var(--border));
   }
 }
 
