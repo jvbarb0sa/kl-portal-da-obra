@@ -9,10 +9,13 @@ import { useToast } from '@/hooks/use-toast';
 import { authenticateUser } from '@/stores/userStore';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
+import { useTheme } from 'next-themes';
 
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { resolvedTheme } = useTheme();
+  const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'client' | 'internal'>('client');
@@ -53,7 +56,7 @@ const Login = () => {
       <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border items-center justify-center p-16">
         <div className="max-w-md">
           <div className="flex items-center gap-3 mb-8">
-            <img src={logoDark} alt="Logo" className="h-12" />
+            <img src={logo} alt="Logo" className="h-12" />
             <span className="text-muted-foreground text-lg">|</span>
             <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
           </div>
@@ -70,7 +73,7 @@ const Login = () => {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <img src={logoDark} alt="Logo" className="h-10" />
+            <img src={logo} alt="Logo" className="h-10" />
             <span className="text-muted-foreground text-lg">|</span>
             <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
           </div>
