@@ -59,7 +59,7 @@ function InternalSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <NavLink to="/internal/settings" className="hover:bg-sidebar-accent/60" activeClassName="bg-sidebar-accent text-foreground">
+              <NavLink to="/internal/settings" className="hover:bg-sidebar-accent/60" activeClassName="bg-sidebar-accent text-sidebar-accent-foreground">
                 <Settings className="h-[18px] w-[18px] mr-2" />
                 {!collapsed && <span>Configurações</span>}
               </NavLink>
