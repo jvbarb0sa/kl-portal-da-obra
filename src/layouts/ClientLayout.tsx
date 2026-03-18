@@ -16,7 +16,7 @@ export default function ClientLayout() {
       {/* Sidebar */}
       <aside className="w-[280px] flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
         <div className="flex items-center py-5 px-6 border-b border-sidebar-border">
-          <img src={logoDark} alt="Logo" className="h-8 flex-shrink-0" />
+          <img src={logoWhite} alt="Logo" className="h-8 flex-shrink-0" />
         </div>
 
         <nav className="flex-1 px-3 py-6 space-y-1.5">
