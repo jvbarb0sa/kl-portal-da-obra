@@ -135,18 +135,6 @@ function MetaCard({ icon: Icon, label, value, mono }: { icon: typeof User; label
   );
 }
 
-// Session-level checklist overrides (persists across re-renders, resets on page reload)
-const checklistOverrides: Record<string, boolean> = {};
-
-function useChecklistState(itemId: string, defaultValue: boolean): [boolean, () => void] {
-  const current = itemId in checklistOverrides ? checklistOverrides[itemId] : defaultValue;
-  const [, rerender] = useState(0);
-  const toggle = () => {
-    checklistOverrides[itemId] = !current;
-    rerender(n => n + 1);
-  };
-  return [current, toggle];
-}
 
 function StagesTab({ stages }: { stages: import('@/types').Stage[] }) {
   return (
