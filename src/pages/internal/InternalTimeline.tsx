@@ -13,6 +13,7 @@ const statusColor: Record<string, string> = {
 };
 
 const InternalTimeline = () => {
+  const navigate = useNavigate();
   const allDates = projects.flatMap(p => [p.startDate, p.deadline]);
   const minDate = parseISO(allDates.sort()[0]);
   const maxDate = parseISO(allDates.sort().reverse()[0]);

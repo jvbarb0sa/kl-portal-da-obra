@@ -12,6 +12,7 @@ const statusColor: Record<string, string> = {
 };
 
 const ClientTimeline = () => {
+  const navigate = useNavigate();
   const clientProjects = projects.filter(p => p.clientId === 'c1');
 
   const allDates = clientProjects.flatMap(p => [p.startDate, p.deadline]);
