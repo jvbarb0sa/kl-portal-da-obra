@@ -28,14 +28,9 @@ const Login = () => {
       <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border items-center justify-center p-16">
         <div className="max-w-md">
           <div className="flex items-center gap-3 mb-8">
-            <div className="h-10 w-10 rounded-lg flex items-center justify-center">
-              <img src={logoDark} alt="KL Logo" className="h-8" />
-            </div>
-            <div>
-              <span className="font-display text-lg font-semibold text-foreground tracking-tight">KL</span>
-              <span className="mx-2 text-muted-foreground">|</span>
-              <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
-            </div>
+            <img src={logoDark} alt="Logo" className="h-12" />
+            <span className="text-muted-foreground text-lg">|</span>
+            <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
           </div>
           <h1 className="font-display text-3xl font-semibold text-foreground tracking-tight mb-4">
             Centro de controle da sua obra.
