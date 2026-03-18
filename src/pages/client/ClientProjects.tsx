@@ -21,7 +21,7 @@ const ClientProjects = () => {
       <div className="grid grid-cols-2 gap-6">
         {clientProjects.map((project, i) => {
           const stages = getProjectStages(project.id);
-          const progress = getProjectProgress(project.id);
+          const progress = getProjectProgressWithChecklist(project.id);
           const currentStage = stages.find(s => s.id === project.currentStageId);
 
           return (

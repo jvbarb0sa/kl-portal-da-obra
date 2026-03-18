@@ -88,7 +88,7 @@ const InternalDashboard = () => {
           <div className="divide-y divide-border">
             {projects.map((project) => {
               const client = getClient(project.clientId);
-              const progress = getProjectProgress(project.id);
+              const progress = getProjectProgressWithChecklist(project.id);
               const stages = getProjectStages(project.id);
               const currentStage = stages.find((s) => s.id === project.currentStageId);
 

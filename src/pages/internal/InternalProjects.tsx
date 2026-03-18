@@ -56,7 +56,7 @@ const InternalProjects = () => {
             <tbody className="divide-y divide-border">
               {filtered.map((project) => {
                 const client = getClient(project.clientId);
-                const progress = getProjectProgress(project.id);
+                const progress = getProjectProgressWithChecklist(project.id);
                 const stages = getProjectStages(project.id);
                 const currentStage = stages.find((s) => s.id === project.currentStageId);
 
