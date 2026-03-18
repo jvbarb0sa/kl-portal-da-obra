@@ -1,10 +1,9 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, Link } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut,
 } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
@@ -53,33 +52,21 @@ function InternalSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* User profile - above the line */}
-      <Popover>
-        <PopoverTrigger asChild>
-          <button className={`mt-auto flex items-center gap-3 px-4 py-4 w-full cursor-pointer hover:bg-sidebar-accent/40 transition-colors rounded-md ${collapsed ? 'justify-center px-2' : ''}`}>
-            <div className="h-10 w-10 rounded-lg bg-sidebar-accent flex items-center justify-center flex-shrink-0">
-              <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">KL</span>
-            </div>
-            {!collapsed && (
-              <div className="min-w-0 text-left">
-                <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">Karla Lima</p>
-                <p className="text-xs text-sidebar-foreground/70 truncate">Admin · KL Engenharia</p>
-              </div>
-            )}
-          </button>
-        </PopoverTrigger>
-        <PopoverContent side="top" align="start" sideOffset={8} className="w-64 bg-sidebar border-sidebar-border p-5 rounded-xl shadow-xl">
-          <div className="flex flex-col items-center gap-3">
-            <div className="h-16 w-16 rounded-xl bg-sidebar-accent flex items-center justify-center">
-              <span className="font-mono-data text-xl font-bold text-sidebar-accent-foreground">KL</span>
-            </div>
-            <div className="text-center">
-              <p className="text-base font-semibold text-sidebar-accent-foreground">Karla Lima</p>
-              <p className="text-xs text-sidebar-foreground/70 mt-0.5">Admin · KL Engenharia</p>
-            </div>
+      {/* User profile link */}
+      <Link
+        to="/internal/profile"
+        className={`mt-auto flex items-center gap-3 px-4 py-4 w-full hover:bg-sidebar-accent/40 transition-colors rounded-md ${collapsed ? 'justify-center px-2' : ''}`}
+      >
+        <div className="h-10 w-10 rounded-lg bg-sidebar-accent flex items-center justify-center flex-shrink-0">
+          <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">KL</span>
+        </div>
+        {!collapsed && (
+          <div className="min-w-0 text-left">
+            <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">Karla Lima</p>
+            <p className="text-xs text-sidebar-foreground/70 truncate">Admin · KL Engenharia</p>
           </div>
-        </PopoverContent>
-      </Popover>
+        )}
+      </Link>
 
       {/* Divider + Actions */}
       <div className="border-t border-sidebar-border">

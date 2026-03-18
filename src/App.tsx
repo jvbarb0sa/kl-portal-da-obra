@@ -12,6 +12,7 @@ import InternalLayout from "./layouts/InternalLayout";
 import InternalDashboard from "./pages/internal/InternalDashboard";
 import InternalProjects from "./pages/internal/InternalProjects";
 import InternalProjectDetail from "./pages/internal/InternalProjectDetail";
+import InternalProfile from "./pages/internal/InternalProfile";
 import InternalCosts from "./pages/internal/InternalCosts";
 import InternalTeam from "./pages/internal/InternalTeam";
 import InternalTimeline from "./pages/internal/InternalTimeline";
@@ -46,6 +47,7 @@ const App = () => (
             <Route path="costs" element={<InternalCosts />} />
             <Route path="team" element={<InternalTeam />} />
             <Route path="timeline" element={<InternalTimeline />} />
+            <Route path="profile" element={<InternalProfile />} />
           </Route>
 
           {/* Client Portal */}
