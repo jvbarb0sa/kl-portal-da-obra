@@ -5,7 +5,10 @@ import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { useState } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -133,30 +136,63 @@ function MetaCard({ icon: Icon, label, value, mono }: { icon: typeof User; label
 function StagesTab({ stages }: { stages: import('@/types').Stage[] }) {
   return (
     <div className="panel divide-y divide-border">
-      {stages.map((stage) => {
-        const leader = getTeamMember(stage.leaderId);
-        return (
-          <div key={stage.id} className="flex items-center px-5 py-4 gap-4">
-            <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center shrink-0">
-              <span className="font-mono-data text-xs text-muted-foreground">{stage.order}</span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground">{stage.name}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {leader?.name || '—'} · {format(new Date(stage.startDate), 'dd/MM')} → {format(new Date(stage.endDate), 'dd/MM/yy')}
-              </p>
-            </div>
-            <StatusBadge status={stage.status} />
-            <div className="w-24 flex items-center gap-2">
-              <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${stage.progress}%` }} />
-              </div>
-              <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{stage.progress}%</span>
-            </div>
-          </div>
-        );
-      })}
+      {stages.map((stage) => <StageRow key={stage.id} stage={stage} />)}
     </div>
+  );
+}
+
+function StageRow({ stage }: { stage: import('@/types').Stage }) {
+  const [open, setOpen] = useState(false);
+  const leader = getTeamMember(stage.leaderId);
+  const hasChecklist = stage.checklist && stage.checklist.length > 0;
+  const completedCount = stage.checklist?.filter(i => i.completed).length ?? 0;
+  const totalCount = stage.checklist?.length ?? 0;
+
+  const rowContent = (
+    <div className={`flex items-center px-5 py-4 gap-4 ${hasChecklist ? 'cursor-pointer hover:bg-muted/40 transition-colors' : ''}`}>
+      <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center shrink-0">
+        <span className="font-mono-data text-xs text-muted-foreground">{stage.order}</span>
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-foreground">{stage.name}</p>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          {leader?.name || '—'} · {format(new Date(stage.startDate), 'dd/MM')} → {format(new Date(stage.endDate), 'dd/MM/yy')}
+        </p>
+      </div>
+      {hasChecklist && (
+        <span className="font-mono-data text-xs text-muted-foreground">{completedCount}/{totalCount} itens</span>
+      )}
+      <StatusBadge status={stage.status} />
+      <div className="w-24 flex items-center gap-2">
+        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${stage.progress}%` }} />
+        </div>
+        <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{stage.progress}%</span>
+      </div>
+      {hasChecklist && (
+        <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+      )}
+    </div>
+  );
+
+  if (!hasChecklist) return rowContent;
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <CollapsibleTrigger asChild>{rowContent}</CollapsibleTrigger>
+      <CollapsibleContent>
+        <div className="px-5 pb-4 pl-[4.25rem] space-y-2">
+          {stage.checklist!.map((item) => (
+            <label key={item.id} className="flex items-center gap-2.5 cursor-default">
+              <Checkbox checked={item.completed} disabled className="h-3.5 w-3.5" />
+              <span className={`text-xs ${item.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+                {item.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 

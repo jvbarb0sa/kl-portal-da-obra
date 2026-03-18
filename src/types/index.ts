@@ -56,6 +56,12 @@ export interface Project {
   address?: string;
 }
 
+export interface ChecklistItem {
+  id: string;
+  label: string;
+  completed: boolean;
+}
+
 export interface Stage {
   id: string;
   projectId: string;
@@ -67,6 +73,7 @@ export interface Stage {
   startDate: string;
   endDate: string;
   progress: number;
+  checklist?: ChecklistItem[];
 }
 
 export interface Update {

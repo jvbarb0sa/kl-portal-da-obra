@@ -44,9 +44,23 @@ export const projects: Project[] = [
 
 export const stages: Stage[] = [
   // Aurora Tower (p1)
-  { id: 's1', projectId: 'p1', name: 'Fundação', order: 1, status: 'completed', leaderId: 't2', memberIds: ['t4'], startDate: '2025-03-01', endDate: '2025-05-15', progress: 100 },
-  { id: 's2', projectId: 'p1', name: 'Estrutura', order: 2, status: 'completed', leaderId: 't2', memberIds: ['t4'], startDate: '2025-05-16', endDate: '2025-10-30', progress: 100 },
-  { id: 's3', projectId: 'p1', name: 'Alvenaria e Vedação', order: 3, status: 'in_progress', leaderId: 't4', memberIds: ['t2'], startDate: '2025-11-01', endDate: '2026-03-15', progress: 65 },
+  { id: 's1', projectId: 'p1', name: 'Fundação', order: 1, status: 'completed', leaderId: 't2', memberIds: ['t4'], startDate: '2025-03-01', endDate: '2025-05-15', progress: 100, checklist: [
+    { id: 'cl1', label: 'Escavação concluída', completed: true },
+    { id: 'cl2', label: 'Concretagem das sapatas', completed: true },
+    { id: 'cl3', label: 'Impermeabilização', completed: true },
+  ] },
+  { id: 's2', projectId: 'p1', name: 'Estrutura', order: 2, status: 'completed', leaderId: 't2', memberIds: ['t4'], startDate: '2025-05-16', endDate: '2025-10-30', progress: 100, checklist: [
+    { id: 'cl4', label: 'Formas e armações', completed: true },
+    { id: 'cl5', label: 'Concretagem dos pilares', completed: true },
+    { id: 'cl6', label: 'Lajes concretadas', completed: true },
+    { id: 'cl7', label: 'Desforma e cura', completed: true },
+  ] },
+  { id: 's3', projectId: 'p1', name: 'Alvenaria e Vedação', order: 3, status: 'in_progress', leaderId: 't4', memberIds: ['t2'], startDate: '2025-11-01', endDate: '2026-03-15', progress: 65, checklist: [
+    { id: 'cl8', label: 'Marcação de alvenaria', completed: true },
+    { id: 'cl9', label: 'Elevação até 6º andar', completed: true },
+    { id: 'cl10', label: 'Elevação 7º ao 10º andar', completed: false },
+    { id: 'cl11', label: 'Vergas e contravergas', completed: false },
+  ] },
   { id: 's4', projectId: 'p1', name: 'Instalações', order: 4, status: 'pending', leaderId: 't5', memberIds: ['t2'], startDate: '2026-03-16', endDate: '2026-06-30', progress: 0 },
   { id: 's5', projectId: 'p1', name: 'Acabamento', order: 5, status: 'pending', leaderId: 't3', memberIds: ['t4'], startDate: '2026-07-01', endDate: '2026-09-30', progress: 0 },
   // Parque Verde (p2)
