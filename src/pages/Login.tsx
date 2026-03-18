@@ -9,13 +9,10 @@ import { useToast } from '@/hooks/use-toast';
 import { authenticateUser } from '@/stores/userStore';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
-import { useTheme } from 'next-themes';
 
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { resolvedTheme } = useTheme();
-  const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'client' | 'internal'>('client');
