@@ -77,6 +77,7 @@ export default function ClientLayout() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="border-b border-border px-8 py-3 bg-card/50">
           <span className="text-sm uppercase tracking-wider text-muted-foreground">Portal do Cliente</span>
+
         </header>
         <main className="flex-1 overflow-auto">
           <Outlet />
