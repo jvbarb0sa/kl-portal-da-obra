@@ -53,7 +53,7 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left — branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-card dark:bg-card border-r border-border items-center justify-center p-16">
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[hsl(226,93%,23%)] to-[hsl(226,80%,16%)] items-center justify-center p-16 relative overflow-hidden">
         <div className="max-w-md relative z-10">
           <div className="flex items-center gap-3 mb-8">
             <img src={logoWhite} alt="Logo" className="h-12" />
