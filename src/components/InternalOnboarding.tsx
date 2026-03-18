@@ -215,14 +215,6 @@ export default function InternalOnboarding() {
             </Button>
           </div>
 
-          {step === 0 && (
-            <button
-              onClick={dismiss}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Pular introdução
-            </button>
-          )}
         </div>
       </div>
     </div>
