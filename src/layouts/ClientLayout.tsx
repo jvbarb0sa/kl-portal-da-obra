@@ -13,11 +13,11 @@ export default function ClientLayout() {
   return (
     <div className="min-h-screen flex bg-background">
       {/* Sidebar */}
-      <aside className="w-[240px] flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
-        <div className="h-14 flex items-center gap-3 px-5 border-b border-sidebar-border">
+      <aside className="w-[260px] flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
+        <div className="h-16 flex items-center gap-3 px-5 border-b border-sidebar-border">
           <img src={logoDark} alt="Logo" className="h-10" />
-          <span className="text-muted-foreground text-sm">|</span>
-          <span className="font-display text-xs text-muted-foreground">Portal do Cliente</span>
+          <div className="w-px h-6 bg-sidebar-border" />
+          <span className="font-display text-xs text-muted-foreground leading-tight">Portal do<br/>Cliente</span>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1">
@@ -25,7 +25,7 @@ export default function ClientLayout() {
             <NavLink
               key={item.title}
               to={item.url}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-sidebar-foreground hover:bg-sidebar-accent transition-colors duration-150"
               activeClassName="bg-sidebar-accent text-foreground font-medium border-l-[3px] border-primary -ml-px"
             >
               <item.icon className="h-[18px] w-[18px]" />
@@ -35,8 +35,8 @@ export default function ClientLayout() {
         </nav>
 
         <div className="px-3 py-3 border-t border-sidebar-border">
-          <div className="flex items-center gap-3 px-3 py-2 mb-2">
-            <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center">
+          <div className="flex items-center gap-3 px-3 py-2.5 mb-2">
+            <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center">
               <span className="font-mono-data text-xs font-medium text-primary">RA</span>
             </div>
             <div className="min-w-0">
@@ -46,7 +46,7 @@ export default function ClientLayout() {
           </div>
           <NavLink
             to="/login"
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:bg-sidebar-accent transition-colors duration-150"
           >
             <LogOut className="h-[18px] w-[18px]" />
             <span>Sair</span>
