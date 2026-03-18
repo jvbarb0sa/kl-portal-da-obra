@@ -144,6 +144,37 @@ function MetaCard({ icon: Icon, label, value, mono }: { icon: typeof User; label
   );
 }
 
+  // Upload state
+  const { toast } = useToast();
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
+  const [uploadName, setUploadName] = useState('');
+  const [uploadType, setUploadType] = useState<DocumentType>('technical');
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setUploadFile(f);
+    setUploadName(f.name);
+    setUploadPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
+  }
+
+  function handleUploadSubmit() {
+    if (!uploadFile || !uploadName) return;
+    addDocument({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
+    toast({ title: 'Documento enviado', description: uploadName });
+    resetUpload();
+  }
+
+  function resetUpload() {
+    setUploadFile(null);
+    setUploadPreview(null);
+    setUploadName('');
+    setUploadType('technical');
+    setUploadOpen(false);
+  }
 
 function StagesTab({ stages }: { stages: import('@/types').Stage[] }) {
   return (
