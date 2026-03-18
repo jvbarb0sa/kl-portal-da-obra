@@ -133,6 +133,19 @@ function MetaCard({ icon: Icon, label, value, mono }: { icon: typeof User; label
   );
 }
 
+// Session-level checklist overrides (persists across re-renders, resets on page reload)
+const checklistOverrides: Record<string, boolean> = {};
+
+function useChecklistState(itemId: string, defaultValue: boolean): [boolean, () => void] {
+  const current = itemId in checklistOverrides ? checklistOverrides[itemId] : defaultValue;
+  const [, rerender] = useState(0);
+  const toggle = () => {
+    checklistOverrides[itemId] = !current;
+    rerender(n => n + 1);
+  };
+  return [current, toggle];
+}
+
 function StagesTab({ stages }: { stages: import('@/types').Stage[] }) {
   return (
     <div className="panel divide-y divide-border">
@@ -145,8 +158,12 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
   const [open, setOpen] = useState(false);
   const leader = getTeamMember(stage.leaderId);
   const hasChecklist = stage.checklist && stage.checklist.length > 0;
-  const completedCount = stage.checklist?.filter(i => i.completed).length ?? 0;
-  const totalCount = stage.checklist?.length ?? 0;
+  const resolvedChecklist = stage.checklist?.map(i => ({
+    ...i,
+    completed: i.id in checklistOverrides ? checklistOverrides[i.id] : i.completed,
+  }));
+  const completedCount = resolvedChecklist?.filter(i => i.completed).length ?? 0;
+  const totalCount = resolvedChecklist?.length ?? 0;
 
   const rowContent = (
     <div className={`flex items-center px-5 py-4 gap-4 ${hasChecklist ? 'cursor-pointer hover:bg-muted/40 transition-colors' : ''}`}>
@@ -183,16 +200,23 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
       <CollapsibleContent>
         <div className="px-5 pb-4 pl-[4.25rem] space-y-2">
           {stage.checklist!.map((item) => (
-            <label key={item.id} className="flex items-center gap-2.5 cursor-default">
-              <Checkbox checked={item.completed} disabled className="h-3.5 w-3.5" />
-              <span className={`text-xs ${item.completed ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
-                {item.label}
-              </span>
-            </label>
+            <ChecklistItemRow key={item.id} item={item} />
           ))}
         </div>
       </CollapsibleContent>
     </Collapsible>
+  );
+}
+
+function ChecklistItemRow({ item }: { item: import('@/types').ChecklistItem }) {
+  const [checked, toggle] = useChecklistState(item.id, item.completed);
+  return (
+    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggle(); }}>
+      <Checkbox checked={checked} className="h-3.5 w-3.5" />
+      <span className={`text-xs ${checked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+        {item.label}
+      </span>
+    </label>
   );
 }
 
