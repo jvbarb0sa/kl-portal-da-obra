@@ -54,9 +54,9 @@ export function GanttTooltip({ children, name, startDate, endDate, status, progr
         <p className="font-medium text-popover-foreground text-[13px] leading-tight truncate">{name}</p>
 
         <div className="flex items-center gap-2 text-popover-foreground/60 font-mono-data text-[11px]">
-          <span>{format(startDate, 'dd MMM yy', { locale: ptBR })}</span>
+          <span>{format(startDate, 'dd/MM/yyyy', { locale: ptBR })}</span>
           <span className="text-popover-foreground/30">→</span>
-          <span>{format(endDate, 'dd MMM yy', { locale: ptBR })}</span>
+          <span>{format(endDate, 'dd/MM/yyyy', { locale: ptBR })}</span>
           <span className="ml-auto text-popover-foreground/40">({days}d)</span>
         </div>
 
