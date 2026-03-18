@@ -1,17 +1,56 @@
-import { calls, projects } from '@/data/mock';
+import { projects } from '@/data/mock';
+import { useProjectStore, addCall } from '@/stores/projectStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Phone, Plus } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
 
-// Client c1's calls
+// Client c1's projects
 const clientProjectIds = projects.filter(p => p.clientId === 'c1').map(p => p.id);
-const clientCalls = calls.filter(c => clientProjectIds.includes(c.projectId));
 
 const ClientCalls = () => {
+  const { calls } = useProjectStore();
+  const { toast } = useToast();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [projectId, setProjectId] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('10:00');
+  const [notes, setNotes] = useState('');
+
+  const clientCalls = calls.filter(c => clientProjectIds.includes(c.projectId));
   const scheduled = clientCalls.filter(c => c.status === 'scheduled');
   const past = clientCalls.filter(c => c.status !== 'scheduled');
+
+  const clientProjects = projects.filter(p => p.clientId === 'c1');
+
+  const resetForm = () => {
+    setTitle(''); setProjectId(''); setDate(''); setTime('10:00'); setNotes('');
+  };
+
+  const handleSubmit = () => {
+    if (!title || !projectId || !date) {
+      toast({ title: 'Preencha os campos obrigatórios', description: 'Título, projeto e data são obrigatórios.', variant: 'destructive' });
+      return;
+    }
+    addCall({
+      projectId,
+      title,
+      date: `${date}T${time}:00`,
+      notes: notes || undefined,
+    });
+    toast({ title: 'Chamada solicitada', description: `"${title}" agendada com sucesso.` });
+    resetForm();
+    setDialogOpen(false);
+  };
 
   return (
     <div className="p-8">
@@ -20,7 +59,7 @@ const ClientCalls = () => {
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Chamadas</h1>
           <p className="text-sm text-muted-foreground mt-1">Reuniões e acompanhamentos</p>
         </div>
-        <Button className="gap-2">
+        <Button className="gap-2" onClick={() => setDialogOpen(true)}>
           <Plus className="h-4 w-4" />
           Solicitar Chamada
         </Button>
@@ -85,6 +124,50 @@ const ClientCalls = () => {
           </div>
         </div>
       )}
+
+      {/* Dialog Solicitar Chamada */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Solicitar Chamada</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Título *</Label>
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Alinhamento mensal" />
+            </div>
+            <div className="space-y-2">
+              <Label>Projeto *</Label>
+              <Select value={projectId} onValueChange={setProjectId}>
+                <SelectTrigger><SelectValue placeholder="Selecione o projeto" /></SelectTrigger>
+                <SelectContent>
+                  {clientProjects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data *</Label>
+                <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Horário</Label>
+                <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Pauta / Notas</Label>
+              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Tópicos a discutir..." rows={2} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
+            <Button onClick={handleSubmit}>Solicitar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

@@ -1,19 +1,64 @@
-import { projects, getClient, getProjectStages } from '@/data/mock';
+import { getClient, getProjectStages, clients } from '@/data/mock';
+import { useProjectStore, addProject } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Link } from 'react-router-dom';
 import { Search, Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
 
 const InternalProjects = () => {
   useChecklistStore();
+  const { projects } = useProjectStore();
+  const { toast } = useToast();
   const [search, setSearch] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  // Form state
+  const [name, setName] = useState('');
+  const [clientId, setClientId] = useState('');
+  const [description, setDescription] = useState('');
+  const [address, setAddress] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [budget, setBudget] = useState('');
+  const [status, setStatus] = useState<string>('active');
+
   const filtered = projects.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
     getClient(p.clientId)?.company.toLowerCase().includes(search.toLowerCase())
   );
+
+  const resetForm = () => {
+    setName(''); setClientId(''); setDescription(''); setAddress('');
+    setStartDate(''); setDeadline(''); setBudget(''); setStatus('active');
+  };
+
+  const handleSubmit = () => {
+    if (!name || !clientId || !deadline) {
+      toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, cliente e prazo são obrigatórios.', variant: 'destructive' });
+      return;
+    }
+    addProject({
+      name,
+      clientId,
+      description,
+      address,
+      startDate: startDate || new Date().toISOString().slice(0, 10),
+      deadline,
+      budget: Number(budget) || 0,
+      status: status as any,
+    });
+    toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
+    resetForm();
+    setDialogOpen(false);
+  };
 
   return (
     <div className="p-8">
@@ -22,7 +67,7 @@ const InternalProjects = () => {
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Projetos</h1>
           <p className="text-sm text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
         </div>
-        <Button className="gap-2">
+        <Button className="gap-2" onClick={() => setDialogOpen(true)}>
           <Plus className="h-4 w-4" />
           Novo Projeto
         </Button>
@@ -93,6 +138,72 @@ const InternalProjects = () => {
           </table>
         </div>
       </div>
+
+      {/* Dialog Novo Projeto */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Novo Projeto</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Nome do projeto *</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Ed. Solar das Artes" />
+            </div>
+            <div className="space-y-2">
+              <Label>Cliente *</Label>
+              <Select value={clientId} onValueChange={setClientId}>
+                <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
+                <SelectContent>
+                  {clients.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Descrição</Label>
+              <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descrição breve do projeto" rows={2} />
+            </div>
+            <div className="space-y-2">
+              <Label>Endereço</Label>
+              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número — bairro, cidade" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data de início</Label>
+                <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Prazo *</Label>
+                <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Orçamento (R$)</Label>
+                <Input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="0" />
+              </div>
+              <div className="space-y-2">
+                <Label>Status</Label>
+                <Select value={status} onValueChange={setStatus}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">Ativo</SelectItem>
+                    <SelectItem value="cooling">Em espera</SelectItem>
+                    <SelectItem value="risk">Em risco</SelectItem>
+                    <SelectItem value="paused">Pausado</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
+            <Button onClick={handleSubmit}>Criar Projeto</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

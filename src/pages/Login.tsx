@@ -4,14 +4,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ArrowRight } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 
 const Login = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'client' | 'internal'>('client');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,6 +25,16 @@ const Login = () => {
     } else {
       navigate('/internal/dashboard');
     }
+  };
+
+  const handleReset = () => {
+    if (!resetEmail.trim()) {
+      toast({ title: 'Informe seu e-mail', variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Link enviado', description: `Um e-mail de redefinição foi enviado para ${resetEmail}.` });
+    setResetEmail('');
+    setResetOpen(false);
   };
 
   return (
@@ -133,10 +148,30 @@ const Login = () => {
 
           <p className="text-xs text-muted-foreground text-center mt-6">
             Esqueceu a senha?{' '}
-            <button className="text-primary hover:underline">Redefinir</button>
+            <button className="text-primary hover:underline" onClick={() => { setResetEmail(email); setResetOpen(true); }}>Redefinir</button>
           </p>
         </div>
       </div>
+
+      {/* Reset password dialog */}
+      <Dialog open={resetOpen} onOpenChange={setResetOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Redefinir Senha</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>E-mail</Label>
+              <Input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="seu@email.com" />
+            </div>
+            <p className="text-xs text-muted-foreground">Enviaremos um link de redefinição para o e-mail informado.</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResetOpen(false)}>Cancelar</Button>
+            <Button onClick={handleReset}>Enviar Link</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
