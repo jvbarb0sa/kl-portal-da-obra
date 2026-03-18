@@ -41,7 +41,7 @@ export function useProjectStore() {
 export function getStoreProjects() { return projects; }
 export function getStoreCalls() { return calls; }
 export function getStoreComments() { return comments; }
-
+export function getStoreDocuments() { return documents; }
 // Mutations
 export function addProject(data: {
   name: string;
