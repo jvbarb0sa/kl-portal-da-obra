@@ -13,11 +13,11 @@ export default function ClientLayout() {
   return (
     <div className="min-h-screen flex bg-background">
       {/* Sidebar */}
-      <aside className="w-[240px] flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
-        <div className="h-14 flex items-center gap-3 px-5 border-b border-sidebar-border">
-          <img src={logoDark} alt="Logo" className="h-10" />
-          <span className="text-muted-foreground text-sm">|</span>
-          <span className="font-display text-xs text-muted-foreground">Portal do Cliente</span>
+      <aside className="w-[280px] flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
+        <div className="h-20 flex items-center gap-3 px-6 border-b border-sidebar-border">
+          <img src={logoDark} alt="Logo" className="h-10 flex-shrink-0" />
+          <span className="text-border text-lg">|</span>
+          <span className="font-display text-sm font-medium text-muted-foreground whitespace-nowrap">Portal do Cliente</span>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1">
