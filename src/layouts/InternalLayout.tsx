@@ -2,7 +2,7 @@ import { Outlet, useLocation, Link } from 'react-router-dom';
 import InternalOnboarding from '@/components/InternalOnboarding';
 import { NavLink } from '@/components/NavLink';
 import {
-  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserPlus,
+  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut,
 } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import {
@@ -16,7 +16,6 @@ const navItems = [
   { title: 'Custos', url: '/internal/costs', icon: DollarSign },
   { title: 'Equipe', url: '/internal/team', icon: Users },
   { title: 'Timeline', url: '/internal/timeline', icon: GanttChart },
-  { title: 'Usuários', url: '/internal/users', icon: UserPlus },
 ];
 
 function InternalSidebar() {

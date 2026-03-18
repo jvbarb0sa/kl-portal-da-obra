@@ -48,13 +48,11 @@ const sheetVariants = cva(
 );
 
 interface SheetContentProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof sheetVariants> {
-  side?: "top" | "bottom" | "left" | "right";
-}
+  extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
+    VariantProps<typeof sheetVariants> {}
 
-const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
-  ({ side = "right", className, children, ...props }: any, ref) => (
+const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
+  ({ side = "right", className, children, ...props }, ref) => (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>

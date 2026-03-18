@@ -6,7 +6,6 @@ import { Label } from '@/components/ui/label';
 import { ArrowRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { getUserByEmail, recordAccess } from '@/stores/userStore';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 
@@ -21,31 +20,11 @@ const Login = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (role === 'internal') {
+    if (role === 'client') {
+      navigate('/client/projects');
+    } else {
       navigate('/internal/dashboard');
-      return;
     }
-    // Client login — validate against userStore
-    const user = getUserByEmail(email);
-    if (!user) {
-      toast({ title: 'Usuário não encontrado', description: 'Apenas usuários convidados podem acessar.', variant: 'destructive' });
-      return;
-    }
-    const st = user.status;
-    if (st === 'invited') {
-      toast({ title: 'Conta não ativada', description: 'Verifique seu e-mail para o link de ativação.', variant: 'destructive' });
-      return;
-    }
-    if (st === 'suspended') {
-      toast({ title: 'Acesso suspenso', description: 'Entre em contato com a equipe responsável.', variant: 'destructive' });
-      return;
-    }
-    if (st === 'revoked') {
-      toast({ title: 'Acesso revogado', description: 'Seu acesso foi revogado.', variant: 'destructive' });
-      return;
-    }
-    recordAccess(email);
-    navigate('/client/projects');
   };
 
   const handleReset = () => {
