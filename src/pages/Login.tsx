@@ -14,6 +14,8 @@ import { useTheme } from 'next-themes';
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { resolvedTheme } = useTheme();
+  const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'client' | 'internal'>('client');
