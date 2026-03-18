@@ -293,6 +293,29 @@
   :is(.dark) .glass-strong {
     background: hsl(var(--card) / 0.85);
   }
+
+  /* Dark mode — input surfaces: subtle recessed look, not black holes */
+  :is(.dark) .panel input:not([type="checkbox"]):not([type="radio"]),
+  :is(.dark) .panel textarea,
+  :is(.dark) .panel [role="combobox"] {
+    background-color: hsl(var(--background) / 0.7);
+    border-color: hsl(var(--border));
+  }
+  :is(.dark) .panel input:focus,
+  :is(.dark) .panel textarea:focus,
+  :is(.dark) .panel [role="combobox"]:focus {
+    background-color: hsl(var(--background) / 0.5);
+  }
+
+  /* Dark mode — table row hovers */
+  :is(.dark) tr:hover {
+    background-color: hsl(var(--accent) / 0.5);
+  }
+
+  /* Dark mode — subtle card border glow on hover */
+  :is(.dark) .panel:hover {
+    border-color: hsl(var(--border) / 0.8);
+  }
 }
 
 @layer utilities {
