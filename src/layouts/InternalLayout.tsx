@@ -52,28 +52,28 @@ function InternalSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <div className="mt-auto border-t border-sidebar-border">
-        {/* User profile block */}
-        <div className={`flex items-center gap-3 px-4 py-4 ${collapsed ? 'justify-center px-2' : ''}`}>
-          <div className="h-10 w-10 rounded-lg bg-sidebar-accent flex items-center justify-center flex-shrink-0">
-            <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">KL</span>
-          </div>
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">Karla Lima</p>
-              <p className="text-xs text-sidebar-foreground/70 truncate">Admin · KL Engenharia</p>
-            </div>
-          )}
+      {/* User profile - above the line */}
+      <div className={`mt-auto flex items-center gap-3 px-4 py-4 ${collapsed ? 'justify-center px-2' : ''}`}>
+        <div className="h-10 w-10 rounded-lg bg-sidebar-accent flex items-center justify-center flex-shrink-0">
+          <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">KL</span>
         </div>
+        {!collapsed && (
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">Karla Lima</p>
+            <p className="text-xs text-sidebar-foreground/70 truncate">Admin · KL Engenharia</p>
+          </div>
+        )}
+      </div>
 
-        {/* Actions */}
-        <div className={`px-3 pb-3 space-y-0.5 ${collapsed ? 'px-2' : ''}`}>
+      {/* Divider + Actions */}
+      <div className="border-t border-sidebar-border">
+        <div className={`px-3 py-4 space-y-2 ${collapsed ? 'px-2' : ''}`}>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
                 <NavLink
                   to="/internal/settings"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
                   activeClassName="bg-sidebar-accent text-sidebar-accent-foreground"
                 >
                   <Settings className="h-[18px] w-[18px]" />
@@ -85,7 +85,7 @@ function InternalSidebar() {
               <SidebarMenuButton asChild>
                 <NavLink
                   to="/login"
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
                 >
                   <LogOut className="h-[18px] w-[18px]" />
                   {!collapsed && <span>Sair</span>}
