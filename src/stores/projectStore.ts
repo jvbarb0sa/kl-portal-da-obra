@@ -123,3 +123,28 @@ export function addComment(data: {
   emit();
   return newComment;
 }
+
+export function addDocument(data: {
+  projectId: string;
+  name: string;
+  type: ProjectDocument['type'];
+  file: File;
+}) {
+  const url = URL.createObjectURL(data.file);
+  const size = data.file.size < 1024 * 1024
+    ? `${(data.file.size / 1024).toFixed(0)} KB`
+    : `${(data.file.size / (1024 * 1024)).toFixed(1)} MB`;
+  const newDoc: ProjectDocument = {
+    id: `d${Date.now()}`,
+    projectId: data.projectId,
+    name: data.name,
+    type: data.type,
+    url,
+    size,
+    uploadedAt: new Date().toISOString().slice(0, 10),
+    uploadedBy: 'c1',
+  };
+  documents = [newDoc, ...documents];
+  emit();
+  return newDoc;
+}
