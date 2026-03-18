@@ -31,33 +31,16 @@ const Login = () => {
       toast({ title: 'Usuário não encontrado', description: 'Apenas usuários convidados podem acessar.', variant: 'destructive' });
       return;
     }
-    if (user.status === 'invited') {
+    const st = user.status;
+    if (st === 'invited') {
       toast({ title: 'Conta não ativada', description: 'Verifique seu e-mail para o link de ativação.', variant: 'destructive' });
       return;
     }
-    if (user.status === 'suspended') {
+    if (st === 'suspended') {
       toast({ title: 'Acesso suspenso', description: 'Entre em contato com a equipe responsável.', variant: 'destructive' });
       return;
     }
-    if (user.status === 'revoked') {
-      toast({ title: 'Acesso revogado', description: 'Seu acesso foi revogado.', variant: 'destructive' });
-      return;
-    }
-    recordAccess(email);
-    navigate('/client/projects');
-    if (!user) {
-      toast({ title: 'Usuário não encontrado', description: 'Apenas usuários convidados podem acessar.', variant: 'destructive' });
-      return;
-    }
-    if (user.status === 'invited') {
-      toast({ title: 'Conta não ativada', description: 'Verifique seu e-mail para o link de ativação.', variant: 'destructive' });
-      return;
-    }
-    if (user.status === 'suspended') {
-      toast({ title: 'Acesso suspenso', description: 'Entre em contato com a equipe responsável.', variant: 'destructive' });
-      return;
-    }
-    if (user.status === 'revoked') {
+    if (st === 'revoked') {
       toast({ title: 'Acesso revogado', description: 'Seu acesso foi revogado.', variant: 'destructive' });
       return;
     }
