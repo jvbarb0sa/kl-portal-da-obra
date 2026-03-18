@@ -14,7 +14,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { UserPlus, MoreHorizontal, Copy, Pencil, Trash2, ShieldCheck, ShieldOff, ShieldAlert, ShieldX } from 'lucide-react';
+import { UserPlus, MoreHorizontal, Copy, Pencil, Trash2, ShieldCheck, ShieldOff, ShieldAlert, ShieldX, Search } from 'lucide-react';
 import { format } from 'date-fns';
 
 const statusTabs: { value: string; label: string }[] = [
