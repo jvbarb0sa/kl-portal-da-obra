@@ -21,6 +21,7 @@ import ClientLayout from "./layouts/ClientLayout";
 import ClientProjects from "./pages/client/ClientProjects";
 import ClientProjectDetail from "./pages/client/ClientProjectDetail";
 import ClientDocuments from "./pages/client/ClientDocuments";
+import ClientTeam from "./pages/client/ClientTeam";
 import ClientCalls from "./pages/client/ClientCalls";
 
 const queryClient = new QueryClient();
@@ -52,6 +53,7 @@ const App = () => (
             <Route path="projects" element={<ClientProjects />} />
             <Route path="projects/:id" element={<ClientProjectDetail />} />
             <Route path="documents" element={<ClientDocuments />} />
+            <Route path="team" element={<ClientTeam />} />
             <Route path="calls" element={<ClientCalls />} />
           </Route>
 

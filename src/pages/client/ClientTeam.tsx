@@ -1,0 +1,77 @@
+import { teamMembers, stages, projects } from '@/data/mock';
+import { StatusBadge } from '@/components/StatusBadge';
+import { Mail } from 'lucide-react';
+
+// Client c1's projects and involved team members
+const clientProjectIds = projects.filter(p => p.clientId === 'c1').map(p => p.id);
+const clientStages = stages.filter(s => clientProjectIds.includes(s.projectId));
+
+const involvedMemberIds = new Set<string>();
+clientStages.forEach(s => {
+  involvedMemberIds.add(s.leaderId);
+  s.memberIds.forEach(id => involvedMemberIds.add(id));
+});
+
+const clientTeam = teamMembers.filter(m => involvedMemberIds.has(m.id));
+
+const ClientTeam = () => {
+  return (
+    <div className="p-8">
+      <div className="mb-8">
+        <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Técnicos</h1>
+        <p className="text-sm text-muted-foreground mt-1">{clientTeam.length} profissionais envolvidos nos seus projetos</p>
+      </div>
+
+      <div className="grid grid-cols-3 gap-6">
+        {clientTeam.map((member) => {
+          const memberStages = clientStages.filter(s => s.leaderId === member.id || s.memberIds.includes(member.id));
+
+          return (
+            <div key={member.id} className="panel p-5">
+              <div className="flex items-start gap-4 mb-4">
+                <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                  <span className="font-mono-data text-sm font-medium text-primary">
+                    {member.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">{member.name}</p>
+                  <p className="text-xs text-muted-foreground">{member.role}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+                <Mail className="h-3 w-3" />
+                <span>{member.email}</span>
+              </div>
+
+              {memberStages.length > 0 && (
+                <div className="border-t border-border pt-3">
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">
+                    Etapas ({memberStages.length})
+                  </p>
+                  <div className="space-y-2">
+                    {memberStages.map((stage) => {
+                      const project = projects.find(p => p.id === stage.projectId);
+                      return (
+                        <div key={stage.id} className="flex items-center justify-between">
+                          <div className="min-w-0">
+                            <p className="text-xs text-foreground truncate">{stage.name}</p>
+                            <p className="text-xs text-muted-foreground truncate">{project?.name}</p>
+                          </div>
+                          <StatusBadge status={stage.status} className="text-[10px]" />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export default ClientTeam;
