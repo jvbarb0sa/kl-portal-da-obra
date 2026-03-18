@@ -6,7 +6,7 @@ import {
 import logoWhite from '@/assets/logo-white.svg';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
-  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
+  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
 
 const navItems = [
