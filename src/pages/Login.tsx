@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,10 +9,24 @@ import { useToast } from '@/hooks/use-toast';
 import { authenticateUser } from '@/stores/userStore';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
+import { useTheme } from 'next-themes';
 
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
+  const previousTheme = useRef(theme);
+
+  // Force light mode on login page
+  useEffect(() => {
+    previousTheme.current = theme;
+    if (theme !== 'light') setTheme('light');
+    return () => {
+      if (previousTheme.current && previousTheme.current !== 'light') {
+        setTheme(previousTheme.current);
+      }
+    };
+  }, []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'client' | 'internal'>('client');
