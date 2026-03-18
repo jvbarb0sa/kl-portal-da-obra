@@ -279,6 +279,20 @@
   .shadow-premium-lg {
     box-shadow: 0 20px 60px hsla(225, 15%, 12%, 0.15);
   }
+
+  :is(.dark) .shadow-premium {
+    box-shadow: 0 8px 30px hsla(228, 20%, 2%, 0.5);
+  }
+  :is(.dark) .shadow-premium-lg {
+    box-shadow: 0 20px 60px hsla(228, 20%, 2%, 0.6);
+  }
+
+  :is(.dark) .glass {
+    background: hsl(var(--card) / 0.60);
+  }
+  :is(.dark) .glass-strong {
+    background: hsl(var(--card) / 0.85);
+  }
 }
 
 @layer utilities {
