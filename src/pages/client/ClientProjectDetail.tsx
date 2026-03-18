@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectTimeline, teamMembers, getTeamMember, clients } from '@/data/mock';
+import { projects, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectTimeline, getProjectUpdates, teamMembers, getTeamMember, clients } from '@/data/mock';
+import { useProjectStore, addCall, addComment } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
@@ -8,15 +9,30 @@ import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, Calendar, MapPin, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { MentionTextarea } from '@/components/MentionTextarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
   const [comment, setComment] = useState('');
+  const { toast } = useToast();
+  useProjectStore(); // subscribe to changes
   const project = projects.find(p => p.id === id);
+
+  // Call dialog state
+  const [callDialogOpen, setCallDialogOpen] = useState(false);
+  const [callTitle, setCallTitle] = useState('');
+  const [callDate, setCallDate] = useState('');
+  const [callTime, setCallTime] = useState('10:00');
+  const [callNotes, setCallNotes] = useState('');
 
   if (!project) {
     return (
@@ -32,10 +48,38 @@ const ClientProjectDetail = () => {
   const timeline = getProjectTimeline(project.id).filter(e => e.isClientVisible);
   const documents = getProjectDocuments(project.id);
   const projectCalls = getProjectCalls(project.id);
+  const projectUpdates = getProjectUpdates(project.id);
   useChecklistStore();
   const progress = getProjectProgressWithChecklist(project.id);
   const currentStage = stages.find(s => s.id === project.currentStageId);
   const nextStage = stages.find(s => s.status === 'pending');
+
+  const handleSendComment = () => {
+    if (!comment.trim()) return;
+    // Find the latest update to attach comment to
+    const latestUpdate = projectUpdates.find(u => u.isClientVisible);
+    if (latestUpdate) {
+      addComment({ updateId: latestUpdate.id, content: comment.trim() });
+    }
+    toast({ title: 'Comentário enviado', description: 'Sua mensagem foi registrada.' });
+    setComment('');
+  };
+
+  const handleRequestCall = () => {
+    if (!callTitle || !callDate) {
+      toast({ title: 'Preencha os campos obrigatórios', description: 'Título e data são obrigatórios.', variant: 'destructive' });
+      return;
+    }
+    addCall({
+      projectId: project.id,
+      title: callTitle,
+      date: `${callDate}T${callTime}:00`,
+      notes: callNotes || undefined,
+    });
+    toast({ title: 'Chamada solicitada', description: `"${callTitle}" agendada com sucesso.` });
+    setCallTitle(''); setCallDate(''); setCallTime('10:00'); setCallNotes('');
+    setCallDialogOpen(false);
+  };
 
   return (
     <div className="p-8">
@@ -106,7 +150,7 @@ const ClientProjectDetail = () => {
             rows={3}
             className="mb-3"
           />
-          <Button size="sm" disabled={!comment.trim()}>Enviar</Button>
+          <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment}>Enviar</Button>
         </div>
       </div>
 
@@ -128,7 +172,7 @@ const ClientProjectDetail = () => {
         <TabsContent value="calls">
           <div className="space-y-4">
             <div className="flex justify-end">
-              <Button variant="outline" size="sm">Solicitar Chamada</Button>
+              <Button variant="outline" size="sm" onClick={() => setCallDialogOpen(true)}>Solicitar Chamada</Button>
             </div>
             <div className="panel divide-y divide-border">
               {projectCalls.length === 0 ? (
@@ -164,6 +208,39 @@ const ClientProjectDetail = () => {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Dialog Solicitar Chamada */}
+      <Dialog open={callDialogOpen} onOpenChange={setCallDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Solicitar Chamada</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Título *</Label>
+              <Input value={callTitle} onChange={(e) => setCallTitle(e.target.value)} placeholder="Ex: Dúvida sobre acabamento" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data *</Label>
+                <Input type="date" value={callDate} onChange={(e) => setCallDate(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Horário</Label>
+                <Input type="time" value={callTime} onChange={(e) => setCallTime(e.target.value)} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Pauta / Notas</Label>
+              <Textarea value={callNotes} onChange={(e) => setCallNotes(e.target.value)} placeholder="Tópicos a discutir..." rows={2} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCallDialogOpen(false)}>Cancelar</Button>
+            <Button onClick={handleRequestCall}>Solicitar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

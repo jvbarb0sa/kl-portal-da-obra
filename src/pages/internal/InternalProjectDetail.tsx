@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, clients, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
+import { clients, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
+import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
@@ -15,6 +16,7 @@ import { ptBR } from 'date-fns/locale';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const { projects } = useProjectStore();
   const project = projects.find((p) => p.id === id);
 
   if (!project) {

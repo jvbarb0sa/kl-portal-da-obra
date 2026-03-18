@@ -1,0 +1,123 @@
+import { useSyncExternalStore } from 'react';
+import {
+  projects as mockProjects,
+  calls as mockCalls,
+  comments as mockComments,
+  clients as mockClients,
+  stages as mockStages,
+} from '@/data/mock';
+import type { Project, Call, Comment } from '@/types';
+
+// Mutable state
+let projects: Project[] = [...mockProjects];
+let calls: Call[] = [...mockCalls];
+let comments: Comment[] = [...mockComments];
+let listeners: Set<() => void> = new Set();
+let version = 0;
+
+function emit() {
+  version++;
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+function getSnapshot() {
+  return version;
+}
+
+// Hook — call to subscribe to changes
+export function useProjectStore() {
+  useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return { projects, calls, comments };
+}
+
+// Getters (always current)
+export function getStoreProjects() { return projects; }
+export function getStoreCalls() { return calls; }
+export function getStoreComments() { return comments; }
+
+// Mutations
+export function addProject(data: {
+  name: string;
+  clientId: string;
+  description: string;
+  address: string;
+  startDate: string;
+  deadline: string;
+  budget: number;
+  status: Project['status'];
+}) {
+  const id = `p${Date.now()}`;
+  const stageId = `s${Date.now()}`;
+  const newProject: Project = {
+    id,
+    name: data.name,
+    clientId: data.clientId,
+    status: data.status,
+    currentStageId: stageId,
+    startDate: data.startDate,
+    deadline: data.deadline,
+    budget: data.budget,
+    spent: 0,
+    description: data.description,
+    address: data.address,
+  };
+  // Also add a first stage to mock stages so progress works
+  mockStages.push({
+    id: stageId,
+    projectId: id,
+    name: 'Planejamento',
+    order: 1,
+    status: 'in_progress',
+    leaderId: 't1',
+    memberIds: [],
+    startDate: data.startDate,
+    endDate: data.deadline,
+    progress: 0,
+  });
+  projects = [newProject, ...projects];
+  emit();
+  return newProject;
+}
+
+export function addCall(data: {
+  projectId: string;
+  title: string;
+  date: string;
+  notes?: string;
+}) {
+  const newCall: Call = {
+    id: `call${Date.now()}`,
+    projectId: data.projectId,
+    title: data.title,
+    date: data.date,
+    status: 'scheduled',
+    attendees: ['c1', 't1'],
+    notes: data.notes,
+  };
+  calls = [newCall, ...calls];
+  emit();
+  return newCall;
+}
+
+export function addComment(data: {
+  updateId: string;
+  content: string;
+  authorName?: string;
+}) {
+  const newComment: Comment = {
+    id: `cm${Date.now()}`,
+    updateId: data.updateId,
+    content: data.content,
+    authorId: 'c1',
+    authorName: data.authorName || 'Ricardo Almeida',
+    createdAt: new Date().toISOString(),
+  };
+  comments = [...comments, newComment];
+  emit();
+  return newComment;
+}
