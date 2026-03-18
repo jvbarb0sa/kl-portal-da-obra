@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
 import { FolderKanban, FileText, Phone, Users, LogOut } from 'lucide-react';
-import logoDark from '@/assets/logo-dark.svg';
+import logoWhite from '@/assets/logo-white.svg';
 
 const navItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
@@ -16,7 +16,7 @@ export default function ClientLayout() {
       {/* Sidebar */}
       <aside className="w-[280px] flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
         <div className="flex items-center py-5 px-6 border-b border-sidebar-border">
-          <img src={logoDark} alt="Logo" className="h-8 flex-shrink-0" />
+          <img src={logoWhite} alt="Logo" className="h-8 flex-shrink-0" />
         </div>
 
         <nav className="flex-1 px-3 py-6 space-y-1.5">

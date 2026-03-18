@@ -3,7 +3,7 @@ import { NavLink } from '@/components/NavLink';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut,
 } from 'lucide-react';
-import logoDark from '@/assets/logo-dark.svg';
+import logoWhite from '@/assets/logo-white.svg';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
@@ -25,7 +25,7 @@ function InternalSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <div className="flex flex-col items-start gap-1 py-5 px-6 border-b border-sidebar-border shrink-0">
-        <img src={logoDark} alt="Logo" className={collapsed ? "h-6" : "h-8"} />
+        <img src={logoWhite} alt="Logo" className={collapsed ? "h-6" : "h-8"} />
         {!collapsed && (
           <span className="text-xs uppercase tracking-wider text-muted-foreground">Hub da Obra</span>
         )}
