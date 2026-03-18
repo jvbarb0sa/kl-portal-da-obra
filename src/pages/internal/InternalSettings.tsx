@@ -234,48 +234,6 @@ export default function InternalSettings() {
           </Card>
         </TabsContent>
 
-        {/* PLANO & FATURAMENTO */}
-        <TabsContent value="plano" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Plano Atual</CardTitle>
-              <CardDescription>Detalhes do seu plano e uso.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="flex items-center justify-between p-4 rounded-lg bg-primary/5 border border-primary/20">
-                <div>
-                  <p className="font-semibold text-foreground">Plano Profissional</p>
-                  <p className="text-sm text-muted-foreground">Até 25 projetos ativos · 10 usuários</p>
-                </div>
-                <Badge className="bg-primary text-primary-foreground">Ativo</Badge>
-              </div>
-              <Separator />
-              <div className="space-y-3">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Projetos ativos</span>
-                  <span className="font-medium text-foreground">3 / 25</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Usuários</span>
-                  <span className="font-medium text-foreground">5 / 10</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Armazenamento</span>
-                  <span className="font-medium text-foreground">2.4 GB / 50 GB</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Próxima cobrança</span>
-                  <span className="font-medium text-foreground">15/04/2026</span>
-                </div>
-              </div>
-              <Separator />
-              <div className="flex gap-3">
-                <Button variant="outline">Alterar Plano</Button>
-                <Button variant="outline">Histórico de Faturas</Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
       </Tabs>
     </div>
   );
