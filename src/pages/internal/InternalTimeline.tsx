@@ -91,7 +91,7 @@ const InternalTimeline = () => {
                       <div className="w-48 shrink-0 px-5 py-2 pl-10">
                         <p className="text-xs text-muted-foreground truncate">{stage.name}</p>
                       </div>
-                      <div className="flex-1 relative h-7 flex items-center">
+                      <div className="flex-1 relative h-8 flex items-center">
                         <div
                           className={cn('absolute h-2 rounded-sm', statusColor[stage.status])}
                           style={{ left: `${left}%`, width: `${Math.max(width, 0.5)}%` }}
