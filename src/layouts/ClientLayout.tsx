@@ -64,6 +64,7 @@ export default function ClientLayout() {
           <Outlet />
         </main>
       </div>
+      <ClientOnboarding />
     </div>
   );
 }
