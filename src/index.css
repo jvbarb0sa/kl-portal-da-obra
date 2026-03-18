@@ -316,6 +316,19 @@
   :is(.dark) .panel:hover {
     border-color: hsl(var(--border) / 0.8);
   }
+
+  /* Light mode — table header background for visual weight */
+  :not(.dark) table thead tr {
+    background-color: hsl(var(--muted) / 0.5);
+  }
+
+  /* Light mode — panel hover lift */
+  :not(.dark) .panel {
+    border-color: hsl(var(--border) / 0.8);
+  }
+  :not(.dark) .panel:hover {
+    border-color: hsl(var(--border));
+  }
 }
 
 @layer utilities {
