@@ -72,11 +72,16 @@ export function findUserByToken(token: string) {
   return users.find((u) => u.id === token) || null;
 }
 
-export function activateUserByToken(token: string, data: { name: string; role: string }) {
+export function activateUserByToken(token: string, data: { name: string; role: string; password: string }) {
   const user = users.find((u) => u.id === token);
   if (!user || user.status !== 'invited') return null;
-  const updated = { ...user, ...data, status: 'active' as const, activatedAt: new Date().toISOString().slice(0, 10) };
+  const updated = { ...user, ...data, status: 'active' as const, activatedAt: new Date().toISOString().slice(0, 10), password: data.password };
   users = users.map((u) => (u.id === token ? updated : u));
   emit();
   return updated;
+}
+
+export function authenticateUser(email: string, password: string) {
+  const user = users.find((u) => u.email === email && u.password === password && u.status === 'active');
+  return user || null;
 }

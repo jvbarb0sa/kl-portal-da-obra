@@ -25,6 +25,11 @@ const Login = () => {
       toast({ title: 'Preencha todos os campos', description: 'E-mail e senha são obrigatórios.', variant: 'destructive' });
       return;
     }
+    const user = authenticateUser(email, password);
+    if (!user) {
+      toast({ title: 'Credenciais inválidas', description: 'E-mail ou senha incorretos, ou conta inativa.', variant: 'destructive' });
+      return;
+    }
     if (role === 'client') {
       navigate('/client/projects');
     } else {

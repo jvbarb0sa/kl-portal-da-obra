@@ -44,7 +44,7 @@ const Activate = () => {
       return;
     }
 
-    const result = activateUserByToken(token, { name, role });
+    const result = activateUserByToken(token, { name, role, password });
     if (!result) {
       toast({ title: 'Erro na ativação', description: 'Token inválido ou já utilizado.', variant: 'destructive' });
       return;
