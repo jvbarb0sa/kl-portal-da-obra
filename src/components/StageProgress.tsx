@@ -1,0 +1,51 @@
+import type { Stage } from '@/types';
+import { cn } from '@/lib/utils';
+
+interface StageProgressProps {
+  stages: Stage[];
+  currentStageId: string;
+  className?: string;
+}
+
+const stageStatusColor: Record<string, string> = {
+  completed: 'bg-status-active',
+  in_progress: 'bg-primary',
+  pending: 'bg-muted',
+  blocked: 'bg-status-risk',
+};
+
+export function StageProgress({ stages, currentStageId, className }: StageProgressProps) {
+  return (
+    <div className={cn('space-y-3', className)}>
+      {/* Bar */}
+      <div className="flex gap-1">
+        {stages.map((stage) => (
+          <div key={stage.id} className="flex-1 flex flex-col gap-1.5">
+            <div
+              className={cn(
+                'h-1.5 rounded-full transition-all duration-500',
+                stageStatusColor[stage.status]
+              )}
+              style={stage.status === 'in_progress' ? { 
+                background: `linear-gradient(90deg, hsl(var(--primary)) ${stage.progress}%, hsl(var(--muted)) ${stage.progress}%)`
+              } : undefined}
+            />
+          </div>
+        ))}
+      </div>
+      {/* Labels */}
+      <div className="flex gap-1">
+        {stages.map((stage) => (
+          <div key={stage.id} className="flex-1 min-w-0">
+            <p className={cn(
+              'text-xs truncate',
+              stage.id === currentStageId ? 'text-foreground font-medium' : 'text-muted-foreground'
+            )}>
+              {stage.name}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
