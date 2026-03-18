@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
 import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
+import ClientOnboarding from '@/components/ClientOnboarding';
 
 const navItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
