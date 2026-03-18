@@ -1,10 +1,11 @@
 import { Outlet } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
-import { FolderKanban, FileText, Phone, Users, LogOut } from 'lucide-react';
+import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 
 const navItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
+  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
   { title: 'Documentos', url: '/client/documents', icon: FileText },
   { title: 'Técnicos', url: '/client/team', icon: Users },
   { title: 'Chamadas', url: '/client/calls', icon: Phone },
