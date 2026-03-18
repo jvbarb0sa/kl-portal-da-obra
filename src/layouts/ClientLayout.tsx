@@ -39,8 +39,8 @@ export default function ClientLayout() {
               <span className="font-mono-data text-xs font-medium text-primary">RA</span>
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">Ricardo Almeida</p>
-              <p className="text-xs text-muted-foreground truncate">Almeida Inc.</p>
+              <p className="text-sm font-medium text-sidebar-accent-foreground truncate">Ricardo Almeida</p>
+              <p className="text-xs text-sidebar-foreground truncate">Almeida Inc.</p>
             </div>
           </div>
           <NavLink
