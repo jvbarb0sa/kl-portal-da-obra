@@ -2,6 +2,7 @@ import { projects, getProjectStages } from '@/data/mock';
 import { cn } from '@/lib/utils';
 import { format, differenceInDays, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { GanttTooltip } from '@/components/GanttTooltip';
 
 const statusColor: Record<string, string> = {
   completed: 'bg-status-active',
@@ -11,7 +12,6 @@ const statusColor: Record<string, string> = {
 };
 
 const InternalTimeline = () => {
-  // Calculate global date range
   const allDates = projects.flatMap(p => [p.startDate, p.deadline]);
   const minDate = parseISO(allDates.sort()[0]);
   const maxDate = parseISO(allDates.sort().reverse()[0]);
@@ -32,7 +32,6 @@ const InternalTimeline = () => {
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Projeto / Etapa</span>
             </div>
             <div className="flex-1 relative h-10">
-              {/* Month markers */}
               {Array.from({ length: 24 }, (_, i) => {
                 const d = new Date(minDate);
                 d.setMonth(d.getMonth() + i);
@@ -72,10 +71,17 @@ const InternalTimeline = () => {
                     </p>
                   </div>
                   <div className="flex-1 relative h-10 flex items-center">
-                    <div
-                      className={cn('absolute h-4 rounded-sm opacity-40', `bg-status-${project.status}`)}
-                      style={{ left: `${projectLeft}%`, width: `${projectWidth}%` }}
-                    />
+                    <GanttTooltip
+                      name={project.name}
+                      startDate={projectStart}
+                      endDate={projectEnd}
+                      status={project.status}
+                    >
+                      <div
+                        className={cn('absolute h-4 rounded-sm opacity-40 cursor-pointer hover:opacity-60 transition-opacity', `bg-status-${project.status}`)}
+                        style={{ left: `${projectLeft}%`, width: `${projectWidth}%` }}
+                      />
+                    </GanttTooltip>
                   </div>
                 </div>
 
@@ -92,19 +98,28 @@ const InternalTimeline = () => {
                         <p className="text-xs text-muted-foreground truncate">{stage.name}</p>
                       </div>
                       <div className="flex-1 relative h-8 flex items-center">
-                        <div
-                          className={cn('absolute h-3 rounded-sm', statusColor[stage.status])}
-                          style={{ left: `${left}%`, width: `${Math.max(width, 1)}%` }}
-                        />
-                        {stage.status === 'in_progress' && (
+                        <GanttTooltip
+                          name={stage.name}
+                          startDate={stageStart}
+                          endDate={stageEnd}
+                          status={stage.status}
+                          progress={stage.progress}
+                        >
                           <div
-                            className="absolute h-3 rounded-sm bg-primary/50"
-                            style={{
-                              left: `${left}%`,
-                              width: `${Math.max(width * (stage.progress / 100), 0.5)}%`
-                            }}
-                          />
-                        )}
+                            className="absolute cursor-pointer"
+                            style={{ left: `${left}%`, width: `${Math.max(width, 1)}%`, height: '100%' }}
+                          >
+                            <div
+                              className={cn('absolute top-1/2 -translate-y-1/2 h-3 w-full rounded-sm', statusColor[stage.status])}
+                            />
+                            {stage.status === 'in_progress' && (
+                              <div
+                                className="absolute top-1/2 -translate-y-1/2 h-3 rounded-sm bg-primary/50"
+                                style={{ width: `${Math.max((stage.progress / 100) * 100, 5)}%` }}
+                              />
+                            )}
+                          </div>
+                        </GanttTooltip>
                       </div>
                     </div>
                   );
