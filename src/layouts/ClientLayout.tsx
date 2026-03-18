@@ -1,7 +1,9 @@
 import { Outlet } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
 import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import logoWhite from '@/assets/logo-white.svg';
+import logoDark from '@/assets/logo-dark.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 
 const navItems = [
