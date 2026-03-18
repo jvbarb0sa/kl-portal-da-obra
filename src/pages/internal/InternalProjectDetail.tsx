@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectCosts, getTeamMember, getProjectProgress, getProjectTimeline } from '@/data/mock';
+import { projects, clients, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectCosts, getTeamMember, getProjectProgress, getProjectTimeline } from '@/data/mock';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
