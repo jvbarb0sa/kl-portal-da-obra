@@ -73,7 +73,7 @@ const Login = () => {
       </div>
 
       {/* Right — form */}
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div className="flex-1 flex items-center justify-center p-8 bg-card">
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-3 mb-10">
             <img src={logo} alt="Logo" className="h-10" />
