@@ -1,4 +1,4 @@
-import type { ProjectStatus, StageStatus, CallStatus, CostStatus, DocumentType } from '@/types';
+import type { ProjectStatus, StageStatus, CallStatus, CostStatus, DocumentType, UserStatus } from '@/types';
 import { cn } from '@/lib/utils';
 
 const statusConfig: Record<string, { label: string; className: string }> = {
