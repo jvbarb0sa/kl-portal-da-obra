@@ -23,6 +23,7 @@ import ClientProjectDetail from "./pages/client/ClientProjectDetail";
 import ClientDocuments from "./pages/client/ClientDocuments";
 import ClientTeam from "./pages/client/ClientTeam";
 import ClientCalls from "./pages/client/ClientCalls";
+import ClientTimeline from "./pages/client/ClientTimeline";
 
 const queryClient = new QueryClient();
 
