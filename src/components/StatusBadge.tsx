@@ -1,4 +1,4 @@
-import type { ProjectStatus, StageStatus, CallStatus, CostStatus, DocumentType } from '@/types';
+import type { ProjectStatus, StageStatus, CallStatus, CostStatus, DocumentType, UserStatus } from '@/types';
 import { cn } from '@/lib/utils';
 
 const statusConfig: Record<string, { label: string; className: string }> = {
@@ -25,10 +25,14 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   report: { label: 'Relatório', className: 'bg-accent text-accent-foreground border-border' },
   photo: { label: 'Foto', className: 'bg-muted text-muted-foreground border-border' },
   other: { label: 'Outro', className: 'bg-muted text-muted-foreground border-border' },
+  // User statuses
+  invited: { label: 'Convidado', className: 'bg-primary/10 text-primary border-primary/20' },
+  suspended: { label: 'Suspenso', className: 'bg-status-cooling/10 text-status-cooling border-status-cooling/20' },
+  revoked: { label: 'Revogado', className: 'bg-status-lost/10 text-status-lost border-status-lost/20' },
 };
 
 interface StatusBadgeProps {
-  status: ProjectStatus | StageStatus | CallStatus | CostStatus | DocumentType;
+  status: ProjectStatus | StageStatus | CallStatus | CostStatus | DocumentType | UserStatus;
   className?: string;
 }
 
