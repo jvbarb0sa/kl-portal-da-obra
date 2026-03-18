@@ -3,10 +3,11 @@ import {
   projects as mockProjects,
   calls as mockCalls,
   comments as mockComments,
+  documents as mockDocuments,
   clients as mockClients,
   stages as mockStages,
 } from '@/data/mock';
-import type { Project, Call, Comment } from '@/types';
+import type { Project, Call, Comment, ProjectDocument } from '@/types';
 
 // Mutable state
 let projects: Project[] = [...mockProjects];
