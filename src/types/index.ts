@@ -4,6 +4,23 @@ export type DocumentType = 'contract' | 'technical' | 'report' | 'photo' | 'othe
 export type CallStatus = 'scheduled' | 'completed' | 'cancelled';
 export type CostStatus = 'pending' | 'approved' | 'paid';
 export type CostCategory = 'material' | 'labor' | 'equipment' | 'subcontract' | 'other';
+export type UserStatus = 'invited' | 'active' | 'suspended' | 'revoked';
+
+export interface InvitedUser {
+  id: string;
+  name: string;
+  email: string;
+  company: string;
+  companyId: string;
+  projectIds: string[];
+  role: string;
+  status: UserStatus;
+  invitedAt: string;
+  activatedAt?: string;
+  lastAccessAt?: string;
+  password?: string;
+  inviteToken: string;
+}
 export type TimelineEntryType = 'update' | 'stage_change' | 'document' | 'call';
 
 export interface TimelineEntry {
