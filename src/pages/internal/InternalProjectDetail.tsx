@@ -24,6 +24,15 @@ import type { DocumentType } from '@/types';
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
   const { projects, documents: allDocuments } = useProjectStore();
+  useChecklistStore();
+  const { toast } = useToast();
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
+  const [uploadName, setUploadName] = useState('');
+  const [uploadType, setUploadType] = useState<DocumentType>('technical');
+  const fileRef = useRef<HTMLInputElement>(null);
+
   const project = projects.find((p) => p.id === id);
 
   if (!project) {
@@ -42,20 +51,10 @@ const InternalProjectDetail = () => {
   const documents = allDocuments.filter(d => d.projectId === project.id);
   const projectCalls = getProjectCalls(project.id);
   const projectCosts = getProjectCosts(project.id);
-  useChecklistStore();
   const progress = getProjectProgressWithChecklist(project.id);
   const timeline = getProjectTimeline(project.id);
   const currentStage = stages.find((s) => s.id === project.currentStageId);
   const nextStage = stages.find((s) => s.status === 'pending');
-
-  // Upload state
-  const { toast } = useToast();
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [uploadFile, setUploadFile] = useState<File | null>(null);
-  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
-  const [uploadName, setUploadName] = useState('');
-  const [uploadType, setUploadType] = useState<DocumentType>('technical');
-  const fileRef = useRef<HTMLInputElement>(null);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
