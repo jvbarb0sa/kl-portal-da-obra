@@ -4,6 +4,7 @@ import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut,
 } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
