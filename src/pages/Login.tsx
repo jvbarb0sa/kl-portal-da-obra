@@ -50,9 +50,7 @@ const Login = () => {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <div className="h-9 w-9 rounded-lg gradient-primary flex items-center justify-center">
-              <Building2 className="h-4 w-4 text-primary-foreground" />
-            </div>
+            <img src={logoDark} alt="KL Logo" className="h-7" />
             <span className="font-display text-base font-semibold text-foreground">KL | Hub da Obra</span>
           </div>
 
