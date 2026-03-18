@@ -34,7 +34,7 @@ function getSnapshot() {
 // Hook — call to subscribe to changes
 export function useProjectStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  return { projects, calls, comments };
+  return { projects, calls, comments, documents };
 }
 
 // Getters (always current)
