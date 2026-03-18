@@ -14,10 +14,9 @@ export default function ClientLayout() {
     <div className="min-h-screen flex bg-background">
       {/* Sidebar */}
       <aside className="w-[280px] flex-shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
-        <div className="h-20 flex items-center gap-3 px-6 border-b border-sidebar-border">
-          <img src={logoDark} alt="Logo" className="h-10 flex-shrink-0" />
-          <span className="text-border text-lg">|</span>
-          <span className="font-display text-sm font-medium text-muted-foreground whitespace-nowrap">Portal do Cliente</span>
+        <div className="flex flex-col items-start gap-1 py-5 px-6 border-b border-sidebar-border">
+          <img src={logoDark} alt="Logo" className="h-8 flex-shrink-0" />
+          <span className="text-xs uppercase tracking-wider text-muted-foreground">Portal do Cliente</span>
         </div>
 
         <nav className="flex-1 px-3 py-6 space-y-1.5">
