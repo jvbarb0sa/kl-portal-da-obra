@@ -20,12 +20,12 @@ export default function ClientLayout() {
           <span className="font-display text-sm font-medium text-muted-foreground whitespace-nowrap">Portal do Cliente</span>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className="flex-1 px-3 py-6 space-y-1.5">
           {navItems.map((item) => (
             <NavLink
               key={item.title}
               to={item.url}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
+              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-md text-sm text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
               activeClassName="bg-sidebar-accent text-foreground font-medium border-l-[3px] border-primary -ml-px"
             >
               <item.icon className="h-[18px] w-[18px]" />
