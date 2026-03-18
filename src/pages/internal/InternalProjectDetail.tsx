@@ -150,10 +150,11 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
   const hasChecklist = stage.checklist && stage.checklist.length > 0;
   const resolvedChecklist = stage.checklist?.map(i => ({
     ...i,
-    completed: i.id in checklistOverrides ? checklistOverrides[i.id] : i.completed,
+    completed: getChecklistItemState(i.id, i.completed),
   }));
   const completedCount = resolvedChecklist?.filter(i => i.completed).length ?? 0;
   const totalCount = resolvedChecklist?.length ?? 0;
+  const stageProgress = getStageProgressWithChecklist(stage);
 
   const rowContent = (
     <div className={`flex items-center px-5 py-4 gap-4 ${hasChecklist ? 'cursor-pointer hover:bg-muted/40 transition-colors' : ''}`}>
