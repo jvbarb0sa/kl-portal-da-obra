@@ -20,11 +20,31 @@ const Login = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (role === 'client') {
-      navigate('/client/projects');
-    } else {
+    if (role === 'internal') {
       navigate('/internal/dashboard');
+      return;
     }
+    // Client login — validate against userStore
+    const { getUserByEmail, recordAccess } = require('@/stores/userStore');
+    const user = getUserByEmail(email);
+    if (!user) {
+      toast({ title: 'Usuário não encontrado', description: 'Apenas usuários convidados podem acessar.', variant: 'destructive' });
+      return;
+    }
+    if (user.status === 'invited') {
+      toast({ title: 'Conta não ativada', description: 'Verifique seu e-mail para o link de ativação.', variant: 'destructive' });
+      return;
+    }
+    if (user.status === 'suspended') {
+      toast({ title: 'Acesso suspenso', description: 'Entre em contato com a equipe responsável.', variant: 'destructive' });
+      return;
+    }
+    if (user.status === 'revoked') {
+      toast({ title: 'Acesso revogado', description: 'Seu acesso foi revogado.', variant: 'destructive' });
+      return;
+    }
+    recordAccess(email);
+    navigate('/client/projects');
   };
 
   const handleReset = () => {
