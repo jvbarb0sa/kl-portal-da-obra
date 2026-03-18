@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { ArrowRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { authenticateUser } from '@/stores/userStore';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 
