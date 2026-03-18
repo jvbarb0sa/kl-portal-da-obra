@@ -54,19 +54,22 @@ const Login = () => {
     <div className="min-h-screen bg-background flex">
       {/* Left — branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-card dark:bg-card border-r border-border items-center justify-center p-16">
-        <div className="max-w-md">
+        <div className="max-w-md relative z-10">
           <div className="flex items-center gap-3 mb-8">
-            <img src={logo} alt="Logo" className="h-12" />
-            <span className="text-muted-foreground text-lg">|</span>
-            <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
+            <img src={logoWhite} alt="Logo" className="h-12" />
+            <span className="text-white/40 text-lg">|</span>
+            <span className="font-display text-base text-white/60">Hub da Obra</span>
           </div>
-          <h1 className="font-display text-3xl font-semibold text-foreground tracking-tight mb-4">
+          <h1 className="font-display text-3xl font-semibold text-white tracking-tight mb-4">
             Centro de controle da sua obra.
           </h1>
-          <p className="text-muted-foreground leading-relaxed">
+          <p className="text-white/60 leading-relaxed">
             Acompanhe cada etapa do seu projeto. Acesse documentos, prazos e atualizações em um só lugar.
           </p>
         </div>
+        {/* Decorative elements */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[hsl(6,100%,58%)] rounded-full opacity-[0.05] blur-3xl translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-[hsl(6,100%,58%)] rounded-full opacity-[0.03] blur-3xl -translate-x-1/2 translate-y-1/2" />
       </div>
 
       {/* Right — form */}
