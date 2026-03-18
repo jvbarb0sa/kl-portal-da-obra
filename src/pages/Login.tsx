@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building2, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import logoDark from '@/assets/logo-dark.svg';
+import logoWhite from '@/assets/logo-white.svg';
 
 const Login = () => {
   const navigate = useNavigate();

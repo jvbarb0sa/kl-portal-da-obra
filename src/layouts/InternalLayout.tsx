@@ -1,7 +1,7 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
 import {
-  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, Building2, LogOut,
+  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut,
 } from 'lucide-react';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
