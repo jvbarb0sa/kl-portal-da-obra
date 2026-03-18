@@ -46,6 +46,7 @@ const trendClass = {
 
 const InternalDashboard = () => {
   useChecklistStore();
+  const { projects, calls } = useProjectStore();
   const upcomingCalls = calls.filter((c) => c.status === 'scheduled').slice(0, 3);
   const riskProjects = projects.filter((p) => p.status === 'risk');
 

@@ -16,6 +16,7 @@ import { ptBR } from 'date-fns/locale';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const { projects } = useProjectStore();
   const project = projects.find((p) => p.id === id);
 
   if (!project) {
