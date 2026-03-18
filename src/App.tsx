@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { ThemeProvider } from "next-themes";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -35,46 +36,48 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/activate" element={<Activate />} />
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="kl-theme">
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/activate" element={<Activate />} />
 
-          {/* Internal Panel */}
-          <Route path="/internal" element={<InternalLayout />}>
-            <Route index element={<Navigate to="/internal/dashboard" replace />} />
-            <Route path="dashboard" element={<InternalDashboard />} />
-            <Route path="projects" element={<InternalProjects />} />
-            <Route path="projects/:id" element={<InternalProjectDetail />} />
-            <Route path="costs" element={<InternalCosts />} />
-            <Route path="team" element={<InternalTeam />} />
-            <Route path="timeline" element={<InternalTimeline />} />
-            <Route path="users" element={<InternalUsers />} />
-            <Route path="settings" element={<InternalSettings />} />
-            <Route path="profile" element={<InternalProfile />} />
-          </Route>
+            {/* Internal Panel */}
+            <Route path="/internal" element={<InternalLayout />}>
+              <Route index element={<Navigate to="/internal/dashboard" replace />} />
+              <Route path="dashboard" element={<InternalDashboard />} />
+              <Route path="projects" element={<InternalProjects />} />
+              <Route path="projects/:id" element={<InternalProjectDetail />} />
+              <Route path="costs" element={<InternalCosts />} />
+              <Route path="team" element={<InternalTeam />} />
+              <Route path="timeline" element={<InternalTimeline />} />
+              <Route path="users" element={<InternalUsers />} />
+              <Route path="settings" element={<InternalSettings />} />
+              <Route path="profile" element={<InternalProfile />} />
+            </Route>
 
-          {/* Client Portal */}
-          <Route path="/client" element={<ClientLayout />}>
-            <Route index element={<Navigate to="/client/projects" replace />} />
-            <Route path="projects" element={<ClientProjects />} />
-            <Route path="projects/:id" element={<ClientProjectDetail />} />
-            <Route path="documents" element={<ClientDocuments />} />
-            <Route path="team" element={<ClientTeam />} />
-            <Route path="calls" element={<ClientCalls />} />
-            <Route path="timeline" element={<ClientTimeline />} />
-            <Route path="settings" element={<ClientSettings />} />
-            <Route path="profile" element={<ClientProfile />} />
-          </Route>
+            {/* Client Portal */}
+            <Route path="/client" element={<ClientLayout />}>
+              <Route index element={<Navigate to="/client/projects" replace />} />
+              <Route path="projects" element={<ClientProjects />} />
+              <Route path="projects/:id" element={<ClientProjectDetail />} />
+              <Route path="documents" element={<ClientDocuments />} />
+              <Route path="team" element={<ClientTeam />} />
+              <Route path="calls" element={<ClientCalls />} />
+              <Route path="timeline" element={<ClientTimeline />} />
+              <Route path="settings" element={<ClientSettings />} />
+              <Route path="profile" element={<ClientProfile />} />
+            </Route>
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 
