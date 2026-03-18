@@ -67,3 +67,16 @@ export function deleteUser(id: string) {
   users = users.filter((u) => u.id !== id);
   emit();
 }
+
+export function findUserByToken(token: string) {
+  return users.find((u) => u.id === token) || null;
+}
+
+export function activateUserByToken(token: string, data: { name: string; role: string }) {
+  const user = users.find((u) => u.id === token);
+  if (!user || user.status !== 'invited') return null;
+  const updated = { ...user, ...data, status: 'active' as const, activatedAt: new Date().toISOString().slice(0, 10) };
+  users = users.map((u) => (u.id === token ? updated : u));
+  emit();
+  return updated;
+}
