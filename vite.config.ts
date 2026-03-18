@@ -18,6 +18,5 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime"],
-    dedupe: ["react", "react-dom", "react/jsx-runtime"],
   },
 }));
