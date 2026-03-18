@@ -109,11 +109,7 @@ export default function InternalLayout() {
             <div className="flex items-center gap-3">
               <SidebarTrigger />
             </div>
-            <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center">
-                <span className="font-mono-data text-xs font-medium text-primary">KL</span>
-              </div>
-            </div>
+            <div />
           </header>
           <main className="flex-1 overflow-auto">
             <Outlet />
