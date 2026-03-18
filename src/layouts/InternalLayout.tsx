@@ -1,4 +1,5 @@
 import { Outlet, useLocation, Link } from 'react-router-dom';
+import InternalOnboarding from '@/components/InternalOnboarding';
 import { NavLink } from '@/components/NavLink';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut,
@@ -114,6 +115,7 @@ export default function InternalLayout() {
           </main>
         </div>
       </div>
+      <InternalOnboarding />
     </SidebarProvider>
   );
 }
