@@ -18,6 +18,7 @@ import InternalCosts from "./pages/internal/InternalCosts";
 import InternalTeam from "./pages/internal/InternalTeam";
 import InternalTimeline from "./pages/internal/InternalTimeline";
 import InternalUsers from "./pages/internal/InternalUsers";
+import InternalSettings from "./pages/internal/InternalSettings";
 
 // Client
 import ClientLayout from "./layouts/ClientLayout";
