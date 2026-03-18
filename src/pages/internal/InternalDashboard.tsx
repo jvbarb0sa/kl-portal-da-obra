@@ -99,7 +99,7 @@ const InternalDashboard = () => {
                 <Link
                   key={project.id}
                   to={`/internal/projects/${project.id}`}
-                  className="flex items-center px-5 py-4 hover:bg-muted/40 transition-colors duration-150"
+                  className="flex items-center px-5 py-4 hover:bg-accent/40 transition-colors duration-150"
                 >
                   <div className={`w-[3px] h-8 rounded-full mr-4 bg-status-${project.status}`} />
                   <div className="flex-1 min-w-0">

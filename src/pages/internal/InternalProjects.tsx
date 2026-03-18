@@ -154,7 +154,7 @@ const InternalProjects = () => {
                 const currentStage = stages.find((s) => s.id === project.currentStageId);
 
                 return (
-                  <tr key={project.id} className="hover:bg-muted/40 transition-colors duration-150">
+                  <tr key={project.id} className="hover:bg-accent/40 transition-colors duration-150">
                     <td className="px-5 py-4">
                       <Link to={`/internal/projects/${project.id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors">
                         {project.name}
