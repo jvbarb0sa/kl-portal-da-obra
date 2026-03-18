@@ -105,12 +105,7 @@ export default function InternalLayout() {
       <div className="min-h-screen flex w-full">
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 flex items-center justify-between px-6 border-b border-border bg-card/50 shrink-0">
-            <div className="flex items-center gap-3">
-              <SidebarTrigger />
-            </div>
-            <div />
-          </header>
+          <header className="h-14 border-b border-border bg-card/50 shrink-0" />
           <main className="flex-1 overflow-auto">
             <Outlet />
           </main>
