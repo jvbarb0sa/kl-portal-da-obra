@@ -15,6 +15,9 @@ const navItems = [
 ];
 
 export default function ClientLayout() {
+  const { resolvedTheme } = useTheme();
+  const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
+
   return (
     <div className="min-h-screen flex bg-background">
       {/* Sidebar */}
