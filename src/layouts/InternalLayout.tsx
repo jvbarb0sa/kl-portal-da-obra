@@ -115,6 +115,7 @@ export default function InternalLayout() {
           </main>
         </div>
       </div>
+      <InternalOnboarding />
     </SidebarProvider>
   );
 }
