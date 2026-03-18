@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, getClient, getProjectStages, getProjectUpdates, getProjectDocuments, getProjectCalls, getProjectProgress } from '@/data/mock';
+import { projects, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectProgress, getProjectTimeline, teamMembers, getTeamMember, clients } from '@/data/mock';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
@@ -8,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, Calendar, MapPin, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MentionTextarea } from '@/components/MentionTextarea';
-import { teamMembers } from '@/data/mock';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useState } from 'react';
@@ -29,7 +28,7 @@ const ClientProjectDetail = () => {
 
   const client = getClient(project.clientId);
   const stages = getProjectStages(project.id);
-  const updates = getProjectUpdates(project.id).filter(u => u.isClientVisible);
+  const timeline = getProjectTimeline(project.id).filter(e => e.isClientVisible);
   const documents = getProjectDocuments(project.id);
   const projectCalls = getProjectCalls(project.id);
   const progress = getProjectProgress(project.id);
@@ -90,33 +89,31 @@ const ClientProjectDetail = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <Tabs defaultValue="updates">
+      {/* Timeline — PRIMARY BLOCK */}
+      <div className="panel p-5 mb-8">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-5">Atualizações da Obra</h2>
+        <UpdateTimeline entries={timeline} />
+        {/* Comment form */}
+        <div className="mt-6 pt-4 border-t border-border">
+          <p className="text-sm font-medium text-foreground mb-2">Deixar um comentário</p>
+          <MentionTextarea
+            value={comment}
+            onChange={setComment}
+            members={teamMembers}
+            placeholder="Escreva sua dúvida ou use @ para mencionar alguém..."
+            rows={3}
+            className="mb-3"
+          />
+          <Button size="sm" disabled={!comment.trim()}>Enviar</Button>
+        </div>
+      </div>
+
+      {/* Secondary tabs */}
+      <Tabs defaultValue="documents">
         <TabsList className="mb-6">
-          <TabsTrigger value="updates">Atualizações ({updates.length})</TabsTrigger>
           <TabsTrigger value="documents">Documentos ({documents.length})</TabsTrigger>
           <TabsTrigger value="calls">Chamadas ({projectCalls.length})</TabsTrigger>
         </TabsList>
-
-        {/* Updates */}
-        <TabsContent value="updates">
-          <div className="panel p-5">
-            <UpdateTimeline updates={updates} />
-            {/* Comment form */}
-            <div className="mt-6 pt-4 border-t border-border">
-              <p className="text-sm font-medium text-foreground mb-2">Deixar um comentário</p>
-              <MentionTextarea
-                value={comment}
-                onChange={setComment}
-                members={teamMembers}
-                placeholder="Escreva sua dúvida ou use @ para mencionar alguém..."
-                rows={3}
-                className="mb-3"
-              />
-              <Button size="sm" disabled={!comment.trim()}>Enviar</Button>
-            </div>
-          </div>
-        </TabsContent>
 
         {/* Documents */}
         <TabsContent value="documents">
@@ -135,21 +132,31 @@ const ClientProjectDetail = () => {
               {projectCalls.length === 0 ? (
                 <div className="text-center py-12 text-sm text-muted-foreground">Nenhuma chamada agendada.</div>
               ) : (
-                projectCalls.map((call) => (
-                  <div key={call.id} className="flex items-center px-5 py-4 gap-4">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground">{call.title}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{call.notes || 'Sem notas'}</p>
+                projectCalls.map((call) => {
+                  const attendeeNames = call.attendees.map((aid) => {
+                    const member = getTeamMember(aid);
+                    if (member) return member.name;
+                    const cl = clients.find(c => c.id === aid);
+                    return cl?.name || aid;
+                  });
+
+                  return (
+                    <div key={call.id} className="flex items-center px-5 py-4 gap-4">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground">{call.title}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{call.notes || 'Sem notas'}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{attendeeNames.join(', ')}</p>
+                      </div>
+                      <StatusBadge status={call.status} />
+                      <div className="text-right">
+                        <p className="font-mono-data text-sm text-foreground">
+                          {format(new Date(call.date), "dd MMM", { locale: ptBR })}
+                        </p>
+                        {call.duration && <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>}
+                      </div>
                     </div>
-                    <StatusBadge status={call.status} />
-                    <div className="text-right">
-                      <p className="font-mono-data text-sm text-foreground">
-                        {format(new Date(call.date), "dd MMM", { locale: ptBR })}
-                      </p>
-                      {call.duration && <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>}
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
