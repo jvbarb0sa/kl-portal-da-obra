@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { format, differenceInDays, parseISO } from 'date-fns';
+import { format, differenceInDays, parseISO, startOfMonth, endOfMonth, isSameMonth } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import { GanttTooltip } from '@/components/GanttTooltip';
@@ -26,9 +26,17 @@ const statusGradient: Record<string, string> = {
 
 interface GanttChartProps {
   projects: Project[];
-  basePath: string; // '/client/projects' or '/internal/projects'
+  basePath: string;
   title: string;
   subtitle: string;
+}
+
+interface MonthInfo {
+  date: Date;
+  offset: number;
+  width: number;
+  year: number;
+  isCurrent: boolean;
 }
 
 export function GanttChart({ projects: chartProjects, basePath, title, subtitle }: GanttChartProps) {
@@ -49,13 +57,37 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
   const todayOffset = (differenceInDays(today, minDate) / totalDays) * 100;
   const showToday = todayOffset >= 0 && todayOffset <= 100;
 
-  // Generate month markers
-  const months: { date: Date; offset: number }[] = [];
+  // Generate month info with widths
+  const months: MonthInfo[] = [];
+  const cursor = startOfMonth(minDate);
   for (let i = 0; i < 36; i++) {
-    const d = new Date(minDate);
-    d.setMonth(d.getMonth() + i);
+    const d = new Date(cursor);
+    d.setMonth(cursor.getMonth() + i);
     if (d > maxDate) break;
-    months.push({ date: d, offset: (differenceInDays(d, minDate) / totalDays) * 100 });
+    const nextMonth = new Date(d);
+    nextMonth.setMonth(nextMonth.getMonth() + 1);
+    const monthEnd = nextMonth > maxDate ? maxDate : nextMonth;
+    const offset = (differenceInDays(d < minDate ? minDate : d, minDate) / totalDays) * 100;
+    const width = (differenceInDays(monthEnd, d < minDate ? minDate : d) / totalDays) * 100;
+    months.push({
+      date: d,
+      offset,
+      width,
+      year: d.getFullYear(),
+      isCurrent: isSameMonth(d, today),
+    });
+  }
+
+  // Group months by year
+  const years: { year: number; offset: number; width: number }[] = [];
+  let currentYear = -1;
+  for (const m of months) {
+    if (m.year !== currentYear) {
+      currentYear = m.year;
+      years.push({ year: m.year, offset: m.offset, width: m.width });
+    } else {
+      years[years.length - 1].width += m.width;
+    }
   }
 
   const toggleExpand = (id: string) => {
@@ -72,24 +104,59 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
       <div className="panel overflow-x-auto overflow-y-visible">
         <div className="min-w-[900px]">
           {/* Header */}
-          <div className="flex border-b border-border sticky top-0 z-10 bg-card">
-            <div className="w-56 shrink-0 px-5 py-3 border-r border-border bg-card sticky left-0 z-20">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                Projeto / Etapa
-              </span>
-            </div>
-            <div className="flex-1 relative h-10">
-              {months.map((m, i) => (
-                <div
-                  key={i}
-                  className="absolute top-0 h-full border-l border-border/50 flex items-end pb-2"
-                  style={{ left: `${m.offset}%` }}
-                >
-                  <span className="text-[10px] text-muted-foreground font-mono-data px-1.5 whitespace-nowrap">
-                    {format(m.date, 'MMM yy', { locale: ptBR })}
-                  </span>
+          <div className="border-b border-border sticky top-0 z-10 bg-card">
+            {/* Year row */}
+            {years.length > 1 && (
+              <div className="flex">
+                <div className="w-56 shrink-0 border-r border-border bg-card sticky left-0 z-20" />
+                <div className="flex-1 relative h-7 flex">
+                  {years.map((y) => (
+                    <div
+                      key={y.year}
+                      className="h-full flex items-center justify-center border-r border-border/40 text-[11px] font-semibold text-foreground/70 tracking-wide"
+                      style={{ width: `${y.width}%`, marginLeft: y === years[0] ? `${y.offset}%` : undefined }}
+                    >
+                      {y.year}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
+            )}
+            {/* Month row */}
+            <div className="flex">
+              <div className="w-56 shrink-0 px-5 py-2 border-r border-border bg-card sticky left-0 z-20 flex items-end">
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                  Projeto / Etapa
+                </span>
+              </div>
+              <div className="flex-1 relative h-9">
+                {months.map((m, i) => (
+                  <div
+                    key={i}
+                    className={cn(
+                      'absolute top-0 h-full border-l border-border/40 flex items-center justify-center',
+                      m.isCurrent && 'bg-primary/5'
+                    )}
+                    style={{ left: `${m.offset}%`, width: `${m.width}%` }}
+                  >
+                    <span className="text-[10px] font-medium text-muted-foreground capitalize whitespace-nowrap">
+                      {format(m.date, 'MMM yyyy', { locale: ptBR })}
+                    </span>
+                  </div>
+                ))}
+                {/* Today marker in header */}
+                {showToday && (
+                  <div
+                    className="absolute top-0 h-full z-10 flex flex-col items-center pointer-events-none"
+                    style={{ left: `${todayOffset}%` }}
+                  >
+                    <div className="text-[9px] font-mono-data font-bold text-primary-foreground bg-primary rounded px-1.5 py-0.5 -translate-x-1/2 mt-0.5 whitespace-nowrap">
+                      {format(today, 'dd MMM', { locale: ptBR })}
+                    </div>
+                    <div className="w-px flex-1 bg-primary opacity-60" />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -127,11 +194,19 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                         </span>
                       </div>
                       <p className="text-[10px] text-muted-foreground font-mono-data mt-0.5">
-                        {format(projectStart, 'dd/MM/yy')} → {format(projectEnd, 'dd/MM/yy')}
+                        {format(projectStart, 'dd MMM yy', { locale: ptBR })} → {format(projectEnd, 'dd MMM yy', { locale: ptBR })}
                       </p>
                     </div>
                   </div>
                   <div className="flex-1 relative h-12 flex items-center">
+                    {/* Current month highlight */}
+                    {months.filter(m => m.isCurrent).map((m, i) => (
+                      <div
+                        key={i}
+                        className="absolute top-0 h-full bg-primary/5"
+                        style={{ left: `${m.offset}%`, width: `${m.width}%` }}
+                      />
+                    ))}
                     {/* Month grid lines */}
                     {months.map((m, i) => (
                       <div
@@ -164,12 +239,10 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                         style={{ left: `${projectLeft}%`, width: `${Math.max(projectWidth, 1.5)}%` }}
                         onClick={() => navigate(`${basePath}/${project.id}`)}
                       >
-                        {/* Background bar */}
                         <div className={cn(
                           'absolute inset-0 rounded-md bg-gradient-to-r opacity-40',
                           statusGradient[project.status] || 'from-muted-foreground/40 to-muted-foreground/20'
                         )} />
-                        {/* Progress fill */}
                         <div
                           className={cn(
                             'absolute inset-y-0 left-0 rounded-md bg-gradient-to-r',
@@ -177,7 +250,6 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                           )}
                           style={{ width: `${progress}%` }}
                         />
-                        {/* Progress label inside bar */}
                         {projectWidth > 6 && (
                           <div className="absolute inset-0 flex items-center px-2">
                             <span className="text-[10px] font-mono-data font-bold text-primary-foreground drop-shadow-sm">
@@ -207,7 +279,6 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                             {stage.progress}%
                           </span>
                         </div>
-                        {/* Mini progress bar */}
                         <div className="h-1 w-full rounded-full bg-muted/50 overflow-hidden mt-1">
                           <div
                             className={cn('h-full rounded-full transition-all duration-500', statusColor[stage.status] || 'bg-muted-foreground/30')}
@@ -216,6 +287,14 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                         </div>
                       </div>
                       <div className="flex-1 relative h-9 flex items-center">
+                        {/* Current month highlight */}
+                        {months.filter(m => m.isCurrent).map((m, i) => (
+                          <div
+                            key={i}
+                            className="absolute top-0 h-full bg-primary/5"
+                            style={{ left: `${m.offset}%`, width: `${m.width}%` }}
+                          />
+                        ))}
                         {/* Month grid lines */}
                         {months.map((m, i) => (
                           <div
@@ -248,7 +327,6 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                             className="absolute cursor-pointer"
                             style={{ left: `${left}%`, width: `${Math.max(width, 1)}%`, height: '100%' }}
                           >
-                            {/* Background */}
                             <div
                               className={cn(
                                 'absolute top-1/2 -translate-y-1/2 h-4 w-full rounded',
@@ -256,14 +334,12 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                                 stage.status === 'in_progress' && 'opacity-30'
                               )}
                             />
-                            {/* Progress fill for in_progress */}
                             {stage.status === 'in_progress' && (
                               <div
                                 className="absolute top-1/2 -translate-y-1/2 h-4 rounded bg-primary transition-all duration-500"
                                 style={{ width: `${Math.max(stage.progress, 5)}%` }}
                               />
                             )}
-                            {/* Completed checkmark dot */}
                             {stage.status === 'completed' && (
                               <div className="absolute top-1/2 -translate-y-1/2 right-1 h-2 w-2 rounded-full bg-primary-foreground/80" />
                             )}
@@ -277,18 +353,6 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
             );
           })}
         </div>
-
-        {/* Today marker label */}
-        {showToday && (
-          <div className="relative min-w-[900px] h-0">
-            <div
-              className="absolute -top-full text-[9px] font-mono-data font-bold text-primary bg-primary/10 rounded px-1 py-0.5 -translate-x-1/2 pointer-events-none"
-              style={{ left: `calc(14rem + (100% - 14rem) * ${todayOffset / 100})` }}
-            >
-              Hoje
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Legend */}
