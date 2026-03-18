@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import Login from "./pages/Login";
+import Activate from "./pages/Activate";
 import NotFound from "./pages/NotFound";
 
 // Internal
@@ -38,6 +39,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/activate" element={<Activate />} />
 
           {/* Internal Panel */}
           <Route path="/internal" element={<InternalLayout />}>

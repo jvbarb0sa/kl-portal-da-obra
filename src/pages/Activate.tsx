@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { CheckCircle2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import logoDark from '@/assets/logo-dark.svg';
+
+const Activate = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [name, setName] = useState('');
+  const [role, setRole] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!name.trim()) {
+      toast({ title: 'Nome obrigatório', description: 'Informe seu nome completo.', variant: 'destructive' });
+      return;
+    }
+    if (password.length < 6) {
+      toast({ title: 'Senha muito curta', description: 'A senha deve ter no mínimo 6 caracteres.', variant: 'destructive' });
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast({ title: 'Senhas não coincidem', description: 'Confirme a senha corretamente.', variant: 'destructive' });
+      return;
+    }
+
+    localStorage.setItem('activated', 'true');
+    toast({ title: 'Conta ativada!', description: 'Faça login para acessar o sistema.' });
+    navigate('/login');
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex">
+      {/* Left — branding */}
+      <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border items-center justify-center p-16">
+        <div className="max-w-md">
+          <div className="flex items-center gap-3 mb-8">
+            <img src={logoDark} alt="Logo" className="h-12" />
+            <span className="text-muted-foreground text-lg">|</span>
+            <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
+          </div>
+          <h1 className="font-display text-3xl font-semibold text-foreground tracking-tight mb-4">
+            Ative sua conta.
+          </h1>
+          <p className="text-muted-foreground leading-relaxed">
+            Você foi convidado para acessar o sistema. Complete os dados abaixo para ativar sua conta.
+          </p>
+        </div>
+      </div>
+
+      {/* Right — form */}
+      <div className="flex-1 flex items-center justify-center p-8">
+        <div className="w-full max-w-sm">
+          <div className="lg:hidden flex items-center gap-3 mb-10">
+            <img src={logoDark} alt="Logo" className="h-10" />
+            <span className="text-muted-foreground text-lg">|</span>
+            <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
+          </div>
+
+          <h2 className="font-display text-xl font-semibold text-foreground mb-1">Ativar Conta</h2>
+          <p className="text-sm text-muted-foreground mb-8">Preencha seus dados para começar.</p>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="activate-name">Nome completo</Label>
+              <Input id="activate-name" placeholder="Seu nome completo" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="activate-role">Cargo</Label>
+              <Input id="activate-role" placeholder="Ex: Diretor, Engenheiro" value={role} onChange={(e) => setRole(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="activate-password">Senha</Label>
+              <Input id="activate-password" type="password" placeholder="Mínimo 6 caracteres" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="activate-confirm">Confirmar senha</Label>
+              <Input id="activate-confirm" type="password" placeholder="Repita a senha" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+            </div>
+            <Button type="submit" className="w-full gap-2">
+              <CheckCircle2 className="h-4 w-4" />
+              Ativar conta
+            </Button>
+          </form>
+
+          <p className="text-xs text-muted-foreground text-center mt-6">
+            Já possui conta?{' '}
+            <button className="text-primary hover:underline" onClick={() => navigate('/login')}>Fazer login</button>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Activate;
