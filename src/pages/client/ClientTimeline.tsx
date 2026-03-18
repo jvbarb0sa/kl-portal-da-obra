@@ -71,7 +71,7 @@ const ClientTimeline = () => {
                   </div>
                   <div className="flex-1 relative h-10 flex items-center">
                     <div
-                      className={cn('absolute h-3 rounded-sm opacity-20', `bg-status-${project.status}`)}
+                      className={cn('absolute h-4 rounded-sm opacity-40', `bg-status-${project.status}`)}
                       style={{ left: `${projectLeft}%`, width: `${projectWidth}%` }}
                     />
                   </div>
@@ -88,17 +88,17 @@ const ClientTimeline = () => {
                       <div className="w-48 shrink-0 px-5 py-2 pl-10">
                         <p className="text-xs text-muted-foreground truncate">{stage.name}</p>
                       </div>
-                      <div className="flex-1 relative h-7 flex items-center">
+                      <div className="flex-1 relative h-8 flex items-center">
                         <div
-                          className={cn('absolute h-2 rounded-sm', statusColor[stage.status] || 'bg-muted-foreground/30')}
-                          style={{ left: `${left}%`, width: `${Math.max(width, 0.5)}%` }}
+                          className={cn('absolute h-3 rounded-sm', statusColor[stage.status] || 'bg-muted-foreground/30')}
+                          style={{ left: `${left}%`, width: `${Math.max(width, 1)}%` }}
                         />
                         {stage.status === 'in_progress' && (
                           <div
-                            className="absolute h-2 rounded-sm bg-primary/40"
+                            className="absolute h-3 rounded-sm bg-primary/50"
                             style={{
                               left: `${left}%`,
-                              width: `${Math.max(width * (stage.progress / 100), 0.3)}%`
+                              width: `${Math.max(width * (stage.progress / 100), 0.5)}%`
                             }}
                           />
                         )}
