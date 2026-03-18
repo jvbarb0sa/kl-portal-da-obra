@@ -1,19 +1,32 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { findUserByToken, activateUserByToken } from '@/stores/userStore';
 import logoDark from '@/assets/logo-dark.svg';
 
 const Activate = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token') || '';
+
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [invalidToken, setInvalidToken] = useState(false);
+
+  useEffect(() => {
+    if (!token) { setInvalidToken(true); return; }
+    const user = findUserByToken(token);
+    if (!user || user.status !== 'invited') { setInvalidToken(true); return; }
+    setName(user.name);
+    setRole(user.role);
+  }, [token]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,10 +44,28 @@ const Activate = () => {
       return;
     }
 
-    localStorage.setItem('activated', 'true');
+    const result = activateUserByToken(token, { name, role });
+    if (!result) {
+      toast({ title: 'Erro na ativação', description: 'Token inválido ou já utilizado.', variant: 'destructive' });
+      return;
+    }
+
     toast({ title: 'Conta ativada!', description: 'Faça login para acessar o sistema.' });
     navigate('/login');
   };
+
+  if (invalidToken) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-8">
+        <div className="text-center max-w-sm space-y-4">
+          <AlertTriangle className="h-12 w-12 text-destructive mx-auto" />
+          <h1 className="font-display text-xl font-semibold text-foreground">Convite inválido</h1>
+          <p className="text-sm text-muted-foreground">Este link de ativação é inválido ou já foi utilizado.</p>
+          <Button onClick={() => navigate('/login')}>Ir para o login</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex">
