@@ -39,7 +39,7 @@ const InternalProjectDetail = () => {
 
   const client = getClient(project.clientId);
   const stages = getProjectStages(project.id);
-  const documents = getProjectDocuments(project.id);
+  const documents = allDocuments.filter(d => d.projectId === project.id);
   const projectCalls = getProjectCalls(project.id);
   const projectCosts = getProjectCosts(project.id);
   useChecklistStore(); // subscribe to checklist changes
