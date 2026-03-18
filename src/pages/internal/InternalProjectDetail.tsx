@@ -23,7 +23,7 @@ import type { DocumentType } from '@/types';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
-  const { projects } = useProjectStore();
+  const { projects, documents: allDocuments } = useProjectStore();
   const project = projects.find((p) => p.id === id);
 
   if (!project) {
