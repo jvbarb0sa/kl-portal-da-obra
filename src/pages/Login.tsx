@@ -28,8 +28,8 @@ const Login = () => {
       <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border items-center justify-center p-16">
         <div className="max-w-md">
           <div className="flex items-center gap-3 mb-8">
-            <div className="h-10 w-10 rounded-lg gradient-primary flex items-center justify-center">
-              <Building2 className="h-5 w-5 text-primary-foreground" />
+            <div className="h-10 w-10 rounded-lg flex items-center justify-center">
+              <img src={logoDark} alt="KL Logo" className="h-8" />
             </div>
             <div>
               <span className="font-display text-lg font-semibold text-foreground tracking-tight">KL</span>
