@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { ArrowRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { authenticateUser } from '@/stores/userStore';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 
@@ -22,6 +23,11 @@ const Login = () => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       toast({ title: 'Preencha todos os campos', description: 'E-mail e senha são obrigatórios.', variant: 'destructive' });
+      return;
+    }
+    const user = authenticateUser(email, password);
+    if (!user) {
+      toast({ title: 'Credenciais inválidas', description: 'E-mail ou senha incorretos, ou conta inativa.', variant: 'destructive' });
       return;
     }
     if (role === 'client') {

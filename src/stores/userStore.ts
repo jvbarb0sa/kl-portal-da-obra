@@ -5,12 +5,12 @@ let users: SystemUser[] = [
   {
     id: 'u1', name: 'Ricardo Almeida', email: 'ricardo@almeida.com.br', role: 'Diretor',
     phone: '(11) 99812-3456', companyId: 'c1', projectIds: ['p1', 'p4'],
-    status: 'active', invitedAt: '2025-02-15', activatedAt: '2025-02-16',
+    status: 'active', invitedAt: '2025-02-15', activatedAt: '2025-02-16', password: '123456',
   },
   {
     id: 'u2', name: 'Fernanda Costa', email: 'fernanda@costafilhos.com.br', role: 'Engenheira',
     phone: '(21) 98765-4321', companyId: 'c2', projectIds: ['p2'],
-    status: 'active', invitedAt: '2025-05-20', activatedAt: '2025-05-21',
+    status: 'active', invitedAt: '2025-05-20', activatedAt: '2025-05-21', password: '123456',
   },
   {
     id: 'u3', name: 'Marcos Oliveira', email: 'marcos@oliveira.com.br', role: 'Gerente de Obras',
@@ -72,11 +72,16 @@ export function findUserByToken(token: string) {
   return users.find((u) => u.id === token) || null;
 }
 
-export function activateUserByToken(token: string, data: { name: string; role: string }) {
+export function activateUserByToken(token: string, data: { name: string; role: string; password: string }) {
   const user = users.find((u) => u.id === token);
   if (!user || user.status !== 'invited') return null;
-  const updated = { ...user, ...data, status: 'active' as const, activatedAt: new Date().toISOString().slice(0, 10) };
+  const updated = { ...user, ...data, status: 'active' as const, activatedAt: new Date().toISOString().slice(0, 10), password: data.password };
   users = users.map((u) => (u.id === token ? updated : u));
   emit();
   return updated;
+}
+
+export function authenticateUser(email: string, password: string) {
+  const user = users.find((u) => u.email === email && u.password === password && u.status === 'active');
+  return user || null;
 }

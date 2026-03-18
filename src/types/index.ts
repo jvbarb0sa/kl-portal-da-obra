@@ -18,6 +18,7 @@ export interface SystemUser {
   status: UserStatus;
   invitedAt: string;
   activatedAt?: string;
+  password?: string;
 }
 
 export interface TimelineEntry {
