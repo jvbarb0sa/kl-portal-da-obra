@@ -3,7 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { format } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 const statusLabels: Record<string, string> = {
@@ -18,6 +18,17 @@ const statusLabels: Record<string, string> = {
   paused: 'Pausado',
 };
 
+const statusDot: Record<string, string> = {
+  completed: 'bg-status-active',
+  in_progress: 'bg-primary',
+  pending: 'bg-muted-foreground/40',
+  blocked: 'bg-status-risk',
+  active: 'bg-status-active',
+  cooling: 'bg-status-cooling',
+  risk: 'bg-status-risk',
+  lost: 'bg-status-lost',
+};
+
 interface GanttTooltipProps {
   children: React.ReactNode;
   name: string;
@@ -25,36 +36,52 @@ interface GanttTooltipProps {
   endDate: Date;
   status: string;
   progress?: number;
+  leader?: string;
 }
 
-export function GanttTooltip({ children, name, startDate, endDate, status, progress }: GanttTooltipProps) {
+export function GanttTooltip({ children, name, startDate, endDate, status, progress, leader }: GanttTooltipProps) {
+  const days = differenceInDays(endDate, startDate);
+
   return (
-    <Tooltip delayDuration={150}>
+    <Tooltip delayDuration={100}>
       <TooltipTrigger asChild>
         {children}
       </TooltipTrigger>
       <TooltipContent
         side="top"
-        className="max-w-[220px] space-y-1.5 text-xs"
+        className="max-w-[260px] space-y-2 p-3 text-xs"
       >
-        <p className="font-medium text-tooltip-foreground truncate">{name}</p>
-        <div className="flex items-center justify-between gap-3 text-tooltip-foreground/70">
-          <span>{format(startDate, 'dd/MM/yy', { locale: ptBR })}</span>
-          <span>→</span>
-          <span>{format(endDate, 'dd/MM/yy', { locale: ptBR })}</span>
+        <p className="font-medium text-popover-foreground text-[13px] leading-tight truncate">{name}</p>
+
+        <div className="flex items-center gap-2 text-popover-foreground/60 font-mono-data text-[11px]">
+          <span>{format(startDate, 'dd MMM yy', { locale: ptBR })}</span>
+          <span className="text-popover-foreground/30">→</span>
+          <span>{format(endDate, 'dd MMM yy', { locale: ptBR })}</span>
+          <span className="ml-auto text-popover-foreground/40">({days}d)</span>
         </div>
+
         <div className="flex items-center justify-between gap-2">
-          <span className="text-tooltip-foreground/70">{statusLabels[status] || status}</span>
+          <div className="flex items-center gap-1.5">
+            <div className={`h-2 w-2 rounded-full ${statusDot[status] || 'bg-muted-foreground/40'}`} />
+            <span className="text-popover-foreground/70">{statusLabels[status] || status}</span>
+          </div>
           {progress !== undefined && (
-            <span className="font-mono-data font-semibold text-tooltip-foreground">{progress}%</span>
+            <span className="font-mono-data font-semibold text-popover-foreground">{progress}%</span>
           )}
         </div>
+
         {progress !== undefined && (
           <div className="h-1.5 w-full rounded-full bg-muted/30 overflow-hidden">
             <div
-              className="h-full rounded-full bg-primary"
+              className="h-full rounded-full bg-primary transition-all duration-500"
               style={{ width: `${progress}%` }}
             />
+          </div>
+        )}
+
+        {leader && (
+          <div className="text-[11px] text-popover-foreground/50 pt-0.5 border-t border-border/30">
+            Resp: <span className="text-popover-foreground/70">{leader}</span>
           </div>
         )}
       </TooltipContent>
