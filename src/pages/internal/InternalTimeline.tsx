@@ -93,8 +93,8 @@ const InternalTimeline = () => {
                       </div>
                       <div className="flex-1 relative h-8 flex items-center">
                         <div
-                          className={cn('absolute h-2 rounded-sm', statusColor[stage.status])}
-                          style={{ left: `${left}%`, width: `${Math.max(width, 0.5)}%` }}
+                          className={cn('absolute h-3 rounded-sm', statusColor[stage.status])}
+                          style={{ left: `${left}%`, width: `${Math.max(width, 1)}%` }}
                         />
                         {stage.status === 'in_progress' && (
                           <div
