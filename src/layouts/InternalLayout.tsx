@@ -16,6 +16,7 @@ const navItems = [
   { title: 'Custos', url: '/internal/costs', icon: DollarSign },
   { title: 'Equipe', url: '/internal/team', icon: Users },
   { title: 'Timeline', url: '/internal/timeline', icon: GanttChart },
+  { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
 function InternalSidebar() {

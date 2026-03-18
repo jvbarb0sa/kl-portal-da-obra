@@ -51,6 +51,7 @@ const App = () => (
             <Route path="costs" element={<InternalCosts />} />
             <Route path="team" element={<InternalTeam />} />
             <Route path="timeline" element={<InternalTimeline />} />
+            <Route path="users" element={<InternalUsers />} />
             <Route path="profile" element={<InternalProfile />} />
           </Route>
 
