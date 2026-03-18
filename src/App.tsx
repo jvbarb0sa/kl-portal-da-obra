@@ -18,6 +18,7 @@ import InternalCosts from "./pages/internal/InternalCosts";
 import InternalTeam from "./pages/internal/InternalTeam";
 import InternalTimeline from "./pages/internal/InternalTimeline";
 import InternalUsers from "./pages/internal/InternalUsers";
+import InternalSettings from "./pages/internal/InternalSettings";
 
 // Client
 import ClientLayout from "./layouts/ClientLayout";
@@ -28,6 +29,7 @@ import ClientTeam from "./pages/client/ClientTeam";
 import ClientCalls from "./pages/client/ClientCalls";
 import ClientTimeline from "./pages/client/ClientTimeline";
 import ClientProfile from "./pages/client/ClientProfile";
+import ClientSettings from "./pages/client/ClientSettings";
 
 const queryClient = new QueryClient();
 
@@ -52,6 +54,7 @@ const App = () => (
             <Route path="team" element={<InternalTeam />} />
             <Route path="timeline" element={<InternalTimeline />} />
             <Route path="users" element={<InternalUsers />} />
+            <Route path="settings" element={<InternalSettings />} />
             <Route path="profile" element={<InternalProfile />} />
           </Route>
 
@@ -64,6 +67,7 @@ const App = () => (
             <Route path="team" element={<ClientTeam />} />
             <Route path="calls" element={<ClientCalls />} />
             <Route path="timeline" element={<ClientTimeline />} />
+            <Route path="settings" element={<ClientSettings />} />
             <Route path="profile" element={<ClientProfile />} />
           </Route>
 

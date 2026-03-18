@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
-import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays } from 'lucide-react';
+import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 
@@ -48,7 +48,15 @@ export default function ClientLayout() {
               <p className="text-xs text-sidebar-foreground/70 truncate">Almeida Inc.</p>
             </div>
           </NavLink>
-          <div className="px-4 py-3 border-t border-sidebar-border">
+        <div className="px-4 py-3 border-t border-sidebar-border space-y-1">
+            <NavLink
+              to="/client/settings"
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
+              activeClassName="bg-sidebar-accent text-sidebar-accent-foreground"
+            >
+              <Settings className="h-[18px] w-[18px]" />
+              <span>Configurações</span>
+            </NavLink>
             <NavLink
               to="/login"
               className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
