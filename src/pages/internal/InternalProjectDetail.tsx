@@ -1,18 +1,25 @@
 import { useParams, Link } from 'react-router-dom';
-import { clients, getClient, getProjectStages, getProjectDocuments, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
-import { useProjectStore } from '@/stores/projectStore';
+import { clients, getClient, getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
+import { useProjectStore, addDocument } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { useState, useRef } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import type { DocumentType } from '@/types';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
