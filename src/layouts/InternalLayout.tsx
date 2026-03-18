@@ -24,12 +24,12 @@ function InternalSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <div className="h-14 flex items-center gap-3 px-5 border-b border-sidebar-border shrink-0">
-        <img src={logoDark} alt="Logo" className="h-10 shrink-0" />
+      <div className="h-20 flex items-center gap-3 px-6 border-b border-sidebar-border shrink-0">
+        <img src={logoDark} alt="Logo" className="h-10 flex-shrink-0" />
         {!collapsed && (
           <>
-            <span className="text-muted-foreground text-sm">|</span>
-            <span className="font-display text-xs text-muted-foreground">Hub da Obra</span>
+            <span className="text-border text-lg">|</span>
+            <span className="font-display text-sm font-medium text-muted-foreground whitespace-nowrap">Hub da Obra</span>
           </>
         )}
       </div>
