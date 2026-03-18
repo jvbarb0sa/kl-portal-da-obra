@@ -215,9 +215,8 @@ function CallsTab({ calls }: { calls: import('@/types').Call[] }) {
           const attendeeNames = call.attendees.map((id) => {
             const member = getTeamMember(id);
             if (member) return member.name;
-            const { clients } = require('@/data/mock');
-            const client = clients.find((c: any) => c.id === id);
-            return client?.name || id;
+            const cl = clients.find((c: any) => c.id === id);
+            return cl?.name || id;
           });
 
           return (
