@@ -136,6 +136,17 @@ export default function InternalUsers() {
         </TabsList>
       </Tabs>
 
+      {/* Search */}
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar por nome ou email..."
+          className="pl-9"
+        />
+      </div>
+
       {/* Table */}
       <div className="border border-border rounded-lg bg-card">
         <Table>
