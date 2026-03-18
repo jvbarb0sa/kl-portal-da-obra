@@ -45,7 +45,7 @@ export default function InternalSettings() {
       </div>
 
       <Tabs defaultValue="geral" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="geral" className="text-xs sm:text-sm">
             <Building2 className="h-4 w-4 mr-1.5 hidden sm:block" />Geral
           </TabsTrigger>
@@ -57,9 +57,6 @@ export default function InternalSettings() {
           </TabsTrigger>
           <TabsTrigger value="integracoes" className="text-xs sm:text-sm">
             <Plug className="h-4 w-4 mr-1.5 hidden sm:block" />Integrações
-          </TabsTrigger>
-          <TabsTrigger value="plano" className="text-xs sm:text-sm">
-            <CreditCard className="h-4 w-4 mr-1.5 hidden sm:block" />Plano
           </TabsTrigger>
         </TabsList>
 
