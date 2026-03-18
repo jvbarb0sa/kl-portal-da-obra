@@ -3,15 +3,17 @@ import {
   projects as mockProjects,
   calls as mockCalls,
   comments as mockComments,
+  documents as mockDocuments,
   clients as mockClients,
   stages as mockStages,
 } from '@/data/mock';
-import type { Project, Call, Comment } from '@/types';
+import type { Project, Call, Comment, ProjectDocument } from '@/types';
 
 // Mutable state
 let projects: Project[] = [...mockProjects];
 let calls: Call[] = [...mockCalls];
 let comments: Comment[] = [...mockComments];
+let documents: ProjectDocument[] = [...mockDocuments];
 let listeners: Set<() => void> = new Set();
 let version = 0;
 
@@ -32,14 +34,14 @@ function getSnapshot() {
 // Hook — call to subscribe to changes
 export function useProjectStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  return { projects, calls, comments };
+  return { projects, calls, comments, documents };
 }
 
 // Getters (always current)
 export function getStoreProjects() { return projects; }
 export function getStoreCalls() { return calls; }
 export function getStoreComments() { return comments; }
-
+export function getStoreDocuments() { return documents; }
 // Mutations
 export function addProject(data: {
   name: string;
@@ -120,4 +122,29 @@ export function addComment(data: {
   comments = [...comments, newComment];
   emit();
   return newComment;
+}
+
+export function addDocument(data: {
+  projectId: string;
+  name: string;
+  type: ProjectDocument['type'];
+  file: File;
+}) {
+  const url = URL.createObjectURL(data.file);
+  const size = data.file.size < 1024 * 1024
+    ? `${(data.file.size / 1024).toFixed(0)} KB`
+    : `${(data.file.size / (1024 * 1024)).toFixed(1)} MB`;
+  const newDoc: ProjectDocument = {
+    id: `d${Date.now()}`,
+    projectId: data.projectId,
+    name: data.name,
+    type: data.type,
+    url,
+    size,
+    uploadedAt: new Date().toISOString().slice(0, 10),
+    uploadedBy: 'c1',
+  };
+  documents = [newDoc, ...documents];
+  emit();
+  return newDoc;
 }
