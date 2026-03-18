@@ -25,7 +25,7 @@ export default function ClientLayout() {
               key={item.title}
               to={item.url}
               className="w-full flex items-center gap-3 px-4 py-2.5 rounded-md text-sm text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
-              activeClassName="bg-sidebar-accent text-foreground font-medium border-l-[3px] border-primary -ml-px"
+              activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-[3px] border-primary -ml-px"
             >
               <item.icon className="h-[18px] w-[18px]" />
               <span>{item.title}</span>
