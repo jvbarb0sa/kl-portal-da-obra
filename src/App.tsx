@@ -66,6 +66,7 @@ const App = () => (
             <Route path="team" element={<ClientTeam />} />
             <Route path="calls" element={<ClientCalls />} />
             <Route path="timeline" element={<ClientTimeline />} />
+            <Route path="settings" element={<ClientSettings />} />
             <Route path="profile" element={<ClientProfile />} />
           </Route>
 
