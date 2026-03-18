@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { authenticateUser } from '@/stores/userStore';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
+import { useTheme } from 'next-themes';
 
 const Login = () => {
   const navigate = useNavigate();
