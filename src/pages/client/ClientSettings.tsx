@@ -15,7 +15,7 @@ export default function ClientSettings() {
   const [displayName, setDisplayName] = useState('Ricardo Almeida');
   const [language, setLanguage] = useState('pt-BR');
   const [timezone, setTimezone] = useState('america-sao-paulo');
-  const [theme, setTheme] = useState('system');
+  const { theme, setTheme } = useTheme();
 
   const [notifications, setNotifications] = useState({
     updates: true,

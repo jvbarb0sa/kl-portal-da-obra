@@ -17,7 +17,7 @@ export default function InternalSettings() {
   const [companyName, setCompanyName] = useState('KL Engenharia');
   const [timezone, setTimezone] = useState('america-sao-paulo');
   const [language, setLanguage] = useState('pt-BR');
-  const [theme, setTheme] = useState('system');
+  const { theme, setTheme } = useTheme();
 
   const [notifications, setNotifications] = useState({
     emailUpdates: true,
