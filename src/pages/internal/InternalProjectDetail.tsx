@@ -33,7 +33,8 @@ const InternalProjectDetail = () => {
   const documents = getProjectDocuments(project.id);
   const projectCalls = getProjectCalls(project.id);
   const projectCosts = getProjectCosts(project.id);
-  const progress = getProjectProgress(project.id);
+  useChecklistStore(); // subscribe to checklist changes
+  const progress = getProjectProgressWithChecklist(project.id);
   const timeline = getProjectTimeline(project.id);
   const currentStage = stages.find((s) => s.id === project.currentStageId);
   const nextStage = stages.find((s) => s.status === 'pending');
