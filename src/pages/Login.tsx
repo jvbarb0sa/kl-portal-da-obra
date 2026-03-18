@@ -36,7 +36,7 @@ const Login = () => {
             Centro de controle da sua obra.
           </h1>
           <p className="text-muted-foreground leading-relaxed">
-            Acompanhe cada etapa do seu projeto com transparência total. Documentos, atualizações e prazos — tudo em um único lugar.
+            Acompanhe cada etapa do seu projeto. Acesse documentos, prazos e atualizações em um só lugar.
           </p>
         </div>
       </div>
