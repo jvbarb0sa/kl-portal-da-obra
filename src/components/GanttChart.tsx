@@ -139,7 +139,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                     )}
                     style={{ left: `${m.offset}%`, width: `${m.width}%` }}
                   >
-                    <span className="text-[10px] font-medium text-muted-foreground capitalize whitespace-nowrap">
+                    <span className="text-[11px] font-medium text-muted-foreground capitalize whitespace-nowrap">
                       {format(m.date, 'MMM yyyy', { locale: ptBR })}
                     </span>
                   </div>
@@ -193,8 +193,8 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle 
                           {progress}%
                         </span>
                       </div>
-                      <p className="text-[10px] text-muted-foreground font-mono-data mt-0.5">
-                        {format(projectStart, 'dd MMM yy', { locale: ptBR })} → {format(projectEnd, 'dd MMM yy', { locale: ptBR })}
+                      <p className="text-[11px] text-muted-foreground font-mono-data mt-0.5">
+                        {format(projectStart, 'dd/MM/yyyy', { locale: ptBR })} <span className="text-foreground/40">→</span> {format(projectEnd, 'dd/MM/yyyy', { locale: ptBR })}
                       </p>
                     </div>
                   </div>
