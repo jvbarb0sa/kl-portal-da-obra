@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Building2, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import logoDark from '@/assets/logo-dark.svg';
+import logoWhite from '@/assets/logo-white.svg';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -26,8 +28,8 @@ const Login = () => {
       <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border items-center justify-center p-16">
         <div className="max-w-md">
           <div className="flex items-center gap-3 mb-8">
-            <div className="h-10 w-10 rounded-lg gradient-primary flex items-center justify-center">
-              <Building2 className="h-5 w-5 text-primary-foreground" />
+            <div className="h-10 w-10 rounded-lg flex items-center justify-center">
+              <img src={logoDark} alt="KL Logo" className="h-8" />
             </div>
             <div>
               <span className="font-display text-lg font-semibold text-foreground tracking-tight">KL</span>
@@ -48,9 +50,7 @@ const Login = () => {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <div className="h-9 w-9 rounded-lg gradient-primary flex items-center justify-center">
-              <Building2 className="h-4 w-4 text-primary-foreground" />
-            </div>
+            <img src={logoDark} alt="KL Logo" className="h-7" />
             <span className="font-display text-base font-semibold text-foreground">KL | Hub da Obra</span>
           </div>
 

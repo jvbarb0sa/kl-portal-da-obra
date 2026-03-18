@@ -1,8 +1,9 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { NavLink } from '@/components/NavLink';
 import {
-  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, Building2, LogOut,
+  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut,
 } from 'lucide-react';
+import logoDark from '@/assets/logo-dark.svg';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
@@ -24,9 +25,7 @@ function InternalSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <div className="h-14 flex items-center px-5 border-b border-sidebar-border shrink-0">
-        <div className="h-8 w-8 rounded-md gradient-primary flex items-center justify-center shrink-0">
-          <Building2 className="h-4 w-4 text-primary-foreground" />
-        </div>
+        <img src={logoDark} alt="KL Logo" className="h-7 shrink-0" />
         {!collapsed && (
           <div className="ml-3 flex items-center">
             <span className="font-display text-sm font-semibold text-foreground tracking-tight">KL</span>
