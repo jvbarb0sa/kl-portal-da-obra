@@ -14,7 +14,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { UserPlus, MoreHorizontal, Copy, Pencil, Trash2, ShieldCheck, ShieldOff, ShieldAlert, ShieldX } from 'lucide-react';
+import { UserPlus, MoreHorizontal, Copy, Pencil, Trash2, ShieldCheck, ShieldOff, ShieldAlert, ShieldX, Search } from 'lucide-react';
 import { format } from 'date-fns';
 
 const statusTabs: { value: string; label: string }[] = [
@@ -39,12 +39,19 @@ export default function InternalUsers() {
   const { users } = useUserStore();
   const { toast } = useToast();
   const [tab, setTab] = useState('all');
+  const [search, setSearch] = useState('');
   const [inviteOpen, setInviteOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [form, setForm] = useState<FormData>({ ...emptyForm });
 
-  const filtered = tab === 'all' ? users : users.filter((u) => u.status === tab);
+  const byStatus = tab === 'all' ? users : users.filter((u) => u.status === tab);
+  const filtered = search.trim()
+    ? byStatus.filter((u) => {
+        const q = search.toLowerCase();
+        return u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+      })
+    : byStatus;
   const counts = (s: string) => s === 'all' ? users.length : users.filter((u) => u.status === s).length;
 
   const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
@@ -128,6 +135,17 @@ export default function InternalUsers() {
           ))}
         </TabsList>
       </Tabs>
+
+      {/* Search */}
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar por nome ou email..."
+          className="pl-9"
+        />
+      </div>
 
       {/* Table */}
       <div className="border border-border rounded-lg bg-card">
