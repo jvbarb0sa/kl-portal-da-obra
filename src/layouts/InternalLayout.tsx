@@ -110,7 +110,7 @@ export default function InternalLayout() {
       <div className="min-h-screen flex w-full">
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 border-b border-border bg-card/50 shrink-0" />
+          <header className="h-14 border-b border-border bg-card shrink-0" />
           <main className="flex-1 overflow-auto">
             <Outlet />
           </main>
