@@ -56,7 +56,7 @@ const Login = () => {
       <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border items-center justify-center p-16">
         <div className="max-w-md">
           <div className="flex items-center gap-3 mb-8">
-            <img src={logoDark} alt="Logo" className="h-12" />
+            <img src={logo} alt="Logo" className="h-12" />
             <span className="text-muted-foreground text-lg">|</span>
             <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
           </div>
