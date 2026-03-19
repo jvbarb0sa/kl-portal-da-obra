@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { getStoreStages, useProjectStore } from '@/stores/projectStore';
-import { useTeamStore, addTeamMember, getTeamMembers } from '@/stores/teamStore';
+import { useTeamStore, addTeamMember } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
-import { Mail, Plus } from 'lucide-react';
+import { EmptyState } from '@/components/EmptyState';
+import { Mail, Plus, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -41,54 +42,64 @@ const InternalTeam = () => {
         </Button>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
-        {teamMembers.map((member) => {
-          const memberStages = stages.filter(s => s.leaderId === member.id);
+      {teamMembers.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="Nenhum membro na equipe"
+          description="Adicione membros da equipe para atribuí-los a etapas e projetos."
+          actionLabel="Adicionar membro"
+          onAction={() => setOpen(true)}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {teamMembers.map((member) => {
+            const memberStages = stages.filter(s => s.leaderId === member.id);
 
-          return (
-            <div key={member.id} className="panel p-5">
-              <div className="flex items-start gap-4 mb-4">
-                <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-                  <span className="font-mono-data text-sm font-medium text-primary">
-                    {member.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
-                  </span>
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">{member.name}</p>
-                  <p className="text-xs text-muted-foreground">{member.role}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
-                <Mail className="h-3 w-3" />
-                <span>{member.email}</span>
-              </div>
-
-              {memberStages.length > 0 && (
-                <div className="border-t border-border pt-3">
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">
-                    Etapas Atribuídas ({memberStages.length})
-                  </p>
-                  <div className="space-y-2">
-                    {memberStages.slice(0, 3).map((stage) => {
-                      const project = projects.find(p => p.id === stage.projectId);
-                      return (
-                        <div key={stage.id} className="flex items-center justify-between">
-                          <div className="min-w-0">
-                            <p className="text-xs text-foreground truncate">{stage.name}</p>
-                            <p className="text-xs text-muted-foreground truncate">{project?.name}</p>
-                          </div>
-                          <StatusBadge status={stage.status} className="text-[10px]" />
-                        </div>
-                      );
-                    })}
+            return (
+              <div key={member.id} className="panel p-5">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                    <span className="font-mono-data text-sm font-medium text-primary">
+                      {member.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground">{member.name}</p>
+                    <p className="text-xs text-muted-foreground">{member.role}</p>
                   </div>
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+                  <Mail className="h-3 w-3" />
+                  <span>{member.email}</span>
+                </div>
+
+                {memberStages.length > 0 && (
+                  <div className="border-t border-border pt-3">
+                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">
+                      Etapas Atribuídas ({memberStages.length})
+                    </p>
+                    <div className="space-y-2">
+                      {memberStages.slice(0, 3).map((stage) => {
+                        const project = projects.find(p => p.id === stage.projectId);
+                        return (
+                          <div key={stage.id} className="flex items-center justify-between">
+                            <div className="min-w-0">
+                              <p className="text-xs text-foreground truncate">{stage.name}</p>
+                              <p className="text-xs text-muted-foreground truncate">{project?.name}</p>
+                            </div>
+                            <StatusBadge status={stage.status} className="text-[10px]" />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">

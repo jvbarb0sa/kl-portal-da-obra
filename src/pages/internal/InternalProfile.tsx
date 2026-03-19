@@ -101,12 +101,12 @@ export default function InternalProfile() {
 
       if (editAvatarFile && user) {
         const ext = editAvatarFile.name.split('.').pop();
-        const path = `avatars/${user.id}.${ext}`;
+        const path = `${user.id}/avatar.${ext}`;
         const { error: uploadError } = await supabase.storage
-          .from('company-assets')
+          .from('avatars')
           .upload(path, editAvatarFile, { upsert: true });
         if (uploadError) throw uploadError;
-        const { data: urlData } = supabase.storage.from('company-assets').getPublicUrl(path);
+        const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
         avatarUrl = urlData.publicUrl;
       }
 

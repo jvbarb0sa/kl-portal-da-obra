@@ -6,8 +6,9 @@ import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { useProjectStore, addProject, updateProject, deleteProject } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
+import { EmptyState } from '@/components/EmptyState';
 import { Link } from 'react-router-dom';
-import { Search, Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -125,94 +126,106 @@ const InternalProjects = () => {
         </Button>
       </div>
 
-      {/* Search */}
-      <div className="relative mb-6 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Buscar projeto ou cliente..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
+      {projects.length === 0 ? (
+        <EmptyState
+          icon={FolderKanban}
+          title="Nenhum projeto cadastrado"
+          description="Crie seu primeiro projeto para começar a gerenciar obras, equipes e cronogramas."
+          actionLabel="Criar primeiro projeto"
+          onAction={() => { resetForm(); setDialogOpen(true); }}
         />
-      </div>
+      ) : (
+        <>
+          {/* Search */}
+          <div className="relative mb-6 max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar projeto ou cliente..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
 
-      {/* Table */}
-      <div className="panel">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Projeto</th>
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Cliente</th>
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Etapa Atual</th>
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Progresso</th>
-                <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Orçamento</th>
-                <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Prazo</th>
-                <th className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Ações</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((project) => {
-                const client = getClient(project.clientId);
-                const progress = getProjectProgressWithChecklist(project.id);
-                const stages = getProjectStages(project.id);
-                const currentStage = stages.find((s) => s.id === project.currentStageId);
-
-                return (
-                  <tr key={project.id} className="hover:bg-accent/40 transition-colors duration-150">
-                    <td className="px-5 py-4">
-                      <Link to={`/internal/projects/${project.id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors">
-                        {project.name}
-                      </Link>
-                    </td>
-                    <td className="px-5 py-4 text-sm text-muted-foreground">{client?.company}</td>
-                    <td className="px-5 py-4"><StatusBadge status={project.status} /></td>
-                    <td className="px-5 py-4 text-sm text-muted-foreground">{currentStage?.name || '—'}</td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2 w-32">
-                        <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                          <div className={`h-full rounded-full bg-status-${project.status}`} style={{ width: `${progress}%` }} />
-                        </div>
-                        <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{progress}%</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      <p className="font-mono-data text-sm text-foreground">{formatCurrency(project.budget)}</p>
-                      <p className="font-mono-data text-xs text-muted-foreground">gasto: {formatCurrency(project.spent)}</p>
-                    </td>
-                    <td className="px-5 py-4 text-right font-mono-data text-sm text-muted-foreground">
-                      {new Date(project.deadline).toLocaleDateString('pt-BR')}
-                    </td>
-                    <td className="px-5 py-4 text-center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => openEditDialog(project)}>
-                            <Pencil className="h-4 w-4 mr-2" />
-                            Editar
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            onClick={() => setDeletingProject(project)}
-                          >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </td>
+          {/* Table */}
+          <div className="panel">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Projeto</th>
+                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden sm:table-cell">Cliente</th>
+                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
+                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden md:table-cell">Etapa Atual</th>
+                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden md:table-cell">Progresso</th>
+                    <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden lg:table-cell">Orçamento</th>
+                    <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden lg:table-cell">Prazo</th>
+                    <th className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Ações</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filtered.map((project) => {
+                    const client = getClient(project.clientId);
+                    const progress = getProjectProgressWithChecklist(project.id);
+                    const stages = getProjectStages(project.id);
+                    const currentStage = stages.find((s) => s.id === project.currentStageId);
+
+                    return (
+                      <tr key={project.id} className="hover:bg-accent/40 transition-colors duration-150">
+                        <td className="px-5 py-4">
+                          <Link to={`/internal/projects/${project.id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors">
+                            {project.name}
+                          </Link>
+                        </td>
+                        <td className="px-5 py-4 text-sm text-muted-foreground hidden sm:table-cell">{client?.company}</td>
+                        <td className="px-5 py-4"><StatusBadge status={project.status} /></td>
+                        <td className="px-5 py-4 text-sm text-muted-foreground hidden md:table-cell">{currentStage?.name || '—'}</td>
+                        <td className="px-5 py-4 hidden md:table-cell">
+                          <div className="flex items-center gap-2 w-32">
+                            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                              <div className={`h-full rounded-full bg-status-${project.status}`} style={{ width: `${progress}%` }} />
+                            </div>
+                            <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{progress}%</span>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4 text-right hidden lg:table-cell">
+                          <p className="font-mono-data text-sm text-foreground">{formatCurrency(project.budget)}</p>
+                          <p className="font-mono-data text-xs text-muted-foreground">gasto: {formatCurrency(project.spent)}</p>
+                        </td>
+                        <td className="px-5 py-4 text-right font-mono-data text-sm text-muted-foreground hidden lg:table-cell">
+                          {new Date(project.deadline).toLocaleDateString('pt-BR')}
+                        </td>
+                        <td className="px-5 py-4 text-center">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => openEditDialog(project)}>
+                                <Pencil className="h-4 w-4 mr-2" />
+                                Editar
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onClick={() => setDeletingProject(project)}
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Excluir
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Dialog Criar / Editar Projeto */}
       <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open) resetForm(); setDialogOpen(open); }}>
