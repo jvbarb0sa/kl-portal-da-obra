@@ -30,9 +30,10 @@ const Login = () => {
   // If already logged in, redirect based on actual roles
   useEffect(() => {
     if (user && portalRoles.length > 0) {
-      const savedPortal = sessionStorage.getItem('active-portal') as 'client' | 'internal' | null;
-      const preferredRole = savedPortal && portalRoles.includes(savedPortal) ? savedPortal : portalRoles[0];
-      const target = preferredRole === 'internal' ? '/internal/dashboard' : '/client/projects';
+      const target = portalRoles.includes(selectedPortal)
+        ? (selectedPortal === 'internal' ? '/internal/dashboard' : '/client/projects')
+        : (portalRoles[0] === 'internal' ? '/internal/dashboard' : '/client/projects');
+      sessionStorage.setItem('active-portal', portalRoles.includes(selectedPortal) ? selectedPortal : portalRoles[0]);
       navigate(target, { replace: true });
     }
   }, [user, portalRoles, navigate]);
