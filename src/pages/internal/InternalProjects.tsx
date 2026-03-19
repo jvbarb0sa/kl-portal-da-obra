@@ -68,42 +68,23 @@ const InternalProjects = () => {
     setDeadline(project.deadline);
     setBudget(String(project.budget));
     setStatus(project.status);
-    setDialogOpen(true);
+    setEditDialogOpen(true);
   };
 
-  const handleSubmit = () => {
-    if (!name || !clientId || !deadline) {
+  const handleEditSubmit = () => {
+    if (!editingProject || !name || !clientId || !deadline) {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, cliente e prazo são obrigatórios.', variant: 'destructive' });
       return;
     }
-
-    if (editingProject) {
-      updateProject(editingProject.id, {
-        name,
-        clientId,
-        description,
-        address,
-        startDate: startDate || editingProject.startDate,
-        deadline,
-        budget: Number(budget) || 0,
-        status: status as Project['status'],
-      });
-      toast({ title: 'Projeto atualizado', description: `"${name}" foi atualizado com sucesso.` });
-    } else {
-      addProject({
-        name,
-        clientId,
-        description,
-        address,
-        startDate: startDate || new Date().toISOString().slice(0, 10),
-        deadline,
-        budget: Number(budget) || 0,
-        status: status as Project['status'],
-      });
-      toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
-    }
+    updateProject(editingProject.id, {
+      name, clientId, description, address,
+      startDate: startDate || editingProject.startDate,
+      deadline, budget: Number(budget) || 0,
+      status: status as Project['status'],
+    });
+    toast({ title: 'Projeto atualizado', description: `"${name}" foi atualizado com sucesso.` });
     resetForm();
-    setDialogOpen(false);
+    setEditDialogOpen(false);
   };
 
   const handleDelete = () => {
