@@ -65,7 +65,7 @@ function InternalSidebar() {
         {!collapsed && (
           <div className="min-w-0 text-left">
             <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">Karla Lima</p>
-            <p className="text-xs text-sidebar-foreground/70 truncate">Admin · KL Engenharia</p>
+            <p className="text-xs text-sidebar-foreground/70 truncate"><p className="text-xs text-sidebar-foreground/70 truncate">Admin · KL Engenharia Elétrica LTDA</p></p>
           </div>
         )}
       </Link>

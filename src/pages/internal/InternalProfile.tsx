@@ -27,8 +27,8 @@ const initialProfile = {
 };
 
 const companyData = {
-  name: 'KL Engenharia',
-  cnpj: '12.345.678/0001-90',
+  name: 'KL Engenharia Elétrica LTDA',
+  cnpj: '56.104.172/0001-60',
   contact: 'contato@klengenharia.com.br',
 };
 
