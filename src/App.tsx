@@ -20,6 +20,7 @@ import InternalTeam from "./pages/internal/InternalTeam";
 import InternalTimeline from "./pages/internal/InternalTimeline";
 import InternalUsers from "./pages/internal/InternalUsers";
 import InternalSettings from "./pages/internal/InternalSettings";
+import InternalClients from "./pages/internal/InternalClients";
 
 // Client
 import ClientLayout from "./layouts/ClientLayout";
