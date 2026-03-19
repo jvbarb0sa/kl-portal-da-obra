@@ -1,0 +1,15 @@
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('company-assets', 'company-assets', true);
+
+CREATE POLICY "Authenticated users can upload company assets"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (bucket_id = 'company-assets');
+
+CREATE POLICY "Authenticated users can update company assets"
+ON storage.objects FOR UPDATE TO authenticated
+USING (bucket_id = 'company-assets');
+
+CREATE POLICY "Anyone can read company assets"
+ON storage.objects FOR SELECT TO public
+USING (bucket_id = 'company-assets');

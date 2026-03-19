@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useTheme } from 'next-themes';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, Bell, Palette, Plug, Upload, Globe, Clock, Mail, Smartphone, MessageSquare, FileText, Phone, AlertTriangle, Sun, Moon, Monitor } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Building2, Bell, Palette, Plug, Upload, Globe, Clock, Mail, Smartphone, MessageSquare, FileText, Phone, AlertTriangle, Sun, Moon, Monitor, Loader2 } from 'lucide-react';
 
 export default function InternalSettings() {
   const { toast } = useToast();
@@ -18,6 +19,35 @@ export default function InternalSettings() {
   const [timezone, setTimezone] = useState('america-sao-paulo');
   const [language, setLanguage] = useState('pt-BR');
   const { theme, setTheme } = useTheme();
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const { data } = supabase.storage.from('company-assets').getPublicUrl('logo');
+    // Check if file actually exists by fetching it
+    fetch(data.publicUrl, { method: 'HEAD' }).then(res => {
+      if (res.ok) setLogoUrl(data.publicUrl + '?t=' + Date.now());
+    }).catch(() => {});
+  }, []);
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { error } = await supabase.storage.from('company-assets').upload('logo', file, { upsert: true });
+      if (error) throw error;
+      const { data } = supabase.storage.from('company-assets').getPublicUrl('logo');
+      setLogoUrl(data.publicUrl + '?t=' + Date.now());
+      toast({ title: 'Logo atualizado', description: 'A logo da empresa foi alterada com sucesso.' });
+    } catch (err: any) {
+      toast({ title: 'Erro ao enviar logo', description: err.message, variant: 'destructive' });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const [notifications, setNotifications] = useState({
     emailUpdates: true,
@@ -73,17 +103,23 @@ export default function InternalSettings() {
                 <Label htmlFor="companyName">Nome da Empresa</Label>
                 <Input id="companyName" value={companyName} onChange={e => setCompanyName(e.target.value)} />
               </div>
-              <div className="space-y-2">
-                <Label>Logo da Empresa</Label>
-                <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 rounded-lg bg-muted flex items-center justify-center border border-border">
-                    <Building2 className="h-8 w-8 text-muted-foreground" />
+                <div className="space-y-2">
+                  <Label>Logo da Empresa</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 w-16 rounded-lg bg-muted flex items-center justify-center border border-border overflow-hidden">
+                      {logoUrl ? (
+                        <img src={logoUrl} alt="Logo da empresa" className="h-full w-full object-cover" />
+                      ) : (
+                        <Building2 className="h-8 w-8 text-muted-foreground" />
+                      )}
+                    </div>
+                    <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleLogoUpload} />
+                    <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                      {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
+                      {uploading ? 'Enviando...' : 'Alterar Logo'}
+                    </Button>
                   </div>
-                  <Button variant="outline" size="sm">
-                    <Upload className="h-4 w-4 mr-2" />Alterar Logo
-                  </Button>
                 </div>
-              </div>
               <Separator />
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
