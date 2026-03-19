@@ -161,6 +161,32 @@ export function addStage(data: {
   return newStage;
 }
 
+export function addCost(data: {
+  projectId: string;
+  description: string;
+  amount: number;
+  category: Cost['category'];
+  date: string;
+  status: Cost['status'];
+  vendor?: string;
+  stageId?: string;
+}) {
+  const newCost: Cost = {
+    id: `cost${Date.now()}`,
+    projectId: data.projectId,
+    description: data.description,
+    amount: data.amount,
+    category: data.category,
+    date: data.date,
+    status: data.status,
+    vendor: data.vendor,
+    stageId: data.stageId,
+  };
+  mockCosts.push(newCost);
+  emit();
+  return newCost;
+}
+
 export function addDocument(data: {
   projectId: string;
   name: string;
