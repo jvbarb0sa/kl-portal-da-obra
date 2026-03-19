@@ -5,17 +5,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { projects, stages } from '@/data/mock';
+import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 
 const STORAGE_KEY = 'internal-onboarding-done';
 
-const allProjects = projects.map(p => {
-  const projectStages = stages.filter(s => s.projectId === p.id);
-  const progress = projectStages.length > 0
-    ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
-    : 0;
-  return { ...p, progress };
-});
+function getAllProjectsWithProgress() {
+  const projects = getStoreProjects();
+  const stages = getStoreStages();
+  return projects.map(p => {
+    const projectStages = stages.filter(s => s.projectId === p.id);
+    const progress = projectStages.length > 0
+      ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
+      : 0;
+    return { ...p, progress };
+  });
+}
 
 const companyData = {
   name: 'KL Engenharia Elétrica LTDA',

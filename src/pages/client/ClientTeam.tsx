@@ -1,11 +1,7 @@
-import { stages, projects } from '@/data/mock';
+import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 import { useTeamStore } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Mail } from 'lucide-react';
-
-// Client c1's projects and involved team members
-const clientProjectIds = projects.filter(p => p.clientId === 'c1').map(p => p.id);
-const clientStages = stages.filter(s => clientProjectIds.includes(s.projectId));
 
 const involvedMemberIds = new Set<string>();
 clientStages.forEach(s => {
