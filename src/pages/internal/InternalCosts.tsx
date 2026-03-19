@@ -1,4 +1,5 @@
 import { costs, projects, getProjectStages } from '@/data/mock';
+import { formatCurrency } from '@/lib/utils';
 import { StatusBadge } from '@/components/StatusBadge';
 import { format } from 'date-fns';
 import { stages } from '@/data/mock';
