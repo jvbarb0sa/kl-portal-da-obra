@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { clients, projects as allProjects } from '@/data/mock';
+import { projects as allProjects } from '@/data/mock';
+import { useClientStore } from '@/stores/clientStore';
+import { CreateClientDialog } from '@/components/CreateClientDialog';
 import type { PortalRole } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
