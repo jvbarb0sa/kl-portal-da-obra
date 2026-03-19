@@ -107,6 +107,12 @@ function InternalSidebar() {
 }
 
 export default function InternalLayout() {
+  const guard = <PortalGuard expectedPortal="internal" />;
+  if (guard.props.expectedPortal) {
+    const savedRole = sessionStorage.getItem('portal-role');
+    if (savedRole !== 'internal') return <PortalGuard expectedPortal="internal" />;
+  }
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
