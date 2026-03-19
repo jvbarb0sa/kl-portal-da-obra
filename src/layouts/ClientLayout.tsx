@@ -125,7 +125,11 @@ export default function ClientLayout() {
           </div>
         </header>
         <main className="flex-1 overflow-auto pb-20 md:pb-0">
-          <Outlet />
+          <AnimatePresence mode="wait">
+            <PageTransition key={location.pathname}>
+              <Outlet />
+            </PageTransition>
+          </AnimatePresence>
         </main>
       </div>
       <MobileBottomNav portal="client" />

@@ -150,7 +150,11 @@ export default function InternalLayout() {
         <div className="flex-1 flex flex-col min-w-0">
           <InternalHeader />
           <main className="flex-1 overflow-auto relative pb-20 md:pb-0">
-            <Outlet />
+            <AnimatePresence mode="wait">
+              <PageTransition key={location.pathname}>
+                <Outlet />
+              </PageTransition>
+            </AnimatePresence>
             <div className="fixed bottom-20 md:bottom-3 right-4 z-10">
               <p className="text-[10px] text-muted-foreground/50">Desenvolvido por FCS-STUDIO</p>
             </div>
