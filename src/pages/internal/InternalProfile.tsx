@@ -14,7 +14,7 @@ import {
   FileText, AlertTriangle, FolderOpen, Clock,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { projects, stages } from '@/data/mock';
+import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 
 const initialProfile = {
   name: 'Karla Lima',

@@ -7,7 +7,7 @@ import { CheckCircle2, AlertTriangle, Building2, FolderKanban } from 'lucide-rea
 import { useToast } from '@/hooks/use-toast';
 import { findUserByToken, activateUserByToken } from '@/stores/userStore';
 import { getStoreClients } from '@/stores/clientStore';
-import { projects as allProjects } from '@/data/mock';
+import { getStoreProjects } from '@/stores/projectStore';
 import type { SystemUser } from '@/types';
 import logoDark from '@/assets/logo-dark.svg';
 

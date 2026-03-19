@@ -1,4 +1,4 @@
-import { projects, getProjectStages } from '@/data/mock';
+import { getProjectStages, useProjectStore } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';

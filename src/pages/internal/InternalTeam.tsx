@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { stages, projects } from '@/data/mock';
+import { getStoreStages, useProjectStore } from '@/stores/projectStore';
 import { useTeamStore, addTeamMember } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Mail, Plus } from 'lucide-react';

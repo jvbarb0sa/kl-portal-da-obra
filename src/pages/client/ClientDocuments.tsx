@@ -1,5 +1,5 @@
 import { useProjectStore, addDocument } from '@/stores/projectStore';
-import { projects as allProjects } from '@/data/mock';
+import { getStoreProjects } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';

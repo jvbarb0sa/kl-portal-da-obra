@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { projects } from '@/data/mock';
+import { useProjectStore } from '@/stores/projectStore';
 import { useClientStore } from '@/stores/clientStore';
 import { GanttChart } from '@/components/GanttChart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

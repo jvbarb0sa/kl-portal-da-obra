@@ -1,4 +1,4 @@
-import { projects } from '@/data/mock';
+import { useProjectStore } from '@/stores/projectStore';
 import { GanttChart } from '@/components/GanttChart';
 
 const ClientTimeline = () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { projects as allProjects } from '@/data/mock';
+import { getStoreProjects } from '@/stores/projectStore';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';

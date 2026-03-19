@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useUserStore, addUser, updateUser, updateUserStatus, deleteUser } from '@/stores/userStore';
 import { useClientStore } from '@/stores/clientStore';
-import { projects as allProjects } from '@/data/mock';
+import { getStoreProjects } from '@/stores/projectStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { InviteUserWizard, type InviteFormData } from '@/components/InviteUserWizard';
 import { ManageProjectsDialog } from '@/components/ManageProjectsDialog';

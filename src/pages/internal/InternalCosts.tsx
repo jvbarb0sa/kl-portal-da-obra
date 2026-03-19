@@ -1,4 +1,5 @@
-import { costs, projects } from '@/data/mock';
+import { costs } from '@/data/mock';
+import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { StatusBadge } from '@/components/StatusBadge';
 import { format } from 'date-fns';

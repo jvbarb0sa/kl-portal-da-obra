@@ -1,4 +1,4 @@
-import { projects } from '@/data/mock';
+import { getStoreProjects } from '@/stores/projectStore';
 import { useProjectStore, addCall } from '@/stores/projectStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
