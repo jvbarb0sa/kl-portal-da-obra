@@ -296,5 +296,11 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <CreateClientDialog
+      open={createClientOpen}
+      onOpenChange={setCreateClientOpen}
+      onCreated={(id) => setForm((f) => ({ ...f, companyId: id, projectIds: [] }))}
+    />
+    </>
   );
 }

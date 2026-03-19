@@ -300,6 +300,7 @@ const InternalProjects = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <CreateClientDialog open={createClientOpen} onOpenChange={setCreateClientOpen} onCreated={(id) => setClientId(id)} />
     </div>
   );
 };
