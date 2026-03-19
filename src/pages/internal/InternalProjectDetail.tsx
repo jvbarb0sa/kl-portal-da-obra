@@ -1,8 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { formatCurrency } from '@/lib/utils';
-import { getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
+import { getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline, teamMembers } from '@/data/mock';
 import { getClient, getStoreClients } from '@/stores/clientStore';
-import { useProjectStore, addDocument } from '@/stores/projectStore';
+import { useProjectStore, addDocument, addStage } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
