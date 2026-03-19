@@ -70,8 +70,7 @@ const Login = () => {
         if (signInError) throw signInError;
       }
 
-      // Set preferred portal — the useEffect watching user+portalRoles handles redirect
-      setActivePortal(role);
+      // The useEffect watching user+portalRoles handles redirect automatically
     } catch (err: any) {
       const msg = err?.message || 'Erro inesperado';
       if (msg.includes('Invalid login credentials')) {
