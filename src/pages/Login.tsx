@@ -3,25 +3,27 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, AlertTriangle, ShieldAlert, Clock, UserX, UserRoundX } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { ArrowRight, AlertTriangle, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { smartLogin } from '@/stores/userStore';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/components/AuthProvider';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 import { useTheme } from 'next-themes';
-
-type LoginFeedback = {
-  type: 'wrong_portal' | 'invited' | 'suspended' | 'revoked' | 'not_found' | 'wrong_password';
-  message: string;
-  action?: { label: string; onClick: () => void };
-} | null;
 
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
+  const { user, portalRole } = useAuth();
   const previousTheme = useRef(theme);
+
+  // If already logged in, redirect
+  useEffect(() => {
+    if (user && portalRole) {
+      navigate(portalRole === 'client' ? '/client/projects' : '/internal/dashboard', { replace: true });
+    }
+  }, [user, portalRole, navigate]);
 
   useEffect(() => {
     previousTheme.current = theme;
@@ -36,73 +38,81 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'client' | 'internal'>('client');
-  const [resetOpen, setResetOpen] = useState(false);
-  const [resetEmail, setResetEmail] = useState('');
-  const [feedback, setFeedback] = useState<LoginFeedback>(null);
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Clear feedback when user changes input or tab
-  useEffect(() => { setFeedback(null); }, [email, password, role]);
+  useEffect(() => { setError(null); }, [email, password, role, isSignUp]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password.trim()) {
       toast({ title: 'Preencha todos os campos', description: 'E-mail e senha são obrigatórios.', variant: 'destructive' });
       return;
     }
 
-    const result = smartLogin(email, password, role);
+    setLoading(true);
+    setError(null);
 
-    if (result.ok) {
-      sessionStorage.setItem('portal-role', role);
-      if (role === 'client') navigate('/client/projects');
-      else navigate('/internal/dashboard');
-      return;
-    }
+    try {
+      if (isSignUp) {
+        const { error: signUpError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { account_type: role },
+          },
+        });
+        if (signUpError) throw signUpError;
+        toast({ title: 'Conta criada!', description: 'Você já pode acessar o sistema.' });
+        // Auto-confirm is enabled, so user is logged in immediately
+        navigate(role === 'client' ? '/client/projects' : '/internal/dashboard');
+      } else {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (signInError) throw signInError;
 
-    const fail = result as Exclude<typeof result, { ok: true }>;
-
-    if (fail.reason === 'wrong_portal') {
-      const isClient = fail.correctPortal === 'client';
-      setFeedback({
-        type: 'wrong_portal',
-        message: isClient
-          ? 'Este acesso pertence ao Portal do Cliente. Vamos te levar para o ambiente correto.'
-          : 'Este acesso pertence à Equipe Interna. Use o ambiente interno para continuar.',
-        action: {
-          label: isClient ? 'Mudar para Cliente' : 'Mudar para Equipe Interna',
-          onClick: () => setRole(fail.correctPortal),
-        },
-      });
-    } else if (fail.reason === 'invited') {
-      setFeedback({ type: 'invited', message: 'Seu acesso foi criado, mas ainda precisa ser ativado. Verifique seu e-mail para o link de ativação.' });
-    } else if (fail.reason === 'suspended') {
-      setFeedback({ type: 'suspended', message: 'Seu acesso está temporariamente suspenso. Entre em contato com o administrador.' });
-    } else if (fail.reason === 'revoked') {
-      setFeedback({ type: 'revoked', message: 'Seu acesso foi revogado. Entre em contato com o administrador.' });
-    } else if (fail.reason === 'not_found') {
-      setFeedback({ type: 'not_found', message: 'Não encontramos uma conta com este e-mail.' });
-    } else if (fail.reason === 'wrong_password') {
-      setFeedback({ type: 'wrong_password', message: 'Senha incorreta. Verifique e tente novamente.' });
+        // Fetch role to redirect correctly
+        const { data: { user: loggedUser } } = await supabase.auth.getUser();
+        if (loggedUser) {
+          const { data: roleData } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', loggedUser.id)
+            .single();
+          const userRole = roleData?.role as 'client' | 'internal' | undefined;
+          navigate(userRole === 'internal' ? '/internal/dashboard' : '/client/projects');
+        }
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'Erro inesperado';
+      if (msg.includes('Invalid login credentials')) {
+        setError('E-mail ou senha incorretos.');
+      } else if (msg.includes('User already registered')) {
+        setError('Este e-mail já está cadastrado. Faça login.');
+      } else {
+        setError(msg);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleReset = () => {
-    if (!resetEmail.trim()) {
-      toast({ title: 'Informe seu e-mail', variant: 'destructive' });
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      toast({ title: 'Informe seu e-mail', description: 'Digite seu e-mail antes de redefinir a senha.', variant: 'destructive' });
       return;
     }
-    toast({ title: 'Link enviado', description: `Um e-mail de redefinição foi enviado para ${resetEmail}.` });
-    setResetEmail('');
-    setResetOpen(false);
-  };
-
-  const feedbackConfig: Record<string, { icon: React.ReactNode; bg: string }> = {
-    wrong_portal: { icon: <ShieldAlert className="h-4 w-4 shrink-0" />, bg: 'bg-amber-50 border-amber-200 text-amber-800' },
-    invited: { icon: <Clock className="h-4 w-4 shrink-0" />, bg: 'bg-blue-50 border-blue-200 text-blue-800' },
-    suspended: { icon: <AlertTriangle className="h-4 w-4 shrink-0" />, bg: 'bg-orange-50 border-orange-200 text-orange-800' },
-    revoked: { icon: <UserX className="h-4 w-4 shrink-0" />, bg: 'bg-red-50 border-red-200 text-red-800' },
-    not_found: { icon: <UserRoundX className="h-4 w-4 shrink-0" />, bg: 'bg-red-50 border-red-200 text-red-700' },
-    wrong_password: { icon: <AlertTriangle className="h-4 w-4 shrink-0" />, bg: 'bg-red-50 border-red-200 text-red-800' },
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      toast({ title: 'Erro', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: 'Link enviado', description: `Verifique o e-mail ${email}.` });
+    }
   };
 
   return (
@@ -122,7 +132,6 @@ const Login = () => {
             Acompanhe cada etapa do seu projeto. Acesse documentos, prazos e atualizações em um só lugar.
           </p>
         </div>
-        {/* Decorative elements */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-[hsl(6,100%,58%)] rounded-full opacity-[0.05] blur-3xl translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-[hsl(6,100%,58%)] rounded-full opacity-[0.03] blur-3xl -translate-x-1/2 translate-y-1/2" />
       </div>
@@ -137,8 +146,12 @@ const Login = () => {
             <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
           </div>
 
-          <h2 className="font-display text-xl font-semibold text-foreground mb-1">Entrar</h2>
-          <p className="text-sm text-muted-foreground mb-8">Acesse sua conta para continuar.</p>
+          <h2 className="font-display text-xl font-semibold text-foreground mb-1">
+            {isSignUp ? 'Criar Conta' : 'Entrar'}
+          </h2>
+          <p className="text-sm text-muted-foreground mb-8">
+            {isSignUp ? 'Crie sua conta para começar.' : 'Acesse sua conta para continuar.'}
+          </p>
 
           {/* Role toggle */}
           <div className="flex gap-1 p-1 bg-muted rounded-md mb-6">
@@ -188,59 +201,46 @@ const Login = () => {
               />
             </div>
 
-            {/* Inline feedback */}
-            {feedback && (
-              <div className={`flex items-start gap-3 p-3 rounded-lg border text-sm ${feedbackConfig[feedback.type]?.bg}`}>
-                {feedbackConfig[feedback.type]?.icon}
-                <div className="flex-1 space-y-2">
-                  <p>{feedback.message}</p>
-                  {feedback.action && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-7 text-xs"
-                      onClick={feedback.action.onClick}
-                    >
-                      {feedback.action.label}
-                    </Button>
-                  )}
-                </div>
+            {error && (
+              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-red-50 border-red-200 text-red-800">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <p>{error}</p>
               </div>
             )}
 
-            <Button type="submit" className="w-full gap-2">
-              Entrar
-              <ArrowRight className="h-4 w-4" />
+            <Button type="submit" className="w-full gap-2" disabled={loading}>
+              {loading ? (
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+              ) : isSignUp ? (
+                <>
+                  <UserPlus className="h-4 w-4" />
+                  Criar Conta
+                </>
+              ) : (
+                <>
+                  Entrar
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </Button>
           </form>
 
-          <p className="text-xs text-muted-foreground text-center mt-6">
-            Esqueceu a senha?{' '}
-            <button className="text-primary hover:underline" onClick={() => { setResetEmail(email); setResetOpen(true); }}>Redefinir</button>
-          </p>
+          <div className="text-xs text-muted-foreground text-center mt-6 space-y-2">
+            <p>
+              {isSignUp ? 'Já tem conta?' : 'Não tem conta?'}{' '}
+              <button className="text-primary hover:underline" onClick={() => setIsSignUp(!isSignUp)}>
+                {isSignUp ? 'Fazer login' : 'Criar conta'}
+              </button>
+            </p>
+            {!isSignUp && (
+              <p>
+                Esqueceu a senha?{' '}
+                <button className="text-primary hover:underline" onClick={handleForgotPassword}>Redefinir</button>
+              </p>
+            )}
+          </div>
         </div>
       </div>
-
-      {/* Reset password dialog */}
-      <Dialog open={resetOpen} onOpenChange={setResetOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Redefinir Senha</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>E-mail</Label>
-              <Input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="seu@email.com" />
-            </div>
-            <p className="text-xs text-muted-foreground">Enviaremos um link de redefinição para o e-mail informado.</p>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setResetOpen(false)}>Cancelar</Button>
-            <Button onClick={handleReset}>Enviar Link</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
