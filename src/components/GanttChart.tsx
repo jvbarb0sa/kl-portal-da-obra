@@ -29,6 +29,7 @@ interface GanttChartProps {
   basePath: string;
   title: string;
   subtitle: string;
+  headerExtra?: React.ReactNode;
 }
 
 interface MonthInfo {
