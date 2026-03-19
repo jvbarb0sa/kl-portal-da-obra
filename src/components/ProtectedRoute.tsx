@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import { ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,12 +10,13 @@ interface ProtectedRouteProps {
 
 export default function ProtectedRoute({ expectedPortal, children }: ProtectedRouteProps) {
   const { user, portalRoles, setActivePortal } = useAuth();
+  const navigate = useNavigate();
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  // User has the required role — allow access (and sync activePortal)
+  // User has the required role — allow access
   if (portalRoles.includes(expectedPortal)) {
     return <>{children}</>;
   }
@@ -41,7 +42,7 @@ export default function ProtectedRoute({ expectedPortal, children }: ProtectedRo
           <Button onClick={() => {
             const role = portalRoles[0];
             if (role) setActivePortal(role);
-            window.location.href = correctPath;
+            navigate(correctPath, { replace: true });
           }} className="w-full">
             Ir para o {portalLabel}
           </Button>
