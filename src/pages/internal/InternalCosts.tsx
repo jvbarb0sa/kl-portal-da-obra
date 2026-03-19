@@ -13,6 +13,7 @@ const costCategoryLabel: Record<string, string> = {
 };
 
 const InternalCosts = () => {
+  const { projects } = useProjectStore();
   const projectsWithCosts = projects
     .map((project) => {
       const projectCosts = costs.filter((c) => c.projectId === project.id);

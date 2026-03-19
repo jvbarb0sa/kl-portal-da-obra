@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getStoreStages, useProjectStore } from '@/stores/projectStore';
-import { useTeamStore, addTeamMember } from '@/stores/teamStore';
+import { useTeamStore, addTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Mail, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
