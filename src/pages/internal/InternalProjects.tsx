@@ -2,11 +2,11 @@ import { getProjectStages } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useClientStore } from '@/stores/clientStore';
-import { CreateClientDialog } from '@/components/CreateClientDialog';
-import { useProjectStore, addProject, updateProject, deleteProject } from '@/stores/projectStore';
+import { useProjectStore, updateProject, deleteProject } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
+import { CreateProjectWizard } from '@/components/CreateProjectWizard';
 import { Link } from 'react-router-dom';
 import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -30,14 +30,14 @@ const InternalProjects = () => {
   useChecklistStore();
   const { projects } = useProjectStore();
   const { clients } = useClientStore();
-  const [createClientOpen, setCreateClientOpen] = useState(false);
   const { toast } = useToast();
   const [search, setSearch] = useState('');
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
 
-  // Form state
+  // Edit form state
   const [name, setName] = useState('');
   const [clientId, setClientId] = useState('');
   const [description, setDescription] = useState('');
