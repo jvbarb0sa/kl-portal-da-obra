@@ -62,7 +62,7 @@ const Login = () => {
     const fail = result as Exclude<typeof result, { ok: true }>;
 
     if (fail.reason === 'wrong_portal') {
-      const isClient = result.correctPortal === 'client';
+      const isClient = fail.correctPortal === 'client';
       setFeedback({
         type: 'wrong_portal',
         message: isClient
@@ -70,18 +70,18 @@ const Login = () => {
           : 'Este acesso pertence à Equipe Interna. Use o ambiente interno para continuar.',
         action: {
           label: isClient ? 'Mudar para Cliente' : 'Mudar para Equipe Interna',
-          onClick: () => setRole(result.correctPortal),
+          onClick: () => setRole(fail.correctPortal),
         },
       });
-    } else if (result.reason === 'invited') {
+    } else if (fail.reason === 'invited') {
       setFeedback({ type: 'invited', message: 'Seu acesso foi criado, mas ainda precisa ser ativado. Verifique seu e-mail para o link de ativação.' });
-    } else if (result.reason === 'suspended') {
+    } else if (fail.reason === 'suspended') {
       setFeedback({ type: 'suspended', message: 'Seu acesso está temporariamente suspenso. Entre em contato com o administrador.' });
-    } else if (result.reason === 'revoked') {
+    } else if (fail.reason === 'revoked') {
       setFeedback({ type: 'revoked', message: 'Seu acesso foi revogado. Entre em contato com o administrador.' });
-    } else if (result.reason === 'not_found') {
+    } else if (fail.reason === 'not_found') {
       setFeedback({ type: 'not_found', message: 'Não encontramos uma conta com este e-mail.' });
-    } else if (result.reason === 'wrong_password') {
+    } else if (fail.reason === 'wrong_password') {
       setFeedback({ type: 'wrong_password', message: 'Senha incorreta. Verifique e tente novamente.' });
     }
   };
