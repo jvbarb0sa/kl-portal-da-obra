@@ -345,9 +345,9 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               ) : (
-                <Button onClick={handleConfirm} size="sm" className="gap-1.5">
+                <Button onClick={handleConfirm} size="sm" className="gap-1.5" disabled={addProjectMutation.isPending}>
                   <Check className="h-4 w-4" />
-                  Criar Obra
+                  {addProjectMutation.isPending ? 'Criando...' : 'Criar Obra'}
                 </Button>
               )}
             </div>

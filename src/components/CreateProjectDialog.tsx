@@ -79,7 +79,10 @@ export function CreateProjectDialog({ open, onOpenChange, clientId, onCreated }:
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => handleOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleSubmit}>Criar Obra</Button>
+          <Button onClick={handleSubmit} disabled={addProjectMutation.isPending}>
+            {addProjectMutation.isPending ? 'Criando...' : 'Criar Obra'}
+          </Button>
+        </DialogFooter>
         </DialogFooter>
       </DialogContent>
     </Dialog>
