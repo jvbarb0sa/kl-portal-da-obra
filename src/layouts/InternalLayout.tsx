@@ -2,8 +2,11 @@ import { Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
 import InternalOnboarding from '@/components/InternalOnboarding';
 import { useAuth } from '@/components/AuthProvider';
 import { NavLink } from '@/components/NavLink';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { GlobalSearch } from '@/components/GlobalSearch';
+import { UserAvatar } from '@/components/UserAvatar';
 import {
-  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2,
+  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, Menu,
 } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import PortalSwitcher from '@/components/PortalSwitcher';
@@ -11,6 +14,7 @@ import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
 
 const navItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutDashboard },
@@ -25,12 +29,7 @@ const navItems = [
 function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
-  const location = useLocation();
   const { signOut, profile } = useAuth();
-
-  const initials = profile?.full_name
-    ? profile.full_name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase()
-    : '??';
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -67,9 +66,7 @@ function InternalSidebar() {
         to="/internal/profile"
         className={`mt-auto flex items-center gap-3 px-4 py-4 w-full hover:bg-sidebar-accent/40 transition-colors rounded-md ${collapsed ? 'justify-center px-2' : ''}`}
       >
-        <div className="h-10 w-10 rounded-lg bg-sidebar-accent flex items-center justify-center flex-shrink-0">
-          <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">{initials}</span>
-        </div>
+        <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} />
         {!collapsed && (
           <div className="min-w-0 text-left">
             <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">{profile?.full_name || 'Usuário'}</p>
@@ -116,13 +113,40 @@ function InternalSidebar() {
   );
 }
 
+function InternalHeader() {
+  const { toggleSidebar } = useSidebar();
+  const { profile } = useAuth();
+
+  return (
+    <header className="h-14 border-b border-border bg-card shrink-0 flex items-center justify-between px-4 gap-4">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="icon" className="h-8 w-8 lg:hidden" onClick={toggleSidebar}>
+          <Menu className="h-4 w-4" />
+        </Button>
+        <Breadcrumbs />
+      </div>
+      <div className="flex items-center gap-3">
+        <GlobalSearch basePath="/internal" />
+        <Link to="/internal/profile">
+          <UserAvatar
+            avatarUrl={profile?.avatar_url}
+            name={profile?.full_name}
+            className="h-8 w-8 rounded-full"
+            initialsClassName="text-[10px]"
+          />
+        </Link>
+      </div>
+    </header>
+  );
+}
+
 export default function InternalLayout() {
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 border-b border-border bg-card shrink-0" />
+          <InternalHeader />
           <main className="flex-1 overflow-auto relative">
             <Outlet />
             <div className="fixed bottom-3 right-4 z-10">

@@ -1,11 +1,12 @@
-import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2, Wallet, BarChart3, Building2, AlertCircle } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2, Wallet, BarChart3, Building2, AlertCircle, FolderKanban, Plus } from 'lucide-react';
 import { getProjectStages, getStoreCosts } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
-import { Link } from 'react-router-dom';
+import { EmptyState } from '@/components/EmptyState';
+import { Link, useNavigate } from 'react-router-dom';
 
 const trendConfig = {
   up: { icon: <TrendingUp className="h-3.5 w-3.5" />, bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
@@ -15,9 +16,28 @@ const trendConfig = {
 
 const InternalDashboard = () => {
   useChecklistStore();
+  const navigate = useNavigate();
   const { projects, calls, costs } = useProjectStore();
   const upcomingCalls = calls.filter((c) => c.status === 'scheduled').slice(0, 3);
   const riskProjects = projects.filter((p) => p.status === 'risk');
+
+  if (projects.length === 0) {
+    return (
+      <div className="p-8">
+        <div className="mb-8">
+          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-1">Visão geral das operações</p>
+        </div>
+        <EmptyState
+          icon={FolderKanban}
+          title="Nenhum projeto ainda"
+          description="Comece criando seu primeiro projeto para visualizar o dashboard com KPIs, alertas e cronogramas."
+          actionLabel="Criar primeiro projeto"
+          onAction={() => navigate('/internal/projects')}
+        />
+      </div>
+    );
+  }
 
   const kpis = [
     {
@@ -53,6 +73,7 @@ const InternalDashboard = () => {
       iconBg: 'bg-status-risk/10 text-status-risk',
     },
   ];
+
   return (
     <div className="p-8">
       <div className="mb-8">
@@ -61,7 +82,7 @@ const InternalDashboard = () => {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {kpis.map((kpi, i) => (
           <div
             key={kpi.label}
@@ -89,9 +110,9 @@ const InternalDashboard = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Projects */}
-        <div className="col-span-2 panel">
+        <div className="lg:col-span-2 panel">
           <div className="px-5 py-4 border-b border-border flex items-center justify-between">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Projetos
@@ -116,10 +137,10 @@ const InternalDashboard = () => {
                     <p className="text-sm font-medium text-foreground truncate">{project.name}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{client?.company}</p>
                   </div>
-                  <div className="mx-4">
+                  <div className="mx-4 hidden sm:block">
                     <StatusBadge status={project.status} />
                   </div>
-                  <div className="w-28 mx-4">
+                  <div className="w-28 mx-4 hidden md:block">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs text-muted-foreground">
                         {currentStage?.name || '—'}
@@ -132,7 +153,7 @@ const InternalDashboard = () => {
                       />
                     </div>
                   </div>
-                  <div className="text-right w-32">
+                  <div className="text-right w-32 hidden lg:block">
                     <p className="font-mono-data text-sm text-foreground">
                       {formatCurrency(project.budget)}
                     </p>
@@ -177,21 +198,25 @@ const InternalDashboard = () => {
               <Clock className="h-4 w-4" />
               Próximas Reuniões
             </h3>
-            <div className="space-y-3">
-              {upcomingCalls.map((call) => (
-                <div key={call.id} className="flex items-start gap-3">
-                  <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
+            {upcomingCalls.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">Nenhuma reunião agendada</p>
+            ) : (
+              <div className="space-y-3">
+                {upcomingCalls.map((call) => (
+                  <div key={call.id} className="flex items-start gap-3">
+                    <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground">{call.title}</p>
+                      <p className="text-xs text-muted-foreground font-mono-data">
+                        {new Date(call.date).toLocaleDateString('pt-BR')}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">{call.title}</p>
-                    <p className="text-xs text-muted-foreground font-mono-data">
-                      {new Date(call.date).toLocaleDateString('pt-BR')}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
