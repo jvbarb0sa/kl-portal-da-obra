@@ -111,6 +111,7 @@ function InternalSidebar() {
 }
 
 export default function InternalLayout() {
+  return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <InternalSidebar />
