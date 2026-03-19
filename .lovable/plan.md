@@ -1,49 +1,53 @@
 
 
-## Limpar banco de dados e validar end-to-end
+## Upload real de avatar no onboarding
 
-### Estado atual do banco
-O banco esta ativo com dados de teste:
-- 4 projetos, 3 clientes, 14 stages, 7 updates, 3 comments, 8 documents, 4 calls, 7 costs, 6 team_members, 11 checklist_items
-- 6 usuarios auth (joao, lucas, ricardo, ricardo@almeira typo, test-internal, admin@kl-test)
-- Profiles e roles configurados
+### O que existe hoje
+- Ambos onboardings (`InternalOnboarding.tsx`, `ClientOnboarding.tsx`) capturam o arquivo de avatar e criam um preview local via `URL.createObjectURL`, mas **nunca fazem upload** — o arquivo é descartado ao salvar.
+- Já existe um bucket `company-assets` (público), mas nenhum bucket para avatars.
+- A tabela `profiles` já tem coluna `avatar_url`.
 
 ### Plano
 
-**1. Limpar dados de negocio (manter auth/profiles/roles intactos)**
+**1. Criar bucket `avatars` (público) via migration**
 
-Deletar na ordem correta (dependencias primeiro):
 ```sql
-DELETE FROM checklist_items;
-DELETE FROM comments;
-DELETE FROM costs;
-DELETE FROM documents;
-DELETE FROM calls;
-DELETE FROM updates;
-DELETE FROM stages;
-DELETE FROM projects;
-DELETE FROM clients;
-DELETE FROM team_members;
+INSERT INTO storage.buckets (id, name, public) VALUES ('avatars', 'avatars', true);
+
+-- RLS: usuários autenticados podem fazer upload no próprio path
+CREATE POLICY "Users can upload own avatar"
+ON storage.objects FOR INSERT TO authenticated
+WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+-- RLS: qualquer autenticado pode ver avatars
+CREATE POLICY "Anyone can view avatars"
+ON storage.objects FOR SELECT TO authenticated
+USING (bucket_id = 'avatars');
+
+-- RLS: usuários podem atualizar/deletar próprio avatar
+CREATE POLICY "Users can update own avatar"
+ON storage.objects FOR UPDATE TO authenticated
+USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+CREATE POLICY "Users can delete own avatar"
+ON storage.objects FOR DELETE TO authenticated
+USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
 ```
 
-Isso deixa o painel "zerado" — sem projetos, sem clientes, sem equipe. Os usuarios auth, profiles e roles continuam funcionando normalmente.
+**2. Adicionar lógica de upload nos dois onboardings**
 
-**2. Validar end-to-end via browser automation**
+Em ambos `InternalOnboarding.tsx` e `ClientOnboarding.tsx`:
+- Guardar o `File` object selecionado em um state `avatarFile`
+- No `handleAvatarChange`: setar tanto `avatarFile` quanto `avatarPreview`
+- No `dismiss` (ao salvar): fazer upload para `avatars/{userId}/avatar.{ext}` via `supabase.storage.from('avatars').upload(...)`, obter a URL pública, e incluir `avatar_url` no `profiles.update()`
 
-Testar o fluxo completo:
-- Login com `joao@klengenharia.com.br` (dual role)
-- Verificar dashboard interno carrega vazio (sem erros)
-- Criar uma empresa pelo wizard novo (testar mascaras CNPJ/telefone)
-- Criar um projeto vinculado a essa empresa
-- Trocar para portal do cliente via switcher
-- Verificar que o portal do cliente carrega sem erros
-- Logout e login com `lucas@klengenharia.com.br` para validar onboarding
+A lógica de upload será idêntica nos dois componentes — cerca de 15 linhas adicionais em cada.
 
-**3. Corrigir qualquer problema encontrado durante os testes**
+### Arquivos afetados
 
-Bugs encontrados serao corrigidos imediatamente durante a validacao.
-
-### Arquivos que podem precisar de ajustes
-- Paginas de dashboard/listagem: garantir que lidam bem com listas vazias (empty states)
-- Stores: garantir que nao quebram com arrays vazios
+| Arquivo | Mudança |
+|---|---|
+| Migration SQL | Criar bucket `avatars` + RLS policies |
+| `src/components/InternalOnboarding.tsx` | Adicionar state `avatarFile`, upload no `dismiss`, salvar `avatar_url` |
+| `src/components/ClientOnboarding.tsx` | Mesma mudança |
 
