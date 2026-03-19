@@ -384,10 +384,11 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
   const [date, setDate] = useState('');
   const [status, setStatus] = useState<CostStatus>('pending');
   const { toast } = useToast();
+  const addCostMutation = useAddCost();
 
   function handleSubmit() {
     if (!description || !amount || !date) return;
-    addCost({ projectId, description, amount: parseFloat(amount), category, date, status, vendor: vendor || undefined });
+    addCostMutation.mutate({ projectId, description, amount: parseFloat(amount), category, date, status, vendor: vendor || undefined });
     toast({ title: 'Custo registrado', description });
     setDescription(''); setAmount(''); setCategory('material'); setVendor(''); setDate(''); setStatus('pending');
     setOpen(false);
