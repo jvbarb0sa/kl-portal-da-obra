@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { User } from '@supabase/supabase-js';
 
@@ -41,86 +41,54 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-async function fetchRoles(userId: string): Promise<PortalRole[]> {
-  const { data } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', userId);
-  return (data ?? []).map((r) => r.role as PortalRole);
-}
-
-async function fetchProfile(userId: string): Promise<Profile | null> {
-  const { data } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .maybeSingle();
-  return data as Profile | null;
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [portalRoles, setPortalRoles] = useState<PortalRole[]>([]);
   const [activePortal, setActivePortalState] = useState<PortalRole | null>(null);
-  const [loading, setLoading] = useState(true);
-  const initialized = useRef(false);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [rolesLoaded, setRolesLoaded] = useState(false);
+
+  const loading = !sessionReady || (!rolesLoaded && !!user);
 
   const setActivePortal = (role: PortalRole) => {
     setActivePortalState(role);
     sessionStorage.setItem('active-portal', role);
   };
 
-  const resolveActivePortal = (roles: PortalRole[]): PortalRole | null => {
-    if (roles.length === 0) return null;
-    const saved = sessionStorage.getItem('active-portal') as PortalRole | null;
-    if (saved && roles.includes(saved)) return saved;
-    return roles[0];
-  };
-
   const refreshProfile = useCallback(async () => {
-    if (user) {
-      const p = await fetchProfile(user.id);
-      setProfile(p);
-    }
+    if (!user) return;
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+    setProfile(data as Profile | null);
   }, [user]);
 
-  const handleUser = async (currentUser: User | null) => {
-    setUser(currentUser);
-    if (currentUser) {
-      const [roles, prof] = await Promise.all([
-        fetchRoles(currentUser.id),
-        fetchProfile(currentUser.id),
-      ]);
-      setPortalRoles(roles);
-      setProfile(prof);
-      const active = resolveActivePortal(roles);
-      setActivePortalState(active);
-    } else {
-      setPortalRoles([]);
-      setProfile(null);
-      setActivePortalState(null);
-      sessionStorage.removeItem('active-portal');
-    }
-    setLoading(false);
-  };
-
+  // 1) Auth listener — synchronous only, no await
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        await handleUser(session?.user ?? null);
+      (_event, session) => {
+        setUser(session?.user ?? null);
+        if (!session?.user) {
+          setPortalRoles([]);
+          setProfile(null);
+          setActivePortalState(null);
+          setRolesLoaded(false);
+          sessionStorage.removeItem('active-portal');
+        }
+        setSessionReady(true);
       }
     );
 
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (initialized.current) return;
-      initialized.current = true;
-      await handleUser(session?.user ?? null);
+    // Bootstrap from existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      setSessionReady(true);
     });
 
-    const timeout = setTimeout(() => {
-      setLoading(false);
-    }, 5000);
+    const timeout = setTimeout(() => setSessionReady(true), 5000);
 
     return () => {
       subscription.unsubscribe();
@@ -128,13 +96,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // 2) Fetch roles + profile whenever user changes
+  useEffect(() => {
+    if (!user?.id) {
+      setRolesLoaded(true);
+      return;
+    }
+
+    let cancelled = false;
+    setRolesLoaded(false);
+
+    async function load() {
+      const [{ data: roleData }, { data: profileData }] = await Promise.all([
+        supabase.from('user_roles').select('role').eq('user_id', user!.id),
+        supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle(),
+      ]);
+
+      if (cancelled) return;
+
+      const roles = (roleData ?? []).map((r) => r.role as PortalRole);
+      setPortalRoles(roles);
+      setProfile(profileData as Profile | null);
+
+      // Resolve active portal
+      const saved = sessionStorage.getItem('active-portal') as PortalRole | null;
+      const active = saved && roles.includes(saved) ? saved : roles[0] ?? null;
+      setActivePortalState(active);
+      setRolesLoaded(true);
+    }
+
+    load();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
   const signOut = async () => {
     await supabase.auth.signOut();
-    setUser(null);
-    setProfile(null);
-    setPortalRoles([]);
-    setActivePortalState(null);
-    sessionStorage.removeItem('active-portal');
   };
 
   if (loading) {
