@@ -58,6 +58,7 @@ export default function InternalOnboarding() {
 
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
