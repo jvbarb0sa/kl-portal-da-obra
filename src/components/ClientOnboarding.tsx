@@ -6,8 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
-
-const STORAGE_KEY = 'client-onboarding-done';
+import { useAuth } from '@/components/AuthProvider';
 
 function getClientProjectData() {
   const projects = getStoreProjects();
@@ -27,6 +26,9 @@ const companyData = {
 };
 
 export default function ClientOnboarding() {
+  const { user } = useAuth();
+  const storageKey = `client-onboarding-done-${user?.id ?? 'unknown'}`;
+
   const [visible, setVisible] = useState(false);
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<'next' | 'prev'>('next');
@@ -38,13 +40,13 @@ export default function ClientOnboarding() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!localStorage.getItem(STORAGE_KEY)) {
+    if (user?.id && !localStorage.getItem(storageKey)) {
       setVisible(true);
     }
-  }, []);
+  }, [user?.id, storageKey]);
 
   const dismiss = () => {
-    localStorage.setItem(STORAGE_KEY, 'true');
+    localStorage.setItem(storageKey, 'true');
     setVisible(false);
   };
 

@@ -15,12 +15,11 @@ const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
-  const { user, portalRoles, setActivePortal } = useAuth();
+  const { user, portalRoles } = useAuth();
   const previousTheme = useRef(theme);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'client' | 'internal'>('client');
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +44,7 @@ const Login = () => {
     };
   }, []);
 
-  useEffect(() => { setError(null); }, [email, password, role, isSignUp]);
+  useEffect(() => { setError(null); }, [email, password, isSignUp]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,7 +61,7 @@ const Login = () => {
         const { error: signUpError } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { account_type: role } },
+          options: { data: { account_type: 'client' } },
         });
         if (signUpError) throw signUpError;
         toast({ title: 'Conta criada!', description: 'Você já pode acessar o sistema.' });
@@ -71,8 +70,7 @@ const Login = () => {
         if (signInError) throw signInError;
       }
 
-      // Set preferred portal — the useEffect watching user+portalRoles handles redirect
-      setActivePortal(role);
+      // The useEffect watching user+portalRoles handles redirect automatically
     } catch (err: any) {
       const msg = err?.message || 'Erro inesperado';
       if (msg.includes('Invalid login credentials')) {
@@ -140,31 +138,6 @@ const Login = () => {
             {isSignUp ? 'Crie sua conta para começar.' : 'Acesse sua conta para continuar.'}
           </p>
 
-          {/* Role toggle */}
-          <div className="flex gap-1 p-1 bg-muted rounded-md mb-6">
-            <button
-              type="button"
-              onClick={() => setRole('client')}
-              className={`flex-1 py-2 text-sm rounded-sm font-medium transition-colors ${
-                role === 'client'
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Cliente
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('internal')}
-              className={`flex-1 py-2 text-sm rounded-sm font-medium transition-colors ${
-                role === 'internal'
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Equipe Interna
-            </button>
-          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
