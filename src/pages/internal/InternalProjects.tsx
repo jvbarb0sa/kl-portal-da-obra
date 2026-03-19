@@ -208,11 +208,14 @@ const InternalProjects = () => {
         </>
       )}
 
-      {/* Dialog Criar / Editar Projeto */}
-      <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open) resetForm(); setDialogOpen(open); }}>
+      {/* Wizard de criação */}
+      <CreateProjectWizard open={wizardOpen} onOpenChange={setWizardOpen} clients={clients} />
+
+      {/* Dialog Editar Projeto */}
+      <Dialog open={editDialogOpen} onOpenChange={(open) => { if (!open) resetForm(); setEditDialogOpen(open); }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingProject ? 'Editar Projeto' : 'Novo Projeto'}</DialogTitle>
+            <DialogTitle>Editar Projeto</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -221,19 +224,14 @@ const InternalProjects = () => {
             </div>
             <div className="space-y-2">
               <Label>Cliente *</Label>
-              <div className="flex gap-2">
-                <Select value={clientId} onValueChange={setClientId}>
-                  <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
-                  <SelectContent>
-                    {clients.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button type="button" variant="outline" size="icon" onClick={() => setCreateClientOpen(true)} title="Nova empresa">
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
+              <Select value={clientId} onValueChange={setClientId}>
+                <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
+                <SelectContent>
+                  {clients.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label>Descrição</Label>
@@ -273,30 +271,11 @@ const InternalProjects = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => { resetForm(); setDialogOpen(false); }}>Cancelar</Button>
-            <Button onClick={handleSubmit}>{editingProject ? 'Salvar' : 'Criar Projeto'}</Button>
+            <Button variant="outline" onClick={() => { resetForm(); setEditDialogOpen(false); }}>Cancelar</Button>
+            <Button onClick={handleEditSubmit}>Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* AlertDialog Excluir */}
-      <AlertDialog open={!!deletingProject} onOpenChange={(open) => { if (!open) setDeletingProject(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir projeto</AlertDialogTitle>
-            <AlertDialogDescription>
-              Tem certeza que deseja excluir <strong>"{deletingProject?.name}"</strong>? Esta ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <CreateClientDialog open={createClientOpen} onOpenChange={setCreateClientOpen} onCreated={(id) => setClientId(id)} />
     </div>
   );
 };
