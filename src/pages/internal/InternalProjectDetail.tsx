@@ -75,7 +75,7 @@ const InternalProjectDetail = () => {
 
   function handleUploadSubmit() {
     if (!uploadFile || !uploadName) return;
-    addDocument({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
+    addDocumentMutation.mutate({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
     toast({ title: 'Documento enviado', description: uploadName });
     resetUpload();
   }
