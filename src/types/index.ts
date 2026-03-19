@@ -48,6 +48,7 @@ export interface Client {
   id: string;
   name: string;
   company: string;
+  cnpj?: string;
   email: string;
   phone?: string;
 }

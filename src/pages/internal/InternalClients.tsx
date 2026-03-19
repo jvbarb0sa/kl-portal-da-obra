@@ -209,6 +209,10 @@ export default function InternalClients() {
               <Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} />
             </div>
             <div className="space-y-2">
+              <Label>CNPJ</Label>
+              <Input value={editCnpj} onChange={(e) => setEditCnpj(e.target.value)} placeholder="00.000.000/0000-00" />
+            </div>
+            <div className="space-y-2">
               <Label>Email *</Label>
               <Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} />
             </div>

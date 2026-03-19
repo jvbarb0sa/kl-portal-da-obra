@@ -50,9 +50,13 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
             <Label>Nome do contato *</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Ricardo Almeida" />
           </div>
-          <div className="space-y-2">
+           <div className="space-y-2">
             <Label>Empresa *</Label>
             <Input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Ex: Almeida Incorporações" />
+          </div>
+          <div className="space-y-2">
+            <Label>CNPJ</Label>
+            <Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" />
           </div>
           <div className="space-y-2">
             <Label>Email *</Label>
