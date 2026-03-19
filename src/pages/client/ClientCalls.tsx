@@ -67,7 +67,7 @@ const ClientCalls = () => {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Agendadas</h2>
           <div className="panel divide-y divide-border">
             {scheduled.map((call) => {
-              const project = projects.find(p => p.id === call.projectId);
+              const project = clientProjects.find(p => p.id === call.projectId);
               return (
                 <div key={call.id} className="flex items-center px-5 py-4 gap-4">
                   <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
