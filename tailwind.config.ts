@@ -122,6 +122,11 @@ export default {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
+        shake: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "10%, 30%, 50%, 70%, 90%": { transform: "translateX(-4px)" },
+          "20%, 40%, 60%, 80%": { transform: "translateX(4px)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.15s ease-out",
@@ -130,6 +135,7 @@ export default {
         "glow-pulse": "glow-pulse 2s cubic-bezier(0.4,0,0.6,1) infinite",
         float: "float 3s ease-in-out infinite",
         shimmer: "shimmer 3s linear infinite",
+        shake: "shake 0.5s ease-in-out",
       },
     },
   },
