@@ -135,8 +135,8 @@ export default function ClientProfile() {
 
   const currentAvatar = isEditing ? (editAvatarPreview ?? avatarPreview) : avatarPreview;
 
-  const linkedProjects = projects.filter(p => p.clientId === 'c1').map(p => {
-    const projectStages = stages.filter(s => s.projectId === p.id);
+  const linkedProjects = getStoreProjects().filter(p => p.clientId === 'c1').map(p => {
+    const projectStages = getStoreStages().filter(s => s.projectId === p.id);
     const currentStage = projectStages.find(s => s.id === p.currentStageId);
     const totalProgress = projectStages.length > 0
       ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)

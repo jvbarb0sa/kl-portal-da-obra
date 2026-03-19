@@ -159,7 +159,7 @@ export default function InternalOnboarding() {
 
                 <div className="space-y-2">
                   <p className="text-xs text-muted-foreground font-medium">Projetos vinculados</p>
-                  {allProjects.map((p, i) => (
+                  {getAllProjectsWithProgress().map((p, i) => (
                     <div key={p.id}>
                       {i > 0 && <Separator />}
                       <div className="flex items-center justify-between py-2">
