@@ -90,6 +90,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
 export default function ClientLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { profile } = useAuth();
+  const location = useLocation();
 
   return (
     <div className="min-h-screen flex bg-background">

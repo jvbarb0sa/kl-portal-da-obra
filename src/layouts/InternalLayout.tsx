@@ -143,6 +143,7 @@ function InternalHeader() {
 }
 
 export default function InternalLayout() {
+  const location = useLocation();
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
