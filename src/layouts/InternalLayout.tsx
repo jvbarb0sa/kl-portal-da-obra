@@ -9,6 +9,7 @@ import { GlobalSearch } from '@/components/GlobalSearch';
 import { UserAvatar } from '@/components/UserAvatar';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
+import { MobileHeader } from '@/components/MobileHeader';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, Menu,
 } from 'lucide-react';
