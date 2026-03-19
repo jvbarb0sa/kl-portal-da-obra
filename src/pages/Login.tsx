@@ -61,7 +61,7 @@ const Login = () => {
         const { error: signUpError } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { account_type: role } },
+          options: { data: { account_type: 'client' } },
         });
         if (signUpError) throw signUpError;
         toast({ title: 'Conta criada!', description: 'Você já pode acessar o sistema.' });
