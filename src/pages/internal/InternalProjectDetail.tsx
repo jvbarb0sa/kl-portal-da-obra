@@ -22,7 +22,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useState, useRef } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import type { DocumentType } from '@/types';
+import type { DocumentType, CostCategory, CostStatus } from '@/types';
+import { Textarea } from '@/components/ui/textarea';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
