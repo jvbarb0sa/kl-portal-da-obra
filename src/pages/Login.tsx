@@ -212,7 +212,7 @@ const Login = () => {
             )}
 
             {error && !portalMismatch && (
-              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-destructive/10 border-destructive/30 text-destructive">
+              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-destructive/10 border-destructive/30 text-destructive animate-shake">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <p>{error}</p>
               </div>
