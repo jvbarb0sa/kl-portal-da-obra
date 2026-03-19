@@ -134,6 +134,32 @@ export function addComment(data: {
   return newComment;
 }
 
+export function addStage(data: {
+  projectId: string;
+  name: string;
+  leaderId: string;
+  startDate: string;
+  endDate: string;
+}) {
+  const existing = mockStages.filter(s => s.projectId === data.projectId);
+  const order = existing.length + 1;
+  const newStage: Stage = {
+    id: `s${Date.now()}`,
+    projectId: data.projectId,
+    name: data.name,
+    order,
+    status: 'pending',
+    leaderId: data.leaderId,
+    memberIds: [],
+    startDate: data.startDate,
+    endDate: data.endDate,
+    progress: 0,
+  };
+  mockStages.push(newStage);
+  emit();
+  return newStage;
+}
+
 export function addDocument(data: {
   projectId: string;
   name: string;
