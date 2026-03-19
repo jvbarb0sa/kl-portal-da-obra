@@ -493,41 +493,96 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
   );
 }
 
-function CallsTab({ calls }: { calls: import('@/types').Call[] }) {
-  return (
-    <div className="panel divide-y divide-border">
-      {calls.length === 0 ? (
-        <div className="text-center py-12 text-sm text-muted-foreground">Nenhuma chamada registrada.</div>
-      ) : (
-        calls.map((call) => {
-          const attendeeNames = call.attendees.map((id) => {
-            const member = getTeamMember(id);
-            if (member) return member.name;
-             const cl = getStoreClients().find((c: any) => c.id === id);
-             return cl?.name || id;
-          });
+function CallsTab({ calls, projectId }: { calls: import('@/types').Call[]; projectId: string }) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('10:00');
+  const [notes, setNotes] = useState('');
+  const { toast } = useToast();
 
-          return (
-            <div key={call.id} className="flex items-center px-5 py-4 gap-4">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground">{call.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{call.notes || 'Sem notas'}</p>
-                <p className="text-xs text-muted-foreground mt-1">{attendeeNames.join(', ')}</p>
+  function handleSubmit() {
+    if (!title || !date) return;
+    addCall({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
+    toast({ title: 'Chamada agendada', description: title });
+    setTitle(''); setDate(''); setTime('10:00'); setNotes('');
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <div className="panel divide-y divide-border">
+        <div className="px-5 py-3 border-b border-border flex items-center justify-between">
+          <span className="text-sm text-muted-foreground">{calls.length} chamadas</span>
+          <Button size="sm" onClick={() => setOpen(true)}>
+            <Phone className="h-4 w-4 mr-1.5" /> Agendar Chamada
+          </Button>
+        </div>
+        {calls.length === 0 ? (
+          <div className="text-center py-12 text-sm text-muted-foreground">Nenhuma chamada registrada.</div>
+        ) : (
+          calls.map((call) => {
+            const attendeeNames = call.attendees.map((id) => {
+              const member = getTeamMember(id);
+              if (member) return member.name;
+              const cl = getStoreClients().find((c: any) => c.id === id);
+              return cl?.name || id;
+            });
+
+            return (
+              <div key={call.id} className="flex items-center px-5 py-4 gap-4">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground">{call.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{call.notes || 'Sem notas'}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{attendeeNames.join(', ')}</p>
+                </div>
+                <StatusBadge status={call.status} />
+                <div className="text-right">
+                  <p className="font-mono-data text-sm text-foreground">
+                    {format(new Date(call.date), "dd MMM", { locale: ptBR })}
+                  </p>
+                  {call.duration && (
+                    <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>
+                  )}
+                </div>
               </div>
-              <StatusBadge status={call.status} />
-              <div className="text-right">
-                <p className="font-mono-data text-sm text-foreground">
-                  {format(new Date(call.date), "dd MMM", { locale: ptBR })}
-                </p>
-                {call.duration && (
-                  <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>
-                )}
+            );
+          })
+        )}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Agendar Chamada</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Título</Label>
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Alinhamento mensal" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data</Label>
+                <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Horário</Label>
+                <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
               </div>
             </div>
-          );
-        })
-      )}
-    </div>
+            <div className="space-y-2">
+              <Label>Notas (opcional)</Label>
+              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Pauta ou observações..." rows={3} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button onClick={handleSubmit} disabled={!title || !date}>Agendar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
