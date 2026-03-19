@@ -191,40 +191,40 @@ const Login = () => {
       </div>
 
       {/* Right — form */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:p-8 bg-card">
-        <div className="w-full max-w-sm">
+      <div className="flex-1 flex flex-col items-center justify-center px-5 py-8 md:px-10 md:py-10 bg-card relative">
+        <div className="w-full max-w-[400px]">
           {/* Mobile logo */}
-          <div className="lg:hidden mb-12" style={stagger(0)}>
+          <div className="lg:hidden mb-10" style={stagger(0)}>
             <div className="flex items-center gap-3 mb-2">
               <img src={logoDark} alt="Logo" className="h-10 dark:hidden" />
               <img src={logoWhite} alt="Logo" className="h-10 hidden dark:block" />
-              <span className="text-muted-foreground/70 text-lg">|</span>
-              <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
+              <span className="text-muted-foreground/40 text-lg">|</span>
+              <span className="font-display text-sm font-medium text-muted-foreground">Hub da Obra</span>
             </div>
-            <p className="text-xs text-muted-foreground/80">Acesso exclusivo para clientes convidados</p>
+            <p className="text-xs text-muted-foreground">Acesso exclusivo para clientes convidados</p>
           </div>
 
           {/* Headline */}
-          <div style={stagger(1)} className="mb-10">
-            <h2 className="font-display text-xl font-semibold text-foreground mb-1.5">
+          <div style={stagger(1)} className="mb-8">
+            <h2 className="font-display text-2xl font-bold text-foreground tracking-tight mb-1.5">
               Acessar sua obra
             </h2>
-            <p className="text-sm text-muted-foreground/80">
+            <p className="text-sm text-muted-foreground">
               Acompanhe o andamento, documentos e atualizações
             </p>
           </div>
 
           {/* Portal selector */}
-          <div style={stagger(2)} className="mb-8">
-            <div className="flex rounded-lg border border-border bg-muted/40 p-1 mb-2.5">
+          <div style={stagger(2)} className="mb-7">
+            <div className="flex rounded-xl border border-border bg-muted/50 p-1.5 gap-1">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-3 text-sm font-medium transition-all duration-200 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-3.5 text-sm font-semibold transition-all duration-300 ${
                   selectedPortal === 'client'
-                    ? 'bg-primary text-primary-foreground shadow-md'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/80'
+                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 <Building2 className="h-4 w-4" />
@@ -234,23 +234,23 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-3 text-sm font-medium transition-all duration-200 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-3.5 text-sm font-semibold transition-all duration-300 ${
                   selectedPortal === 'internal'
-                    ? 'bg-primary text-primary-foreground shadow-md'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/80'
+                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 <HardHat className="h-4 w-4" />
                 Equipe Interna
               </button>
             </div>
-            <p className="text-xs text-muted-foreground/70 transition-all duration-200">{portalHint}</p>
+            <p className="text-xs text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6" style={stagger(3)}>
+          <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-foreground/90">E-mail</Label>
+              <Label htmlFor="email" className="text-sm font-medium text-foreground">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -258,12 +258,11 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className="h-13 text-base transition-all duration-150 focus:scale-[1.01] focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
-                style={{ height: '3.25rem' }}
+                className="h-[3.25rem] text-base rounded-lg border-border/80 transition-all duration-200 focus:scale-[1.005] focus:ring-2 focus:ring-primary/25 focus:border-primary/50 disabled:opacity-50 placeholder:text-muted-foreground/50"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-foreground/90">Senha</Label>
+              <Label htmlFor="password" className="text-sm font-medium text-foreground">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -271,35 +270,34 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={busy}
-                className="h-13 text-base transition-all duration-150 focus:scale-[1.01] focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
-                style={{ height: '3.25rem' }}
+                className="h-[3.25rem] text-base rounded-lg border-border/80 transition-all duration-200 focus:scale-[1.005] focus:ring-2 focus:ring-primary/25 focus:border-primary/50 disabled:opacity-50 placeholder:text-muted-foreground/50"
               />
             </div>
 
             {/* Portal mismatch */}
             {portalMismatch && (
-              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-destructive/10 border-destructive/30 text-destructive animate-fade-in">
+              <div className="flex items-start gap-3 p-3.5 rounded-xl border text-sm bg-destructive/10 border-destructive/30 text-destructive animate-fade-in">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium">Este acesso pertence ao portal {selectedPortal === 'internal' ? 'Cliente' : 'Equipe Interna'}</p>
+                  <p className="font-semibold">Este acesso pertence ao portal {selectedPortal === 'internal' ? 'Cliente' : 'Equipe Interna'}</p>
                   <p className="text-destructive/80 text-xs mt-0.5">Selecione o portal correto acima para continuar.</p>
                 </div>
               </div>
             )}
 
-            {/* Error with sub-text and optional actions */}
+            {/* Error */}
             {errorInfo && !portalMismatch && (
-              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-destructive/10 border-destructive/30 text-destructive animate-fade-in">
+              <div className="flex items-start gap-3 p-3.5 rounded-xl border text-sm bg-destructive/10 border-destructive/30 text-destructive animate-fade-in">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium">{errorInfo.title}</p>
+                  <p className="font-semibold">{errorInfo.title}</p>
                   <p className="text-destructive/80 text-xs mt-0.5">{errorInfo.sub}</p>
                   {errorInfo.type === 'not_confirmed' && (
                     <button
                       type="button"
                       onClick={handleResendConfirmation}
                       disabled={resending}
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline disabled:opacity-50"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
                     >
                       <RefreshCw className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
                       {resending ? 'Reenviando…' : 'Reenviar convite'}
@@ -309,10 +307,10 @@ const Login = () => {
               </div>
             )}
 
-            <div className="pt-1">
+            <div className="pt-2">
               <Button
                 type="submit"
-                className="w-full gap-2 h-12 text-base active:scale-[0.98] transition-transform"
+                className="w-full gap-2.5 h-[3.25rem] text-base font-semibold rounded-lg shadow-md shadow-primary/15 active:scale-[0.97] transition-all duration-200 hover:shadow-lg hover:shadow-primary/20"
                 disabled={busy}
               >
                 {buttonContent()}
@@ -321,22 +319,22 @@ const Login = () => {
           </form>
 
           {/* Footer block */}
-          <div className="mt-12 text-center space-y-3" style={stagger(4)}>
-            <p className="text-xs text-muted-foreground/70">Acesso liberado pela equipe da obra</p>
-            <p className="text-xs text-muted-foreground/80">
+          <div className="mt-10 text-center space-y-2.5" style={stagger(4)}>
+            <p className="text-xs text-muted-foreground">Acesso liberado pela equipe da obra</p>
+            <p className="text-xs text-muted-foreground">
               Problemas para acessar?{' '}
-              <button className="text-primary hover:underline font-medium" onClick={handleForgotPassword}>
+              <button className="text-primary hover:underline font-semibold" onClick={handleForgotPassword}>
                 Recuperar acesso
               </button>
             </p>
-            <p className="text-[11px] text-muted-foreground/60 leading-relaxed max-w-xs mx-auto">
+            <p className="text-[11px] text-muted-foreground/70 leading-relaxed max-w-xs mx-auto">
               Se você não recebeu o acesso, entre em contato com a equipe responsável pela obra.
             </p>
           </div>
         </div>
 
-        {/* FCS-STUDIO tag — centered on mobile, right on desktop */}
-        <p className="fixed bottom-4 left-0 right-0 text-center md:text-right md:left-auto md:right-4 text-[10px] text-muted-foreground/50 select-none mt-8">
+        {/* FCS-STUDIO tag */}
+        <p className="absolute bottom-4 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-muted-foreground/50 select-none">
           Desenvolvido por FCS-STUDIO
         </p>
       </div>
