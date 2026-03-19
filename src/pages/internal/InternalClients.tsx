@@ -1,0 +1,239 @@
+import { useState } from 'react';
+import { useClientStore, updateClient, deleteClient } from '@/stores/clientStore';
+import { useProjectStore } from '@/stores/projectStore';
+import { CreateClientDialog } from '@/components/CreateClientDialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
+import { Building2, MoreHorizontal, Pencil, Trash2, Search, FolderKanban, Plus } from 'lucide-react';
+
+export default function InternalClients() {
+  const { clients } = useClientStore();
+  const { projects } = useProjectStore();
+  const { toast } = useToast();
+
+  const [search, setSearch] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
+
+  // Edit state
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editCompany, setEditCompany] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+
+  // Delete state
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const filtered = search.trim()
+    ? clients.filter((c) => {
+        const q = search.toLowerCase();
+        return c.company.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q);
+      })
+    : clients;
+
+  const projectCountMap = projects.reduce<Record<string, number>>((acc, p) => {
+    acc[p.clientId] = (acc[p.clientId] || 0) + 1;
+    return acc;
+  }, {});
+
+  function openEdit(id: string) {
+    const c = clients.find((x) => x.id === id);
+    if (!c) return;
+    setEditId(id);
+    setEditName(c.name);
+    setEditCompany(c.company);
+    setEditEmail(c.email);
+    setEditPhone(c.phone || '');
+  }
+
+  function handleEditSave() {
+    if (!editId) return;
+    if (!editName.trim() || !editCompany.trim() || !editEmail.trim()) {
+      toast({ title: 'Preencha os campos obrigatórios', variant: 'destructive' });
+      return;
+    }
+    updateClient(editId, {
+      name: editName.trim(),
+      company: editCompany.trim(),
+      email: editEmail.trim(),
+      phone: editPhone.trim() || undefined,
+    });
+    toast({ title: 'Empresa atualizada' });
+    setEditId(null);
+  }
+
+  function handleDelete() {
+    if (!deleteId) return;
+    const c = clients.find((x) => x.id === deleteId);
+    const linkedProjects = projectCountMap[deleteId] || 0;
+    if (linkedProjects > 0) {
+      toast({
+        title: 'Não é possível excluir',
+        description: `"${c?.company}" possui ${linkedProjects} projeto(s) vinculado(s).`,
+        variant: 'destructive',
+      });
+      setDeleteId(null);
+      return;
+    }
+    deleteClient(deleteId);
+    toast({ title: 'Empresa excluída' });
+    setDeleteId(null);
+  }
+
+  return (
+    <div className="p-6 space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-foreground">Gestão de Empresas</h1>
+          <p className="text-sm text-muted-foreground mt-1">{clients.length} empresas cadastradas</p>
+        </div>
+        <Button onClick={() => setCreateOpen(true)} className="gap-2">
+          <Plus className="h-4 w-4" />
+          Nova Empresa
+        </Button>
+      </div>
+
+      {/* Search */}
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Buscar por empresa, contato ou email..."
+          className="pl-9"
+        />
+      </div>
+
+      {/* Table */}
+      <div className="border border-border rounded-lg bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Empresa</TableHead>
+              <TableHead>Contato</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Telefone</TableHead>
+              <TableHead>Projetos</TableHead>
+              <TableHead className="w-10" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+                  {clients.length === 0 ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <Building2 className="h-10 w-10 text-muted-foreground/40" />
+                      <p>Nenhuma empresa cadastrada ainda.</p>
+                      <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
+                        <Plus className="h-4 w-4" /> Nova Empresa
+                      </Button>
+                    </div>
+                  ) : (
+                    'Nenhuma empresa encontrada.'
+                  )}
+                </TableCell>
+              </TableRow>
+            )}
+            {filtered.map((c) => (
+              <TableRow key={c.id}>
+                <TableCell>
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                      <Building2 className="h-4 w-4 text-primary" />
+                    </div>
+                    <span className="font-medium">{c.company}</span>
+                  </div>
+                </TableCell>
+                <TableCell>{c.name}</TableCell>
+                <TableCell className="font-mono-data text-xs">{c.email}</TableCell>
+                <TableCell className="font-mono-data text-xs">{c.phone || '—'}</TableCell>
+                <TableCell>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
+                    <FolderKanban className="h-3 w-3" />
+                    {projectCountMap[c.id] || 0}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => openEdit(c.id)}>
+                        <Pencil className="h-4 w-4 mr-2" /> Editar
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(c.id)}>
+                        <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Create Dialog */}
+      <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editId} onOpenChange={(open) => { if (!open) setEditId(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Editar Empresa</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>Nome do contato *</Label>
+              <Input value={editName} onChange={(e) => setEditName(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Empresa *</Label>
+              <Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Email *</Label>
+              <Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>Telefone</Label>
+              <Input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditId(null)}>Cancelar</Button>
+            <Button onClick={handleEditSave}>Salvar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open) setDeleteId(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir empresa?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. Todos os dados desta empresa serão removidos.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

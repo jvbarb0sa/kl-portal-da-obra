@@ -17,6 +17,7 @@ const navItems = [
   { title: 'Equipe', url: '/internal/team', icon: Users },
   { title: 'Timeline', url: '/internal/timeline', icon: GanttChart },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
+  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
 ];
 
 function InternalSidebar() {
