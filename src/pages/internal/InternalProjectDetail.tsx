@@ -31,6 +31,10 @@ const InternalProjectDetail = () => {
   const { projects, documents: allDocuments } = useProjectStore();
   useChecklistStore();
   const { toast } = useToast();
+  const addDocumentMutation = useAddDocument();
+  const addStageMutation = useAddStage();
+  const addCallMutation = useAddCall();
+  const addCostMutation = useAddCost();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadPreview, setUploadPreview] = useState<string | null>(null);
