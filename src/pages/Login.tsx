@@ -15,12 +15,11 @@ const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
-  const { user, portalRoles, setActivePortal } = useAuth();
+  const { user, portalRoles } = useAuth();
   const previousTheme = useRef(theme);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'client' | 'internal'>('client');
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
