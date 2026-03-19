@@ -82,7 +82,8 @@ const InternalProjects = () => {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, cliente e prazo são obrigatórios.', variant: 'destructive' });
       return;
     }
-    updateProject(editingProject.id, {
+    updateProjectMutation.mutate({
+      id: editingProject.id,
       name, clientId, description, address,
       startDate: startDate || editingProject.startDate,
       deadline, budget: Number(budget) || 0,
