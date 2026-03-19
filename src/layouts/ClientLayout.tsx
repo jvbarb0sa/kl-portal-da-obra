@@ -18,8 +18,12 @@ const navItems = [
 
 export default function ClientLayout() {
   const { resolvedTheme } = useTheme();
-  const { signOut } = useAuth();
+  const { signOut, profile } = useAuth();
   const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
+
+  const initials = profile?.full_name
+    ? profile.full_name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase()
+    : '??';
 
   return (
     <div className="min-h-screen flex bg-background">
