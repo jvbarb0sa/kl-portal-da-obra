@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Building2, HardHat } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
