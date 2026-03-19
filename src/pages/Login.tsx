@@ -191,66 +191,65 @@ const Login = () => {
       </div>
 
       {/* Right — form */}
-      <div className="flex-1 flex flex-col items-center justify-center px-5 py-8 md:px-10 md:py-10 bg-card relative">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
-          {/* Mobile logo */}
-          <div className="lg:hidden mb-10" style={stagger(0)}>
-            <div className="flex items-center gap-3 mb-2">
-              <img src={logoDark} alt="Logo" className="h-10 dark:hidden" />
-              <img src={logoWhite} alt="Logo" className="h-10 hidden dark:block" />
-              <span className="text-muted-foreground/40 text-lg">|</span>
-              <span className="font-display text-sm font-medium text-muted-foreground">Hub da Obra</span>
+          {/* Logo — low emphasis */}
+          <div className="lg:hidden mb-8" style={stagger(0)}>
+            <div className="flex items-center gap-2.5">
+              <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
+              <img src={logoWhite} alt="Logo" className="h-8 hidden dark:block" />
+              <span className="text-border text-sm">|</span>
+              <span className="text-xs font-medium text-muted-foreground tracking-wide">Hub da Obra</span>
             </div>
-            <p className="text-xs text-muted-foreground">Acesso exclusivo para clientes convidados</p>
           </div>
 
           {/* Headline */}
           <div style={stagger(1)} className="mb-8">
-            <h2 className="font-display text-2xl font-bold text-foreground tracking-tight mb-1.5">
+            <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Acompanhe o andamento, documentos e atualizações
+            <p className="text-[13px] text-muted-foreground mt-1">
+              Insira seus dados para continuar
             </p>
           </div>
 
-          {/* Portal selector */}
-          <div style={stagger(2)} className="mb-7">
-            <div className="flex rounded-xl border border-border bg-muted/50 p-1.5 gap-1">
+          {/* Portal toggle */}
+          <div style={stagger(2)} className="mb-6">
+            <div className="flex rounded-xl bg-muted/60 p-1 gap-1">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-3.5 text-sm font-semibold transition-all duration-300 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 ${
                   selectedPortal === 'client'
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <Building2 className="h-4 w-4" />
+                <Building2 className="h-3.5 w-3.5" />
                 Cliente
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-3.5 text-sm font-semibold transition-all duration-300 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 ${
                   selectedPortal === 'internal'
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <HardHat className="h-4 w-4" />
-                Equipe Interna
+                <HardHat className="h-3.5 w-3.5" />
+                Equipe
               </button>
             </div>
-            <p className="text-xs text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
+            <p className="text-[11px] text-muted-foreground mt-2 transition-all duration-300">{portalHint}</p>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-foreground">E-mail</Label>
+          <form onSubmit={handleSubmit} className="space-y-4" style={stagger(3)}>
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -258,11 +257,11 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className="h-[3.25rem] text-base rounded-lg border-border/80 transition-all duration-200 focus:scale-[1.005] focus:ring-2 focus:ring-primary/25 focus:border-primary/50 disabled:opacity-50 placeholder:text-muted-foreground/50"
+                className="h-12 text-[15px] rounded-xl border-border/60 bg-muted/30 transition-all duration-200 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/40 disabled:opacity-50 placeholder:text-muted-foreground/40"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium text-foreground">Senha</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-xs font-medium text-foreground/80">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -270,47 +269,38 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={busy}
-                className="h-[3.25rem] text-base rounded-lg border-border/80 transition-all duration-200 focus:scale-[1.005] focus:ring-2 focus:ring-primary/25 focus:border-primary/50 disabled:opacity-50 placeholder:text-muted-foreground/50"
+                className="h-12 text-[15px] rounded-xl border-border/60 bg-muted/30 transition-all duration-200 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/40 disabled:opacity-50 placeholder:text-muted-foreground/40"
               />
             </div>
 
-            {/* Portal mismatch */}
+            {/* Inline errors — minimal */}
             {portalMismatch && (
-              <div className="flex items-start gap-3 p-3.5 rounded-xl border text-sm bg-destructive/10 border-destructive/30 text-destructive animate-fade-in">
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold">Este acesso pertence ao portal {selectedPortal === 'internal' ? 'Cliente' : 'Equipe Interna'}</p>
-                  <p className="text-destructive/80 text-xs mt-0.5">Selecione o portal correto acima para continuar.</p>
-                </div>
-              </div>
+              <p className="text-[13px] text-destructive font-medium animate-fade-in">
+                Este acesso pertence ao portal {selectedPortal === 'internal' ? 'Cliente' : 'Equipe Interna'}.
+              </p>
             )}
-
-            {/* Error */}
             {errorInfo && !portalMismatch && (
-              <div className="flex items-start gap-3 p-3.5 rounded-xl border text-sm bg-destructive/10 border-destructive/30 text-destructive animate-fade-in">
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold">{errorInfo.title}</p>
-                  <p className="text-destructive/80 text-xs mt-0.5">{errorInfo.sub}</p>
-                  {errorInfo.type === 'not_confirmed' && (
-                    <button
-                      type="button"
-                      onClick={handleResendConfirmation}
-                      disabled={resending}
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
-                    >
-                      <RefreshCw className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
-                      {resending ? 'Reenviando…' : 'Reenviar convite'}
-                    </button>
-                  )}
-                </div>
+              <div className="animate-fade-in">
+                <p className="text-[13px] text-destructive font-medium">{errorInfo.title}</p>
+                <p className="text-[11px] text-destructive/70 mt-0.5">{errorInfo.sub}</p>
+                {errorInfo.type === 'not_confirmed' && (
+                  <button
+                    type="button"
+                    onClick={handleResendConfirmation}
+                    disabled={resending}
+                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
+                  >
+                    <RefreshCw className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
+                    {resending ? 'Reenviando…' : 'Reenviar convite'}
+                  </button>
+                )}
               </div>
             )}
 
-            <div className="pt-2">
+            <div className="pt-1">
               <Button
                 type="submit"
-                className="w-full gap-2.5 h-[3.25rem] text-base font-semibold rounded-lg shadow-md shadow-primary/15 active:scale-[0.97] transition-all duration-200 hover:shadow-lg hover:shadow-primary/20"
+                className="w-full gap-2 h-12 text-[15px] font-semibold rounded-xl shadow-md shadow-primary/15 active:scale-[0.97] transition-all duration-200 hover:shadow-lg hover:shadow-primary/20"
                 disabled={busy}
               >
                 {buttonContent()}
@@ -318,24 +308,17 @@ const Login = () => {
             </div>
           </form>
 
-          {/* Footer block */}
-          <div className="mt-10 text-center space-y-2.5" style={stagger(4)}>
-            <p className="text-xs text-muted-foreground">Acesso liberado pela equipe da obra</p>
-            <p className="text-xs text-muted-foreground">
-              Problemas para acessar?{' '}
-              <button className="text-primary hover:underline font-semibold" onClick={handleForgotPassword}>
-                Recuperar acesso
-              </button>
-            </p>
-            <p className="text-[11px] text-muted-foreground/70 leading-relaxed max-w-xs mx-auto">
-              Se você não recebeu o acesso, entre em contato com a equipe responsável pela obra.
-            </p>
+          {/* Recovery — single line */}
+          <div className="mt-8 text-center" style={stagger(4)}>
+            <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
+              Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
+            </button>
           </div>
         </div>
 
-        {/* FCS-STUDIO tag */}
-        <p className="absolute bottom-4 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-muted-foreground/50 select-none">
-          Desenvolvido por FCS-STUDIO
+        {/* Footer */}
+        <p className="absolute bottom-4 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-muted-foreground/40 select-none">
+          FCS-STUDIO
         </p>
       </div>
     </div>
