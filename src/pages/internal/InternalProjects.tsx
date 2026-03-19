@@ -2,8 +2,8 @@ import { getProjectStages } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useClientStore } from '@/stores/clientStore';
-import { useProjectStore, deleteProject } from '@/stores/projectStore';
-import { useUpdateProject } from '@/hooks/useSupabaseMutations';
+import { useProjectStore } from '@/stores/projectStore';
+import { useUpdateProject, useDeleteProject } from '@/hooks/useSupabaseMutations';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
@@ -36,6 +36,7 @@ const InternalProjects = () => {
   const { clients } = useClientStore();
   const { toast } = useToast();
   const updateProjectMutation = useUpdateProject();
+  const deleteProjectMutation = useDeleteProject();
   const isMobile = useIsMobile();
   const [search, setSearch] = useState('');
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -96,9 +97,12 @@ const InternalProjects = () => {
 
   const handleDelete = () => {
     if (!deletingProject) return;
-    deleteProject(deletingProject.id);
-    toast({ title: 'Projeto excluído', description: `"${deletingProject.name}" foi removido.` });
-    setDeletingProject(null);
+    deleteProjectMutation.mutate(deletingProject.id, {
+      onSuccess: () => {
+        toast({ title: 'Projeto excluído', description: `"${deletingProject.name}" foi removido.` });
+        setDeletingProject(null);
+      },
+    });
   };
 
   return (
@@ -329,7 +333,9 @@ const InternalProjects = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { resetForm(); setEditDialogOpen(false); }}>Cancelar</Button>
-            <Button onClick={handleEditSubmit}>Salvar</Button>
+            <Button onClick={handleEditSubmit} disabled={updateProjectMutation.isPending}>
+              {updateProjectMutation.isPending ? 'Salvando...' : 'Salvar'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -345,7 +351,9 @@ const InternalProjects = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Excluir</AlertDialogAction>
+            <AlertDialogAction onClick={handleDelete} disabled={deleteProjectMutation.isPending}>
+              {deleteProjectMutation.isPending ? 'Excluindo...' : 'Excluir'}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

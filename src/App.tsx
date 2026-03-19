@@ -13,6 +13,7 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 // Lazy-loaded pages
 const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 // Internal
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
@@ -61,6 +62,7 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
 
                 {/* Protected routes wrapped in DataProvider */}
                 <Route path="/internal" element={

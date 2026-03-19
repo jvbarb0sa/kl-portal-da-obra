@@ -5,7 +5,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 
 const ClientTimeline = () => {
   const { projects } = useProjectStore();
-  const clientProjects = projects.filter(p => p.clientId === 'c1');
+  // RLS already scopes projects to accessible ones
+  const clientProjects = projects;
   const isMobile = useIsMobile();
 
   if (isMobile) {

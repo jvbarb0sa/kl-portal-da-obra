@@ -2,10 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Project, Call, Comment, Cost, Stage, ProjectDocument } from '@/types';
 import { toast } from 'sonner';
-import {
-  hydrateProjects, hydrateStages, hydrateCalls, hydrateComments,
-  hydrateDocuments, hydrateUpdates, hydrateCosts,
-} from '@/stores/projectStore';
 
 export function useAddProject() {
   const qc = useQueryClient();
@@ -16,6 +12,9 @@ export function useAddProject() {
     }) => {
       const id = crypto.randomUUID();
       const stageId = crypto.randomUUID();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Não autenticado');
+
       const { error } = await supabase.from('projects').insert({
         id, name: data.name, client_id: data.clientId, status: data.status,
         current_stage_id: stageId, start_date: data.startDate, deadline: data.deadline,
@@ -25,7 +24,7 @@ export function useAddProject() {
 
       const { error: stageErr } = await supabase.from('stages').insert({
         id: stageId, project_id: id, name: 'Planejamento', order: 1,
-        status: 'in_progress', leader_id: 't1', member_ids: [],
+        status: 'in_progress', leader_id: user.id, member_ids: [],
         start_date: data.startDate, end_date: data.deadline, progress: 0,
       });
       if (stageErr) throw stageErr;
@@ -69,6 +68,42 @@ export function useUpdateProject() {
   });
 }
 
+export function useDeleteProject() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      // Delete dependent data first (stages, costs, calls, documents, updates)
+      await supabase.from('costs').delete().eq('project_id', id);
+      await supabase.from('calls').delete().eq('project_id', id);
+      await supabase.from('documents').delete().eq('project_id', id);
+      // Delete comments on updates of this project
+      const { data: projectUpdates } = await supabase.from('updates').select('id').eq('project_id', id);
+      if (projectUpdates?.length) {
+        const updateIds = projectUpdates.map(u => u.id);
+        await supabase.from('comments').delete().in('update_id', updateIds);
+      }
+      await supabase.from('updates').delete().eq('project_id', id);
+      await supabase.from('checklist_items').delete().in('stage_id',
+        (await supabase.from('stages').select('id').eq('project_id', id)).data?.map(s => s.id) || []
+      );
+      await supabase.from('stages').delete().eq('project_id', id);
+      const { error } = await supabase.from('projects').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['projects'] });
+      qc.invalidateQueries({ queryKey: ['stages'] });
+      qc.invalidateQueries({ queryKey: ['costs'] });
+      qc.invalidateQueries({ queryKey: ['calls'] });
+      qc.invalidateQueries({ queryKey: ['documents'] });
+      qc.invalidateQueries({ queryKey: ['updates'] });
+      qc.invalidateQueries({ queryKey: ['comments'] });
+      toast.success('Projeto excluído');
+    },
+    onError: () => toast.error('Erro ao excluir projeto'),
+  });
+}
+
 export function useAddCall() {
   const qc = useQueryClient();
   return useMutation({
@@ -90,10 +125,17 @@ export function useAddCall() {
 export function useAddComment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (data: { updateId: string; content: string; authorId: string; authorName: string }) => {
+    mutationFn: async (data: { updateId: string; content: string }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Não autenticado');
+
+      // Get profile for display name
+      const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
+      const authorName = profile?.full_name || user.email || 'Usuário';
+
       const { error } = await supabase.from('comments').insert({
         id: crypto.randomUUID(), update_id: data.updateId, content: data.content,
-        author_id: data.authorId, author_name: data.authorName,
+        author_id: user.id, author_name: authorName,
       });
       if (error) throw error;
     },
@@ -169,11 +211,13 @@ export function useAddDocument() {
     mutationFn: async (data: {
       projectId: string; name: string; type: ProjectDocument['type']; file: File;
     }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Não autenticado');
+
       const id = crypto.randomUUID();
       const ext = data.file.name.split('.').pop() || 'bin';
       const storagePath = `${data.projectId}/${id}.${ext}`;
 
-      // Upload to storage
       const { error: uploadErr } = await supabase.storage
         .from('company-assets')
         .upload(storagePath, data.file, { upsert: true });
@@ -189,7 +233,7 @@ export function useAddDocument() {
 
       const { error } = await supabase.from('documents').insert({
         id, project_id: data.projectId, name: data.name, type: data.type,
-        url: urlData.publicUrl, size, uploaded_by: 'current_user',
+        url: urlData.publicUrl, size, uploaded_by: user.id,
         uploaded_at: new Date().toISOString().slice(0, 10),
       });
       if (error) throw error;
