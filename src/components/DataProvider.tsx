@@ -17,6 +17,7 @@ interface DataProviderProps {
 
 export function DataProvider({ children }: DataProviderProps) {
   const [hydrated, setHydrated] = useState(false);
+  useRealtimeSync();
   const clientsQ = useClientsQuery();
   const teamQ = useTeamMembersQuery();
   const projectsQ = useProjectsQuery();
