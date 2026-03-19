@@ -44,7 +44,7 @@ const Login = () => {
     };
   }, []);
 
-  useEffect(() => { setError(null); }, [email, password, role, isSignUp]);
+  useEffect(() => { setError(null); }, [email, password, isSignUp]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
