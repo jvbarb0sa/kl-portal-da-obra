@@ -45,7 +45,8 @@ export function useUpdateProject() {
   return useMutation({
     mutationFn: async ({ id, ...data }: { id: string } & Partial<{
       name: string; status: Project['status']; budget: number; spent: number;
-      deadline: string; description: string; address: string;
+      deadline: string; description: string; address: string; clientId: string;
+      startDate: string;
     }>) => {
       const mapped: Record<string, any> = {};
       if (data.name !== undefined) mapped.name = data.name;
@@ -55,6 +56,8 @@ export function useUpdateProject() {
       if (data.deadline !== undefined) mapped.deadline = data.deadline;
       if (data.description !== undefined) mapped.description = data.description;
       if (data.address !== undefined) mapped.address = data.address;
+      if (data.clientId !== undefined) mapped.client_id = data.clientId;
+      if (data.startDate !== undefined) mapped.start_date = data.startDate;
       const { error } = await supabase.from('projects').update(mapped).eq('id', id);
       if (error) throw error;
     },
