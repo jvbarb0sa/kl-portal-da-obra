@@ -208,14 +208,14 @@ const Login = () => {
             <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
-            <p className="text-[13px] text-muted-foreground mt-1.5">
+            <p className="text-[13px] text-foreground/55 mt-1.5">
               Entre para acompanhar seu projeto
             </p>
           </div>
 
           {/* Portal toggle */}
           <div style={stagger(2)} className="mb-8">
-            <div className="relative flex rounded-xl bg-muted/50 p-1 gap-0.5">
+            <div className="relative flex rounded-xl bg-muted/60 p-1 gap-0.5">
               {/* Sliding indicator */}
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
@@ -248,13 +248,13 @@ const Login = () => {
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
+            <p className="text-[11px] text-foreground/45 mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
+              <Label htmlFor="email" className="text-xs font-semibold text-foreground/70">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -262,15 +262,15 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
+                className={`h-12 text-[15px] text-foreground rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/30 ${
                   email
                     ? 'border-border bg-background shadow-sm'
-                    : 'border-border/50 bg-muted/25'
+                    : 'border-border/70 bg-card'
                 } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs font-medium text-foreground/80">Senha</Label>
+              <Label htmlFor="password" className="text-xs font-semibold text-foreground/70">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -278,10 +278,10 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
+                className={`h-12 text-[15px] text-foreground rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/30 ${
                   password
                     ? 'border-border bg-background shadow-sm'
-                    : 'border-border/50 bg-muted/25'
+                    : 'border-border/70 bg-card'
                 } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
             </div>
@@ -330,7 +330,7 @@ const Login = () => {
         </div>
 
         {/* Footer */}
-        <p className="absolute bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-muted-foreground/50 select-none">
+        <p className="absolute bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-foreground/30 select-none">
           Desenvolvido por FCS-STUDIO
         </p>
       </div>
