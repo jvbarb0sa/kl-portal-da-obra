@@ -101,7 +101,7 @@ const InternalProjects = () => {
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Projetos</h1>
           <p className="text-sm text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
         </div>
-        <Button className="gap-2" onClick={() => { resetForm(); setDialogOpen(true); }}>
+        <Button className="gap-2" onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />
           Novo Projeto
         </Button>
