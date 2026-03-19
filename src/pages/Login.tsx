@@ -142,7 +142,7 @@ const Login = () => {
     }
   };
 
-  const portalHint = selectedPortal === 'client' ? 'Acompanhe sua obra' : 'Acesso administrativo';
+  const portalHint = selectedPortal === 'client' ? 'Acompanhe sua obra em tempo real' : 'Acesso administrativo';
 
   const buttonContent = () => {
     if (loginState === 'success') {
@@ -157,14 +157,14 @@ const Login = () => {
       return (
         <>
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-          Entrando…
+          Acessando…
         </>
       );
     }
     return (
       <>
         {selectedPortal === 'client' ? 'Entrar na minha obra' : 'Acessar painel'}
-        <ArrowRight className="h-4 w-4" />
+        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
       </>
     );
   };
