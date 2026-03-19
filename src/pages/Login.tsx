@@ -305,10 +305,10 @@ const Login = () => {
               </div>
             )}
 
-            <div className="pt-1">
+            <div className="pt-2">
               <Button
                 type="submit"
-                className="w-full gap-2 h-12 text-[15px] font-semibold rounded-xl shadow-md shadow-primary/15 active:scale-[0.97] transition-all duration-200 hover:shadow-lg hover:shadow-primary/20"
+                className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-xl shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
                 disabled={busy}
               >
                 {buttonContent()}
