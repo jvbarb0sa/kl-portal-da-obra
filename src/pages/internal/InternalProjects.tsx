@@ -97,9 +97,12 @@ const InternalProjects = () => {
 
   const handleDelete = () => {
     if (!deletingProject) return;
-    deleteProject(deletingProject.id);
-    toast({ title: 'Projeto excluído', description: `"${deletingProject.name}" foi removido.` });
-    setDeletingProject(null);
+    deleteProjectMutation.mutate(deletingProject.id, {
+      onSuccess: () => {
+        toast({ title: 'Projeto excluído', description: `"${deletingProject.name}" foi removido.` });
+        setDeletingProject(null);
+      },
+    });
   };
 
   return (
