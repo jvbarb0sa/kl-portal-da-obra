@@ -5,17 +5,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { projects, stages } from '@/data/mock';
+import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 
 const STORAGE_KEY = 'client-onboarding-done';
 
-const clientProjects = projects.filter(p => p.clientId === 'c1').map(p => {
-  const projectStages = stages.filter(s => s.projectId === p.id);
-  const progress = projectStages.length > 0
-    ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
-    : 0;
-  return { ...p, progress };
-});
+function getClientProjectData() {
+  const projects = getStoreProjects();
+  const stages = getStoreStages();
+  return projects.filter(p => p.clientId === 'c1').map(p => {
+    const projectStages = stages.filter(s => s.projectId === p.id);
+    const progress = projectStages.length > 0
+      ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
+      : 0;
+    return { ...p, progress };
+  });
+}
 
 const companyData = {
   name: 'Almeida Incorporações',
@@ -155,7 +159,7 @@ export default function ClientOnboarding() {
 
                 <div className="space-y-2">
                   <p className="text-xs text-muted-foreground font-medium">Projetos vinculados</p>
-                  {clientProjects.map((p, i) => (
+                  {getClientProjectData().map((p, i) => (
                     <div key={p.id}>
                       {i > 0 && <Separator />}
                       <div className="flex items-center justify-between py-2">

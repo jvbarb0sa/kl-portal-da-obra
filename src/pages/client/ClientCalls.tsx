@@ -1,5 +1,4 @@
-import { projects } from '@/data/mock';
-import { useProjectStore, addCall } from '@/stores/projectStore';
+import { useProjectStore, addCall, getStoreProjects } from '@/stores/projectStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,11 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 
-// Client c1's projects
-const clientProjectIds = projects.filter(p => p.clientId === 'c1').map(p => p.id);
-
 const ClientCalls = () => {
-  const { calls } = useProjectStore();
+  const { calls, projects } = useProjectStore();
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -26,11 +22,11 @@ const ClientCalls = () => {
   const [time, setTime] = useState('10:00');
   const [notes, setNotes] = useState('');
 
+  const clientProjects = projects.filter(p => p.clientId === 'c1');
+  const clientProjectIds = clientProjects.map(p => p.id);
   const clientCalls = calls.filter(c => clientProjectIds.includes(c.projectId));
   const scheduled = clientCalls.filter(c => c.status === 'scheduled');
   const past = clientCalls.filter(c => c.status !== 'scheduled');
-
-  const clientProjects = projects.filter(p => p.clientId === 'c1');
 
   const resetForm = () => {
     setTitle(''); setProjectId(''); setDate(''); setTime('10:00'); setNotes('');
@@ -71,7 +67,7 @@ const ClientCalls = () => {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Agendadas</h2>
           <div className="panel divide-y divide-border">
             {scheduled.map((call) => {
-              const project = projects.find(p => p.id === call.projectId);
+              const project = clientProjects.find(p => p.id === call.projectId);
               return (
                 <div key={call.id} className="flex items-center px-5 py-4 gap-4">
                   <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
@@ -104,7 +100,7 @@ const ClientCalls = () => {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Histórico</h2>
           <div className="panel divide-y divide-border">
             {past.map((call) => {
-              const project = projects.find(p => p.id === call.projectId);
+              const project = clientProjects.find(p => p.id === call.projectId);
               return (
                 <div key={call.id} className="flex items-center px-5 py-4 gap-4 opacity-70">
                   <div className="flex-1 min-w-0">

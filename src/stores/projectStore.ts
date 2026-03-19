@@ -1,17 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import {
-  projects as mockProjects,
   calls as mockCalls,
   comments as mockComments,
   documents as mockDocuments,
-  clients as mockClients,
-  stages as mockStages,
+  costs as mockCosts,
 } from '@/data/mock';
 import type { Project, Call, Comment, ProjectDocument, Stage, Cost } from '@/types';
-import { costs as mockCosts } from '@/data/mock';
 
 // Mutable state
-let projects: Project[] = [...mockProjects];
+let projects: Project[] = [];
+let stages: Stage[] = [];
 let calls: Call[] = [...mockCalls];
 let comments: Comment[] = [...mockComments];
 let documents: ProjectDocument[] = [...mockDocuments];
@@ -32,6 +30,17 @@ function getSnapshot() {
   return version;
 }
 
+// Hydration from DB
+export function hydrateProjects(data: Project[]) {
+  projects = [...data];
+  emit();
+}
+
+export function hydrateStages(data: Stage[]) {
+  stages = [...data];
+  emit();
+}
+
 // Hook — call to subscribe to changes
 export function useProjectStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
@@ -43,6 +52,19 @@ export function getStoreProjects() { return projects; }
 export function getStoreCalls() { return calls; }
 export function getStoreComments() { return comments; }
 export function getStoreDocuments() { return documents; }
+export function getStoreStages() { return stages; }
+
+// Stage helpers (previously in mock.ts)
+export function getProjectStages(projectId: string) {
+  return stages.filter(s => s.projectId === projectId).sort((a, b) => a.order - b.order);
+}
+
+export function getProjectProgress(projectId: string) {
+  const projectStages = getProjectStages(projectId);
+  if (!projectStages.length) return 0;
+  return Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length);
+}
+
 // Mutations
 export function updateProject(id: string, data: Partial<Omit<Project, 'id'>>) {
   projects = projects.map((p) => (p.id === id ? { ...p, ...data } : p));
@@ -79,8 +101,7 @@ export function addProject(data: {
     description: data.description,
     address: data.address,
   };
-  // Also add a first stage to mock stages so progress works
-  mockStages.push({
+  const newStage: Stage = {
     id: stageId,
     projectId: id,
     name: 'Planejamento',
@@ -91,7 +112,8 @@ export function addProject(data: {
     startDate: data.startDate,
     endDate: data.deadline,
     progress: 0,
-  });
+  };
+  stages = [...stages, newStage];
   projects = [newProject, ...projects];
   emit();
   return newProject;
@@ -142,7 +164,7 @@ export function addStage(data: {
   startDate: string;
   endDate: string;
 }) {
-  const existing = mockStages.filter(s => s.projectId === data.projectId);
+  const existing = stages.filter(s => s.projectId === data.projectId);
   const order = existing.length + 1;
   const newStage: Stage = {
     id: `s${Date.now()}`,
@@ -156,7 +178,7 @@ export function addStage(data: {
     endDate: data.endDate,
     progress: 0,
   };
-  mockStages.push(newStage);
+  stages = [...stages, newStage];
   emit();
   return newStage;
 }

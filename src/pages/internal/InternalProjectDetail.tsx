@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { formatCurrency } from '@/lib/utils';
-import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline } from '@/data/mock';
+import { getProjectCalls, getProjectCosts, getProjectTimeline } from '@/data/mock';
+import { getProjectStages } from '@/stores/projectStore';
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore, addDocument, addStage, addCall, addCost } from '@/stores/projectStore';

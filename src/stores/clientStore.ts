@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Client } from '@/types';
-import { clients as seedClients } from '@/data/mock';
 
-let clients: Client[] = [...seedClients];
+let clients: Client[] = [];
 let listeners = new Set<() => void>();
 let version = 0;
 
@@ -10,14 +9,17 @@ function emit() { version++; listeners.forEach((l) => l()); }
 function subscribe(l: () => void) { listeners.add(l); return () => listeners.delete(l); }
 function getSnapshot() { return version; }
 
+export function hydrateClients(data: Client[]) {
+  clients = [...data];
+  emit();
+}
+
 export function useClientStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return { clients };
 }
 
-/** For non-hook contexts (e.g. helper functions) */
 export function getStoreClients() { return clients; }
-
 export function getClient(id: string) { return clients.find((c) => c.id === id); }
 
 export function addClient(data: Omit<Client, 'id'>) {

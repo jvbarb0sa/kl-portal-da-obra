@@ -1,5 +1,5 @@
 import { useProjectStore, addDocument } from '@/stores/projectStore';
-import { projects as allProjects } from '@/data/mock';
+import { getStoreProjects } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -11,8 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Upload, FileText, Image as ImageIcon } from 'lucide-react';
 import type { DocumentType } from '@/types';
 
-const clientProjectIds = allProjects.filter(p => p.clientId === 'c1').map(p => p.id);
-const clientProjects = allProjects.filter(p => p.clientId === 'c1');
+const clientProjectIds = getStoreProjects().filter(p => p.clientId === 'c1').map(p => p.id);
+const clientProjects = getStoreProjects().filter(p => p.clientId === 'c1');
 
 const ClientDocuments = () => {
   const { documents } = useProjectStore();

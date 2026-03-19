@@ -1,4 +1,4 @@
-import { projects, getProjectStages } from '@/data/mock';
+import { getProjectStages, useProjectStore } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -8,11 +8,10 @@ import { ArrowRight, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-// Filter to only show client c1's projects for demo
-const clientProjects = projects.filter(p => p.clientId === 'c1');
-
 const ClientProjects = () => {
+  const { projects } = useProjectStore();
   useChecklistStore();
+  const clientProjects = projects.filter(p => p.clientId === 'c1');
   return (
     <div className="p-8">
       <div className="mb-8">

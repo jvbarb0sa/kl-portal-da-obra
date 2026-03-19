@@ -1,4 +1,5 @@
-import { costs, projects } from '@/data/mock';
+import { costs } from '@/data/mock';
+import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { StatusBadge } from '@/components/StatusBadge';
 import { format } from 'date-fns';
@@ -12,6 +13,7 @@ const costCategoryLabel: Record<string, string> = {
 };
 
 const InternalCosts = () => {
+  const { projects } = useProjectStore();
   const projectsWithCosts = projects
     .map((project) => {
       const projectCosts = costs.filter((c) => c.projectId === project.id);

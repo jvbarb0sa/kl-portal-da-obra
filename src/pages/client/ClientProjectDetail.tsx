@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, getProjectStages, getProjectDocuments, getProjectCalls, getProjectTimeline, getProjectUpdates } from '@/data/mock';
+import { getProjectDocuments, getProjectCalls, getProjectTimeline, getProjectUpdates } from '@/data/mock';
+import { getProjectStages, getStoreProjects } from '@/stores/projectStore';
 import { getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore, addCall, addComment } from '@/stores/projectStore';
@@ -27,7 +28,7 @@ const ClientProjectDetail = () => {
   const [comment, setComment] = useState('');
   const { toast } = useToast();
   useProjectStore(); // subscribe to changes
-  const project = projects.find(p => p.id === id);
+  const project = getStoreProjects().find(p => p.id === id);
 
   // Call dialog state
   const [callDialogOpen, setCallDialogOpen] = useState(false);

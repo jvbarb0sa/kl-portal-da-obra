@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { stages, projects } from '@/data/mock';
-import { useTeamStore, addTeamMember } from '@/stores/teamStore';
+import { getStoreStages, useProjectStore } from '@/stores/projectStore';
+import { useTeamStore, addTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Mail, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { toast } from '@/hooks/use-toast';
 
 const InternalTeam = () => {
   const { members: teamMembers } = useTeamStore();
+  const { projects } = useProjectStore();
+  const stages = getStoreStages();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [role, setRole] = useState('');

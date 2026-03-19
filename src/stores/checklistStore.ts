@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getProjectStages } from '@/data/mock';
+import { getProjectStages } from '@/stores/projectStore';
 import type { Stage } from '@/types';
 
 // Module-level state

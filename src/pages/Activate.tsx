@@ -7,7 +7,7 @@ import { CheckCircle2, AlertTriangle, Building2, FolderKanban } from 'lucide-rea
 import { useToast } from '@/hooks/use-toast';
 import { findUserByToken, activateUserByToken } from '@/stores/userStore';
 import { getStoreClients } from '@/stores/clientStore';
-import { projects as allProjects } from '@/data/mock';
+import { getStoreProjects } from '@/stores/projectStore';
 import type { SystemUser } from '@/types';
 import logoDark from '@/assets/logo-dark.svg';
 
@@ -34,7 +34,7 @@ const Activate = () => {
   }, [token]);
 
   const company = userData ? getStoreClients().find((c) => c.id === userData.companyId) : null;
-  const linkedProjects = userData ? allProjects.filter((p) => userData.projectIds.includes(p.id)) : [];
+  const linkedProjects = userData ? getStoreProjects().filter((p) => userData.projectIds.includes(p.id)) : [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

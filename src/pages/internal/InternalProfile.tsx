@@ -14,7 +14,7 @@ import {
   FileText, AlertTriangle, FolderOpen, Clock,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { projects, stages } from '@/data/mock';
+import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 
 const initialProfile = {
   name: 'Karla Lima',
@@ -135,8 +135,8 @@ export default function InternalProfile() {
 
   const currentAvatar = isEditing ? (editAvatarPreview ?? avatarPreview) : avatarPreview;
 
-  const linkedProjects = projects.map(p => {
-    const projectStages = stages.filter(s => s.projectId === p.id);
+  const linkedProjects = getStoreProjects().map(p => {
+    const projectStages = getStoreStages().filter(s => s.projectId === p.id);
     const currentStage = projectStages.find(s => s.id === p.currentStageId);
     const totalProgress = projectStages.length > 0
       ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)

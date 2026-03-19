@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useUserStore, addUser, updateUser, updateUserStatus, deleteUser } from '@/stores/userStore';
 import { useClientStore } from '@/stores/clientStore';
-import { projects as allProjects } from '@/data/mock';
+import { getStoreProjects } from '@/stores/projectStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { InviteUserWizard, type InviteFormData } from '@/components/InviteUserWizard';
 import { ManageProjectsDialog } from '@/components/ManageProjectsDialog';
@@ -59,7 +59,7 @@ export default function InternalUsers() {
 
   const { clients } = useClientStore();
   const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
-  const projectMap = Object.fromEntries(allProjects.map((p) => [p.id, p]));
+  const projectMap = Object.fromEntries(getStoreProjects().map((p) => [p.id, p]));
 
   function openInvite() {
     setEditId(null);

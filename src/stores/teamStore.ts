@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { TeamMember } from '@/types';
-import { teamMembers as seedTeam } from '@/data/mock';
 
-let members: TeamMember[] = [...seedTeam];
+let members: TeamMember[] = [];
 let listeners = new Set<() => void>();
 let version = 0;
 
@@ -10,13 +9,17 @@ function emit() { version++; listeners.forEach((l) => l()); }
 function subscribe(l: () => void) { listeners.add(l); return () => listeners.delete(l); }
 function getSnapshot() { return version; }
 
+export function hydrateTeamMembers(data: TeamMember[]) {
+  members = [...data];
+  emit();
+}
+
 export function useTeamStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return { members };
 }
 
 export function getTeamMembers() { return members; }
-
 export function getTeamMember(id: string) { return members.find((m) => m.id === id); }
 
 export function addTeamMember(data: Omit<TeamMember, 'id'>) {
