@@ -6,7 +6,6 @@ import {
   hydrateProjects, hydrateStages, hydrateCalls, hydrateComments,
   hydrateDocuments, hydrateUpdates, hydrateCosts,
 } from '@/stores/projectStore';
-import { toast } from 'sonner';
 
 export function useAddProject() {
   const qc = useQueryClient();
