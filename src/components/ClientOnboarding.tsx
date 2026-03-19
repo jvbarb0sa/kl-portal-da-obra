@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Sparkles, Building2, Camera, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Camera, ArrowRight, ArrowLeft, CheckCircle2, Briefcase, Rocket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
+import { Progress } from '@/components/ui/progress';
 import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
+import { getStoreClients } from '@/stores/clientStore';
 import { useAuth } from '@/components/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
 
 function getClientProjectData() {
   const projects = getStoreProjects();
@@ -20,24 +22,44 @@ function getClientProjectData() {
   });
 }
 
-const companyData = {
-  name: 'Almeida Incorporações',
-  cnpj: '98.765.432/0001-10',
+/* ── Step indicator ── */
+function StepDots({ current, total }: { current: number; total: number }) {
+  return (
+    <div className="flex items-center gap-2">
+      {Array.from({ length: total }).map((_, i) => (
+        <div
+          key={i}
+          className={`h-1.5 rounded-full transition-all duration-500 ease-out ${
+            i === current ? 'w-8 bg-primary animate-pill-slide' : i < current ? 'w-3 bg-primary/40' : 'w-3 bg-muted'
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
+const statusLabels: Record<string, string> = {
+  active: 'Ativo',
+  risk: 'Em risco',
+  cooling: 'Esfriando',
+  completed: 'Concluído',
+  paused: 'Pausado',
+  lost: 'Perdido',
 };
 
 export default function ClientOnboarding() {
-  const { user } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const storageKey = `client-onboarding-done-${user?.id ?? 'unknown'}`;
 
   const [visible, setVisible] = useState(false);
   const [step, setStep] = useState(0);
-  const [direction, setDirection] = useState<'next' | 'prev'>('next');
   const [animating, setAnimating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (user?.id && !localStorage.getItem(storageKey)) {
@@ -45,36 +67,37 @@ export default function ClientOnboarding() {
     }
   }, [user?.id, storageKey]);
 
-  const dismiss = () => {
+  // Pre-fill from profile
+  useEffect(() => {
+    if (profile) {
+      if (profile.full_name) setName(profile.full_name);
+      if (profile.title) setRole(profile.title);
+      if (profile.avatar_url) setAvatarPreview(profile.avatar_url);
+    }
+  }, [profile]);
+
+  const dismiss = async () => {
+    if (name.trim() && user?.id) {
+      setSaving(true);
+      await supabase.from('profiles').update({
+        full_name: name.trim(),
+        title: role.trim(),
+      }).eq('id', user.id);
+      await refreshProfile();
+      setSaving(false);
+    }
     localStorage.setItem(storageKey, 'true');
     setVisible(false);
   };
 
-  const transition = useCallback((newStep: number, dir: 'next' | 'prev') => {
+  const transition = useCallback((newStep: number) => {
     if (animating) return;
-    setDirection(dir);
     setAnimating(true);
     setTimeout(() => {
       setStep(newStep);
-      setDirection(dir === 'next' ? 'prev' : 'next');
-      requestAnimationFrame(() => {
-        setAnimating(false);
-        setDirection(dir);
-      });
+      requestAnimationFrame(() => setAnimating(false));
     }, 200);
   }, [animating]);
-
-  const next = () => {
-    if (step === 1) {
-      dismiss();
-    } else {
-      transition(step + 1, 'next');
-    }
-  };
-
-  const prev = () => {
-    transition(step - 1, 'prev');
-  };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -86,50 +109,71 @@ export default function ClientOnboarding() {
   if (!visible) return null;
 
   const contentClass = `transition-all duration-300 ease-out ${
-    animating
-      ? direction === 'next' ? 'opacity-0 translate-x-8' : 'opacity-0 -translate-x-8'
-      : 'opacity-100 translate-x-0'
+    animating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
   }`;
+
+  const projects = getClientProjectData();
+  const clients = getStoreClients();
+  const clientCompany = clients.find(c => c.id === 'c1');
+  const firstName = (name || profile?.full_name || '').split(' ')[0] || 'Usuário';
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg mx-4 bg-card rounded-2xl shadow-2xl border border-border dark:border-border/60 dark:shadow-[0_25px_60px_-12px_rgba(0,0,0,0.7)] overflow-hidden">
-        <div className={`px-10 pt-12 pb-8 flex flex-col items-center text-center ${contentClass}`}>
+      <div className="relative w-full max-w-lg mx-4 bg-card rounded-2xl shadow-premium-lg border border-border overflow-hidden">
+        <div className={`px-10 pt-12 pb-6 flex flex-col items-center text-center ${contentClass}`}>
+
+          {/* Step 0 — Welcome */}
           {step === 0 && (
             <>
-              <p className="text-sm font-medium text-primary mb-4 tracking-wide">Olá, bem-vindo 👋</p>
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-                <Sparkles className="h-8 w-8 text-primary" />
+              <div className="h-20 w-20 rounded-3xl bg-primary/10 flex items-center justify-center mb-6 animate-hero-scale-in">
+                <Sparkles className="h-10 w-10 text-primary" />
               </div>
-              <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight mb-3">
+              <p className="text-sm font-medium text-primary mb-2 tracking-wide animate-stagger-fade" style={{ animationDelay: '100ms', animationFillMode: 'both' }}>
+                Olá, {firstName} 👋
+              </p>
+              <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight mb-3 animate-stagger-fade" style={{ animationDelay: '200ms', animationFillMode: 'both' }}>
+                Bem-vindo ao Portal do Cliente
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm animate-stagger-fade" style={{ animationDelay: '300ms', animationFillMode: 'both' }}>
+                Acompanhe o progresso dos seus projetos em tempo real, visualize documentos e mantenha contato com a equipe.
+              </p>
+            </>
+          )}
+
+          {/* Step 1 — Profile */}
+          {step === 1 && (
+            <>
+              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 animate-hero-scale-in">
+                <Briefcase className="h-8 w-8 text-primary" />
+              </div>
+              <h2 className="font-display text-xl font-semibold text-foreground tracking-tight mb-1">
                 Complete seu Perfil
               </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mb-6">
-                Precisamos de algumas informações para configurar sua conta.
+              <p className="text-sm text-muted-foreground mb-6">
+                Confirme seus dados para acessar o portal.
               </p>
 
               <div className="w-full space-y-4 text-left">
-                <div className="flex items-center gap-4 justify-center">
+                <div className="flex items-center gap-4 justify-center mb-2">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="relative h-16 w-16 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 group border-2 border-dashed border-border hover:border-primary transition-colors"
+                    className="relative h-20 w-20 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 group border-2 border-dashed border-border hover:border-primary transition-colors"
                   >
                     {avatarPreview ? (
                       <img src={avatarPreview} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <Camera className="h-5 w-5 text-muted-foreground" />
+                      <Camera className="h-6 w-6 text-muted-foreground" />
                     )}
                     <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-full">
                       <Camera className="h-5 w-5 text-background" />
                     </div>
                   </button>
                   <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
-                  <p className="text-xs text-muted-foreground">Foto (opcional)</p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="onboard-name">Nome completo</Label>
+                  <Label htmlFor="onboard-name">Nome completo *</Label>
                   <Input id="onboard-name" value={name} onChange={e => setName(e.target.value)} placeholder="Seu nome completo" />
                 </div>
                 <div className="space-y-2">
@@ -140,85 +184,87 @@ export default function ClientOnboarding() {
             </>
           )}
 
-          {step === 1 && (
+          {/* Step 2 — Confirm links */}
+          {step === 2 && (
             <>
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-                <Building2 className="h-8 w-8 text-primary" />
+              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 animate-hero-scale-in">
+                <Rocket className="h-8 w-8 text-primary" />
               </div>
-              <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight mb-3">
-                Confirme seus Vínculos
+              <h2 className="font-display text-xl font-semibold text-foreground tracking-tight mb-1">
+                Seus Projetos
               </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mb-6">
-                Você foi vinculado à empresa e projetos abaixo. Confirme para acessar o sistema.
+              <p className="text-sm text-muted-foreground mb-6">
+                Confira os projetos vinculados à sua empresa.
               </p>
 
-              <div className="w-full text-left space-y-4">
-                <div className="rounded-lg border border-border p-4 space-y-1">
-                  <p className="text-xs text-muted-foreground">Empresa</p>
-                  <p className="text-sm font-medium text-foreground">{companyData.name}</p>
-                  <p className="text-xs text-muted-foreground">CNPJ: {companyData.cnpj}</p>
-                </div>
+              <div className="w-full text-left space-y-3 max-h-[280px] overflow-y-auto pr-1">
+                {clientCompany && (
+                  <div
+                    className="rounded-xl border border-border p-4 bg-muted/20 animate-stagger-fade"
+                    style={{ animationDelay: '0ms', animationFillMode: 'both' }}
+                  >
+                    <p className="text-xs text-muted-foreground mb-1">Empresa</p>
+                    <p className="text-sm font-semibold text-foreground">{clientCompany.company}</p>
+                    {clientCompany.cnpj && (
+                      <p className="text-xs text-muted-foreground mt-0.5">CNPJ: {clientCompany.cnpj}</p>
+                    )}
+                  </div>
+                )}
 
-                <div className="space-y-2">
-                  <p className="text-xs text-muted-foreground font-medium">Projetos vinculados</p>
-                  {getClientProjectData().map((p, i) => (
-                    <div key={p.id}>
-                      {i > 0 && <Separator />}
-                      <div className="flex items-center justify-between py-2">
-                        <div>
-                          <p className="text-sm font-medium text-foreground">{p.name}</p>
-                          <p className="text-xs text-muted-foreground">{p.progress}% concluído</p>
-                        </div>
-                        <Badge variant="outline">{p.status === 'active' ? 'Ativo' : p.status}</Badge>
-                      </div>
+                {projects.map((p, i) => (
+                  <div
+                    key={p.id}
+                    className="rounded-xl border border-border p-4 bg-muted/20 animate-stagger-fade"
+                    style={{ animationDelay: `${(i + 1) * 100}ms`, animationFillMode: 'both' }}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-sm font-medium text-foreground">{p.name}</p>
+                      <Badge variant="outline" className="text-xs">
+                        {statusLabels[p.status] ?? p.status}
+                      </Badge>
                     </div>
-                  ))}
-                </div>
+                    <div className="flex items-center gap-3">
+                      <Progress value={p.progress} className="h-1.5 flex-1" />
+                      <span className="text-xs text-muted-foreground font-mono-data w-8 text-right">{p.progress}%</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </>
           )}
         </div>
 
+        {/* Footer */}
         <div className="px-10 pb-8 flex flex-col items-center gap-5">
-          <div className="flex items-center gap-2">
-            {[0, 1].map(i => (
-              <div
-                key={i}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  i === step ? 'w-6 bg-primary' : 'w-2 bg-muted'
-                }`}
-              />
-            ))}
-          </div>
+          <StepDots current={step} total={3} />
 
           <div className="flex items-center gap-3 w-full">
             {step > 0 && (
-              <Button variant="outline" size="sm" onClick={prev} className="gap-1.5" disabled={animating}>
+              <Button variant="outline" size="sm" onClick={() => transition(step - 1)} className="gap-1.5" disabled={animating || saving}>
                 <ArrowLeft className="h-4 w-4" />
                 Anterior
               </Button>
             )}
             <div className="flex-1" />
-            <Button
-              onClick={next}
-              size="sm"
-              className="gap-1.5"
-              disabled={animating || (step === 0 && !name.trim())}
-            >
-              {step === 1 ? (
-                <>
-                  <CheckCircle2 className="h-4 w-4" />
-                  Confirmar acesso
-                </>
-              ) : (
-                <>
-                  Próximo
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              )}
-            </Button>
+            {step === 0 && (
+              <Button onClick={() => transition(1)} size="sm" className="gap-1.5">
+                Começar
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            )}
+            {step === 1 && (
+              <Button onClick={() => transition(2)} size="sm" className="gap-1.5" disabled={animating || !name.trim()}>
+                Próximo
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            )}
+            {step === 2 && (
+              <Button onClick={dismiss} size="sm" className="gap-1.5" disabled={saving}>
+                <CheckCircle2 className="h-4 w-4" />
+                {saving ? 'Salvando...' : 'Confirmar e Acessar'}
+              </Button>
+            )}
           </div>
-
         </div>
       </div>
     </div>
