@@ -310,7 +310,7 @@ function CostsTab({ costs }: { costs: import('@/types').Cost[] }) {
         <div>
           <span className="text-sm text-muted-foreground">Total: </span>
           <span className="font-mono-data text-sm font-semibold text-foreground">
-            R$ {(costs.reduce((s, c) => s + c.amount, 0) / 1000).toFixed(0)}k
+            {formatCurrency(costs.reduce((s, c) => s + c.amount, 0))}
           </span>
         </div>
       </div>
