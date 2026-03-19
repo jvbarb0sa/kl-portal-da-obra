@@ -208,7 +208,7 @@ const Login = () => {
             <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
-            <p className="text-[13px] text-foreground/50 mt-1.5">
+            <p className="text-[13px] text-muted-foreground mt-1.5">
               Entre para acompanhar seu projeto
             </p>
           </div>
@@ -223,7 +223,7 @@ const Login = () => {
                 className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 relative z-10 ${
                   selectedPortal === 'client'
                     ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                    : 'text-muted-foreground/60 hover:text-foreground/70'
+                    : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -236,20 +236,20 @@ const Login = () => {
                 className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 relative z-10 ${
                   selectedPortal === 'internal'
                     ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                    : 'text-muted-foreground/60 hover:text-foreground/70'
+                    : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
                 <HardHat className="h-3.5 w-3.5" />
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-foreground/40 mt-2.5 transition-all duration-300">{portalHint}</p>
+            <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs font-medium text-foreground/70">E-mail</Label>
+              <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -265,7 +265,7 @@ const Login = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs font-medium text-foreground/70">Senha</Label>
+              <Label htmlFor="password" className="text-xs font-medium text-foreground/80">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -318,7 +318,7 @@ const Login = () => {
 
           {/* Recovery — single line */}
           <div className="mt-10 text-center" style={stagger(4)}>
-            <button className="text-[12px] text-muted-foreground/70 hover:text-primary transition-colors" onClick={handleForgotPassword}>
+            <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
               Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
             </button>
           </div>
