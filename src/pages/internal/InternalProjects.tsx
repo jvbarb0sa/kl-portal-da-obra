@@ -1,4 +1,5 @@
 import { getClient, getProjectStages } from '@/data/mock';
+import { formatCurrency } from '@/lib/utils';
 import { useClientStore } from '@/stores/clientStore';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { useProjectStore, addProject, updateProject, deleteProject } from '@/stores/projectStore';
