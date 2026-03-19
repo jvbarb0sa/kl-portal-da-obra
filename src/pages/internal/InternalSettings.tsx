@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useTheme } from 'next-themes';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, Bell, Palette, Plug, Upload, Globe, Clock, Mail, Smartphone, MessageSquare, FileText, Phone, AlertTriangle, Sun, Moon, Monitor } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Building2, Bell, Palette, Plug, Upload, Globe, Clock, Mail, Smartphone, MessageSquare, FileText, Phone, AlertTriangle, Sun, Moon, Monitor, Loader2 } from 'lucide-react';
 
 export default function InternalSettings() {
   const { toast } = useToast();
