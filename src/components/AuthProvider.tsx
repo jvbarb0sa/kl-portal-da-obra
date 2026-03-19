@@ -1,11 +1,21 @@
-import { createContext, useContext, useEffect, useState, useRef } from 'react';
+import { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { User } from '@supabase/supabase-js';
 
 type PortalRole = 'client' | 'internal';
 
+export interface Profile {
+  id: string;
+  full_name: string;
+  title: string;
+  phone: string;
+  avatar_url: string | null;
+}
+
 interface AuthContextType {
   user: User | null;
+  profile: Profile | null;
+  refreshProfile: () => Promise<void>;
   portalRoles: PortalRole[];
   activePortal: PortalRole | null;
   setActivePortal: (role: PortalRole) => void;
@@ -17,6 +27,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
+  profile: null,
+  refreshProfile: async () => {},
   portalRoles: [],
   activePortal: null,
   setActivePortal: () => {},
@@ -37,8 +49,18 @@ async function fetchRoles(userId: string): Promise<PortalRole[]> {
   return (data ?? []).map((r) => r.role as PortalRole);
 }
 
+async function fetchProfile(userId: string): Promise<Profile | null> {
+  const { data } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .maybeSingle();
+  return data as Profile | null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [portalRoles, setPortalRoles] = useState<PortalRole[]>([]);
   const [activePortal, setActivePortalState] = useState<PortalRole | null>(null);
   const [loading, setLoading] = useState(true);
@@ -56,15 +78,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return roles[0];
   };
 
+  const refreshProfile = useCallback(async () => {
+    if (user) {
+      const p = await fetchProfile(user.id);
+      setProfile(p);
+    }
+  }, [user]);
+
   const handleUser = async (currentUser: User | null) => {
     setUser(currentUser);
     if (currentUser) {
-      const roles = await fetchRoles(currentUser.id);
+      const [roles, prof] = await Promise.all([
+        fetchRoles(currentUser.id),
+        fetchProfile(currentUser.id),
+      ]);
       setPortalRoles(roles);
+      setProfile(prof);
       const active = resolveActivePortal(roles);
       setActivePortalState(active);
     } else {
       setPortalRoles([]);
+      setProfile(null);
       setActivePortalState(null);
       sessionStorage.removeItem('active-portal');
     }
@@ -97,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setProfile(null);
     setPortalRoles([]);
     setActivePortalState(null);
     sessionStorage.removeItem('active-portal');
@@ -116,6 +151,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={{
       user,
+      profile,
+      refreshProfile,
       portalRoles,
       activePortal,
       setActivePortal,
