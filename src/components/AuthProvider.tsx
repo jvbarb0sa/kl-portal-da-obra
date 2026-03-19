@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from('user_roles')
           .select('role')
           .eq('user_id', currentUser.id)
-          .single();
+          .maybeSingle();
         setPortalRole((data?.role as PortalRole) ?? null);
       }
       setLoading(false);
