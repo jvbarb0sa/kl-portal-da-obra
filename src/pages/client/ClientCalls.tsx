@@ -31,12 +31,14 @@ const ClientCalls = () => {
 
   const resetForm = () => { setTitle(''); setProjectId(''); setDate(''); setTime('10:00'); setNotes(''); };
 
+  const addCallMutation = useAddCall();
+
   const handleSubmit = () => {
     if (!title || !projectId || !date) {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Título, projeto e data são obrigatórios.', variant: 'destructive' });
       return;
     }
-    addCall({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
+    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
     toast({ title: 'Chamada solicitada', description: `"${title}" agendada com sucesso.` });
     resetForm(); setDialogOpen(false);
   };

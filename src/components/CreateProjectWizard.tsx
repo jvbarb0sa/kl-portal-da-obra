@@ -124,8 +124,10 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
 
   const selectedClient = clients.find(c => c.id === clientId);
 
+  const addProjectMutation = useAddProject();
+
   const handleConfirm = () => {
-    const project = addProject({
+    addProjectMutation.mutate({
       name: name.trim(),
       clientId,
       description: description.trim(),
@@ -134,13 +136,16 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
       deadline,
       budget: Number(budget) || 0,
       status: status as Project['status'],
+    }, {
+      onSuccess: () => {
+        setSuccess(true);
+        toast({ title: 'Obra criada', description: `"${name}" foi adicionada com sucesso.` });
+        setTimeout(() => {
+          handleOpenChange(false);
+          onCreated?.('');
+        }, 1800);
+      },
     });
-    setSuccess(true);
-    toast({ title: 'Obra criada', description: `"${name}" foi adicionada com sucesso.` });
-    setTimeout(() => {
-      handleOpenChange(false);
-      onCreated?.(project.id);
-    }, 1800);
   };
 
   const contentClass = `transition-all duration-300 ease-out ${

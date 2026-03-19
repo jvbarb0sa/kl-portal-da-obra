@@ -40,9 +40,11 @@ const ClientDocuments = () => {
     setPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
   }
 
+  const addDocumentMutation = useAddDocument();
+
   function handleSubmit() {
     if (!file || !name || !projectId) return;
-    addDocument({ projectId, name, type, file });
+    addDocumentMutation.mutate({ projectId, name, type, file });
     toast({ title: 'Documento enviado', description: name });
     resetAndClose();
   }

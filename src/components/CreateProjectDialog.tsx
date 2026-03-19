@@ -16,6 +16,7 @@ interface CreateProjectDialogProps {
 
 export function CreateProjectDialog({ open, onOpenChange, clientId, onCreated }: CreateProjectDialogProps) {
   const { toast } = useToast();
+  const addProjectMutation = useAddProject();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [address, setAddress] = useState('');
@@ -28,7 +29,7 @@ export function CreateProjectDialog({ open, onOpenChange, clientId, onCreated }:
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome e prazo são obrigatórios.', variant: 'destructive' });
       return;
     }
-    const project = addProject({
+    addProjectMutation.mutate({
       name: name.trim(),
       clientId,
       description: description.trim(),
@@ -37,11 +38,14 @@ export function CreateProjectDialog({ open, onOpenChange, clientId, onCreated }:
       deadline,
       budget: 0,
       status: 'active',
+    }, {
+      onSuccess: () => {
+        toast({ title: 'Obra criada', description: `"${name}" foi adicionada com sucesso.` });
+        reset();
+        onOpenChange(false);
+        onCreated?.('');
+      },
     });
-    toast({ title: 'Obra criada', description: `"${name}" foi adicionada com sucesso.` });
-    reset();
-    onOpenChange(false);
-    onCreated?.(project.id);
   };
 
   const handleOpenChange = (v: boolean) => {
