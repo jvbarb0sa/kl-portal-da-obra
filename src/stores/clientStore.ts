@@ -18,6 +18,8 @@ export function useClientStore() {
 /** For non-hook contexts (e.g. helper functions) */
 export function getStoreClients() { return clients; }
 
+export function getClient(id: string) { return clients.find((c) => c.id === id); }
+
 export function addClient(data: Omit<Client, 'id'>) {
   const newClient: Client = { ...data, id: 'c' + Date.now() };
   clients = [...clients, newClient];
