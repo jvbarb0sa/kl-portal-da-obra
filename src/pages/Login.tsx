@@ -262,10 +262,10 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
+                className={`h-12 text-[15px] text-foreground rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/30 ${
                   email
                     ? 'border-border bg-background shadow-sm'
-                    : 'border-border/50 bg-muted/25'
+                    : 'border-border/70 bg-card'
                 } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
             </div>
