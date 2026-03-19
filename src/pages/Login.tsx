@@ -65,26 +65,16 @@ const Login = () => {
         });
         if (signUpError) throw signUpError;
         toast({ title: 'Conta criada!', description: 'Você já pode acessar o sistema.' });
-        // Auto-confirm is enabled, so user is logged in immediately
-        navigate(role === 'client' ? '/client/projects' : '/internal/dashboard');
+        // The AuthProvider's onAuthStateChange will detect the new session
+        // and the useEffect above will redirect based on portalRole
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
         if (signInError) throw signInError;
-
-        // Fetch role to redirect correctly
-        const { data: { user: loggedUser } } = await supabase.auth.getUser();
-        if (loggedUser) {
-          const { data: roleData } = await supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', loggedUser.id)
-            .single();
-          const userRole = roleData?.role as 'client' | 'internal' | undefined;
-          navigate(userRole === 'internal' ? '/internal/dashboard' : '/client/projects');
-        }
+        // The AuthProvider's onAuthStateChange will detect the session
+        // and the useEffect above will redirect based on portalRole
       }
     } catch (err: any) {
       const msg = err?.message || 'Erro inesperado';
