@@ -5,9 +5,10 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DataProvider } from "@/components/DataProvider";
+import { AuthProvider } from "@/components/AuthProvider";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 import Login from "./pages/Login";
-import Activate from "./pages/Activate";
 import NotFound from "./pages/NotFound";
 
 // Internal
@@ -42,45 +43,54 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <DataProvider>
         <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Navigate to="/login" replace />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/activate" element={<Activate />} />
+          <AuthProvider>
+            <DataProvider>
+              <Routes>
+                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/login" element={<Login />} />
 
-            {/* Internal Panel */}
-            <Route path="/internal" element={<InternalLayout />}>
-              <Route index element={<Navigate to="/internal/dashboard" replace />} />
-              <Route path="dashboard" element={<InternalDashboard />} />
-              <Route path="projects" element={<InternalProjects />} />
-              <Route path="projects/:id" element={<InternalProjectDetail />} />
-              <Route path="costs" element={<InternalCosts />} />
-              <Route path="team" element={<InternalTeam />} />
-              <Route path="timeline" element={<InternalTimeline />} />
-              <Route path="users" element={<InternalUsers />} />
-              <Route path="clients" element={<InternalClients />} />
-              <Route path="settings" element={<InternalSettings />} />
-              <Route path="profile" element={<InternalProfile />} />
-            </Route>
+                {/* Internal Panel */}
+                <Route path="/internal" element={
+                  <ProtectedRoute expectedPortal="internal">
+                    <InternalLayout />
+                  </ProtectedRoute>
+                }>
+                  <Route index element={<Navigate to="/internal/dashboard" replace />} />
+                  <Route path="dashboard" element={<InternalDashboard />} />
+                  <Route path="projects" element={<InternalProjects />} />
+                  <Route path="projects/:id" element={<InternalProjectDetail />} />
+                  <Route path="costs" element={<InternalCosts />} />
+                  <Route path="team" element={<InternalTeam />} />
+                  <Route path="timeline" element={<InternalTimeline />} />
+                  <Route path="users" element={<InternalUsers />} />
+                  <Route path="clients" element={<InternalClients />} />
+                  <Route path="settings" element={<InternalSettings />} />
+                  <Route path="profile" element={<InternalProfile />} />
+                </Route>
 
-            {/* Client Portal */}
-            <Route path="/client" element={<ClientLayout />}>
-              <Route index element={<Navigate to="/client/projects" replace />} />
-              <Route path="projects" element={<ClientProjects />} />
-              <Route path="projects/:id" element={<ClientProjectDetail />} />
-              <Route path="documents" element={<ClientDocuments />} />
-              <Route path="team" element={<ClientTeam />} />
-              <Route path="calls" element={<ClientCalls />} />
-              <Route path="timeline" element={<ClientTimeline />} />
-              <Route path="settings" element={<ClientSettings />} />
-              <Route path="profile" element={<ClientProfile />} />
-            </Route>
+                {/* Client Portal */}
+                <Route path="/client" element={
+                  <ProtectedRoute expectedPortal="client">
+                    <ClientLayout />
+                  </ProtectedRoute>
+                }>
+                  <Route index element={<Navigate to="/client/projects" replace />} />
+                  <Route path="projects" element={<ClientProjects />} />
+                  <Route path="projects/:id" element={<ClientProjectDetail />} />
+                  <Route path="documents" element={<ClientDocuments />} />
+                  <Route path="team" element={<ClientTeam />} />
+                  <Route path="calls" element={<ClientCalls />} />
+                  <Route path="timeline" element={<ClientTimeline />} />
+                  <Route path="settings" element={<ClientSettings />} />
+                  <Route path="profile" element={<ClientProfile />} />
+                </Route>
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </DataProvider>
+          </AuthProvider>
         </BrowserRouter>
-        </DataProvider>
       </TooltipProvider>
     </ThemeProvider>
   </QueryClientProvider>

@@ -110,8 +110,7 @@ function InternalSidebar() {
 }
 
 export default function InternalLayout() {
-  const savedRole = sessionStorage.getItem('portal-role');
-  if (savedRole !== 'internal') return <PortalGuard expectedPortal="internal" />;
+  return (
 
   return (
     <SidebarProvider>
