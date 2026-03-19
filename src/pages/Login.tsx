@@ -25,10 +25,12 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // If already logged in, redirect
+  // If already logged in, redirect based on actual roles
   useEffect(() => {
     if (user && portalRoles.length > 0) {
-      const target = portalRoles.includes('internal') ? '/internal/dashboard' : '/client/projects';
+      const savedPortal = sessionStorage.getItem('active-portal') as 'client' | 'internal' | null;
+      const preferredRole = savedPortal && portalRoles.includes(savedPortal) ? savedPortal : portalRoles[0];
+      const target = preferredRole === 'internal' ? '/internal/dashboard' : '/client/projects';
       navigate(target, { replace: true });
     }
   }, [user, portalRoles, navigate]);
@@ -69,12 +71,8 @@ const Login = () => {
         if (signInError) throw signInError;
       }
 
-      // Set active portal based on toggle selection and redirect
+      // Set preferred portal — the useEffect watching user+portalRoles handles redirect
       setActivePortal(role);
-      const target = role === 'client' ? '/client/projects' : '/internal/dashboard';
-      setTimeout(() => {
-        navigate(target);
-      }, 500);
     } catch (err: any) {
       const msg = err?.message || 'Erro inesperado';
       if (msg.includes('Invalid login credentials')) {
