@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, AlertTriangle, ShieldAlert, Clock, UserX, Mail } from 'lucide-react';
+import { ArrowRight, AlertTriangle, ShieldAlert, Clock, UserX, UserRoundX } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { smartLogin } from '@/stores/userStore';
@@ -101,7 +101,7 @@ const Login = () => {
     invited: { icon: <Clock className="h-4 w-4 shrink-0" />, bg: 'bg-blue-50 border-blue-200 text-blue-800' },
     suspended: { icon: <AlertTriangle className="h-4 w-4 shrink-0" />, bg: 'bg-orange-50 border-orange-200 text-orange-800' },
     revoked: { icon: <UserX className="h-4 w-4 shrink-0" />, bg: 'bg-red-50 border-red-200 text-red-800' },
-    not_found: { icon: <Mail className="h-4 w-4 shrink-0" />, bg: 'bg-muted border-border text-muted-foreground' },
+    not_found: { icon: <UserRoundX className="h-4 w-4 shrink-0" />, bg: 'bg-slate-50 border-slate-200 text-slate-700' },
     wrong_password: { icon: <AlertTriangle className="h-4 w-4 shrink-0" />, bg: 'bg-red-50 border-red-200 text-red-800' },
   };
 
