@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes';
 import logoWhite from '@/assets/logo-white.svg';
 import logoDark from '@/assets/logo-dark.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
+import PortalGuard from '@/components/PortalGuard';
 
 const navItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
@@ -17,6 +18,8 @@ const navItems = [
 export default function ClientLayout() {
   const { resolvedTheme } = useTheme();
   const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
+  const savedRole = sessionStorage.getItem('portal-role');
+  if (savedRole !== 'client') return <PortalGuard expectedPortal="client" />;
 
   return (
     <div className="min-h-screen flex bg-background">
