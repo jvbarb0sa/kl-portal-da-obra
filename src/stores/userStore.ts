@@ -1,30 +1,35 @@
 import { useSyncExternalStore } from 'react';
-import type { SystemUser, UserStatus } from '@/types';
+import type { SystemUser, UserStatus, PortalRole } from '@/types';
 
 let users: SystemUser[] = [
   {
     id: 'u1', name: 'Ricardo Almeida', email: 'ricardo@almeida.com.br', role: 'Diretor',
     phone: '(11) 99812-3456', companyId: 'c1', projectIds: ['p1', 'p4'],
-    status: 'active', invitedAt: '2025-02-15', activatedAt: '2025-02-16', password: '123456',
+    portalRole: 'contato_principal',
+    status: 'active', invitedAt: '2025-02-15', activatedAt: '2025-02-16', lastAccessAt: '2026-03-18', password: '123456',
   },
   {
     id: 'u2', name: 'Fernanda Costa', email: 'fernanda@costafilhos.com.br', role: 'Engenheira',
     phone: '(21) 98765-4321', companyId: 'c2', projectIds: ['p2'],
-    status: 'active', invitedAt: '2025-05-20', activatedAt: '2025-05-21', password: '123456',
+    portalRole: 'acompanhante',
+    status: 'active', invitedAt: '2025-05-20', activatedAt: '2025-05-21', lastAccessAt: '2026-03-15', password: '123456',
   },
   {
     id: 'u3', name: 'Marcos Oliveira', email: 'marcos@oliveira.com.br', role: 'Gerente de Obras',
     companyId: 'c3', projectIds: ['p3'],
+    portalRole: 'aprovador',
     status: 'invited', invitedAt: '2025-12-01',
   },
   {
     id: 'u4', name: 'Patrícia Santos', email: 'patricia@almeida.com.br', role: 'Coordenadora',
     companyId: 'c1', projectIds: ['p1'],
+    portalRole: 'observador',
     status: 'suspended', invitedAt: '2025-01-10', activatedAt: '2025-01-11',
   },
   {
     id: 'u5', name: 'Gustavo Lima', email: 'gustavo@costafilhos.com.br', role: 'Analista',
     companyId: 'c2', projectIds: ['p2'],
+    portalRole: 'acompanhante',
     status: 'invited', invitedAt: '2025-12-10',
   },
 ];

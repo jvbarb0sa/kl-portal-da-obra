@@ -6,6 +6,7 @@ export type CostStatus = 'pending' | 'approved' | 'paid';
 export type CostCategory = 'material' | 'labor' | 'equipment' | 'subcontract' | 'other';
 export type TimelineEntryType = 'update' | 'stage_change' | 'document' | 'call';
 export type UserStatus = 'invited' | 'active' | 'suspended' | 'revoked';
+export type PortalRole = 'contato_principal' | 'acompanhante' | 'aprovador' | 'observador';
 
 export interface SystemUser {
   id: string;
@@ -15,9 +16,11 @@ export interface SystemUser {
   phone?: string;
   companyId: string;
   projectIds: string[];
+  portalRole: PortalRole;
   status: UserStatus;
   invitedAt: string;
   activatedAt?: string;
+  lastAccessAt?: string;
   password?: string;
 }
 
