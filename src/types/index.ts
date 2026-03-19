@@ -7,6 +7,7 @@ export type CostCategory = 'material' | 'labor' | 'equipment' | 'subcontract' | 
 export type TimelineEntryType = 'update' | 'stage_change' | 'document' | 'call';
 export type UserStatus = 'invited' | 'active' | 'suspended' | 'revoked';
 export type PortalRole = 'contato_principal' | 'acompanhante' | 'aprovador' | 'observador';
+export type AccountType = 'client' | 'internal';
 
 export interface SystemUser {
   id: string;
