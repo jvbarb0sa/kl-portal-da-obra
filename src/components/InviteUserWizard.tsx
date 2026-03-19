@@ -52,9 +52,11 @@ interface InviteUserWizardProps {
 
 export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, editMode }: InviteUserWizardProps) {
   const { clients } = useClientStore();
+  const { projects: allProjects } = useProjectStore();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<InviteFormData>(initialData ?? { ...emptyForm });
   const [createClientOpen, setCreateClientOpen] = useState(false);
+  const [createProjectOpen, setCreateProjectOpen] = useState(false);
 
   function handleOpenChange(v: boolean) {
     if (!v) { setStep(0); setForm(initialData ?? { ...emptyForm }); }
