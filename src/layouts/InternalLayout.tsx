@@ -26,7 +26,11 @@ function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const location = useLocation();
-  const { signOut } = useAuth();
+  const { signOut, profile } = useAuth();
+
+  const initials = profile?.full_name
+    ? profile.full_name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase()
+    : '??';
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
