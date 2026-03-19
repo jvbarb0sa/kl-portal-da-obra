@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { addProject } from '@/stores/projectStore';
+import { useAddProject } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { formatCurrency } from '@/lib/utils';

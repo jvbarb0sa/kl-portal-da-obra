@@ -1,5 +1,6 @@
-import { useProjectStore, addDocument } from '@/stores/projectStore';
+import { useProjectStore } from '@/stores/projectStore';
 import { getStoreProjects } from '@/stores/projectStore';
+import { useAddDocument } from '@/hooks/useSupabaseMutations';
 import { DocumentList } from '@/components/DocumentList';
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
