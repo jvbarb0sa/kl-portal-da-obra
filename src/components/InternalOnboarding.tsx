@@ -58,6 +58,7 @@ export default function InternalOnboarding() {
 
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -79,9 +80,20 @@ export default function InternalOnboarding() {
   const dismiss = async () => {
     if (name.trim() && user?.id) {
       setSaving(true);
+      let avatarUrl: string | undefined;
+      if (avatarFile) {
+        const ext = avatarFile.name.split('.').pop() || 'jpg';
+        const path = `${user.id}/avatar.${ext}`;
+        const { error } = await supabase.storage.from('avatars').upload(path, avatarFile, { upsert: true });
+        if (!error) {
+          const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
+          avatarUrl = urlData.publicUrl;
+        }
+      }
       await supabase.from('profiles').update({
         full_name: name.trim(),
         title: role.trim(),
+        ...(avatarUrl && { avatar_url: avatarUrl }),
       }).eq('id', user.id);
       await refreshProfile();
       setSaving(false);
@@ -102,6 +114,7 @@ export default function InternalOnboarding() {
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setAvatarFile(file);
       setAvatarPreview(URL.createObjectURL(file));
     }
   };
