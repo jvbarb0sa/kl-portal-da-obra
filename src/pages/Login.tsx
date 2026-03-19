@@ -138,31 +138,6 @@ const Login = () => {
             {isSignUp ? 'Crie sua conta para começar.' : 'Acesse sua conta para continuar.'}
           </p>
 
-          {/* Role toggle */}
-          <div className="flex gap-1 p-1 bg-muted rounded-md mb-6">
-            <button
-              type="button"
-              onClick={() => setRole('client')}
-              className={`flex-1 py-2 text-sm rounded-sm font-medium transition-colors ${
-                role === 'client'
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Cliente
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('internal')}
-              className={`flex-1 py-2 text-sm rounded-sm font-medium transition-colors ${
-                role === 'internal'
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Equipe Interna
-            </button>
-          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
