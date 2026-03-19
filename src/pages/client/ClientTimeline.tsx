@@ -2,6 +2,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { GanttChart } from '@/components/GanttChart';
 
 const ClientTimeline = () => {
+  const { projects } = useProjectStore();
   const clientProjects = projects.filter(p => p.clientId === 'c1');
 
   return (

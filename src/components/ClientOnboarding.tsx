@@ -9,13 +9,17 @@ import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 
 const STORAGE_KEY = 'client-onboarding-done';
 
-const clientProjects = projects.filter(p => p.clientId === 'c1').map(p => {
-  const projectStages = stages.filter(s => s.projectId === p.id);
-  const progress = projectStages.length > 0
-    ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
-    : 0;
-  return { ...p, progress };
-});
+function getClientProjectData() {
+  const projects = getStoreProjects();
+  const stages = getStoreStages();
+  return projects.filter(p => p.clientId === 'c1').map(p => {
+    const projectStages = stages.filter(s => s.projectId === p.id);
+    const progress = projectStages.length > 0
+      ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
+      : 0;
+    return { ...p, progress };
+  });
+}
 
 const companyData = {
   name: 'Almeida Incorporações',

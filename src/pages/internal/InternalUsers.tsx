@@ -59,7 +59,7 @@ export default function InternalUsers() {
 
   const { clients } = useClientStore();
   const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
-  const projectMap = Object.fromEntries(allProjects.map((p) => [p.id, p]));
+  const projectMap = Object.fromEntries(getStoreProjects().map((p) => [p.id, p]));
 
   function openInvite() {
     setEditId(null);

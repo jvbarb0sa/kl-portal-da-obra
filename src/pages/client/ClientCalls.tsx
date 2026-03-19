@@ -100,7 +100,7 @@ const ClientCalls = () => {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Histórico</h2>
           <div className="panel divide-y divide-border">
             {past.map((call) => {
-              const project = projects.find(p => p.id === call.projectId);
+              const project = clientProjects.find(p => p.id === call.projectId);
               return (
                 <div key={call.id} className="flex items-center px-5 py-4 gap-4 opacity-70">
                   <div className="flex-1 min-w-0">

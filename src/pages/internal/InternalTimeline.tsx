@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const InternalTimeline = () => {
   const { clients } = useClientStore();
+  const { projects } = useProjectStore();
   const [selectedClientId, setSelectedClientId] = useState('all');
 
   const filteredProjects = selectedClientId === 'all'

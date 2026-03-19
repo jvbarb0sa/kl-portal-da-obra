@@ -28,7 +28,7 @@ const ClientProjectDetail = () => {
   const [comment, setComment] = useState('');
   const { toast } = useToast();
   useProjectStore(); // subscribe to changes
-  const project = projects.find(p => p.id === id);
+  const project = getStoreProjects().find(p => p.id === id);
 
   // Call dialog state
   const [callDialogOpen, setCallDialogOpen] = useState(false);

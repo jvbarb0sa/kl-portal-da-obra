@@ -15,7 +15,7 @@ interface ManageProjectsDialogProps {
 
 export function ManageProjectsDialog({ open, onOpenChange, companyId, currentProjectIds, onSave }: ManageProjectsDialogProps) {
   const [selected, setSelected] = useState<string[]>(currentProjectIds);
-  const companyProjects = allProjects.filter((p) => p.clientId === companyId);
+  const companyProjects = getStoreProjects().filter((p) => p.clientId === companyId);
 
   function toggle(pid: string) {
     setSelected((s) => s.includes(pid) ? s.filter((x) => x !== pid) : [...s, pid]);

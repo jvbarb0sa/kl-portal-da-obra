@@ -34,7 +34,7 @@ const Activate = () => {
   }, [token]);
 
   const company = userData ? getStoreClients().find((c) => c.id === userData.companyId) : null;
-  const linkedProjects = userData ? allProjects.filter((p) => userData.projectIds.includes(p.id)) : [];
+  const linkedProjects = userData ? getStoreProjects().filter((p) => userData.projectIds.includes(p.id)) : [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

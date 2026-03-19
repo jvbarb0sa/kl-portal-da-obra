@@ -11,6 +11,8 @@ import { toast } from '@/hooks/use-toast';
 
 const InternalTeam = () => {
   const { members: teamMembers } = useTeamStore();
+  const { projects } = useProjectStore();
+  const stages = getStoreStages();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
