@@ -1,16 +1,18 @@
 
 
-# Subir conteúdo do login no mobile
+# Remover logo, "Hub da Obra" e headline no mobile
 
-O conteúdo (logo, headline, form) está centralizado verticalmente com `justify-center`, o que empurra tudo para o meio da tela. No mobile isso fica baixo demais.
+O usuário quer reverter o posicionamento vertical (voltar `justify-center`) e remover apenas estes elementos no mobile:
+1. Logo + "Hub da Obra" (linhas 197-204)
+2. Headline "Acessar sua obra" + "Insira seus dados para continuar" (linhas 207-214)
 
-## Mudança
+## Mudanças em `src/pages/Login.tsx`
 
-No container do lado direito (linha 194), trocar o alinhamento vertical para que no mobile o conteúdo comece mais acima:
+1. **Linha 194** — Reverter o container para `justify-center` (remover `justify-start pt-16 md:pt-20 lg:justify-center lg:pt-0`, voltar para o original com `justify-center`)
 
-- Mudar de `justify-center` para `justify-start pt-16 md:pt-20 lg:justify-center lg:pt-0`
-- Isso posiciona o conteúdo no topo com padding adequado no mobile, mantendo centralizado no desktop
+2. **Linhas 197-204** — Remover o bloco inteiro do logo mobile (o `lg:hidden` div com logo + "Hub da Obra")
 
-## Escopo
-- 1 linha em `src/pages/Login.tsx` (linha 194)
+3. **Linhas 207-214** — Remover o bloco inteiro do headline ("Acessar sua obra" e "Insira seus dados para continuar")
+
+O toggle passa a ser o primeiro elemento do form. Nada mais muda.
 
