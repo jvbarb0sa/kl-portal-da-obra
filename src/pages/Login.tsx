@@ -202,8 +202,17 @@ const Login = () => {
               />
             </div>
 
-            {error && (
-              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-red-50 border-red-200 text-red-800">
+            {portalMismatch && (
+              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-destructive/10 border-destructive/30 text-destructive">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <p>
+                  Sua conta não tem acesso ao portal <strong>{selectedPortal === 'internal' ? 'Equipe Interna' : 'Cliente'}</strong>. Selecione o portal correto e tente novamente.
+                </p>
+              </div>
+            )}
+
+            {error && !portalMismatch && (
+              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-destructive/10 border-destructive/30 text-destructive">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <p>{error}</p>
               </div>
