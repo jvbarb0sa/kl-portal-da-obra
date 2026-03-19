@@ -1,6 +1,5 @@
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2, Wallet, BarChart3, Building2, AlertCircle } from 'lucide-react';
-import { costs } from '@/data/mock';
-import { getProjectStages } from '@/stores/projectStore';
+import { getProjectStages, getStoreCosts } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';

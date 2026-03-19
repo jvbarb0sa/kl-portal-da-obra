@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { TimelineEntry, TimelineEntryType } from '@/types';
-import { getUpdateComments } from '@/data/mock';
+import { getUpdateComments } from '@/stores/projectStore';
 import { getTeamMember } from '@/stores/teamStore';
 import { getStoreClients } from '@/stores/clientStore';
 import { MessageSquare, Eye, EyeOff, Layers, FileText, Phone, AlertCircle } from 'lucide-react';
