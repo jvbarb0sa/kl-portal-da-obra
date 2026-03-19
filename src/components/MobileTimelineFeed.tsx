@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { format, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronRight, Calendar } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { StatusBadge } from '@/components/StatusBadge';
 import { getProjectStages } from '@/stores/projectStore';
 import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
@@ -29,31 +29,34 @@ export function MobileTimelineFeed({ projects, basePath, title, subtitle, header
   if (!projects.length) return null;
 
   return (
-    <div className="px-4 py-6">
-      <div className="mb-6">
-        <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{title}</h1>
+    <div className="px-4 py-5">
+      <div className="mb-5">
+        <h1 className="font-display text-lg font-semibold text-foreground tracking-tight">{title}</h1>
         <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
         {headerExtra && <div className="mt-3">{headerExtra}</div>}
       </div>
 
-      <div className="space-y-4">
-        {projects.map((project) => {
+      <div className="space-y-3">
+        {projects.map((project, i) => {
           const stages = getProjectStages(project.id);
           const progress = getProjectProgressWithChecklist(project.id);
           const start = parseISO(project.startDate);
           const end = parseISO(project.deadline);
-          const totalDays = differenceInDays(end, start) || 1;
           const daysLeft = differenceInDays(end, new Date());
 
           return (
-            <div key={project.id} className="panel overflow-hidden">
+            <div
+              key={project.id}
+              className="panel overflow-hidden"
+              style={{ animation: `fade-in 0.15s ease-out ${i * 0.06}s both` }}
+            >
               {/* Project header */}
               <button
                 onClick={() => navigate(`${basePath}/${project.id}`)}
-                className="w-full text-left p-4 flex items-center gap-3 active:bg-accent/40 transition-colors"
+                className="w-full text-left p-4 flex items-center gap-3 active:bg-accent/40 transition-colors duration-150"
               >
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex items-center gap-2 mb-1.5">
                     <h3 className="text-sm font-semibold text-foreground truncate">{project.name}</h3>
                     <StatusBadge status={project.status} className="text-[10px]" />
                   </div>
@@ -79,13 +82,13 @@ export function MobileTimelineFeed({ projects, basePath, title, subtitle, header
               <div className="px-4 pb-1">
                 <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                   <div
-                    className={cn('h-full rounded-full transition-all duration-500 bg-primary')}
+                    className="h-full rounded-full transition-all duration-500 bg-primary"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
 
-              {/* Stages */}
+              {/* Stages — compact vertical list */}
               <div className="px-4 pb-3 pt-2">
                 <div className="space-y-2">
                   {stages.map((stage) => {
