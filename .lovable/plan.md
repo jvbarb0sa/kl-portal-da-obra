@@ -1,34 +1,23 @@
 
 
-## Tornar as páginas de perfil dinâmicas com dados reais do usuário logado
+## Switcher de Portal (Cliente ↔ Equipe Interna)
 
-### Problema atual
-Ambas as páginas de perfil (`InternalProfile` e `ClientProfile`) usam dados hardcoded. Não existe tabela `profiles` no banco — os dados do usuário estão apenas em `auth.users.raw_user_meta_data` (com `full_name`, `title`, etc. inconsistentes entre contas).
+Adicionar um botão compacto nas sidebars de ambos os layouts que permite alternar entre portais sem logout. Visível apenas para usuários com ambos os roles (`portalRoles.length > 1`).
 
-### Solução
+### Implementação
 
-**1. Criar tabela `profiles` no banco**
-Tabela para armazenar dados editáveis do perfil, vinculada ao `auth.users.id`:
-- `id` (uuid, PK, referência a `auth.users`)
-- `full_name`, `title` (cargo), `phone`, `avatar_url`
-- `created_at`, `updated_at`
+**1. Criar componente `PortalSwitcher`** (`src/components/PortalSwitcher.tsx`)
+- Usa `useAuth()` para ler `portalRoles` e `activePortal`
+- Se `portalRoles.length <= 1`, retorna `null` (não renderiza)
+- Renderiza um botão com ícone `ArrowLeftRight` + texto "Ir para {outro portal}"
+- No click: chama `setActivePortal(outroRole)` e navega para a rota raiz do outro portal (`/client/projects` ou `/internal/dashboard`)
 
-RLS: cada usuário só lê/edita o próprio perfil. Trigger para criar perfil automaticamente ao criar conta (pré-populando com `raw_user_meta_data`).
-
-Migração também faz backfill dos usuários existentes.
-
-**2. Atualizar `AuthProvider`**
-Expor dados do perfil (`profile`) no contexto de autenticação, buscando da tabela `profiles` junto com os roles. Incluir função `refreshProfile()` para re-fetch após edição.
-
-**3. Refatorar `InternalProfile` e `ClientProfile`**
-- Substituir dados hardcoded por `useAuth().profile` + `useAuth().user.email`
-- No "Salvar", fazer `supabase.from('profiles').update(...)` + upload de avatar para `company-assets/avatars/{userId}`
-- "Alterar Senha" usa `supabase.auth.updateUser({ password })`
-- Empresa e projetos vinculados continuam buscando dos stores existentes
+**2. Inserir o `PortalSwitcher` em ambos os layouts**
+- **`InternalLayout.tsx`**: Antes do botão "Configurações" na seção inferior da sidebar
+- **`ClientLayout.tsx`**: Antes do botão "Configurações" na seção inferior da sidebar
 
 ### Arquivos a alterar
-- **Nova migração SQL** — tabela `profiles` + RLS + trigger + backfill
-- **`src/components/AuthProvider.tsx`** — adicionar `profile` ao contexto
-- **`src/pages/internal/InternalProfile.tsx`** — dados dinâmicos + persistência
-- **`src/pages/client/ClientProfile.tsx`** — mesma refatoração
+- **Novo:** `src/components/PortalSwitcher.tsx`
+- **Editar:** `src/layouts/InternalLayout.tsx` — importar e inserir o switcher
+- **Editar:** `src/layouts/ClientLayout.tsx` — importar e inserir o switcher
 
