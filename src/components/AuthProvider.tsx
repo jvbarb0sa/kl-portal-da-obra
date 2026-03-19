@@ -6,67 +6,84 @@ type PortalRole = 'client' | 'internal';
 
 interface AuthContextType {
   user: User | null;
-  portalRole: PortalRole | null;
+  portalRoles: PortalRole[];
+  activePortal: PortalRole | null;
+  setActivePortal: (role: PortalRole) => void;
   loading: boolean;
   signOut: () => Promise<void>;
+  /** @deprecated use activePortal */
+  portalRole: PortalRole | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
-  portalRole: null,
+  portalRoles: [],
+  activePortal: null,
+  setActivePortal: () => {},
   loading: true,
   signOut: async () => {},
+  portalRole: null,
 });
 
 export function useAuth() {
   return useContext(AuthContext);
 }
 
-async function fetchRole(userId: string): Promise<PortalRole | null> {
+async function fetchRoles(userId: string): Promise<PortalRole[]> {
   const { data } = await supabase
     .from('user_roles')
     .select('role')
-    .eq('user_id', userId)
-    .maybeSingle();
-  return (data?.role as PortalRole) ?? null;
+    .eq('user_id', userId);
+  return (data ?? []).map((r) => r.role as PortalRole);
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [portalRole, setPortalRole] = useState<PortalRole | null>(null);
+  const [portalRoles, setPortalRoles] = useState<PortalRole[]>([]);
+  const [activePortal, setActivePortalState] = useState<PortalRole | null>(null);
   const [loading, setLoading] = useState(true);
   const initialized = useRef(false);
 
+  const setActivePortal = (role: PortalRole) => {
+    setActivePortalState(role);
+    sessionStorage.setItem('active-portal', role);
+  };
+
+  const resolveActivePortal = (roles: PortalRole[]): PortalRole | null => {
+    if (roles.length === 0) return null;
+    const saved = sessionStorage.getItem('active-portal') as PortalRole | null;
+    if (saved && roles.includes(saved)) return saved;
+    return roles[0];
+  };
+
+  const handleUser = async (currentUser: User | null) => {
+    setUser(currentUser);
+    if (currentUser) {
+      const roles = await fetchRoles(currentUser.id);
+      setPortalRoles(roles);
+      const active = resolveActivePortal(roles);
+      setActivePortalState(active);
+    } else {
+      setPortalRoles([]);
+      setActivePortalState(null);
+      sessionStorage.removeItem('active-portal');
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
-    // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
-        const currentUser = session?.user ?? null;
-        setUser(currentUser);
-        if (currentUser) {
-          const role = await fetchRole(currentUser.id);
-          setPortalRole(role);
-        } else {
-          setPortalRole(null);
-        }
-        setLoading(false);
+        await handleUser(session?.user ?? null);
       }
     );
 
-    // Then check initial session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (initialized.current) return;
       initialized.current = true;
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      if (currentUser) {
-        const role = await fetchRole(currentUser.id);
-        setPortalRole(role);
-      }
-      setLoading(false);
+      await handleUser(session?.user ?? null);
     });
 
-    // Fallback timeout — don't stay on loading forever
     const timeout = setTimeout(() => {
       setLoading(false);
     }, 5000);
@@ -80,7 +97,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
-    setPortalRole(null);
+    setPortalRoles([]);
+    setActivePortalState(null);
+    sessionStorage.removeItem('active-portal');
   };
 
   if (loading) {
@@ -95,7 +114,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, portalRole, loading, signOut }}>
+    <AuthContext.Provider value={{
+      user,
+      portalRoles,
+      activePortal,
+      setActivePortal,
+      loading,
+      signOut,
+      portalRole: activePortal,
+    }}>
       {children}
     </AuthContext.Provider>
   );
