@@ -113,7 +113,7 @@ const InternalProjects = () => {
           title="Nenhum projeto cadastrado"
           description="Crie seu primeiro projeto para começar a gerenciar obras, equipes e cronogramas."
           actionLabel="Criar primeiro projeto"
-          onAction={() => { resetForm(); setDialogOpen(true); }}
+          onAction={() => setWizardOpen(true)}
         />
       ) : (
         <>
