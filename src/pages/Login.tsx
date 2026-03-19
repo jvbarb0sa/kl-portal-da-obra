@@ -317,8 +317,8 @@ const Login = () => {
           </form>
 
           {/* Recovery — single line */}
-          <div className="mt-8 text-center" style={stagger(4)}>
-            <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
+          <div className="mt-10 text-center" style={stagger(4)}>
+            <button className="text-[12px] text-muted-foreground/70 hover:text-primary transition-colors" onClick={handleForgotPassword}>
               Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
             </button>
           </div>
