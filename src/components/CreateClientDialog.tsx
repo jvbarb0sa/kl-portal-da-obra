@@ -27,7 +27,7 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, empresa e email são obrigatórios.', variant: 'destructive' });
       return;
     }
-    const client = addClient({ name: name.trim(), company: company.trim(), email: email.trim(), phone: phone.trim() || undefined });
+    const client = addClient({ name: name.trim(), company: company.trim(), cnpj: cnpj.trim() || undefined, email: email.trim(), phone: phone.trim() || undefined });
     toast({ title: 'Empresa criada', description: `"${company}" foi adicionada com sucesso.` });
     reset();
     onOpenChange(false);
