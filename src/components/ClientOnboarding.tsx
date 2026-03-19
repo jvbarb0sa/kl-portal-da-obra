@@ -6,8 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
-
-const STORAGE_KEY = 'client-onboarding-done';
+import { useAuth } from '@/components/AuthProvider';
 
 function getClientProjectData() {
   const projects = getStoreProjects();
