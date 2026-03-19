@@ -101,7 +101,7 @@ const InternalProjectDetail = () => {
 
       {/* Meta cards */}
       <div className="grid grid-cols-5 gap-4 mb-8">
-        <MetaCard icon={User} label="Cliente" value={client?.company || '—'} />
+        <MetaCard icon={User} label="Cliente" value={client?.company || '—'} subtitle={client?.cnpj} />
         <MetaCard icon={MapPin} label="Local" value={project.address || '—'} />
         <MetaCard icon={Target} label="Etapa Atual" value={currentStage?.name || '—'} />
         <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
@@ -216,13 +216,14 @@ const InternalProjectDetail = () => {
   );
 };
 
-function MetaCard({ icon: Icon, label, value, mono }: { icon: typeof User; label: string; value: string; mono?: boolean }) {
+function MetaCard({ icon: Icon, label, value, subtitle, mono }: { icon: typeof User; label: string; value: string; subtitle?: string; mono?: boolean }) {
   return (
     <div className="panel p-4 flex items-center gap-3">
       <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className={`text-sm font-medium text-foreground truncate ${mono ? 'font-mono-data' : ''}`}>{value}</p>
+        {subtitle && <p className="text-xs text-muted-foreground font-mono-data truncate">{subtitle}</p>}
       </div>
     </div>
   );
