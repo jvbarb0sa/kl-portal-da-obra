@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getProjectStages } from '@/stores/projectStore';
+import { getProjectStages, getStoreStages, updateStageStatus } from '@/stores/projectStore';
 import type { Stage } from '@/types';
 
 // Module-level state
@@ -20,10 +20,20 @@ function getSnapshot() {
 }
 
 // Public API
-export function toggleChecklistItem(itemId: string, defaultValue: boolean) {
+export function toggleChecklistItem(itemId: string, defaultValue: boolean, stage?: Stage) {
   const current = itemId in checklistOverrides ? checklistOverrides[itemId] : defaultValue;
   checklistOverrides = { ...checklistOverrides, [itemId]: !current };
   emitChange();
+
+  // Auto-update stage status based on checklist progress
+  if (stage) {
+    const progress = getStageProgressWithChecklist(stage);
+    if (progress === 100 && stage.status !== 'completed') {
+      updateStageStatus(stage.id, 'completed');
+    } else if (progress < 100 && stage.status === 'completed') {
+      updateStageStatus(stage.id, 'in_progress');
+    }
+  }
 }
 
 export function getChecklistItemState(itemId: string, defaultValue: boolean): boolean {
