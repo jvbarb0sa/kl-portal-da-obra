@@ -5,7 +5,8 @@ import { format, differenceInDays, parseISO, startOfMonth, endOfMonth, isSameMon
 import { ptBR } from 'date-fns/locale';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import { GanttTooltip } from '@/components/GanttTooltip';
-import { getProjectStages, getProjectProgress, getTeamMember } from '@/data/mock';
+import { getProjectStages, getTeamMember } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
 import type { Project } from '@/types';
 
 const statusColor: Record<string, string> = {
@@ -42,6 +43,7 @@ interface MonthInfo {
 
 export function GanttChart({ projects: chartProjects, basePath, title, subtitle, headerExtra }: GanttChartProps) {
   const navigate = useNavigate();
+  useChecklistStore(); // subscribe to checklist changes
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(chartProjects.map(p => [p.id, true]))
   );
@@ -167,7 +169,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
           {/* Project rows */}
           {chartProjects.map((project) => {
             const stages = getProjectStages(project.id);
-            const progress = getProjectProgress(project.id);
+            const progress = getProjectProgressWithChecklist(project.id);
             const projectStart = parseISO(project.startDate);
             const projectEnd = parseISO(project.deadline);
             const projectLeft = (differenceInDays(projectStart, minDate) / totalDays) * 100;
@@ -273,6 +275,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                   const left = (differenceInDays(stageStart, minDate) / totalDays) * 100;
                   const width = (differenceInDays(stageEnd, stageStart) / totalDays) * 100;
                   const leader = getTeamMember(stage.leaderId);
+                  const stageProgress = getStageProgressWithChecklist(stage);
 
                   return (
                     <div key={stage.id} className="flex items-center hover:bg-muted/30 transition-colors">
@@ -280,13 +283,13 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                         <div className="flex items-center gap-2">
                           <p className="text-xs text-muted-foreground truncate flex-1">{stage.name}</p>
                           <span className="shrink-0 text-[10px] font-mono-data text-muted-foreground">
-                            {stage.progress}%
+                            {stageProgress}%
                           </span>
                         </div>
                         <div className="h-1 w-full rounded-full bg-muted/50 overflow-hidden mt-1">
                           <div
                             className={cn('h-full rounded-full transition-all duration-500', statusColor[stage.status] || 'bg-muted-foreground/30')}
-                            style={{ width: `${stage.progress}%` }}
+                            style={{ width: `${stageProgress}%` }}
                           />
                         </div>
                       </div>
@@ -324,7 +327,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                           startDate={stageStart}
                           endDate={stageEnd}
                           status={stage.status}
-                          progress={stage.progress}
+                          progress={stageProgress}
                           leader={leader?.name}
                         >
                           <div
@@ -341,7 +344,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                             {stage.status === 'in_progress' && (
                               <div
                                 className="absolute top-1/2 -translate-y-1/2 h-4 rounded bg-primary transition-all duration-500"
-                                style={{ width: `${Math.max(stage.progress, 5)}%` }}
+                                style={{ width: `${Math.max(stageProgress, 5)}%` }}
                               />
                             )}
                             {stage.status === 'completed' && (
