@@ -15,15 +15,23 @@ const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
-  const { user, portalRole } = useAuth();
+  const { user, portalRoles, setActivePortal } = useAuth();
   const previousTheme = useRef(theme);
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<'client' | 'internal'>('client');
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // If already logged in, redirect
   useEffect(() => {
-    if (user && portalRole) {
-      navigate(portalRole === 'client' ? '/client/projects' : '/internal/dashboard', { replace: true });
+    if (user && portalRoles.length > 0) {
+      const target = portalRoles.includes('internal') ? '/internal/dashboard' : '/client/projects';
+      navigate(target, { replace: true });
     }
-  }, [user, portalRole, navigate]);
+  }, [user, portalRoles, navigate]);
 
   useEffect(() => {
     previousTheme.current = theme;
@@ -34,13 +42,6 @@ const Login = () => {
       }
     };
   }, []);
-
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'client' | 'internal'>('client');
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => { setError(null); }, [email, password, role, isSignUp]);
 
@@ -67,9 +68,12 @@ const Login = () => {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) throw signInError;
       }
-      // Small delay to let AuthProvider pick up the session, then redirect
+
+      // Set active portal based on toggle selection and redirect
+      setActivePortal(role);
+      const target = role === 'client' ? '/client/projects' : '/internal/dashboard';
       setTimeout(() => {
-        navigate(role === 'client' ? '/client/projects' : '/internal/dashboard');
+        navigate(target);
       }, 500);
     } catch (err: any) {
       const msg = err?.message || 'Erro inesperado';
