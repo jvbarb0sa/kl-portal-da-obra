@@ -69,12 +69,8 @@ const Login = () => {
         if (signInError) throw signInError;
       }
 
-      // Set active portal based on toggle selection and redirect
+      // Set preferred portal — the useEffect watching user+portalRoles handles redirect
       setActivePortal(role);
-      const target = role === 'client' ? '/client/projects' : '/internal/dashboard';
-      setTimeout(() => {
-        navigate(target);
-      }, 500);
     } catch (err: any) {
       const msg = err?.message || 'Erro inesperado';
       if (msg.includes('Invalid login credentials')) {
