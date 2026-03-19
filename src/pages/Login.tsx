@@ -27,17 +27,24 @@ const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [portalMismatch, setPortalMismatch] = useState(false);
 
   // If already logged in, redirect based on actual roles
   useEffect(() => {
     if (user && portalRoles.length > 0) {
-      const target = portalRoles.includes(selectedPortal)
-        ? (selectedPortal === 'internal' ? '/internal/dashboard' : '/client/projects')
-        : (portalRoles[0] === 'internal' ? '/internal/dashboard' : '/client/projects');
-      sessionStorage.setItem('active-portal', portalRoles.includes(selectedPortal) ? selectedPortal : portalRoles[0]);
+      if (!portalRoles.includes(selectedPortal)) {
+        // User doesn't have access to selected portal — show error, sign out
+        setPortalMismatch(true);
+        setLoading(false);
+        supabase.auth.signOut();
+        return;
+      }
+      setPortalMismatch(false);
+      const target = selectedPortal === 'internal' ? '/internal/dashboard' : '/client/projects';
+      sessionStorage.setItem('active-portal', selectedPortal);
       navigate(target, { replace: true });
     }
-  }, [user, portalRoles, navigate]);
+  }, [user, portalRoles, navigate, selectedPortal]);
 
   useEffect(() => {
     previousTheme.current = theme;
@@ -49,7 +56,7 @@ const Login = () => {
     };
   }, []);
 
-  useEffect(() => { setError(null); }, [email, password, isSignUp]);
+  useEffect(() => { setError(null); setPortalMismatch(false); }, [email, password, isSignUp, selectedPortal]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -195,8 +202,17 @@ const Login = () => {
               />
             </div>
 
-            {error && (
-              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-red-50 border-red-200 text-red-800">
+            {portalMismatch && (
+              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-destructive/10 border-destructive/30 text-destructive">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <p>
+                  Sua conta não tem acesso ao portal <strong>{selectedPortal === 'internal' ? 'Equipe Interna' : 'Cliente'}</strong>. Selecione o portal correto e tente novamente.
+                </p>
+              </div>
+            )}
+
+            {error && !portalMismatch && (
+              <div className="flex items-start gap-3 p-3 rounded-lg border text-sm bg-destructive/10 border-destructive/30 text-destructive">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <p>{error}</p>
               </div>
