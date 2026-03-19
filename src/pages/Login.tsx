@@ -318,7 +318,7 @@ const Login = () => {
 
         {/* Footer */}
         <p className="absolute bottom-4 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-muted-foreground/40 select-none">
-          FCS-STUDIO
+          Desenvolvido por FCS-STUDIO
         </p>
       </div>
     </div>
