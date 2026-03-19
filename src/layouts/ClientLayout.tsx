@@ -5,7 +5,7 @@ import { useTheme } from 'next-themes';
 import logoWhite from '@/assets/logo-white.svg';
 import logoDark from '@/assets/logo-dark.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
-import PortalGuard from '@/components/PortalGuard';
+import { useAuth } from '@/components/AuthProvider';
 
 const navItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
@@ -17,9 +17,8 @@ const navItems = [
 
 export default function ClientLayout() {
   const { resolvedTheme } = useTheme();
+  const { signOut } = useAuth();
   const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
-  const savedRole = sessionStorage.getItem('portal-role');
-  if (savedRole !== 'client') return <PortalGuard expectedPortal="client" />;
 
   return (
     <div className="min-h-screen flex bg-background">
@@ -65,13 +64,16 @@ export default function ClientLayout() {
               <Settings className="h-[18px] w-[18px]" />
               <span>Configurações</span>
             </NavLink>
-            <NavLink
-              to="/login"
+            <button
+              onClick={async () => {
+                await signOut();
+                window.location.href = '/login';
+              }}
               className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
             >
               <LogOut className="h-[18px] w-[18px]" />
               <span>Sair</span>
-            </NavLink>
+            </button>
           </div>
         </div>
       </aside>
