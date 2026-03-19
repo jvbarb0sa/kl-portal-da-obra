@@ -6,6 +6,7 @@ import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2,
 } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
+import PortalSwitcher from '@/components/PortalSwitcher';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
@@ -76,7 +77,8 @@ function InternalSidebar() {
       {/* Divider + Actions */}
       <div className="border-t border-sidebar-border">
         <div className={`px-3 py-4 space-y-2 ${collapsed ? 'px-2' : ''}`}>
-          <SidebarMenu>
+            <PortalSwitcher collapsed={collapsed} />
+            <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
                 <NavLink
