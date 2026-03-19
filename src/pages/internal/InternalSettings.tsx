@@ -19,6 +19,35 @@ export default function InternalSettings() {
   const [timezone, setTimezone] = useState('america-sao-paulo');
   const [language, setLanguage] = useState('pt-BR');
   const { theme, setTheme } = useTheme();
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const { data } = supabase.storage.from('company-assets').getPublicUrl('logo');
+    // Check if file actually exists by fetching it
+    fetch(data.publicUrl, { method: 'HEAD' }).then(res => {
+      if (res.ok) setLogoUrl(data.publicUrl + '?t=' + Date.now());
+    }).catch(() => {});
+  }, []);
+
+  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { error } = await supabase.storage.from('company-assets').upload('logo', file, { upsert: true });
+      if (error) throw error;
+      const { data } = supabase.storage.from('company-assets').getPublicUrl('logo');
+      setLogoUrl(data.publicUrl + '?t=' + Date.now());
+      toast({ title: 'Logo atualizado', description: 'A logo da empresa foi alterada com sucesso.' });
+    } catch (err: any) {
+      toast({ title: 'Erro ao enviar logo', description: err.message, variant: 'destructive' });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const [notifications, setNotifications] = useState({
     emailUpdates: true,
