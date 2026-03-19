@@ -98,6 +98,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
   const portalRoleLabel = portalRoles.find((r) => r.value === form.portalRole)?.label ?? form.portalRole;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
