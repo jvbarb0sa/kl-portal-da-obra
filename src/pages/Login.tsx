@@ -249,7 +249,7 @@ const Login = () => {
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs font-medium text-foreground/70">E-mail</Label>
+              <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
                 id="email"
                 type="email"
