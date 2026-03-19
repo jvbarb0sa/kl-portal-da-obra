@@ -1,5 +1,6 @@
 import type { Stage } from '@/types';
 import { cn } from '@/lib/utils';
+import { useChecklistStore, getStageProgressWithChecklist } from '@/stores/checklistStore';
 
 interface StageProgressProps {
   stages: Stage[];
