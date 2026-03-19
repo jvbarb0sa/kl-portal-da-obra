@@ -18,6 +18,7 @@ export interface SystemUser {
   companyId: string;
   projectIds: string[];
   portalRole: PortalRole;
+  accountType: AccountType;
   status: UserStatus;
   invitedAt: string;
   activatedAt?: string;
