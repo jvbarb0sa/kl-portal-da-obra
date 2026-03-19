@@ -24,14 +24,16 @@ export function StageProgress({ stages, currentStageId, className }: StageProgre
       <div className="flex gap-1">
         {stages.map((stage) => {
           const progress = getStageProgressWithChecklist(stage);
+          const effectiveStatus = progress === 100 ? 'completed' : stage.status;
+          const showGradient = effectiveStatus === 'in_progress' && progress > 0 && progress < 100;
           return (
             <div key={stage.id} className="flex-1 flex flex-col gap-1.5">
               <div
                 className={cn(
                   'h-1.5 rounded-full transition-all duration-500',
-                  stageStatusColor[stage.status]
+                  stageStatusColor[effectiveStatus]
                 )}
-                style={stage.status === 'in_progress' ? { 
+                style={showGradient ? { 
                   background: `linear-gradient(90deg, hsl(var(--primary)) ${progress}%, hsl(var(--muted)) ${progress}%)`
                 } : undefined}
               />

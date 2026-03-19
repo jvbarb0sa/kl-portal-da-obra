@@ -125,6 +125,11 @@ export function getProjectTimeline(projectId: string): TimelineEntry[] {
 }
 
 // Mutations
+export function updateStageStatus(stageId: string, status: Stage['status']) {
+  stages = stages.map((s) => (s.id === stageId ? { ...s, status } : s));
+  emit();
+}
+
 export function updateProject(id: string, data: Partial<Omit<Project, 'id'>>) {
   projects = projects.map((p) => (p.id === id ? { ...p, ...data } : p));
   emit();

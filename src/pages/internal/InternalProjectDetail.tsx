@@ -348,7 +348,7 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
       <CollapsibleContent>
         <div className="px-5 pb-4 pl-[4.25rem] space-y-2">
           {stage.checklist!.map((item) => (
-            <ChecklistItemRow key={item.id} item={item} />
+            <ChecklistItemRow key={item.id} item={item} stage={stage} />
           ))}
         </div>
       </CollapsibleContent>
@@ -356,10 +356,10 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
   );
 }
 
-function ChecklistItemRow({ item }: { item: import('@/types').ChecklistItem }) {
+function ChecklistItemRow({ item, stage }: { item: import('@/types').ChecklistItem; stage: import('@/types').Stage }) {
   const checked = getChecklistItemState(item.id, item.completed);
   return (
-    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggleChecklistItem(item.id, item.completed); }}>
+    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggleChecklistItem(item.id, item.completed, stage); }}>
       <Checkbox checked={checked} className="h-3.5 w-3.5" />
       <span className={`text-xs ${checked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
         {item.label}
