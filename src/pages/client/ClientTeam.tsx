@@ -1,4 +1,5 @@
-import { teamMembers, stages, projects } from '@/data/mock';
+import { stages, projects } from '@/data/mock';
+import { useTeamStore } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Mail } from 'lucide-react';
 
