@@ -2,6 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Project, Call, Comment, Cost, Stage, ProjectDocument } from '@/types';
 import { toast } from 'sonner';
+import {
+  hydrateProjects, hydrateStages, hydrateCalls, hydrateComments,
+  hydrateDocuments, hydrateUpdates, hydrateCosts,
+} from '@/stores/projectStore';
+import { toast } from 'sonner';
 
 export function useAddProject() {
   const qc = useQueryClient();
