@@ -20,15 +20,15 @@ const initialProfile = {
   name: 'Karla Lima',
   initials: 'KL',
   role: 'Admin',
-  company: 'KL Engenharia',
+  company: 'KL Engenharia Elétrica LTDA',
   email: 'karla.lima@klengenharia.com.br',
   phone: '+55 11 99876-5432',
   department: 'Diretoria',
 };
 
 const companyData = {
-  name: 'KL Engenharia',
-  cnpj: '12.345.678/0001-90',
+  name: 'KL Engenharia Elétrica LTDA',
+  cnpj: '56.104.172/0001-60',
   contact: 'contato@klengenharia.com.br',
 };
 

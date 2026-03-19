@@ -14,7 +14,7 @@ import { Building2, Bell, Palette, Plug, Upload, Globe, Clock, Mail, Smartphone,
 
 export default function InternalSettings() {
   const { toast } = useToast();
-  const [companyName, setCompanyName] = useState('KL Engenharia');
+  const [companyName, setCompanyName] = useState('KL Engenharia Elétrica LTDA');
   const [timezone, setTimezone] = useState('america-sao-paulo');
   const [language, setLanguage] = useState('pt-BR');
   const { theme, setTheme } = useTheme();
