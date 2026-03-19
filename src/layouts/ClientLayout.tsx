@@ -111,6 +111,7 @@ export default function ClientLayout() {
           </div>
           <div className="flex items-center gap-3">
             <GlobalSearch basePath="/client" />
+            <NotificationDropdown basePath="/client" />
             <Link to="/client/profile" className="hidden md:block">
               <UserAvatar
                 avatarUrl={profile?.avatar_url}

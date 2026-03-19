@@ -126,6 +126,7 @@ function InternalHeader() {
       </div>
       <div className="flex items-center gap-3">
         <GlobalSearch basePath="/internal" />
+            <NotificationDropdown basePath="/internal" />
         <Link to="/internal/profile" className="hidden md:block">
           <UserAvatar
             avatarUrl={profile?.avatar_url}
