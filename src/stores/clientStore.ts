@@ -1,0 +1,36 @@
+import { useSyncExternalStore } from 'react';
+import type { Client } from '@/types';
+import { clients as seedClients } from '@/data/mock';
+
+let clients: Client[] = [...seedClients];
+let listeners = new Set<() => void>();
+let version = 0;
+
+function emit() { version++; listeners.forEach((l) => l()); }
+function subscribe(l: () => void) { listeners.add(l); return () => listeners.delete(l); }
+function getSnapshot() { return version; }
+
+export function useClientStore() {
+  useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return { clients };
+}
+
+/** For non-hook contexts (e.g. helper functions) */
+export function getStoreClients() { return clients; }
+
+export function addClient(data: Omit<Client, 'id'>) {
+  const newClient: Client = { ...data, id: 'c' + Date.now() };
+  clients = [...clients, newClient];
+  emit();
+  return newClient;
+}
+
+export function updateClient(id: string, data: Partial<Omit<Client, 'id'>>) {
+  clients = clients.map((c) => (c.id === id ? { ...c, ...data } : c));
+  emit();
+}
+
+export function deleteClient(id: string) {
+  clients = clients.filter((c) => c.id !== id);
+  emit();
+}
