@@ -63,6 +63,7 @@ export default function InternalClients() {
     updateClient(editId, {
       name: editName.trim(),
       company: editCompany.trim(),
+      cnpj: editCnpj.trim() || undefined,
       email: editEmail.trim(),
       phone: editPhone.trim() || undefined,
     });
