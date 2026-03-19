@@ -59,23 +59,18 @@ const Login = () => {
         const { error: signUpError } = await supabase.auth.signUp({
           email,
           password,
-          options: {
-            data: { account_type: role },
-          },
+          options: { data: { account_type: role } },
         });
         if (signUpError) throw signUpError;
         toast({ title: 'Conta criada!', description: 'Você já pode acessar o sistema.' });
-        // The AuthProvider's onAuthStateChange will detect the new session
-        // and the useEffect above will redirect based on portalRole
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) throw signInError;
-        // The AuthProvider's onAuthStateChange will detect the session
-        // and the useEffect above will redirect based on portalRole
       }
+      // Small delay to let AuthProvider pick up the session, then redirect
+      setTimeout(() => {
+        navigate(role === 'client' ? '/client/projects' : '/internal/dashboard');
+      }, 500);
     } catch (err: any) {
       const msg = err?.message || 'Erro inesperado';
       if (msg.includes('Invalid login credentials')) {
