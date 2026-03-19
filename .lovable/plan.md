@@ -1,39 +1,34 @@
 
 
-## Criar contas com acesso duplo (Cliente + Equipe Interna)
+## Tornar as páginas de perfil dinâmicas com dados reais do usuário logado
 
-### Situação atual
-Cada usuário tem **uma única role** na tabela `user_roles`. O `AuthProvider.fetchRole()` usa `.maybeSingle()` e retorna apenas um role. O login redireciona com base nesse role fixo.
+### Problema atual
+Ambas as páginas de perfil (`InternalProfile` e `ClientProfile`) usam dados hardcoded. Não existe tabela `profiles` no banco — os dados do usuário estão apenas em `auth.users.raw_user_meta_data` (com `full_name`, `title`, etc. inconsistentes entre contas).
 
-Para que Lucas e João acessem **ambos os portais**, precisamos:
+### Solução
 
-### Mudanças necessárias
+**1. Criar tabela `profiles` no banco**
+Tabela para armazenar dados editáveis do perfil, vinculada ao `auth.users.id`:
+- `id` (uuid, PK, referência a `auth.users`)
+- `full_name`, `title` (cargo), `phone`, `avatar_url`
+- `created_at`, `updated_at`
 
-**1. Criar as duas contas via Supabase Auth** (signup programático ou SQL)
-- Lucas Lessa — `lucas@klengenharia.com.br` / senha definida
-- João Victor — `joao@klengenharia.com.br` / senha definida
+RLS: cada usuário só lê/edita o próprio perfil. Trigger para criar perfil automaticamente ao criar conta (pré-populando com `raw_user_meta_data`).
 
-**2. Atribuir AMBOS os roles a cada usuário**
-Inserir duas linhas em `user_roles` por usuário: uma `client` e uma `internal`. A constraint `unique(user_id, role)` permite isso.
+Migração também faz backfill dos usuários existentes.
 
-**3. Atualizar `AuthProvider.fetchRole()`**
-Mudar de `.maybeSingle()` para `.select('role')` retornando array. Se o usuário tem ambos os roles, armazenar `portalRole` como array ou como o role selecionado no login.
+**2. Atualizar `AuthProvider`**
+Expor dados do perfil (`profile`) no contexto de autenticação, buscando da tabela `profiles` junto com os roles. Incluir função `refreshProfile()` para re-fetch após edição.
 
-**4. Atualizar fluxo de Login**
-Quando o usuário tem ambos os roles, usar o **toggle Cliente/Equipe Interna** que já existe na tela de login para determinar qual portal abrir. Após login, verificar se o role selecionado está entre os roles do usuário.
-
-**5. Atualizar `ProtectedRoute`**
-Permitir acesso se o usuário possui o role esperado (não apenas se é o único role).
+**3. Refatorar `InternalProfile` e `ClientProfile`**
+- Substituir dados hardcoded por `useAuth().profile` + `useAuth().user.email`
+- No "Salvar", fazer `supabase.from('profiles').update(...)` + upload de avatar para `company-assets/avatars/{userId}`
+- "Alterar Senha" usa `supabase.auth.updateUser({ password })`
+- Empresa e projetos vinculados continuam buscando dos stores existentes
 
 ### Arquivos a alterar
-- **Nova migração SQL** ou edge function para criar as contas e inserir roles duplos
-- **`src/components/AuthProvider.tsx`** — `fetchRole` retorna array de roles; contexto expõe `portalRoles: PortalRole[]` + `activePortal`
-- **`src/pages/Login.tsx`** — após login, usar o toggle selecionado para definir `activePortal` (salvar em sessionStorage ou state)
-- **`src/components/ProtectedRoute.tsx`** — checar se `expectedPortal` está no array de roles do usuário
-
-### Credenciais finais
-| Nome | Email | Senha | Roles |
-|------|-------|-------|-------|
-| Lucas Lessa (CEO) | lucas@klengenharia.com.br | Kl@2026! | client + internal |
-| João Victor (CMO/CTO) | joao@klengenharia.com.br | Kl@2026! | client + internal |
+- **Nova migração SQL** — tabela `profiles` + RLS + trigger + backfill
+- **`src/components/AuthProvider.tsx`** — adicionar `profile` ao contexto
+- **`src/pages/internal/InternalProfile.tsx`** — dados dinâmicos + persistência
+- **`src/pages/client/ClientProfile.tsx`** — mesma refatoração
 
