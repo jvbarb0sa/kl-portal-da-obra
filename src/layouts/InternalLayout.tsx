@@ -1,5 +1,6 @@
 import { Outlet, useLocation, Link } from 'react-router-dom';
 import InternalOnboarding from '@/components/InternalOnboarding';
+import PortalGuard from '@/components/PortalGuard';
 import { NavLink } from '@/components/NavLink';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2,
@@ -106,6 +107,9 @@ function InternalSidebar() {
 }
 
 export default function InternalLayout() {
+  const savedRole = sessionStorage.getItem('portal-role');
+  if (savedRole !== 'internal') return <PortalGuard expectedPortal="internal" />;
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
