@@ -100,12 +100,6 @@ function InternalSidebar() {
           </SidebarMenu>
         </div>
       </div>
-
-      {!collapsed && (
-        <div className="px-4 py-3 text-center">
-          <p className="text-[10px] text-sidebar-foreground/40">Desenvolvido por FCS-STUDIO</p>
-        </div>
-      )}
     </Sidebar>
   );
 }
