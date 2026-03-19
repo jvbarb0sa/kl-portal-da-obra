@@ -214,16 +214,16 @@ const Login = () => {
           </div>
 
           {/* Portal toggle */}
-          <div style={stagger(2)} className="mb-6">
-            <div className="flex rounded-xl bg-muted/60 p-1 gap-1">
+          <div style={stagger(2)} className="mb-8">
+            <div className="relative flex rounded-xl bg-muted/50 p-1 gap-0.5">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 relative z-10 ${
                   selectedPortal === 'client'
-                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                    : 'text-muted-foreground/60 hover:text-foreground/70'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -233,17 +233,17 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 relative z-10 ${
                   selectedPortal === 'internal'
-                    ? 'bg-primary text-primary-foreground shadow-md shadow-primary/25'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                    : 'text-muted-foreground/60 hover:text-foreground/70'
                 }`}
               >
                 <HardHat className="h-3.5 w-3.5" />
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2 transition-all duration-300">{portalHint}</p>
+            <p className="text-[11px] text-foreground/40 mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           {/* Form */}
