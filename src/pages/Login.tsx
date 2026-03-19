@@ -216,13 +216,18 @@ const Login = () => {
           {/* Portal toggle */}
           <div style={stagger(2)} className="mb-8">
             <div className="relative flex rounded-xl bg-muted/50 p-1 gap-0.5">
+              {/* Sliding indicator */}
+              <div
+                className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
+                style={{ left: selectedPortal === 'client' ? '4px' : 'calc(50% + 0px)' }}
+              />
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'client'
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                    ? 'text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
@@ -233,9 +238,9 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'internal'
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                    ? 'text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
