@@ -193,6 +193,25 @@ const Login = () => {
       {/* Right — form */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
+          {/* Logo — low emphasis */}
+          <div className="lg:hidden mb-8" style={stagger(0)}>
+            <div className="flex items-center gap-2.5">
+              <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
+              <img src={logoWhite} alt="Logo" className="h-8 hidden dark:block" />
+              <span className="text-border text-sm">|</span>
+              <span className="text-xs font-medium text-muted-foreground tracking-wide">Hub da Obra</span>
+            </div>
+          </div>
+
+          {/* Headline */}
+          <div style={stagger(1)} className="mb-8">
+            <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
+              Acessar sua obra
+            </h2>
+            <p className="text-[13px] text-muted-foreground mt-1">
+              Insira seus dados para continuar
+            </p>
+          </div>
 
           {/* Portal toggle */}
           <div style={stagger(2)} className="mb-6">
@@ -298,7 +317,7 @@ const Login = () => {
         </div>
 
         {/* Footer */}
-        <p className="absolute bottom-4 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] select-none" style={{ color: 'rgba(3, 3, 3, 0.45)' }}>
+        <p className="absolute bottom-4 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-muted-foreground/40 select-none">
           Desenvolvido por FCS-STUDIO
         </p>
       </div>
