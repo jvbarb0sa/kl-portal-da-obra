@@ -169,7 +169,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
           {/* Project rows */}
           {chartProjects.map((project) => {
             const stages = getProjectStages(project.id);
-            const progress = getProjectProgress(project.id);
+            const progress = getProjectProgressWithChecklist(project.id);
             const projectStart = parseISO(project.startDate);
             const projectEnd = parseISO(project.deadline);
             const projectLeft = (differenceInDays(projectStart, minDate) / totalDays) * 100;
