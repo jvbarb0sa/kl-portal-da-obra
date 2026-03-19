@@ -75,9 +75,47 @@ const InternalDashboard = () => {
     },
   ];
 
+  const activeProjects = projects.filter(p => p.status === 'active');
+  const nearestDeadline = activeProjects.length > 0
+    ? activeProjects.reduce((nearest, p) => {
+        const days = differenceInDays(new Date(p.deadline), new Date());
+        return days < nearest.days ? { name: p.name, days } : nearest;
+      }, { name: '', days: Infinity })
+    : null;
+
   return (
     <div className="p-4 md:p-8">
-      <div className="mb-6 md:mb-8">
+      {/* Mobile Hero Summary */}
+      <div className="md:hidden mb-6">
+        <h1 className="font-display text-lg font-semibold text-foreground tracking-tight mb-4">Dashboard</h1>
+        <div className="panel p-5 mb-4">
+          <div className="flex items-end justify-between mb-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1">Obras Ativas</p>
+              <p className="text-3xl font-display font-bold text-foreground tracking-tight">
+                {activeProjects.length}
+              </p>
+            </div>
+            {riskProjects.length > 0 && (
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-status-risk/10">
+                <AlertTriangle className="h-3.5 w-3.5 text-status-risk" />
+                <span className="text-xs font-semibold text-status-risk">{riskProjects.length} em risco</span>
+              </div>
+            )}
+          </div>
+          {nearestDeadline && nearestDeadline.days < Infinity && (
+            <div className="flex items-center justify-between pt-3 border-t border-border">
+              <p className="text-xs text-muted-foreground">Prazo mais próximo</p>
+              <p className="text-xs font-semibold text-foreground">
+                {nearestDeadline.name} — <span className={nearestDeadline.days < 30 ? 'text-status-risk' : ''}>{nearestDeadline.days}d</span>
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop heading */}
+      <div className="hidden md:block mb-8">
         <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Dashboard</h1>
         <p className="text-sm text-muted-foreground mt-1">Visão geral das operações</p>
       </div>
