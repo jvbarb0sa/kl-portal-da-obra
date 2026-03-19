@@ -1,24 +1,33 @@
 
 
-## Corrigir acesso aos painéis — race condition no AuthProvider
+## Correções: Login, Sidebar e Onboarding
 
-### Problema identificado
-O `onAuthStateChange` no `AuthProvider` usa `await handleUser(...)` dentro do callback. Conforme documentação do Supabase, callbacks assíncronos nesse listener podem causar deadlocks ou bloquear o processamento de eventos auth. Isso faz com que:
-1. O login completa com sucesso
-2. O `onAuthStateChange` dispara mas o `await` bloqueia
-3. `portalRoles` fica `[]` quando o `ProtectedRoute` renderiza
-4. O usuário é redirecionado de volta ao `/login` ou vê "Área incorreta"
+### Problemas identificados
 
-### Solução
-Refatorar o `AuthProvider` para **não usar `await`** dentro do `onAuthStateChange`. Em vez disso, usar o padrão recomendado:
-- O listener apenas atualiza o `user` de forma síncrona
-- Um `useEffect` separado, dependente de `user`, busca roles e profile
+1. **Toggle Cliente/Equipe no Login**: Desnecessário — o sistema já detecta os roles do usuário automaticamente após login. Remover.
+2. **Nome hardcoded na sidebar**: `InternalLayout` mostra "Karla Lima" e `ClientLayout` mostra "Ricardo Almeida" fixos. Precisa usar `profile` do `AuthProvider`.
+3. **Onboarding não apareceu para João**: O onboarding usa `localStorage` com chave fixa (`internal-onboarding-done` / `client-onboarding-done`). Se qualquer usuário já completou, a flag fica setada para todos no mesmo navegador. A chave precisa incluir o `user.id`.
 
-**Arquivo: `src/components/AuthProvider.tsx`**
-- Remover `await` do callback de `onAuthStateChange` — apenas setar `user` e um flag `sessionReady`
-- Mover a lógica de fetch de roles/profile para um `useEffect` que observa `user`
-- Manter `getSession()` para a inicialização, mas também sem bloquear o listener
-- Garantir que `loading` só fica `false` após roles serem carregados
+### Alterações
 
-Nenhum outro arquivo precisa mudar.
+**1. `src/pages/Login.tsx`**
+- Remover o state `role` e o bloco do toggle (linhas 144-167)
+- No `handleSubmit`, remover `setActivePortal(role)` — o `AuthProvider` já resolve o portal ativo baseado nos roles do banco
+- No signup, usar `account_type: 'client'` como default (ou remover signup se não for necessário)
+
+**2. `src/layouts/InternalLayout.tsx`**
+- Importar `useAuth` (já importa)
+- Substituir "Karla Lima" e "KL" por `profile?.full_name` e iniciais dinâmicas
+- Substituir texto "Admin · KL Engenharia Elétrica LTDA" por `profile?.title` ou similar
+
+**3. `src/layouts/ClientLayout.tsx`**
+- Substituir "Ricardo Almeida" e "RA" por dados do `profile` via `useAuth()`
+- Substituir "Almeida Inc." por `profile?.title`
+
+**4. `src/components/InternalOnboarding.tsx`**
+- Mudar `STORAGE_KEY` de fixo para incluir o `user.id`: `internal-onboarding-done-${user.id}`
+- Importar `useAuth` e usar `user.id` na chave
+
+**5. `src/components/ClientOnboarding.tsx`**
+- Mesmo padrão: `client-onboarding-done-${user.id}`
 
