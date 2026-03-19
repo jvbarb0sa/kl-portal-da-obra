@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { CheckCircle2, AlertTriangle, Building2, FolderKanban } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { findUserByToken, activateUserByToken } from '@/stores/userStore';
-import { clients, projects as allProjects } from '@/data/mock';
+import { getStoreClients } from '@/stores/clientStore';
+import { projects as allProjects } from '@/data/mock';
 import type { SystemUser } from '@/types';
 import logoDark from '@/assets/logo-dark.svg';
 
@@ -32,7 +33,7 @@ const Activate = () => {
     setUserData(user);
   }, [token]);
 
-  const company = userData ? clients.find((c) => c.id === userData.companyId) : null;
+  const company = userData ? getStoreClients().find((c) => c.id === userData.companyId) : null;
   const linkedProjects = userData ? allProjects.filter((p) => userData.projectIds.includes(p.id)) : [];
 
   const handleSubmit = (e: React.FormEvent) => {

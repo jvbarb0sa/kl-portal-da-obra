@@ -1,4 +1,6 @@
-import { getClient, getProjectStages, clients } from '@/data/mock';
+import { getClient, getProjectStages } from '@/data/mock';
+import { useClientStore } from '@/stores/clientStore';
+import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { useProjectStore, addProject, updateProject, deleteProject } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -24,6 +26,8 @@ import type { Project } from '@/types';
 const InternalProjects = () => {
   useChecklistStore();
   const { projects } = useProjectStore();
+  const { clients } = useClientStore();
+  const [createClientOpen, setCreateClientOpen] = useState(false);
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -221,14 +225,19 @@ const InternalProjects = () => {
             </div>
             <div className="space-y-2">
               <Label>Cliente *</Label>
-              <Select value={clientId} onValueChange={setClientId}>
-                <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
-                <SelectContent>
-                  {clients.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="flex gap-2">
+                <Select value={clientId} onValueChange={setClientId}>
+                  <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
+                  <SelectContent>
+                    {clients.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button type="button" variant="outline" size="icon" onClick={() => setCreateClientOpen(true)} title="Nova empresa">
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
             <div className="space-y-2">
               <Label>Descrição</Label>
@@ -291,6 +300,7 @@ const InternalProjects = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <CreateClientDialog open={createClientOpen} onOpenChange={setCreateClientOpen} onCreated={(id) => setClientId(id)} />
     </div>
   );
 };

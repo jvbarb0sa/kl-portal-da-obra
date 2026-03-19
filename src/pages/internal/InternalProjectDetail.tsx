@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { clients, getClient, getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
+import { getClient, getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
+import { getStoreClients } from '@/stores/clientStore';
 import { useProjectStore, addDocument } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -356,8 +357,8 @@ function CallsTab({ calls }: { calls: import('@/types').Call[] }) {
           const attendeeNames = call.attendees.map((id) => {
             const member = getTeamMember(id);
             if (member) return member.name;
-            const cl = clients.find((c: any) => c.id === id);
-            return cl?.name || id;
+             const cl = getStoreClients().find((c: any) => c.id === id);
+             return cl?.name || id;
           });
 
           return (

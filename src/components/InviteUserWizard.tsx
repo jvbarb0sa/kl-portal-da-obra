@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { clients, projects as allProjects } from '@/data/mock';
+import { projects as allProjects } from '@/data/mock';
+import { useClientStore } from '@/stores/clientStore';
+import { CreateClientDialog } from '@/components/CreateClientDialog';
 import type { PortalRole } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,8 +50,10 @@ interface InviteUserWizardProps {
 }
 
 export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, editMode }: InviteUserWizardProps) {
+  const { clients } = useClientStore();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<InviteFormData>(initialData ?? { ...emptyForm });
+  const [createClientOpen, setCreateClientOpen] = useState(false);
 
   function handleOpenChange(v: boolean) {
     if (!v) { setStep(0); setForm(initialData ?? { ...emptyForm }); }
@@ -94,6 +98,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
   const portalRoleLabel = portalRoles.find((r) => r.value === form.portalRole)?.label ?? form.portalRole;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
@@ -138,7 +143,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
                     <AlertTriangle className="h-8 w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Você precisa criar uma empresa antes de enviar acessos.</p>
-                    <Button variant="outline" size="sm">Nova empresa</Button>
+                    <Button variant="outline" size="sm" onClick={() => setCreateClientOpen(true)}>Nova empresa</Button>
                   </div>
                 ) : (
                   <Select
@@ -292,5 +297,11 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <CreateClientDialog
+      open={createClientOpen}
+      onOpenChange={setCreateClientOpen}
+      onCreated={(id) => setForm((f) => ({ ...f, companyId: id, projectIds: [] }))}
+    />
+    </>
   );
 }
