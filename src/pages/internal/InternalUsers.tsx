@@ -96,6 +96,7 @@ export default function InternalUsers() {
         name: data.name, email: data.email, role: data.role,
         phone: data.phone || undefined, companyId: data.companyId,
         projectIds: data.projectIds, portalRole: data.portalRole,
+        accountType: 'client',
       });
       toast({ title: 'Convite enviado', description: `Convite enviado para ${data.email}` });
     }
