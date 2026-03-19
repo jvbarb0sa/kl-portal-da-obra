@@ -103,17 +103,23 @@ export default function InternalSettings() {
                 <Label htmlFor="companyName">Nome da Empresa</Label>
                 <Input id="companyName" value={companyName} onChange={e => setCompanyName(e.target.value)} />
               </div>
-              <div className="space-y-2">
-                <Label>Logo da Empresa</Label>
-                <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 rounded-lg bg-muted flex items-center justify-center border border-border">
-                    <Building2 className="h-8 w-8 text-muted-foreground" />
+                <div className="space-y-2">
+                  <Label>Logo da Empresa</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 w-16 rounded-lg bg-muted flex items-center justify-center border border-border overflow-hidden">
+                      {logoUrl ? (
+                        <img src={logoUrl} alt="Logo da empresa" className="h-full w-full object-cover" />
+                      ) : (
+                        <Building2 className="h-8 w-8 text-muted-foreground" />
+                      )}
+                    </div>
+                    <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleLogoUpload} />
+                    <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                      {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
+                      {uploading ? 'Enviando...' : 'Alterar Logo'}
+                    </Button>
                   </div>
-                  <Button variant="outline" size="sm">
-                    <Upload className="h-4 w-4 mr-2" />Alterar Logo
-                  </Button>
                 </div>
-              </div>
               <Separator />
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
