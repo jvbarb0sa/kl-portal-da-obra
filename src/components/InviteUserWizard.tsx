@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { projects as allProjects } from '@/data/mock';
+import { useProjectStore } from '@/stores/projectStore';
 import { useClientStore } from '@/stores/clientStore';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
+import { CreateProjectDialog } from '@/components/CreateProjectDialog';
 import type { PortalRole } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,9 +52,11 @@ interface InviteUserWizardProps {
 
 export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, editMode }: InviteUserWizardProps) {
   const { clients } = useClientStore();
+  const { projects: allProjects } = useProjectStore();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<InviteFormData>(initialData ?? { ...emptyForm });
   const [createClientOpen, setCreateClientOpen] = useState(false);
+  const [createProjectOpen, setCreateProjectOpen] = useState(false);
 
   function handleOpenChange(v: boolean) {
     if (!v) { setStep(0); setForm(initialData ?? { ...emptyForm }); }
@@ -171,7 +174,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
                     <AlertTriangle className="h-8 w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Essa empresa ainda não possui obras cadastradas.</p>
-                    <Button variant="outline" size="sm">Nova obra</Button>
+                    <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)}>Nova obra</Button>
                   </div>
                 ) : (
                   <div className="space-y-2 max-h-48 overflow-y-auto border border-border rounded-md p-3">
@@ -187,9 +190,16 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                     ))}
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  {form.projectIds.length} obra(s) selecionada(s)
-                </p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">
+                    {form.projectIds.length} obra(s) selecionada(s)
+                  </p>
+                  {companyProjects.length > 0 && (
+                    <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)} className="text-xs h-7">
+                      Nova obra
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -301,6 +311,12 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
       open={createClientOpen}
       onOpenChange={setCreateClientOpen}
       onCreated={(id) => setForm((f) => ({ ...f, companyId: id, projectIds: [] }))}
+    />
+    <CreateProjectDialog
+      open={createProjectOpen}
+      onOpenChange={setCreateProjectOpen}
+      clientId={form.companyId}
+      onCreated={(id) => setForm((f) => ({ ...f, projectIds: [...f.projectIds, id] }))}
     />
     </>
   );
