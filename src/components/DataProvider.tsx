@@ -3,6 +3,7 @@ import {
   useClientsQuery, useTeamMembersQuery, useProjectsQuery, useStagesQuery,
   useUpdatesQuery, useCommentsQuery, useDocumentsQuery, useCallsQuery, useCostsQuery,
 } from '@/hooks/useSupabaseData';
+import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { hydrateClients } from '@/stores/clientStore';
 import { hydrateTeamMembers } from '@/stores/teamStore';
 import {
