@@ -49,6 +49,7 @@ export default function InternalClients() {
     setEditId(id);
     setEditName(c.name);
     setEditCompany(c.company);
+    setEditCnpj(c.cnpj || '');
     setEditEmail(c.email);
     setEditPhone(c.phone || '');
   }
