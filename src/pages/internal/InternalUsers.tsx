@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useUserStore, addUser, updateUser, updateUserStatus, deleteUser } from '@/stores/userStore';
+import { supabase } from '@/integrations/supabase/client';
 import { useClientStore } from '@/stores/clientStore';
 import { getStoreProjects } from '@/stores/projectStore';
 import { StatusBadge } from '@/components/StatusBadge';
