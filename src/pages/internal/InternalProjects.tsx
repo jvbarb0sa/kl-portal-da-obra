@@ -2,11 +2,11 @@ import { getProjectStages } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useClientStore } from '@/stores/clientStore';
-import { CreateClientDialog } from '@/components/CreateClientDialog';
-import { useProjectStore, addProject, updateProject, deleteProject } from '@/stores/projectStore';
+import { useProjectStore, updateProject, deleteProject } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
+import { CreateProjectWizard } from '@/components/CreateProjectWizard';
 import { Link } from 'react-router-dom';
 import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -30,14 +30,14 @@ const InternalProjects = () => {
   useChecklistStore();
   const { projects } = useProjectStore();
   const { clients } = useClientStore();
-  const [createClientOpen, setCreateClientOpen] = useState(false);
   const { toast } = useToast();
   const [search, setSearch] = useState('');
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
 
-  // Form state
+  // Edit form state
   const [name, setName] = useState('');
   const [clientId, setClientId] = useState('');
   const [description, setDescription] = useState('');
@@ -68,42 +68,23 @@ const InternalProjects = () => {
     setDeadline(project.deadline);
     setBudget(String(project.budget));
     setStatus(project.status);
-    setDialogOpen(true);
+    setEditDialogOpen(true);
   };
 
-  const handleSubmit = () => {
-    if (!name || !clientId || !deadline) {
+  const handleEditSubmit = () => {
+    if (!editingProject || !name || !clientId || !deadline) {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, cliente e prazo são obrigatórios.', variant: 'destructive' });
       return;
     }
-
-    if (editingProject) {
-      updateProject(editingProject.id, {
-        name,
-        clientId,
-        description,
-        address,
-        startDate: startDate || editingProject.startDate,
-        deadline,
-        budget: Number(budget) || 0,
-        status: status as Project['status'],
-      });
-      toast({ title: 'Projeto atualizado', description: `"${name}" foi atualizado com sucesso.` });
-    } else {
-      addProject({
-        name,
-        clientId,
-        description,
-        address,
-        startDate: startDate || new Date().toISOString().slice(0, 10),
-        deadline,
-        budget: Number(budget) || 0,
-        status: status as Project['status'],
-      });
-      toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
-    }
+    updateProject(editingProject.id, {
+      name, clientId, description, address,
+      startDate: startDate || editingProject.startDate,
+      deadline, budget: Number(budget) || 0,
+      status: status as Project['status'],
+    });
+    toast({ title: 'Projeto atualizado', description: `"${name}" foi atualizado com sucesso.` });
     resetForm();
-    setDialogOpen(false);
+    setEditDialogOpen(false);
   };
 
   const handleDelete = () => {
@@ -120,7 +101,7 @@ const InternalProjects = () => {
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Projetos</h1>
           <p className="text-sm text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
         </div>
-        <Button className="gap-2" onClick={() => { resetForm(); setDialogOpen(true); }}>
+        <Button className="gap-2" onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />
           Novo Projeto
         </Button>
@@ -132,7 +113,7 @@ const InternalProjects = () => {
           title="Nenhum projeto cadastrado"
           description="Crie seu primeiro projeto para começar a gerenciar obras, equipes e cronogramas."
           actionLabel="Criar primeiro projeto"
-          onAction={() => { resetForm(); setDialogOpen(true); }}
+          onAction={() => setWizardOpen(true)}
         />
       ) : (
         <>
@@ -227,11 +208,14 @@ const InternalProjects = () => {
         </>
       )}
 
-      {/* Dialog Criar / Editar Projeto */}
-      <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open) resetForm(); setDialogOpen(open); }}>
+      {/* Wizard de criação */}
+      <CreateProjectWizard open={wizardOpen} onOpenChange={setWizardOpen} clients={clients} />
+
+      {/* Dialog Editar Projeto */}
+      <Dialog open={editDialogOpen} onOpenChange={(open) => { if (!open) resetForm(); setEditDialogOpen(open); }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingProject ? 'Editar Projeto' : 'Novo Projeto'}</DialogTitle>
+            <DialogTitle>Editar Projeto</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -240,19 +224,14 @@ const InternalProjects = () => {
             </div>
             <div className="space-y-2">
               <Label>Cliente *</Label>
-              <div className="flex gap-2">
-                <Select value={clientId} onValueChange={setClientId}>
-                  <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
-                  <SelectContent>
-                    {clients.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button type="button" variant="outline" size="icon" onClick={() => setCreateClientOpen(true)} title="Nova empresa">
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
+              <Select value={clientId} onValueChange={setClientId}>
+                <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
+                <SelectContent>
+                  {clients.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label>Descrição</Label>
@@ -292,30 +271,11 @@ const InternalProjects = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => { resetForm(); setDialogOpen(false); }}>Cancelar</Button>
-            <Button onClick={handleSubmit}>{editingProject ? 'Salvar' : 'Criar Projeto'}</Button>
+            <Button variant="outline" onClick={() => { resetForm(); setEditDialogOpen(false); }}>Cancelar</Button>
+            <Button onClick={handleEditSubmit}>Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* AlertDialog Excluir */}
-      <AlertDialog open={!!deletingProject} onOpenChange={(open) => { if (!open) setDeletingProject(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir projeto</AlertDialogTitle>
-            <AlertDialogDescription>
-              Tem certeza que deseja excluir <strong>"{deletingProject?.name}"</strong>? Esta ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <CreateClientDialog open={createClientOpen} onOpenChange={setCreateClientOpen} onCreated={(id) => setClientId(id)} />
     </div>
   );
 };
