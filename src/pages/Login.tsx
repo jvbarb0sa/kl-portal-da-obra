@@ -243,7 +243,7 @@ const Login = () => {
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-foreground/40 mt-2.5 transition-all duration-300">{portalHint}</p>
+            <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           {/* Form */}
