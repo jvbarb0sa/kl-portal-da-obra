@@ -16,23 +16,28 @@ const stageStatusColor: Record<string, string> = {
 };
 
 export function StageProgress({ stages, currentStageId, className }: StageProgressProps) {
+  useChecklistStore(); // subscribe to checklist changes
+
   return (
     <div className={cn('space-y-3', className)}>
       {/* Bar */}
       <div className="flex gap-1">
-        {stages.map((stage) => (
-          <div key={stage.id} className="flex-1 flex flex-col gap-1.5">
-            <div
-              className={cn(
-                'h-1.5 rounded-full transition-all duration-500',
-                stageStatusColor[stage.status]
-              )}
-              style={stage.status === 'in_progress' ? { 
-                background: `linear-gradient(90deg, hsl(var(--primary)) ${stage.progress}%, hsl(var(--muted)) ${stage.progress}%)`
-              } : undefined}
-            />
-          </div>
-        ))}
+        {stages.map((stage) => {
+          const progress = getStageProgressWithChecklist(stage);
+          return (
+            <div key={stage.id} className="flex-1 flex flex-col gap-1.5">
+              <div
+                className={cn(
+                  'h-1.5 rounded-full transition-all duration-500',
+                  stageStatusColor[stage.status]
+                )}
+                style={stage.status === 'in_progress' ? { 
+                  background: `linear-gradient(90deg, hsl(var(--primary)) ${progress}%, hsl(var(--muted)) ${progress}%)`
+                } : undefined}
+              />
+            </div>
+          );
+        })}
       </div>
       {/* Labels */}
       <div className="flex gap-1">

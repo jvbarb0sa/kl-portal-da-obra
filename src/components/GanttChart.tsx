@@ -5,7 +5,8 @@ import { format, differenceInDays, parseISO, startOfMonth, endOfMonth, isSameMon
 import { ptBR } from 'date-fns/locale';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import { GanttTooltip } from '@/components/GanttTooltip';
-import { getProjectStages, getProjectProgress, getTeamMember } from '@/data/mock';
+import { getProjectStages, getTeamMember } from '@/data/mock';
+import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
 import type { Project } from '@/types';
 
 const statusColor: Record<string, string> = {
