@@ -1,5 +1,4 @@
-import { getStoreProjects } from '@/stores/projectStore';
-import { useProjectStore, addCall } from '@/stores/projectStore';
+import { useProjectStore, addCall, getStoreProjects } from '@/stores/projectStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,9 +11,6 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-
-// Client c1's projects
-const clientProjectIds = projects.filter(p => p.clientId === 'c1').map(p => p.id);
 
 const ClientCalls = () => {
   const { calls } = useProjectStore();
