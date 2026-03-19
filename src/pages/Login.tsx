@@ -163,7 +163,7 @@ const Login = () => {
     }
     return (
       <>
-        {selectedPortal === 'client' ? 'Acessar minha obra' : 'Entrar no painel'}
+        {selectedPortal === 'client' ? 'Entrar na minha obra' : 'Acessar painel'}
         <ArrowRight className="h-4 w-4" />
       </>
     );
