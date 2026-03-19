@@ -247,9 +247,9 @@ const Login = () => {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4" style={stagger(3)}>
+          <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
+              <Label htmlFor="email" className="text-xs font-medium text-foreground/70">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -257,11 +257,15 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className="h-12 text-[15px] rounded-xl border-border/60 bg-muted/30 transition-all duration-200 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/40 disabled:opacity-50 placeholder:text-muted-foreground/40"
+                className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
+                  email
+                    ? 'border-border bg-background shadow-sm'
+                    : 'border-border/50 bg-muted/25'
+                } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs font-medium text-foreground/80">Senha</Label>
+              <Label htmlFor="password" className="text-xs font-medium text-foreground/70">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -269,7 +273,11 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={busy}
-                className="h-12 text-[15px] rounded-xl border-border/60 bg-muted/30 transition-all duration-200 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/40 disabled:opacity-50 placeholder:text-muted-foreground/40"
+                className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
+                  password
+                    ? 'border-border bg-background shadow-sm'
+                    : 'border-border/50 bg-muted/25'
+                } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
             </div>
 
