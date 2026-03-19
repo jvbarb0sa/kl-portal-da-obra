@@ -3,7 +3,7 @@ import { formatCurrency } from '@/lib/utils';
 import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline } from '@/data/mock';
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
-import { useProjectStore, addDocument, addStage } from '@/stores/projectStore';
+import { useProjectStore, addDocument, addStage, addCall, addCost } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
