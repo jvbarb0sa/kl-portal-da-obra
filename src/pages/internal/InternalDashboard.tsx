@@ -123,9 +123,9 @@ const InternalDashboard = () => {
                       />
                     </div>
                   </div>
-                  <div className="text-right w-24">
+                  <div className="text-right w-32">
                     <p className="font-mono-data text-sm text-foreground">
-                      R$ {(project.budget / 1000).toFixed(0)}k
+                      {formatCurrency(project.budget)}
                     </p>
                     <p className="text-xs text-muted-foreground font-mono-data">{progress}%</p>
                   </div>

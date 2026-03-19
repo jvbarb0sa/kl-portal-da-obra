@@ -27,10 +27,10 @@ const navItems = [
 ];
 
 const recentProjects = [
-  { name: "Ed. Aurora Tower", status: "active" as const, progress: 72, budget: "R$ 840.000" },
-  { name: "Res. Parque Verde", status: "cooling" as const, progress: 45, budget: "R$ 620.000" },
-  { name: "Galpão Industrial SP", status: "risk" as const, progress: 28, budget: "R$ 1.200.000" },
-  { name: "Retrofit Cj. Comercial", status: "active" as const, progress: 91, budget: "R$ 380.000" },
+  { name: "Ed. Aurora Tower", status: "active" as const, progress: 72, budget: "R$ 840.000,00" },
+  { name: "Res. Parque Verde", status: "cooling" as const, progress: 45, budget: "R$ 620.000,00" },
+  { name: "Galpão Industrial SP", status: "risk" as const, progress: 28, budget: "R$ 1.200.000,00" },
+  { name: "Retrofit Cj. Comercial", status: "active" as const, progress: 91, budget: "R$ 380.000,00" },
 ];
 
 const statusLabel = {
