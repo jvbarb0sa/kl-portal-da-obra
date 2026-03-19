@@ -120,6 +120,7 @@ export default function InternalClients() {
           <TableHeader>
             <TableRow>
               <TableHead>Empresa</TableHead>
+              <TableHead>CNPJ</TableHead>
               <TableHead>Contato</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Telefone</TableHead>
