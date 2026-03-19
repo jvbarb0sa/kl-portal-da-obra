@@ -7,25 +7,25 @@ interface PageSkeletonProps {
 export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
   if (variant === 'dashboard') {
     return (
-      <div className="p-8 space-y-8">
+      <div className="p-4 md:p-8 space-y-6 md:space-y-8">
         <div className="space-y-2">
           <Skeleton className="h-6 w-32" />
           <Skeleton className="h-4 w-48" />
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-lg" />
+            <Skeleton key={i} className="h-28 md:h-32 rounded-lg" />
           ))}
         </div>
-        <div className="grid grid-cols-3 gap-6">
-          <div className="col-span-2 space-y-3">
-            {Array.from({ length: 5 }).map((_, i) => (
+        <div className="space-y-3 md:grid md:grid-cols-3 md:gap-6 md:space-y-0">
+          <div className="md:col-span-2 space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-16 rounded-lg" />
             ))}
           </div>
-          <div className="space-y-4">
-            <Skeleton className="h-40 rounded-lg" />
-            <Skeleton className="h-40 rounded-lg" />
+          <div className="space-y-3 md:space-y-4">
+            <Skeleton className="h-32 md:h-40 rounded-lg" />
+            <Skeleton className="h-32 md:h-40 rounded-lg" />
           </div>
         </div>
       </div>
@@ -34,17 +34,17 @@ export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
 
   if (variant === 'cards') {
     return (
-      <div className="p-8 space-y-8">
+      <div className="p-4 md:p-8 space-y-6 md:space-y-8">
         <div className="flex items-center justify-between">
           <div className="space-y-2">
             <Skeleton className="h-6 w-32" />
             <Skeleton className="h-4 w-48" />
           </div>
-          <Skeleton className="h-9 w-32" />
+          <Skeleton className="h-9 w-24 md:w-32" />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-48 rounded-lg" />
+        <div className="space-y-3 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:space-y-0">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-40 md:h-48 rounded-lg" />
           ))}
         </div>
       </div>
@@ -52,17 +52,17 @@ export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
   }
 
   return (
-    <div className="p-8 space-y-8">
+    <div className="p-4 md:p-8 space-y-6 md:space-y-8">
       <div className="flex items-center justify-between">
         <div className="space-y-2">
           <Skeleton className="h-6 w-32" />
           <Skeleton className="h-4 w-48" />
         </div>
-        <Skeleton className="h-9 w-32" />
+        <Skeleton className="h-9 w-24 md:w-32" />
       </div>
-      <Skeleton className="h-10 w-64" />
+      <Skeleton className="h-10 w-full md:w-64" />
       <div className="space-y-3">
-        {Array.from({ length: 8 }).map((_, i) => (
+        {Array.from({ length: 5 }).map((_, i) => (
           <Skeleton key={i} className="h-14 rounded-lg" />
         ))}
       </div>

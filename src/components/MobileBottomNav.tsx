@@ -1,6 +1,7 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, FolderKanban, CalendarDays, Users, User } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, CalendarDays, Users, User, FileText } from 'lucide-react';
+import { useScrollDirection } from '@/hooks/useScrollDirection';
 
 interface NavItem {
   label: string;
@@ -19,7 +20,7 @@ const internalItems: NavItem[] = [
 const clientItems: NavItem[] = [
   { label: 'Obras', icon: FolderKanban, path: '/client/projects' },
   { label: 'Cronograma', icon: CalendarDays, path: '/client/timeline' },
-  { label: 'Documentos', icon: FolderKanban, path: '/client/documents' },
+  { label: 'Documentos', icon: FileText, path: '/client/documents' },
   { label: 'Equipe', icon: Users, path: '/client/team' },
   { label: 'Perfil', icon: User, path: '/client/profile' },
 ];
@@ -31,29 +32,41 @@ interface MobileBottomNavProps {
 export function MobileBottomNav({ portal }: MobileBottomNavProps) {
   const location = useLocation();
   const items = portal === 'internal' ? internalItems : clientItems;
+  const hidden = useScrollDirection();
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border safe-area-bottom">
-      <div className="flex items-stretch justify-around h-16">
+    <nav
+      className={cn(
+        'md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border transition-transform duration-300 ease-out',
+        hidden ? 'translate-y-full' : 'translate-y-0'
+      )}
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
+      <div className="flex items-stretch justify-around h-[60px]">
         {items.map((item) => {
-          const isActive = location.pathname === item.path || 
+          const isActive = location.pathname === item.path ||
             (item.path !== '/internal/dashboard' && location.pathname.startsWith(item.path));
-          
+
           return (
             <Link
               key={item.path}
               to={item.path}
               className={cn(
-                'flex flex-col items-center justify-center flex-1 gap-0.5 min-w-0 px-1 transition-colors duration-150 active:scale-95',
+                'flex flex-col items-center justify-center flex-1 gap-1 min-w-0 px-1 transition-all duration-150 active:scale-90',
                 isActive
                   ? 'text-primary'
                   : 'text-muted-foreground'
               )}
             >
-              <item.icon className={cn('h-5 w-5 shrink-0', isActive && 'drop-shadow-sm')} />
+              <div className={cn(
+                'relative flex items-center justify-center w-8 h-8 rounded-xl transition-all duration-200',
+                isActive && 'bg-primary/10'
+              )}>
+                <item.icon className={cn('h-[18px] w-[18px]', isActive && 'stroke-[2.5]')} />
+              </div>
               <span className={cn(
-                'text-[10px] leading-tight truncate',
-                isActive ? 'font-semibold' : 'font-medium'
+                'text-[10px] leading-none',
+                isActive ? 'font-bold' : 'font-medium'
               )}>
                 {item.label}
               </span>

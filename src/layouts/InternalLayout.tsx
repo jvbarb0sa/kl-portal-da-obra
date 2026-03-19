@@ -9,6 +9,7 @@ import { GlobalSearch } from '@/components/GlobalSearch';
 import { UserAvatar } from '@/components/UserAvatar';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
+import { MobileHeader } from '@/components/MobileHeader';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, Menu,
 } from 'lucide-react';
@@ -117,19 +118,32 @@ function InternalSidebar() {
   );
 }
 
-function InternalHeader() {
-  const { toggleSidebar } = useSidebar();
+function InternalMobileHeader() {
+  return (
+    <MobileHeader>
+      <div className="flex items-center justify-between px-4 py-3">
+        <Breadcrumbs />
+        <div className="flex items-center gap-2">
+          <GlobalSearch basePath="/internal" />
+          <NotificationDropdown basePath="/internal" />
+        </div>
+      </div>
+    </MobileHeader>
+  );
+}
+
+function InternalDesktopHeader() {
   const { profile } = useAuth();
 
   return (
-    <header className="h-14 border-b border-border bg-card shrink-0 flex items-center justify-between px-4 gap-4">
+    <header className="hidden md:flex h-14 border-b border-border bg-card shrink-0 items-center justify-between px-4 gap-4">
       <div className="flex items-center gap-3">
         <Breadcrumbs />
       </div>
       <div className="flex items-center gap-3">
         <GlobalSearch basePath="/internal" />
-            <NotificationDropdown basePath="/internal" />
-        <Link to="/internal/profile" className="hidden md:block">
+        <NotificationDropdown basePath="/internal" />
+        <Link to="/internal/profile">
           <UserAvatar
             avatarUrl={profile?.avatar_url}
             name={profile?.full_name}
@@ -149,7 +163,8 @@ export default function InternalLayout() {
       <div className="min-h-screen flex w-full">
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <InternalHeader />
+          <InternalMobileHeader />
+          <InternalDesktopHeader />
           <main className="flex-1 overflow-auto relative pb-20 md:pb-0">
             <AnimatePresence mode="wait">
               <PageTransition key={location.pathname}>
