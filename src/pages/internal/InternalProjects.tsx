@@ -35,6 +35,7 @@ const InternalProjects = () => {
   const { projects } = useProjectStore();
   const { clients } = useClientStore();
   const { toast } = useToast();
+  const updateProjectMutation = useUpdateProject();
   const isMobile = useIsMobile();
   const [search, setSearch] = useState('');
   const [wizardOpen, setWizardOpen] = useState(false);
