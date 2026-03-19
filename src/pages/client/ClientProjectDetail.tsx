@@ -2,7 +2,8 @@ import { useParams, Link } from 'react-router-dom';
 import { getProjectDocuments, getProjectCalls, getProjectTimeline, getProjectUpdates, getProjectStages, getStoreProjects } from '@/stores/projectStore';
 import { getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
-import { useProjectStore, addCall, addComment } from '@/stores/projectStore';
+import { useProjectStore } from '@/stores/projectStore';
+import { useAddCall, useAddComment } from '@/hooks/useSupabaseMutations';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
@@ -57,11 +58,14 @@ const ClientProjectDetail = () => {
   const nextStage = stages.find(s => s.status === 'pending');
   const daysLeft = differenceInDays(new Date(project.deadline), new Date());
 
+  const addCommentMutation = useAddComment();
+  const addCallMutation = useAddCall();
+
   const handleSendComment = () => {
     if (!comment.trim()) return;
     const latestUpdate = projectUpdates.find(u => u.isClientVisible);
     if (latestUpdate) {
-      addComment({ updateId: latestUpdate.id, content: comment.trim() });
+      addCommentMutation.mutate({ updateId: latestUpdate.id, content: comment.trim(), authorId: 'c1', authorName: 'Cliente' });
     }
     toast({ title: 'Comentário enviado', description: 'Sua mensagem foi registrada.' });
     setComment('');
@@ -72,7 +76,7 @@ const ClientProjectDetail = () => {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Título e data são obrigatórios.', variant: 'destructive' });
       return;
     }
-    addCall({
+    addCallMutation.mutate({
       projectId: project.id,
       title: callTitle,
       date: `${callDate}T${callTime}:00`,

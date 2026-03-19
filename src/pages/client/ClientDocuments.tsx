@@ -1,5 +1,6 @@
-import { useProjectStore, addDocument } from '@/stores/projectStore';
+import { useProjectStore } from '@/stores/projectStore';
 import { getStoreProjects } from '@/stores/projectStore';
+import { useAddDocument } from '@/hooks/useSupabaseMutations';
 import { DocumentList } from '@/components/DocumentList';
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
@@ -39,9 +40,11 @@ const ClientDocuments = () => {
     setPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
   }
 
+  const addDocumentMutation = useAddDocument();
+
   function handleSubmit() {
     if (!file || !name || !projectId) return;
-    addDocument({ projectId, name, type, file });
+    addDocumentMutation.mutate({ projectId, name, type, file });
     toast({ title: 'Documento enviado', description: name });
     resetAndClose();
   }

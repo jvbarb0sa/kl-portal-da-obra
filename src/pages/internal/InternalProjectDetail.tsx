@@ -3,7 +3,8 @@ import { formatCurrency } from '@/lib/utils';
 import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline } from '@/stores/projectStore';
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
-import { useProjectStore, addDocument, addStage, addCall, addCost } from '@/stores/projectStore';
+import { useProjectStore } from '@/stores/projectStore';
+import { useAddDocument, useAddStage, useAddCall, useAddCost } from '@/hooks/useSupabaseMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
@@ -30,6 +31,10 @@ const InternalProjectDetail = () => {
   const { projects, documents: allDocuments } = useProjectStore();
   useChecklistStore();
   const { toast } = useToast();
+  const addDocumentMutation = useAddDocument();
+  const addStageMutation = useAddStage();
+  const addCallMutation = useAddCall();
+  const addCostMutation = useAddCost();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadPreview, setUploadPreview] = useState<string | null>(null);
@@ -70,7 +75,7 @@ const InternalProjectDetail = () => {
 
   function handleUploadSubmit() {
     if (!uploadFile || !uploadName) return;
-    addDocument({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
+    addDocumentMutation.mutate({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
     toast({ title: 'Documento enviado', description: uploadName });
     resetUpload();
   }
@@ -238,10 +243,12 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const { toast } = useToast();
+  const addStageMutation = useAddStage();
 
   function handleSubmit() {
     if (!name || !leaderId || !startDate || !endDate) return;
-    addStage({ projectId, name, leaderId, startDate, endDate });
+    const existing = stages.length;
+    addStageMutation.mutate({ projectId, name, leaderId, startDate, endDate, order: existing + 1 });
     toast({ title: 'Etapa criada', description: name });
     setName(''); setLeaderId(''); setStartDate(''); setEndDate('');
     setOpen(false);
@@ -377,10 +384,11 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
   const [date, setDate] = useState('');
   const [status, setStatus] = useState<CostStatus>('pending');
   const { toast } = useToast();
+  const addCostMutation = useAddCost();
 
   function handleSubmit() {
     if (!description || !amount || !date) return;
-    addCost({ projectId, description, amount: parseFloat(amount), category, date, status, vendor: vendor || undefined });
+    addCostMutation.mutate({ projectId, description, amount: parseFloat(amount), category, date, status, vendor: vendor || undefined });
     toast({ title: 'Custo registrado', description });
     setDescription(''); setAmount(''); setCategory('material'); setVendor(''); setDate(''); setStatus('pending');
     setOpen(false);
@@ -500,10 +508,11 @@ function CallsTab({ calls, projectId }: { calls: import('@/types').Call[]; proje
   const [time, setTime] = useState('10:00');
   const [notes, setNotes] = useState('');
   const { toast } = useToast();
+  const addCallMutation = useAddCall();
 
   function handleSubmit() {
     if (!title || !date) return;
-    addCall({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
+    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
     toast({ title: 'Chamada agendada', description: title });
     setTitle(''); setDate(''); setTime('10:00'); setNotes('');
     setOpen(false);

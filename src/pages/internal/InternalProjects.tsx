@@ -2,7 +2,8 @@ import { getProjectStages } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useClientStore } from '@/stores/clientStore';
-import { useProjectStore, updateProject, deleteProject } from '@/stores/projectStore';
+import { useProjectStore, deleteProject } from '@/stores/projectStore';
+import { useUpdateProject } from '@/hooks/useSupabaseMutations';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
@@ -34,6 +35,7 @@ const InternalProjects = () => {
   const { projects } = useProjectStore();
   const { clients } = useClientStore();
   const { toast } = useToast();
+  const updateProjectMutation = useUpdateProject();
   const isMobile = useIsMobile();
   const [search, setSearch] = useState('');
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -80,7 +82,8 @@ const InternalProjects = () => {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, cliente e prazo são obrigatórios.', variant: 'destructive' });
       return;
     }
-    updateProject(editingProject.id, {
+    updateProjectMutation.mutate({
+      id: editingProject.id,
       name, clientId, description, address,
       startDate: startDate || editingProject.startDate,
       deadline, budget: Number(budget) || 0,
