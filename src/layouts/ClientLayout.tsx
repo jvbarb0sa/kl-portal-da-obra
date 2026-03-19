@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Outlet, Link } from 'react-router-dom';
+import { Outlet, Link, useLocation } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
+import { PageTransition } from '@/components/PageTransition';
 import { NavLink } from '@/components/NavLink';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { GlobalSearch } from '@/components/GlobalSearch';
@@ -88,6 +90,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
 export default function ClientLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { profile } = useAuth();
+  const location = useLocation();
 
   return (
     <div className="min-h-screen flex bg-background">
@@ -123,7 +126,11 @@ export default function ClientLayout() {
           </div>
         </header>
         <main className="flex-1 overflow-auto pb-20 md:pb-0">
-          <Outlet />
+          <AnimatePresence mode="wait">
+            <PageTransition key={location.pathname}>
+              <Outlet />
+            </PageTransition>
+          </AnimatePresence>
         </main>
       </div>
       <MobileBottomNav portal="client" />
