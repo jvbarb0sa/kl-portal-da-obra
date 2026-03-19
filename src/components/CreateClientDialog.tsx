@@ -16,10 +16,11 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
   const { toast } = useToast();
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
+  const [cnpj, setCnpj] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
 
-  const reset = () => { setName(''); setCompany(''); setEmail(''); setPhone(''); };
+  const reset = () => { setName(''); setCompany(''); setCnpj(''); setEmail(''); setPhone(''); };
 
   const handleSubmit = () => {
     if (!name.trim() || !company.trim() || !email.trim()) {
