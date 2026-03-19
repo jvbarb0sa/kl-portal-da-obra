@@ -1,73 +1,42 @@
 
 
-## Plano: 10 melhorias para nivel extraordinario
+## Wizard premium multi-step para criacao de projeto
 
-Sao 10 entregas independentes, feitas em sequencia. Apos cada uma, listo o que foi concluido.
+### Contexto
+O `CreateClientDialog` ja implementa o padrao wizard premium com 3 steps, animacoes de transicao, `StepIndicator`, `ValidIcon`, `SuccessCheck`, e staggered fade na confirmacao. O dialog de criacao de projeto em `InternalProjects.tsx` e um formulario simples inline. Vamos transformar apenas a **criacao** em wizard (edicao permanece como dialog simples).
 
----
+### Arquitetura
 
-### 1. Bug fix: Avatar real na sidebar (ambos layouts)
-Nos dois layouts (`InternalLayout.tsx`, `ClientLayout.tsx`), o avatar mostra apenas iniciais. Trocar o `<div>` de iniciais por um `<img>` quando `profile?.avatar_url` existir, com fallback para iniciais.
+**Novo componente: `CreateProjectWizard.tsx`**
 
-### 2. Bug fix: Bucket errado no InternalProfile
-`InternalProfile.tsx` usa `company-assets` para upload de avatar (linha 106-109). Trocar para o bucket `avatars` e usar o path padrao `{userId}/avatar.{ext}`.
+Wizard de 3 etapas seguindo o mesmo padrao visual do `CreateClientDialog`:
 
-### 3. Empty states premium — Dashboard
-Quando `projects.length === 0`, o dashboard mostra KPIs zerados e tabela vazia. Adicionar um empty state com icone SVG, texto motivacional e CTA "Criar primeiro projeto".
+| Step | Titulo | Campos |
+|------|--------|--------|
+| 0 - Identidade | "Sobre a obra" | Nome*, Descricao, Endereco |
+| 1 - Configuracao | "Planejamento" | Cliente* (Select + botao nova empresa), Datas (inicio/prazo*), Orcamento, Status |
+| 2 - Confirmacao | "Revise os dados" | Cards resumo com icones animados (stagger) |
 
-### 4. Empty states premium — Projetos, Equipe, Custos, Timeline
-Mesmo tratamento para cada pagina:
-- **InternalProjects**: quando `filtered.length === 0` e `projects.length === 0`
-- **InternalTeam**: quando `teamMembers.length === 0`
-- **InternalCosts**: quando `projectsWithCosts.length === 0`
-- **InternalTimeline/ClientTimeline**: quando `projects.length === 0`
-- **ClientProjects**: quando `clientProjects.length === 0`
+Componentes reutilizados do padrao existente:
+- `StepIndicator` (pill animado)
+- `ValidIcon` (checkmark inline)
+- `SuccessCheck` (circulo animado ao criar)
+- Transicoes com `translate-x` + `opacity`
 
-Cada um com icone contextual, mensagem e CTA relevante.
+Icones por step: `Building2`, `CalendarDays`, `Check`
 
-### 5. Header funcional — Breadcrumbs dinamicos
-Substituir o `<header>` vazio nos dois layouts por um header com:
-- `SidebarTrigger` (mobile toggle)
-- Breadcrumbs dinamicos baseados na rota atual (ex: "Projetos > Ed. Aurora Tower")
-- Avatar pequeno do usuario no canto direito
+### Mudancas em `InternalProjects.tsx`
 
-### 6. Header funcional — Busca global
-Adicionar campo de busca no header que filtra projetos e empresas pelo nome, com dropdown de resultados e navegacao direta.
+- Extrair o dialog de criacao para usar `<CreateProjectWizard>` 
+- Manter o dialog de edicao simples existente como esta
+- O botao "Novo Projeto" e o CTA do empty state abrem o wizard
+- Prop `clients` passada ao wizard para o Select de cliente
+- Callback `onCreated` dispara `addProject` e fecha
 
-### 7. Skeleton loaders
-Criar um componente `PageSkeleton` reutilizavel e usar nos pontos de carregamento (quando `useSupabaseData` esta fetchando). Aplicar nas paginas principais: Dashboard, Projetos, Empresas.
+### Arquivos afetados
 
-### 8. Wizard premium para criacao de projeto
-Transformar o `Dialog` simples de criacao de projeto em um wizard multi-step (3 etapas) igual ao de empresas:
-1. **Identidade**: nome, descricao, endereco
-2. **Configuracao**: cliente, datas, orcamento, status
-3. **Confirmacao**: resumo visual com icones
-
-Com progress bar, animacoes de transicao e validacao reativa.
-
-### 9. Responsividade mobile
-- **ClientLayout**: sidebar fixa nao funciona em mobile. Converter para usar `SidebarProvider` + `Sheet` (como o InternalLayout ja faz parcialmente)
-- Ajustar grids de 2-3 colunas para `grid-cols-1` em breakpoints menores
-- Header com hamburger menu visivel em mobile
-
-### 10. Realtime com Supabase
-Habilitar `supabase_realtime` nas tabelas `projects`, `clients`, `stages` e `costs`. Atualizar o `useSupabaseData` hook para subscrever a mudancas em tempo real, fazendo refresh automatico quando outro usuario faz alteracoes.
-
----
-
-### Ordem de execucao
-Bugs rapidos primeiro (1-2), depois visual polish (3-4), funcionalidades de header (5-6), UX (7-8), mobile (9), e realtime (10).
-
-### Arquivos principais afetados
-| # | Arquivos |
+| Arquivo | Mudanca |
 |---|---|
-| 1 | `InternalLayout.tsx`, `ClientLayout.tsx` |
-| 2 | `InternalProfile.tsx` |
-| 3 | `InternalDashboard.tsx` |
-| 4 | `InternalProjects.tsx`, `InternalTeam.tsx`, `InternalCosts.tsx`, `InternalTimeline.tsx`, `ClientProjects.tsx`, `ClientTimeline.tsx` |
-| 5-6 | `InternalLayout.tsx`, `ClientLayout.tsx`, novo `Breadcrumbs.tsx`, novo `GlobalSearch.tsx` |
-| 7 | Novo `PageSkeleton.tsx`, paginas que usam dados |
-| 8 | Novo `CreateProjectWizard.tsx`, `InternalProjects.tsx` |
-| 9 | `ClientLayout.tsx`, paginas com grids |
-| 10 | Migration SQL, `useSupabaseData.ts` |
+| `src/components/CreateProjectWizard.tsx` | Novo — wizard 3 steps |
+| `src/pages/internal/InternalProjects.tsx` | Importar wizard, separar dialog de criacao vs edicao |
 
