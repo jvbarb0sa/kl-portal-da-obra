@@ -65,7 +65,7 @@ const ClientProjectDetail = () => {
     if (!comment.trim()) return;
     const latestUpdate = projectUpdates.find(u => u.isClientVisible);
     if (latestUpdate) {
-      addCommentMutation.mutate({ updateId: latestUpdate.id, content: comment.trim(), authorId: 'c1', authorName: 'Cliente' });
+      addCommentMutation.mutate({ updateId: latestUpdate.id, content: comment.trim() });
     }
     toast({ title: 'Comentário enviado', description: 'Sua mensagem foi registrada.' });
     setComment('');
