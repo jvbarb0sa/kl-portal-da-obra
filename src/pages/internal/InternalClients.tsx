@@ -24,6 +24,7 @@ export default function InternalClients() {
   const [editId, setEditId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editCompany, setEditCompany] = useState('');
+  const [editCnpj, setEditCnpj] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
 
