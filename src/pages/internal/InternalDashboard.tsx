@@ -2,6 +2,7 @@ import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2, Wa
 import { differenceInDays } from 'date-fns';
 import { getProjectStages, getStoreCosts } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
+import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
