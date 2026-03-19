@@ -1,0 +1,189 @@
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useNotificationStore, markAsRead, markAllAsRead, addNotification } from '@/stores/notificationStore';
+import { useProjectStore } from '@/stores/projectStore';
+import { supabase } from '@/integrations/supabase/client';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import {
+  Popover, PopoverContent, PopoverTrigger,
+} from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+const typeIcon: Record<string, typeof Bell> = {
+  update: MessageSquare,
+  stage: Layers,
+  document: FileText,
+  call: Phone,
+  cost: DollarSign,
+  system: Settings2,
+};
+
+const typeColor: Record<string, string> = {
+  update: 'bg-primary/10 text-primary',
+  stage: 'bg-chart-2/10 text-chart-2',
+  document: 'bg-status-active/10 text-status-active',
+  call: 'bg-chart-4/10 text-chart-4',
+  cost: 'bg-status-risk/10 text-status-risk',
+  system: 'bg-muted text-muted-foreground',
+};
+
+interface NotificationDropdownProps {
+  basePath: string;
+}
+
+export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
+  const { notifications, unreadCount } = useNotificationStore();
+  const { projects } = useProjectStore();
+  const navigate = useNavigate();
+
+  // Subscribe to realtime updates
+  useEffect(() => {
+    const channel = supabase
+      .channel('notifications-updates')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'updates' },
+        (payload) => {
+          const row = payload.new as any;
+          const project = projects.find((p) => p.id === row.project_id);
+          addNotification({
+            title: row.title || 'Nova atualização',
+            description: project ? `em ${project.name}` : 'Nova atualização no projeto',
+            projectId: row.project_id,
+            type: 'update',
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'documents' },
+        (payload) => {
+          const row = payload.new as any;
+          const project = projects.find((p) => p.id === row.project_id);
+          addNotification({
+            title: `Documento: ${row.name || 'Novo arquivo'}`,
+            description: project ? `em ${project.name}` : 'Novo documento adicionado',
+            projectId: row.project_id,
+            type: 'document',
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'calls' },
+        (payload) => {
+          const row = payload.new as any;
+          const project = projects.find((p) => p.id === row.project_id);
+          addNotification({
+            title: row.title || 'Nova chamada',
+            description: project ? `em ${project.name}` : 'Chamada agendada',
+            projectId: row.project_id,
+            type: 'call',
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'costs' },
+        (payload) => {
+          const row = payload.new as any;
+          const project = projects.find((p) => p.id === row.project_id);
+          addNotification({
+            title: row.description || 'Novo custo',
+            description: project ? `em ${project.name}` : 'Custo registrado',
+            projectId: row.project_id,
+            type: 'cost',
+          });
+        }
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [projects]);
+
+  function handleClick(notif: typeof notifications[0]) {
+    markAsRead(notif.id);
+    if (notif.projectId) {
+      navigate(`${basePath}/projects/${notif.projectId}`);
+    }
+  }
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" className="relative h-9 w-9">
+          <Bell className="h-[18px] w-[18px]" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground animate-in zoom-in-75">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 md:w-96 p-0" sideOffset={8}>
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+          <h3 className="text-sm font-semibold text-foreground">Notificações</h3>
+          {unreadCount > 0 && (
+            <button
+              onClick={markAllAsRead}
+              className="text-xs text-primary hover:underline"
+            >
+              Marcar todas como lidas
+            </button>
+          )}
+        </div>
+        <ScrollArea className="max-h-80">
+          {notifications.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 px-4">
+              <Bell className="h-8 w-8 text-muted-foreground/30 mb-2" />
+              <p className="text-sm text-muted-foreground text-center">
+                Nenhuma notificação ainda
+              </p>
+              <p className="text-xs text-muted-foreground/70 text-center mt-1">
+                Atualizações em tempo real aparecerão aqui
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {notifications.map((notif) => {
+                const Icon = typeIcon[notif.type] || Bell;
+                return (
+                  <button
+                    key={notif.id}
+                    onClick={() => handleClick(notif)}
+                    className={cn(
+                      'w-full flex items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/40 active:bg-accent/60',
+                      !notif.read && 'bg-primary/[0.03]'
+                    )}
+                  >
+                    <div className={cn('h-8 w-8 rounded-md flex items-center justify-center shrink-0 mt-0.5', typeColor[notif.type])}>
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className={cn('text-sm truncate', !notif.read ? 'font-semibold text-foreground' : 'text-foreground/80')}>
+                          {notif.title}
+                        </p>
+                        {!notif.read && (
+                          <span className="h-2 w-2 rounded-full bg-primary shrink-0 mt-1.5" />
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">{notif.description}</p>
+                      <p className="text-[10px] text-muted-foreground/70 mt-1 font-mono-data">
+                        {formatDistanceToNow(new Date(notif.createdAt), { addSuffix: true, locale: ptBR })}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </ScrollArea>
+      </PopoverContent>
+    </Popover>
+  );
+}
