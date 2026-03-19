@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useUserStore, addUser, updateUser, updateUserStatus, deleteUser } from '@/stores/userStore';
+import { supabase } from '@/integrations/supabase/client';
 import { useClientStore } from '@/stores/clientStore';
 import { getStoreProjects } from '@/stores/projectStore';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -67,13 +68,35 @@ export default function InternalUsers() {
     setWizardOpen(true);
   }
 
-  function handleWizardSubmit(data: InviteFormData) {
+  async function handleWizardSubmit(data: InviteFormData) {
     if (editId) {
       updateUser(editId, { name: data.name, email: data.email, role: data.role, phone: data.phone || undefined, companyId: data.companyId, projectIds: data.projectIds, portalRole: data.portalRole });
       toast({ title: 'Usuário atualizado' });
     } else {
-      addUser({ name: data.name, email: data.email, role: data.role, phone: data.phone || undefined, companyId: data.companyId, projectIds: data.projectIds, portalRole: data.portalRole, accountType: 'client' });
-      toast({ title: 'Convite enviado', description: `Convite enviado para ${data.email}` });
+      // Call edge function to create real auth user + link to client_users
+      try {
+        const { data: result, error } = await supabase.functions.invoke('invite-user', {
+          body: {
+            email: data.email,
+            fullName: data.name,
+            title: data.role,
+            phone: data.phone || '',
+            clientId: data.companyId,
+            projectIds: data.projectIds,
+            portalRole: data.portalRole,
+          },
+        });
+
+        if (error) throw error;
+        if (result?.error) throw new Error(result.error);
+
+        // Also add to local store for immediate UI update
+        addUser({ name: data.name, email: data.email, role: data.role, phone: data.phone || undefined, companyId: data.companyId, projectIds: data.projectIds, portalRole: data.portalRole, accountType: 'client' });
+        toast({ title: 'Convite enviado', description: `Convite enviado para ${data.email}` });
+      } catch (err: any) {
+        console.error('Invite error:', err);
+        toast({ title: 'Erro ao convidar', description: err?.message || 'Tente novamente.', variant: 'destructive' });
+      }
     }
     setEditId(null); setEditData(undefined);
   }
