@@ -1,19 +1,47 @@
-import { teamMembers, stages, projects } from '@/data/mock';
+import { useState } from 'react';
+import { stages, projects } from '@/data/mock';
+import { useTeamStore, addTeamMember } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
-import { Mail } from 'lucide-react';
+import { Mail, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { toast } from '@/hooks/use-toast';
 
 const InternalTeam = () => {
+  const { members: teamMembers } = useTeamStore();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [role, setRole] = useState('');
+  const [email, setEmail] = useState('');
+
+  const handleSubmit = () => {
+    if (!name.trim() || !role.trim() || !email.trim()) return;
+    addTeamMember({ name: name.trim(), role: role.trim(), email: email.trim() });
+    toast({ title: 'Membro adicionado', description: `${name.trim()} foi adicionado à equipe.` });
+    setName('');
+    setRole('');
+    setEmail('');
+    setOpen(false);
+  };
+
   return (
     <div className="p-8">
-      <div className="mb-8">
-        <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Equipe</h1>
-        <p className="text-sm text-muted-foreground mt-1">{teamMembers.length} membros ativos</p>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Equipe</h1>
+          <p className="text-sm text-muted-foreground mt-1">{teamMembers.length} membros ativos</p>
+        </div>
+        <Button size="sm" onClick={() => setOpen(true)}>
+          <Plus className="h-4 w-4 mr-1" />
+          Novo Membro
+        </Button>
       </div>
 
       <div className="grid grid-cols-3 gap-6">
         {teamMembers.map((member) => {
           const memberStages = stages.filter(s => s.leaderId === member.id);
-          const activeStages = memberStages.filter(s => s.status === 'in_progress');
 
           return (
             <div key={member.id} className="panel p-5">
@@ -59,6 +87,33 @@ const InternalTeam = () => {
           );
         })}
       </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Novo Membro da Equipe</DialogTitle>
+            <DialogDescription>Preencha os dados do novo integrante.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>Nome</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome completo" />
+            </div>
+            <div className="space-y-2">
+              <Label>Cargo</Label>
+              <Input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Ex: Engenheiro Civil" />
+            </div>
+            <div className="space-y-2">
+              <Label>E-mail</Label>
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@empresa.com" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button onClick={handleSubmit} disabled={!name.trim() || !role.trim() || !email.trim()}>Adicionar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

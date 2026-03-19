@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
-import { projects, getProjectStages, getProjectDocuments, getProjectCalls, getProjectTimeline, getProjectUpdates, teamMembers, getTeamMember } from '@/data/mock';
+import { projects, getProjectStages, getProjectDocuments, getProjectCalls, getProjectTimeline, getProjectUpdates } from '@/data/mock';
+import { getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore, addCall, addComment } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
@@ -146,7 +147,7 @@ const ClientProjectDetail = () => {
           <MentionTextarea
             value={comment}
             onChange={setComment}
-            members={teamMembers}
+            members={getTeamMembers()}
             placeholder="Escreva sua dúvida ou use @ para mencionar alguém..."
             rows={3}
             className="mb-3"

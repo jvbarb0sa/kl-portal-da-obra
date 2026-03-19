@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { formatCurrency } from '@/lib/utils';
-import { getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline, teamMembers } from '@/data/mock';
+import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline } from '@/data/mock';
+import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore, addDocument, addStage } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
@@ -272,7 +273,7 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
               <Select value={leaderId} onValueChange={setLeaderId}>
                 <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
-                  {teamMembers.map((m) => (
+                  {getTeamMembers().map((m) => (
                     <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                   ))}
                 </SelectContent>

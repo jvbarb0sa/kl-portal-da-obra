@@ -1,4 +1,5 @@
-import { teamMembers, stages, projects } from '@/data/mock';
+import { stages, projects } from '@/data/mock';
+import { useTeamStore } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Mail } from 'lucide-react';
 
@@ -12,9 +13,9 @@ clientStages.forEach(s => {
   s.memberIds.forEach(id => involvedMemberIds.add(id));
 });
 
-const clientTeam = teamMembers.filter(m => involvedMemberIds.has(m.id));
-
 const ClientTeam = () => {
+  const { members } = useTeamStore();
+  const clientTeam = members.filter(m => involvedMemberIds.has(m.id));
   return (
     <div className="p-8">
       <div className="mb-8">
