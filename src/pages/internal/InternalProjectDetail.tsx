@@ -508,10 +508,11 @@ function CallsTab({ calls, projectId }: { calls: import('@/types').Call[]; proje
   const [time, setTime] = useState('10:00');
   const [notes, setNotes] = useState('');
   const { toast } = useToast();
+  const addCallMutation = useAddCall();
 
   function handleSubmit() {
     if (!title || !date) return;
-    addCall({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
+    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
     toast({ title: 'Chamada agendada', description: title });
     setTitle(''); setDate(''); setTime('10:00'); setNotes('');
     setOpen(false);
