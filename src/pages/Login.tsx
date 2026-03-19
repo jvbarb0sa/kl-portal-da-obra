@@ -145,14 +145,14 @@ const Login = () => {
 
           {/* Portal selector tabs */}
           {!isSignUp && (
-            <div className="flex rounded-lg border border-border bg-muted/50 p-1 mb-6">
+            <div className="flex rounded-lg border border-border bg-muted/40 p-1 mb-6">
               <button
                 type="button"
                 onClick={() => { setSelectedPortal('client'); setError(null); }}
                 className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                   selectedPortal === 'client'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/80'
                 }`}
               >
                 <Building2 className="h-4 w-4" />
@@ -163,8 +163,8 @@ const Login = () => {
                 onClick={() => { setSelectedPortal('internal'); setError(null); }}
                 className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                   selectedPortal === 'internal'
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/80'
                 }`}
               >
                 <HardHat className="h-4 w-4" />
