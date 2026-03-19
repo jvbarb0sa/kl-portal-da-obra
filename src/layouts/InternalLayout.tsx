@@ -68,12 +68,12 @@ function InternalSidebar() {
         className={`mt-auto flex items-center gap-3 px-4 py-4 w-full hover:bg-sidebar-accent/40 transition-colors rounded-md ${collapsed ? 'justify-center px-2' : ''}`}
       >
         <div className="h-10 w-10 rounded-lg bg-sidebar-accent flex items-center justify-center flex-shrink-0">
-          <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">KL</span>
+          <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">{initials}</span>
         </div>
         {!collapsed && (
           <div className="min-w-0 text-left">
-            <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">Karla Lima</p>
-            <p className="text-xs text-sidebar-foreground/70 truncate"><p className="text-xs text-sidebar-foreground/70 truncate">Admin · KL Engenharia Elétrica LTDA</p></p>
+            <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">{profile?.full_name || 'Usuário'}</p>
+            <p className="text-xs text-sidebar-foreground/70 truncate">{profile?.title || ''}</p>
           </div>
         )}
       </Link>

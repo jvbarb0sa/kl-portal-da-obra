@@ -53,11 +53,11 @@ export default function ClientLayout() {
             className="flex items-center gap-3 px-6 py-4 hover:bg-sidebar-accent/60 transition-colors duration-150"
           >
             <div className="h-10 w-10 rounded-lg bg-sidebar-accent flex items-center justify-center flex-shrink-0">
-              <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">RA</span>
+              <span className="font-mono-data text-sm font-semibold text-sidebar-accent-foreground">{initials}</span>
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">Ricardo Almeida</p>
-              <p className="text-xs text-sidebar-foreground/70 truncate">Almeida Inc.</p>
+              <p className="text-sm font-semibold text-sidebar-accent-foreground truncate">{profile?.full_name || 'Usuário'}</p>
+              <p className="text-xs text-sidebar-foreground/70 truncate">{profile?.title || ''}</p>
             </div>
           </NavLink>
         <div className="px-4 py-3 border-t border-sidebar-border space-y-1">

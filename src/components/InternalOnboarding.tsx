@@ -46,7 +46,7 @@ export default function InternalOnboarding() {
   }, [user?.id, storageKey]);
 
   const dismiss = () => {
-    localStorage.setItem(STORAGE_KEY, 'true');
+    localStorage.setItem(storageKey, 'true');
     setVisible(false);
   };
 
