@@ -90,13 +90,16 @@ function InternalSidebar() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <NavLink
-                  to="/login"
+                <button
+                  onClick={async () => {
+                    await signOut();
+                    window.location.href = '/login';
+                  }}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
                 >
                   <LogOut className="h-[18px] w-[18px]" />
                   {!collapsed && <span>Sair</span>}
-                </NavLink>
+                </button>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
