@@ -330,7 +330,7 @@ const Login = () => {
         </div>
 
         {/* Footer */}
-        <p className="absolute bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-muted-foreground/50 select-none">
+        <p className="absolute bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-foreground/30 select-none">
           Desenvolvido por FCS-STUDIO
         </p>
       </div>
