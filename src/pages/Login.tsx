@@ -143,6 +143,35 @@ const Login = () => {
             {isSignUp ? 'Crie sua conta para começar.' : 'Acesse sua conta para continuar.'}
           </p>
 
+          {/* Portal selector tabs */}
+          {!isSignUp && (
+            <div className="flex rounded-lg border border-border bg-muted/50 p-1 mb-6">
+              <button
+                type="button"
+                onClick={() => { setSelectedPortal('client'); setError(null); }}
+                className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+                  selectedPortal === 'client'
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Building2 className="h-4 w-4" />
+                Cliente
+              </button>
+              <button
+                type="button"
+                onClick={() => { setSelectedPortal('internal'); setError(null); }}
+                className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+                  selectedPortal === 'internal'
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <HardHat className="h-4 w-4" />
+                Equipe Interna
+              </button>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
