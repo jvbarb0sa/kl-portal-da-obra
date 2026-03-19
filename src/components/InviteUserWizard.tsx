@@ -149,17 +149,24 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                     <Button variant="outline" size="sm" onClick={() => setCreateClientOpen(true)}>Nova empresa</Button>
                   </div>
                 ) : (
-                  <Select
-                    value={form.companyId}
-                    onValueChange={(v) => setForm((f) => ({ ...f, companyId: v, projectIds: [] }))}
-                  >
-                    <SelectTrigger><SelectValue placeholder="Selecione a empresa" /></SelectTrigger>
-                    <SelectContent>
-                      {clients.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>{c.company}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="space-y-2">
+                    <div className="flex gap-2">
+                      <Select
+                        value={form.companyId}
+                        onValueChange={(v) => setForm((f) => ({ ...f, companyId: v, projectIds: [] }))}
+                      >
+                        <SelectTrigger><SelectValue placeholder="Selecione a empresa" /></SelectTrigger>
+                        <SelectContent>
+                          {clients.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>{c.company}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button type="button" variant="outline" size="icon" onClick={() => setCreateClientOpen(true)} title="Nova empresa">
+                        <Building2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
