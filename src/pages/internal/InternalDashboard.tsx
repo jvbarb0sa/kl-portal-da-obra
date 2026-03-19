@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2, Wallet, BarChart3, Building2, AlertCircle } from 'lucide-react';
 import { getProjectStages, costs } from '@/data/mock';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
@@ -7,16 +7,10 @@ import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/che
 import { StatusBadge } from '@/components/StatusBadge';
 import { Link } from 'react-router-dom';
 
-const trendIcon = {
-  up: <TrendingUp className="h-4 w-4" />,
-  down: <TrendingDown className="h-4 w-4" />,
-  stable: <Minus className="h-4 w-4" />,
-};
-
-const trendClass = {
-  up: 'trend-up',
-  down: 'trend-down',
-  stable: 'trend-stable',
+const trendConfig = {
+  up: { icon: <TrendingUp className="h-3.5 w-3.5" />, bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
+  down: { icon: <TrendingDown className="h-3.5 w-3.5" />, bg: 'bg-red-500/10 text-red-600 dark:text-red-400' },
+  stable: { icon: <Minus className="h-3.5 w-3.5" />, bg: 'bg-muted text-muted-foreground' },
 };
 
 const InternalDashboard = () => {
@@ -31,27 +25,34 @@ const InternalDashboard = () => {
       value: formatCurrency(projects.reduce((s, p) => s + p.budget, 0)),
       trend: 'up' as const,
       change: '+4.2%',
+      icon: <Wallet className="h-4 w-4" />,
+      iconBg: 'bg-primary/10 text-primary',
     },
     {
       label: 'Realizado',
       value: formatCurrency(projects.reduce((s, p) => s + p.spent, 0)),
       trend: 'down' as const,
       change: '-2.1%',
+      icon: <BarChart3 className="h-4 w-4" />,
+      iconBg: 'bg-chart-2/10 text-chart-2',
     },
     {
       label: 'Obras Ativas',
       value: String(projects.filter((p) => p.status === 'active').length),
       trend: 'stable' as const,
       change: '0',
+      icon: <Building2 className="h-4 w-4" />,
+      iconBg: 'bg-status-active/10 text-status-active',
     },
     {
       label: 'Custos Pendentes',
       value: String(costs.filter((c) => c.status === 'pending').length),
       trend: 'up' as const,
       change: formatCurrency(costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0)),
+      icon: <AlertCircle className="h-4 w-4" />,
+      iconBg: 'bg-status-risk/10 text-status-risk',
     },
   ];
-
   return (
     <div className="p-8">
       <div className="mb-8">
@@ -60,21 +61,28 @@ const InternalDashboard = () => {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {kpis.map((kpi, i) => (
           <div
             key={kpi.label}
-            className="panel p-5"
+            className="panel p-5 flex flex-col gap-4"
             style={{ animation: `fade-in 0.15s ease-out ${i * 0.08}s both` }}
           >
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">
-              {kpi.label}
-            </p>
-            <div className="flex items-end justify-between">
-              <span className="text-pipeline-value font-display text-foreground">{kpi.value}</span>
-              <div className={`flex items-center gap-1 text-xs font-mono-data ${trendClass[kpi.trend]}`}>
-                {trendIcon[kpi.trend]}
-                <span>{kpi.change}</span>
+            <div className="flex items-center gap-3">
+              <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${kpi.iconBg}`}>
+                {kpi.icon}
+              </div>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground leading-tight">
+                {kpi.label}
+              </p>
+            </div>
+            <div>
+              <span className="text-2xl font-display font-semibold text-foreground tracking-tight">{kpi.value}</span>
+              <div className="mt-2">
+                <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${trendConfig[kpi.trend].bg}`}>
+                  {trendConfig[kpi.trend].icon}
+                  {kpi.change}
+                </span>
               </div>
             </div>
           </div>
