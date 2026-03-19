@@ -61,21 +61,28 @@ const InternalDashboard = () => {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {kpis.map((kpi, i) => (
           <div
             key={kpi.label}
-            className="panel p-5"
+            className="panel p-5 flex flex-col gap-4"
             style={{ animation: `fade-in 0.15s ease-out ${i * 0.08}s both` }}
           >
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">
-              {kpi.label}
-            </p>
-            <div className="flex items-end justify-between">
-              <span className="text-pipeline-value font-display text-foreground">{kpi.value}</span>
-              <div className={`flex items-center gap-1 text-xs font-mono-data ${trendClass[kpi.trend]}`}>
-                {trendIcon[kpi.trend]}
-                <span>{kpi.change}</span>
+            <div className="flex items-center gap-3">
+              <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${kpi.iconBg}`}>
+                {kpi.icon}
+              </div>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground leading-tight">
+                {kpi.label}
+              </p>
+            </div>
+            <div>
+              <span className="text-2xl font-display font-semibold text-foreground tracking-tight">{kpi.value}</span>
+              <div className="mt-2">
+                <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${trendConfig[kpi.trend].bg}`}>
+                  {trendConfig[kpi.trend].icon}
+                  {kpi.change}
+                </span>
               </div>
             </div>
           </div>
