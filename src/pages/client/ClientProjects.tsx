@@ -1,4 +1,5 @@
-import { projects, getClient, getProjectStages } from '@/data/mock';
+import { projects, getProjectStages } from '@/data/mock';
+import { getClient } from '@/stores/clientStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';

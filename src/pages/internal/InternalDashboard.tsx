@@ -1,5 +1,6 @@
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
-import { getProjectStages, getClient, costs } from '@/data/mock';
+import { getProjectStages, costs } from '@/data/mock';
+import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
