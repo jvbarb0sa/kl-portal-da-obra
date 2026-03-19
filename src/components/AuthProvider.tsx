@@ -1,5 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { User } from '@supabase/supabase-js';
 
@@ -23,25 +22,30 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
+async function fetchRole(userId: string): Promise<PortalRole | null> {
+  const { data } = await supabase
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', userId)
+    .maybeSingle();
+  return (data?.role as PortalRole) ?? null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [portalRole, setPortalRole] = useState<PortalRole | null>(null);
   const [loading, setLoading] = useState(true);
+  const initialized = useRef(false);
 
   useEffect(() => {
+    // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         const currentUser = session?.user ?? null;
         setUser(currentUser);
-
         if (currentUser) {
-          // Fetch role from user_roles table
-          const { data } = await supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', currentUser.id)
-            .single();
-          setPortalRole((data?.role as PortalRole) ?? null);
+          const role = await fetchRole(currentUser.id);
+          setPortalRole(role);
         } else {
           setPortalRole(null);
         }
@@ -49,22 +53,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     );
 
-    // Initial session check
+    // Then check initial session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (initialized.current) return;
+      initialized.current = true;
       const currentUser = session?.user ?? null;
       setUser(currentUser);
       if (currentUser) {
-        const { data } = await supabase
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', currentUser.id)
-          .single();
-        setPortalRole((data?.role as PortalRole) ?? null);
+        const role = await fetchRole(currentUser.id);
+        setPortalRole(role);
       }
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    // Fallback timeout — don't stay on loading forever
+    const timeout = setTimeout(() => {
+      setLoading(false);
+    }, 5000);
+
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(timeout);
+    };
   }, []);
 
   const signOut = async () => {

@@ -59,33 +59,18 @@ const Login = () => {
         const { error: signUpError } = await supabase.auth.signUp({
           email,
           password,
-          options: {
-            data: { account_type: role },
-          },
+          options: { data: { account_type: role } },
         });
         if (signUpError) throw signUpError;
         toast({ title: 'Conta criada!', description: 'Você já pode acessar o sistema.' });
-        // Auto-confirm is enabled, so user is logged in immediately
-        navigate(role === 'client' ? '/client/projects' : '/internal/dashboard');
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) throw signInError;
-
-        // Fetch role to redirect correctly
-        const { data: { user: loggedUser } } = await supabase.auth.getUser();
-        if (loggedUser) {
-          const { data: roleData } = await supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', loggedUser.id)
-            .single();
-          const userRole = roleData?.role as 'client' | 'internal' | undefined;
-          navigate(userRole === 'internal' ? '/internal/dashboard' : '/client/projects');
-        }
       }
+      // Small delay to let AuthProvider pick up the session, then redirect
+      setTimeout(() => {
+        navigate(role === 'client' ? '/client/projects' : '/internal/dashboard');
+      }, 500);
     } catch (err: any) {
       const msg = err?.message || 'Erro inesperado';
       if (msg.includes('Invalid login credentials')) {
