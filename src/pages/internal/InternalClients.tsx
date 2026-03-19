@@ -156,6 +156,7 @@ export default function InternalClients() {
                     <span className="font-medium">{c.company}</span>
                   </div>
                 </TableCell>
+                <TableCell className="font-mono-data text-xs">{c.cnpj || '—'}</TableCell>
                 <TableCell>{c.name}</TableCell>
                 <TableCell className="font-mono-data text-xs">{c.email}</TableCell>
                 <TableCell className="font-mono-data text-xs">{c.phone || '—'}</TableCell>
