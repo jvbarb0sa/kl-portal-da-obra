@@ -16,17 +16,18 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
   const { toast } = useToast();
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
+  const [cnpj, setCnpj] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
 
-  const reset = () => { setName(''); setCompany(''); setEmail(''); setPhone(''); };
+  const reset = () => { setName(''); setCompany(''); setCnpj(''); setEmail(''); setPhone(''); };
 
   const handleSubmit = () => {
     if (!name.trim() || !company.trim() || !email.trim()) {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, empresa e email são obrigatórios.', variant: 'destructive' });
       return;
     }
-    const client = addClient({ name: name.trim(), company: company.trim(), email: email.trim(), phone: phone.trim() || undefined });
+    const client = addClient({ name: name.trim(), company: company.trim(), cnpj: cnpj.trim() || undefined, email: email.trim(), phone: phone.trim() || undefined });
     toast({ title: 'Empresa criada', description: `"${company}" foi adicionada com sucesso.` });
     reset();
     onOpenChange(false);
@@ -49,9 +50,13 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
             <Label>Nome do contato *</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Ricardo Almeida" />
           </div>
-          <div className="space-y-2">
+           <div className="space-y-2">
             <Label>Empresa *</Label>
             <Input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Ex: Almeida Incorporações" />
+          </div>
+          <div className="space-y-2">
+            <Label>CNPJ</Label>
+            <Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" />
           </div>
           <div className="space-y-2">
             <Label>Email *</Label>

@@ -24,6 +24,7 @@ export default function InternalClients() {
   const [editId, setEditId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editCompany, setEditCompany] = useState('');
+  const [editCnpj, setEditCnpj] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
 
@@ -48,6 +49,7 @@ export default function InternalClients() {
     setEditId(id);
     setEditName(c.name);
     setEditCompany(c.company);
+    setEditCnpj(c.cnpj || '');
     setEditEmail(c.email);
     setEditPhone(c.phone || '');
   }
@@ -61,6 +63,7 @@ export default function InternalClients() {
     updateClient(editId, {
       name: editName.trim(),
       company: editCompany.trim(),
+      cnpj: editCnpj.trim() || undefined,
       email: editEmail.trim(),
       phone: editPhone.trim() || undefined,
     });
@@ -117,6 +120,7 @@ export default function InternalClients() {
           <TableHeader>
             <TableRow>
               <TableHead>Empresa</TableHead>
+              <TableHead>CNPJ</TableHead>
               <TableHead>Contato</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Telefone</TableHead>
@@ -127,7 +131,7 @@ export default function InternalClients() {
           <TableBody>
             {filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+              <TableCell colSpan={7} className="text-center text-muted-foreground py-12">
                   {clients.length === 0 ? (
                     <div className="flex flex-col items-center gap-3">
                       <Building2 className="h-10 w-10 text-muted-foreground/40" />
@@ -152,6 +156,7 @@ export default function InternalClients() {
                     <span className="font-medium">{c.company}</span>
                   </div>
                 </TableCell>
+                <TableCell className="font-mono-data text-xs">{c.cnpj || '—'}</TableCell>
                 <TableCell>{c.name}</TableCell>
                 <TableCell className="font-mono-data text-xs">{c.email}</TableCell>
                 <TableCell className="font-mono-data text-xs">{c.phone || '—'}</TableCell>
@@ -202,6 +207,10 @@ export default function InternalClients() {
             <div className="space-y-2">
               <Label>Empresa *</Label>
               <Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label>CNPJ</Label>
+              <Input value={editCnpj} onChange={(e) => setEditCnpj(e.target.value)} placeholder="00.000.000/0000-00" />
             </div>
             <div className="space-y-2">
               <Label>Email *</Label>

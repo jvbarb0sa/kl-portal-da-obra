@@ -1,9 +1,9 @@
 import type { Client, TeamMember, Project, Stage, Update, Comment, ProjectDocument, Call, Cost, TimelineEntry } from '@/types';
 
 export const clients: Client[] = [
-  { id: 'c1', name: 'Ricardo Almeida', company: 'Almeida Incorporações', email: 'ricardo@almeida.com.br', phone: '(11) 99812-3456' },
-  { id: 'c2', name: 'Fernanda Costa', company: 'Costa & Filhos Ltda', email: 'fernanda@costafilhos.com.br', phone: '(21) 98765-4321' },
-  { id: 'c3', name: 'Marcos Oliveira', company: 'Oliveira Empreendimentos', email: 'marcos@oliveira.com.br' },
+  { id: 'c1', name: 'Ricardo Almeida', company: 'Almeida Incorporações', cnpj: '12.345.678/0001-90', email: 'ricardo@almeida.com.br', phone: '(11) 99812-3456' },
+  { id: 'c2', name: 'Fernanda Costa', company: 'Costa & Filhos Ltda', cnpj: '98.765.432/0001-10', email: 'fernanda@costafilhos.com.br', phone: '(21) 98765-4321' },
+  { id: 'c3', name: 'Marcos Oliveira', company: 'Oliveira Empreendimentos', cnpj: '11.222.333/0001-44', email: 'marcos@oliveira.com.br' },
 ];
 
 export const teamMembers: TeamMember[] = [
