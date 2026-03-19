@@ -108,7 +108,6 @@ const Login = () => {
     try {
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
-      // success state handled by useEffect above
     } catch (err: any) {
       const parsed = matchError(err?.message || 'Erro inesperado');
       setErrorInfo(parsed);
@@ -164,7 +163,7 @@ const Login = () => {
     }
     return (
       <>
-        Entrar
+        {selectedPortal === 'client' ? 'Acessar minha obra' : 'Entrar no painel'}
         <ArrowRight className="h-4 w-4" />
       </>
     );
@@ -192,37 +191,37 @@ const Login = () => {
       </div>
 
       {/* Right — form */}
-      <div className="flex-1 flex flex-col items-center justify-center p-8 bg-card">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:p-8 bg-card">
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
-          <div className="lg:hidden mb-10" style={stagger(0)}>
+          <div className="lg:hidden mb-12" style={stagger(0)}>
             <div className="flex items-center gap-3 mb-2">
               <img src={logoDark} alt="Logo" className="h-10 dark:hidden" />
               <img src={logoWhite} alt="Logo" className="h-10 hidden dark:block" />
-              <span className="text-muted-foreground text-lg">|</span>
+              <span className="text-muted-foreground/70 text-lg">|</span>
               <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
             </div>
-            <p className="text-xs text-muted-foreground/60">Acesso exclusivo para clientes convidados</p>
+            <p className="text-xs text-muted-foreground/80">Acesso exclusivo para clientes convidados</p>
           </div>
 
           {/* Headline */}
-          <div style={stagger(1)}>
-            <h2 className="font-display text-xl font-semibold text-foreground mb-1">
+          <div style={stagger(1)} className="mb-10">
+            <h2 className="font-display text-xl font-semibold text-foreground mb-1.5">
               Acessar sua obra
             </h2>
-            <p className="text-sm text-muted-foreground mb-8">
+            <p className="text-sm text-muted-foreground/80">
               Acompanhe o andamento, documentos e atualizações
             </p>
           </div>
 
           {/* Portal selector */}
-          <div style={stagger(2)}>
-            <div className="flex rounded-lg border border-border bg-muted/40 p-1 mb-2">
+          <div style={stagger(2)} className="mb-8">
+            <div className="flex rounded-lg border border-border bg-muted/40 p-1 mb-2.5">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-3 text-sm font-medium transition-all duration-200 ${
                   selectedPortal === 'client'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/80'
@@ -235,7 +234,7 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-md px-3 py-3 text-sm font-medium transition-all duration-200 ${
                   selectedPortal === 'internal'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/80'
@@ -245,13 +244,13 @@ const Login = () => {
                 Equipe Interna
               </button>
             </div>
-            <p className="text-xs text-muted-foreground/60 mb-6 transition-all duration-200">{portalHint}</p>
+            <p className="text-xs text-muted-foreground/70 transition-all duration-200">{portalHint}</p>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
+          <form onSubmit={handleSubmit} className="space-y-6" style={stagger(3)}>
             <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
+              <Label htmlFor="email" className="text-foreground/90">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -259,11 +258,12 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className="h-12 transition-all duration-150 focus:scale-[1.01] disabled:opacity-60"
+                className="h-13 text-base transition-all duration-150 focus:scale-[1.01] focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+                style={{ height: '3.25rem' }}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Senha</Label>
+              <Label htmlFor="password" className="text-foreground/90">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -271,7 +271,8 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={busy}
-                className="h-12 transition-all duration-150 focus:scale-[1.01] disabled:opacity-60"
+                className="h-13 text-base transition-all duration-150 focus:scale-[1.01] focus:ring-2 focus:ring-primary/30 disabled:opacity-60"
+                style={{ height: '3.25rem' }}
               />
             </div>
 
@@ -281,7 +282,7 @@ const Login = () => {
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-medium">Este acesso pertence ao portal {selectedPortal === 'internal' ? 'Cliente' : 'Equipe Interna'}</p>
-                  <p className="text-destructive/70 text-xs mt-0.5">Selecione o portal correto acima para continuar.</p>
+                  <p className="text-destructive/80 text-xs mt-0.5">Selecione o portal correto acima para continuar.</p>
                 </div>
               </div>
             )}
@@ -292,7 +293,7 @@ const Login = () => {
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-medium">{errorInfo.title}</p>
-                  <p className="text-destructive/70 text-xs mt-0.5">{errorInfo.sub}</p>
+                  <p className="text-destructive/80 text-xs mt-0.5">{errorInfo.sub}</p>
                   {errorInfo.type === 'not_confirmed' && (
                     <button
                       type="button"
@@ -308,31 +309,34 @@ const Login = () => {
               </div>
             )}
 
-            <Button
-              type="submit"
-              className="w-full gap-2 h-11 active:scale-[0.98] transition-transform"
-              disabled={busy}
-            >
-              {buttonContent()}
-            </Button>
+            <div className="pt-1">
+              <Button
+                type="submit"
+                className="w-full gap-2 h-12 text-base active:scale-[0.98] transition-transform"
+                disabled={busy}
+              >
+                {buttonContent()}
+              </Button>
+            </div>
           </form>
 
           {/* Footer block */}
-          <div className="mt-10 text-center space-y-3" style={stagger(4)}>
-            <p className="text-xs text-muted-foreground/50">Acesso liberado pela equipe da obra</p>
-            <p className="text-xs text-muted-foreground">
+          <div className="mt-12 text-center space-y-3" style={stagger(4)}>
+            <p className="text-xs text-muted-foreground/70">Acesso liberado pela equipe da obra</p>
+            <p className="text-xs text-muted-foreground/80">
               Problemas para acessar?{' '}
               <button className="text-primary hover:underline font-medium" onClick={handleForgotPassword}>
                 Recuperar acesso
               </button>
             </p>
-            <p className="text-[10px] text-muted-foreground/40 leading-relaxed max-w-xs mx-auto">
+            <p className="text-[11px] text-muted-foreground/60 leading-relaxed max-w-xs mx-auto">
               Se você não recebeu o acesso, entre em contato com a equipe responsável pela obra.
             </p>
           </div>
         </div>
 
-        <p className="fixed bottom-3 right-4 text-[10px] text-muted-foreground/40 select-none">
+        {/* FCS-STUDIO tag — centered on mobile, right on desktop */}
+        <p className="fixed bottom-4 left-0 right-0 text-center md:text-right md:left-auto md:right-4 text-[10px] text-muted-foreground/50 select-none mt-8">
           Desenvolvido por FCS-STUDIO
         </p>
       </div>
