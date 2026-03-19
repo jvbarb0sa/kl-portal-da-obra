@@ -1,32 +1,75 @@
 
 
-## Problema
+# Redesign Premium da Tela de Login — Nível Produto
 
-O seletor de portal (Cliente / Equipe Interna) usa `bg-background` vs `bg-muted/50` — ambos são tons muito próximos de branco/cinza claro no tema light, tornando impossível distinguir qual está selecionado. A screenshot confirma: não há contraste visível.
+## O que muda
 
-## Solução
+Reescrever a tela de login (`src/pages/Login.tsx`) com foco em:
+- Remover signup público (acesso é por convite)
+- Copy intencional e contextual
+- Mensagens de erro inteligentes e específicas
+- Animações staggered de entrada (fade + slide up)
+- Micro-interações nos inputs e botão
+- Espaçamento respirado e hierarquia clara
+- Texto contextual abaixo do toggle (muda com portal selecionado)
+- Rodapé com "Desenvolvido por FCS-STUDIO"
 
-Refatorar o seletor de portal no `Login.tsx` para ter contraste forte e inequívoco:
+## Mudanças no arquivo `src/pages/Login.tsx`
 
-### Mudanças no seletor (arquivo: `src/pages/Login.tsx`, linhas 148-173)
+### Remover completamente
+- Estado `isSignUp` e toda lógica de signup
+- Botão "Criar conta" / "Não tem conta?"
+- Import `UserPlus`
 
-**Tab ativa**: fundo primary (laranja sunset), texto branco, shadow
-```
-bg-primary text-primary-foreground shadow-md
-```
+### Header mobile (topo)
+- Logo + "KL Engenharia" + "Hub da Obra"
+- Abaixo: microcopy "Acesso exclusivo para clientes convidados" em `text-muted-foreground/60`
 
-**Tab inativa**: fundo transparente, texto muted, hover sutil
-```
-text-muted-foreground hover:text-foreground hover:bg-muted/80
-```
+### Headline
+- "Acessar sua obra" (em vez de "Entrar")
+- Subtexto: "Acompanhe o andamento, documentos e atualizações"
 
-**Container**: manter `rounded-lg border border-border bg-muted/40 p-1` para o fundo neutro que contrasta com a tab laranja ativa.
+### Toggle — texto contextual
+- Abaixo do toggle, texto muda:
+  - Cliente: "Acompanhe sua obra"
+  - Equipe Interna: "Acesso administrativo"
+- Texto pequeno, `text-muted-foreground/60`, transição suave
 
-Isso cria uma diferença visual imediata e óbvia — a tab selecionada fica laranja vibrante (a cor primária do sistema), enquanto a inativa fica cinza neutra. Zero ambiguidade.
+### Inputs
+- Aumentar altura para `h-12`
+- Transição de foco: `focus:scale-[1.01]` + ring suave
 
-### Escopo
+### Mensagens de erro inteligentes
+- `Invalid login credentials` → "Este acesso não foi encontrado. Verifique se você recebeu o convite por e-mail."
+- `Email not confirmed` → "Seu acesso ainda não foi ativado. Verifique seu e-mail para concluir."
+- Portal mismatch → "Este acesso pertence ao Portal do Cliente. Vamos te redirecionar." (com auto-switch)
 
-- Apenas 1 arquivo alterado: `src/pages/Login.tsx`
-- Apenas as classes CSS das 2 buttons do seletor
-- Nenhuma mudança em cores do design system, tipografia ou estrutura
+### Botão
+- Adicionar `active:scale-[0.98]` para micro-interação de tap
+- Manter full-width com arrow
+
+### Bloco inferior (substituir signup)
+- "Acesso liberado pela equipe da obra" — `text-muted-foreground/50`
+- "Problemas para acessar?" + botão "Recuperar acesso" (chama `handleForgotPassword`)
+- Texto discreto final: "Se você não recebeu o acesso, entre em contato com a equipe responsável pela obra."
+
+### Rodapé
+- "Desenvolvido por FCS-STUDIO" — `fixed bottom-3 right-4 text-[10px] text-muted-foreground/40`
+
+### Animações de entrada
+- Cada seção com staggered delay usando inline `style={{ animation }}`:
+  - Logo: 0s
+  - Headline: 0.1s
+  - Toggle: 0.2s
+  - Form: 0.3s
+  - Footer: 0.4s
+- Animação: `stagger-fade 0.5s ease-out Xs both` (reutilizando keyframe existente ou fade-in)
+
+### Desktop (painel esquerdo)
+- Sem mudanças estruturais — apenas atualizar copy do headline para "Centro de controle da sua obra" (já está) e subtexto
+
+## Escopo
+- 1 arquivo: `src/pages/Login.tsx`
+- Remove `isSignUp` state e toda lógica de signup
+- Nenhuma mudança em componentes UI, cores ou tipografia do design system
 
