@@ -348,7 +348,7 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
       <CollapsibleContent>
         <div className="px-5 pb-4 pl-[4.25rem] space-y-2">
           {stage.checklist!.map((item) => (
-            <ChecklistItemRow key={item.id} item={item} />
+            <ChecklistItemRow key={item.id} item={item} stage={stage} />
           ))}
         </div>
       </CollapsibleContent>
