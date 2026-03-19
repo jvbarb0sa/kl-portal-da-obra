@@ -1,6 +1,6 @@
-import { Outlet, useLocation, Link } from 'react-router-dom';
+import { Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
 import InternalOnboarding from '@/components/InternalOnboarding';
-import PortalGuard from '@/components/PortalGuard';
+import { useAuth } from '@/components/AuthProvider';
 import { NavLink } from '@/components/NavLink';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2,
