@@ -1,4 +1,5 @@
 import { getClient, getProjectStages } from '@/data/mock';
+import { formatCurrency } from '@/lib/utils';
 import { useClientStore } from '@/stores/clientStore';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { useProjectStore, addProject, updateProject, deleteProject } from '@/stores/projectStore';
@@ -176,8 +177,8 @@ const InternalProjects = () => {
                       </div>
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <p className="font-mono-data text-sm text-foreground">R$ {(project.budget / 1000).toFixed(0)}k</p>
-                      <p className="font-mono-data text-xs text-muted-foreground">gasto: R$ {(project.spent / 1000).toFixed(0)}k</p>
+                      <p className="font-mono-data text-sm text-foreground">{formatCurrency(project.budget)}</p>
+                      <p className="font-mono-data text-xs text-muted-foreground">gasto: {formatCurrency(project.spent)}</p>
                     </td>
                     <td className="px-5 py-4 text-right font-mono-data text-sm text-muted-foreground">
                       {new Date(project.deadline).toLocaleDateString('pt-BR')}

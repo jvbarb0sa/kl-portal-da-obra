@@ -1,4 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
+import { formatCurrency } from '@/lib/utils';
 import { getClient, getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
 import { getStoreClients } from '@/stores/clientStore';
 import { useProjectStore, addDocument } from '@/stores/projectStore';
@@ -104,7 +105,7 @@ const InternalProjectDetail = () => {
         <MetaCard icon={MapPin} label="Local" value={project.address || '—'} />
         <MetaCard icon={Target} label="Etapa Atual" value={currentStage?.name || '—'} />
         <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
-        <MetaCard icon={DollarSign} label="Orçamento" value={`R$ ${(project.spent / 1000).toFixed(0)}k / R$ ${(project.budget / 1000).toFixed(0)}k`} mono />
+        <MetaCard icon={DollarSign} label="Orçamento" value={`${formatCurrency(project.spent)} / ${formatCurrency(project.budget)}`} mono />
       </div>
 
       {/* Stage progress */}
@@ -309,7 +310,7 @@ function CostsTab({ costs }: { costs: import('@/types').Cost[] }) {
         <div>
           <span className="text-sm text-muted-foreground">Total: </span>
           <span className="font-mono-data text-sm font-semibold text-foreground">
-            R$ {(costs.reduce((s, c) => s + c.amount, 0) / 1000).toFixed(0)}k
+            {formatCurrency(costs.reduce((s, c) => s + c.amount, 0))}
           </span>
         </div>
       </div>
@@ -333,7 +334,7 @@ function CostsTab({ costs }: { costs: import('@/types').Cost[] }) {
                 <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
                 <td className="px-5 py-3"><StatusBadge status={cost.status} /></td>
                 <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
-                  R$ {cost.amount.toLocaleString('pt-BR')}
+                  {formatCurrency(cost.amount)}
                 </td>
                 <td className="px-5 py-3 text-right font-mono-data text-sm text-muted-foreground">
                   {format(new Date(cost.date), 'dd/MM/yy')}

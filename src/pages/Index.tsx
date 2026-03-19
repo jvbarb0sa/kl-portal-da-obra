@@ -1,8 +1,8 @@
 import { TrendingUp, TrendingDown, Minus, LayoutDashboard, FolderKanban, FileText, CheckSquare, Settings } from "lucide-react";
 
 const kpis = [
-  { label: "Orçamento Previsto", value: "R$ 2.450.000", trend: "up" as const, change: "+4.2%" },
-  { label: "Realizado", value: "R$ 1.870.320", trend: "down" as const, change: "-2.1%" },
+  { label: "Orçamento Previsto", value: "R$ 2.450.000,00", trend: "up" as const, change: "+4.2%" },
+  { label: "Realizado", value: "R$ 1.870.320,00", trend: "down" as const, change: "-2.1%" },
   { label: "Obras Ativas", value: "12", trend: "stable" as const, change: "0%" },
   { label: "Aprovações Pendentes", value: "7", trend: "up" as const, change: "+3" },
 ];
@@ -27,10 +27,10 @@ const navItems = [
 ];
 
 const recentProjects = [
-  { name: "Ed. Aurora Tower", status: "active" as const, progress: 72, budget: "R$ 840.000" },
-  { name: "Res. Parque Verde", status: "cooling" as const, progress: 45, budget: "R$ 620.000" },
-  { name: "Galpão Industrial SP", status: "risk" as const, progress: 28, budget: "R$ 1.200.000" },
-  { name: "Retrofit Cj. Comercial", status: "active" as const, progress: 91, budget: "R$ 380.000" },
+  { name: "Ed. Aurora Tower", status: "active" as const, progress: 72, budget: "R$ 840.000,00" },
+  { name: "Res. Parque Verde", status: "cooling" as const, progress: 45, budget: "R$ 620.000,00" },
+  { name: "Galpão Industrial SP", status: "risk" as const, progress: 28, budget: "R$ 1.200.000,00" },
+  { name: "Retrofit Cj. Comercial", status: "active" as const, progress: 91, budget: "R$ 380.000,00" },
 ];
 
 const statusLabel = {

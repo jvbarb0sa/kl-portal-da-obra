@@ -1,4 +1,5 @@
 import { costs, projects, getProjectStages } from '@/data/mock';
+import { formatCurrency } from '@/lib/utils';
 import { StatusBadge } from '@/components/StatusBadge';
 import { format } from 'date-fns';
 import { stages } from '@/data/mock';
@@ -33,7 +34,7 @@ const InternalCosts = () => {
           <div key={item.label} className="panel p-5">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">{item.label}</p>
             <p className={`text-pipeline-value font-display ${item.className}`}>
-              R$ {(item.value / 1000).toFixed(0)}k
+              {formatCurrency(item.value)}
             </p>
           </div>
         ))}
@@ -65,7 +66,7 @@ const InternalCosts = () => {
                     <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
                     <td className="px-5 py-3"><StatusBadge status={cost.status} /></td>
                     <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
-                      R$ {cost.amount.toLocaleString('pt-BR')}
+                      {formatCurrency(cost.amount)}
                     </td>
                     <td className="px-5 py-3 text-right font-mono-data text-sm text-muted-foreground">
                       {format(new Date(cost.date), 'dd/MM/yy')}

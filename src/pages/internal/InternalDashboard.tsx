@@ -1,5 +1,6 @@
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
 import { getProjectStages, getClient, costs } from '@/data/mock';
+import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -26,13 +27,13 @@ const InternalDashboard = () => {
   const kpis = [
     {
       label: 'Orçamento Total',
-      value: `R$ ${(projects.reduce((s, p) => s + p.budget, 0) / 1000).toFixed(0)}k`,
+      value: formatCurrency(projects.reduce((s, p) => s + p.budget, 0)),
       trend: 'up' as const,
       change: '+4.2%',
     },
     {
       label: 'Realizado',
-      value: `R$ ${(projects.reduce((s, p) => s + p.spent, 0) / 1000).toFixed(0)}k`,
+      value: formatCurrency(projects.reduce((s, p) => s + p.spent, 0)),
       trend: 'down' as const,
       change: '-2.1%',
     },
@@ -46,7 +47,7 @@ const InternalDashboard = () => {
       label: 'Custos Pendentes',
       value: String(costs.filter((c) => c.status === 'pending').length),
       trend: 'up' as const,
-      change: `R$ ${(costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0) / 1000).toFixed(0)}k`,
+      change: formatCurrency(costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0)),
     },
   ];
 
@@ -122,9 +123,9 @@ const InternalDashboard = () => {
                       />
                     </div>
                   </div>
-                  <div className="text-right w-24">
+                  <div className="text-right w-32">
                     <p className="font-mono-data text-sm text-foreground">
-                      R$ {(project.budget / 1000).toFixed(0)}k
+                      {formatCurrency(project.budget)}
                     </p>
                     <p className="text-xs text-muted-foreground font-mono-data">{progress}%</p>
                   </div>
