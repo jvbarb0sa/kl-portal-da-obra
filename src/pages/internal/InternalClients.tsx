@@ -131,7 +131,7 @@ export default function InternalClients() {
           <TableBody>
             {filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+              <TableCell colSpan={7} className="text-center text-muted-foreground py-12">
                   {clients.length === 0 ? (
                     <div className="flex flex-col items-center gap-3">
                       <Building2 className="h-10 w-10 text-muted-foreground/40" />
