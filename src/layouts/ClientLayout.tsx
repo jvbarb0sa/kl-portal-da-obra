@@ -17,9 +17,8 @@ const navItems = [
 
 export default function ClientLayout() {
   const { resolvedTheme } = useTheme();
+  const { signOut } = useAuth();
   const logo = resolvedTheme === 'dark' ? logoWhite : logoDark;
-  const savedRole = sessionStorage.getItem('portal-role');
-  if (savedRole !== 'client') return <PortalGuard expectedPortal="client" />;
 
   return (
     <div className="min-h-screen flex bg-background">
