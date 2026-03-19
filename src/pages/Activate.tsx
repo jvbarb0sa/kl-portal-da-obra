@@ -3,9 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CheckCircle2, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Building2, FolderKanban } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { findUserByToken, activateUserByToken } from '@/stores/userStore';
+import { clients, projects as allProjects } from '@/data/mock';
+import type { SystemUser } from '@/types';
 import logoDark from '@/assets/logo-dark.svg';
 
 const Activate = () => {
@@ -19,6 +21,7 @@ const Activate = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [invalidToken, setInvalidToken] = useState(false);
+  const [userData, setUserData] = useState<SystemUser | null>(null);
 
   useEffect(() => {
     if (!token) { setInvalidToken(true); return; }
@@ -26,7 +29,11 @@ const Activate = () => {
     if (!user || user.status !== 'invited') { setInvalidToken(true); return; }
     setName(user.name);
     setRole(user.role);
+    setUserData(user);
   }, [token]);
+
+  const company = userData ? clients.find((c) => c.id === userData.companyId) : null;
+  const linkedProjects = userData ? allProjects.filter((p) => userData.projectIds.includes(p.id)) : [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +103,31 @@ const Activate = () => {
           </div>
 
           <h2 className="font-display text-xl font-semibold text-foreground mb-1">Ativar Conta</h2>
-          <p className="text-sm text-muted-foreground mb-8">Preencha seus dados para começar.</p>
+          <p className="text-sm text-muted-foreground mb-6">Confirme seus dados e crie sua senha.</p>
+
+          {/* Context: company & projects */}
+          {company && (
+            <div className="border border-border rounded-lg p-4 mb-6 space-y-3 bg-muted/30">
+              <div className="flex items-center gap-2 text-sm">
+                <Building2 className="h-4 w-4 text-muted-foreground" />
+                <span className="text-muted-foreground">Empresa:</span>
+                <span className="font-medium text-foreground">{company.company}</span>
+              </div>
+              <div className="flex items-start gap-2 text-sm">
+                <FolderKanban className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <div>
+                  <span className="text-muted-foreground">Obras vinculadas:</span>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {linkedProjects.map((p) => (
+                      <span key={p.id} className="inline-flex px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
+                        {p.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">

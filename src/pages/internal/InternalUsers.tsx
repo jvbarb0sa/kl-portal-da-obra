@@ -2,19 +2,17 @@ import { useState } from 'react';
 import { useUserStore, addUser, updateUser, updateUserStatus, deleteUser } from '@/stores/userStore';
 import { clients, projects as allProjects } from '@/data/mock';
 import { StatusBadge } from '@/components/StatusBadge';
+import { InviteUserWizard, type InviteFormData } from '@/components/InviteUserWizard';
+import { ManageProjectsDialog } from '@/components/ManageProjectsDialog';
 import type { UserStatus } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { UserPlus, MoreHorizontal, Copy, Pencil, Trash2, ShieldCheck, ShieldOff, ShieldAlert, ShieldX, Search } from 'lucide-react';
+import { UserPlus, MoreHorizontal, Copy, Pencil, Trash2, ShieldCheck, ShieldOff, ShieldAlert, ShieldX, Search, FolderKanban, Send } from 'lucide-react';
 import { format } from 'date-fns';
 
 const statusTabs: { value: string; label: string }[] = [
@@ -25,25 +23,29 @@ const statusTabs: { value: string; label: string }[] = [
   { value: 'revoked', label: 'Revogados' },
 ];
 
-const statusActions: { status: UserStatus; label: string; icon: React.ElementType }[] = [
-  { status: 'active', label: 'Ativar', icon: ShieldCheck },
-  { status: 'suspended', label: 'Suspender', icon: ShieldAlert },
-  { status: 'revoked', label: 'Revogar', icon: ShieldX },
-  { status: 'invited', label: 'Reenviar convite', icon: ShieldOff },
-];
-
-type FormData = { name: string; email: string; role: string; phone: string; companyId: string; projectIds: string[] };
-const emptyForm: FormData = { name: '', email: '', role: '', phone: '', companyId: '', projectIds: [] };
+const portalRoleLabels: Record<string, string> = {
+  contato_principal: 'Contato Principal',
+  acompanhante: 'Acompanhante',
+  aprovador: 'Aprovador',
+  observador: 'Observador',
+};
 
 export default function InternalUsers() {
   const { users } = useUserStore();
   const { toast } = useToast();
   const [tab, setTab] = useState('all');
   const [search, setSearch] = useState('');
-  const [inviteOpen, setInviteOpen] = useState(false);
+
+  // Wizard state
+  const [wizardOpen, setWizardOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [editData, setEditData] = useState<InviteFormData | undefined>();
+
+  // Manage projects dialog
+  const [manageProjectsUser, setManageProjectsUser] = useState<string | null>(null);
+
+  // Delete dialog
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [form, setForm] = useState<FormData>({ ...emptyForm });
 
   const byStatus = tab === 'all' ? users : users.filter((u) => u.status === tab);
   const filtered = search.trim()
@@ -57,37 +59,46 @@ export default function InternalUsers() {
   const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
   const projectMap = Object.fromEntries(allProjects.map((p) => [p.id, p]));
 
-  const companyProjects = form.companyId
-    ? allProjects.filter((p) => p.clientId === form.companyId)
-    : allProjects;
-
   function openInvite() {
-    setForm({ ...emptyForm });
     setEditId(null);
-    setInviteOpen(true);
+    setEditData(undefined);
+    setWizardOpen(true);
   }
 
   function openEdit(id: string) {
     const u = users.find((x) => x.id === id);
     if (!u) return;
-    setForm({ name: u.name, email: u.email, role: u.role, phone: u.phone || '', companyId: u.companyId, projectIds: [...u.projectIds] });
+    setEditData({
+      companyId: u.companyId,
+      projectIds: [...u.projectIds],
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      phone: u.phone || '',
+      portalRole: u.portalRole,
+    });
     setEditId(id);
-    setInviteOpen(true);
+    setWizardOpen(true);
   }
 
-  function handleSave() {
-    if (!form.name.trim() || !form.email.trim() || !form.companyId) {
-      toast({ title: 'Campos obrigatórios', description: 'Preencha nome, email e empresa.', variant: 'destructive' });
-      return;
-    }
+  function handleWizardSubmit(data: InviteFormData) {
     if (editId) {
-      updateUser(editId, { name: form.name, email: form.email, role: form.role, phone: form.phone || undefined, companyId: form.companyId, projectIds: form.projectIds });
+      updateUser(editId, {
+        name: data.name, email: data.email, role: data.role,
+        phone: data.phone || undefined, companyId: data.companyId,
+        projectIds: data.projectIds, portalRole: data.portalRole,
+      });
       toast({ title: 'Usuário atualizado' });
     } else {
-      addUser({ name: form.name, email: form.email, role: form.role, phone: form.phone || undefined, companyId: form.companyId, projectIds: form.projectIds });
-      toast({ title: 'Convite enviado', description: `Convite enviado para ${form.email}` });
+      addUser({
+        name: data.name, email: data.email, role: data.role,
+        phone: data.phone || undefined, companyId: data.companyId,
+        projectIds: data.projectIds, portalRole: data.portalRole,
+      });
+      toast({ title: 'Convite enviado', description: `Convite enviado para ${data.email}` });
     }
-    setInviteOpen(false);
+    setEditId(null);
+    setEditData(undefined);
   }
 
   function handleDelete() {
@@ -97,6 +108,12 @@ export default function InternalUsers() {
     toast({ title: 'Usuário removido' });
   }
 
+  function handleResendInvite(userId: string) {
+    const u = users.find((x) => x.id === userId);
+    if (!u) return;
+    toast({ title: 'Convite reenviado', description: `Convite reenviado para ${u.email}` });
+  }
+
   function copyActivationLink(userId: string) {
     const link = `${window.location.origin}/activate?token=${userId}`;
     navigator.clipboard.writeText(link).then(() => {
@@ -104,12 +121,15 @@ export default function InternalUsers() {
     });
   }
 
-  function toggleProject(pid: string) {
-    setForm((f) => ({
-      ...f,
-      projectIds: f.projectIds.includes(pid) ? f.projectIds.filter((x) => x !== pid) : [...f.projectIds, pid],
-    }));
+  function handleStatusChange(userId: string, status: UserStatus) {
+    updateUserStatus(userId, status);
+    const labels: Record<UserStatus, string> = {
+      active: 'Ativado', invited: 'Convite reenviado', suspended: 'Suspenso', revoked: 'Revogado',
+    };
+    toast({ title: `Status: ${labels[status]}` });
   }
+
+  const managingUser = manageProjectsUser ? users.find((u) => u.id === manageProjectsUser) : null;
 
   return (
     <div className="p-6 space-y-6">
@@ -156,16 +176,17 @@ export default function InternalUsers() {
               <TableHead>Email</TableHead>
               <TableHead>Cargo</TableHead>
               <TableHead>Empresa</TableHead>
-              <TableHead>Projetos</TableHead>
+              <TableHead>Obras</TableHead>
+              <TableHead>Papel</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Convite</TableHead>
+              <TableHead>Último acesso</TableHead>
               <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground py-12">
+                <TableCell colSpan={9} className="text-center text-muted-foreground py-12">
                   Nenhum usuário encontrado.
                 </TableCell>
               </TableRow>
@@ -177,16 +198,18 @@ export default function InternalUsers() {
                 <TableCell>{u.role}</TableCell>
                 <TableCell>{clientMap[u.companyId]?.company || '—'}</TableCell>
                 <TableCell>
-                  <div className="flex flex-wrap gap-1">
-                    {u.projectIds.map((pid) => (
-                      <span key={pid} className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
-                        {projectMap[pid]?.name || pid}
-                      </span>
-                    ))}
-                  </div>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
+                    <FolderKanban className="h-3 w-3" />
+                    {u.projectIds.length}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <span className="text-xs">{portalRoleLabels[u.portalRole] || u.portalRole}</span>
                 </TableCell>
                 <TableCell><StatusBadge status={u.status} /></TableCell>
-                <TableCell className="font-mono-data text-xs">{format(new Date(u.invitedAt), 'dd/MM/yyyy')}</TableCell>
+                <TableCell className="font-mono-data text-xs">
+                  {u.lastAccessAt ? format(new Date(u.lastAccessAt), 'dd/MM/yyyy') : '—'}
+                </TableCell>
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -196,21 +219,35 @@ export default function InternalUsers() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => openEdit(u.id)}>
-                        <Pencil className="h-4 w-4 mr-2" /> Editar
+                        <Pencil className="h-4 w-4 mr-2" /> Editar usuário
                       </DropdownMenuItem>
-                      <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>Alterar status</DropdownMenuSubTrigger>
-                        <DropdownMenuSubContent>
-                          {statusActions.filter((a) => a.status !== u.status).map((a) => (
-                            <DropdownMenuItem key={a.status} onClick={() => { updateUserStatus(u.id, a.status); toast({ title: `Status alterado para ${a.label}` }); }}>
-                              <a.icon className="h-4 w-4 mr-2" /> {a.label}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuSubContent>
-                      </DropdownMenuSub>
+                      {u.status === 'invited' && (
+                        <DropdownMenuItem onClick={() => handleResendInvite(u.id)}>
+                          <Send className="h-4 w-4 mr-2" /> Reenviar convite
+                        </DropdownMenuItem>
+                      )}
                       {u.status === 'invited' && (
                         <DropdownMenuItem onClick={() => copyActivationLink(u.id)}>
                           <Copy className="h-4 w-4 mr-2" /> Copiar link de ativação
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuItem onClick={() => setManageProjectsUser(u.id)}>
+                        <FolderKanban className="h-4 w-4 mr-2" /> Gerenciar obras
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      {u.status !== 'active' && (
+                        <DropdownMenuItem onClick={() => handleStatusChange(u.id, 'active')}>
+                          <ShieldCheck className="h-4 w-4 mr-2" /> Ativar
+                        </DropdownMenuItem>
+                      )}
+                      {u.status !== 'suspended' && u.status !== 'revoked' && (
+                        <DropdownMenuItem onClick={() => handleStatusChange(u.id, 'suspended')}>
+                          <ShieldAlert className="h-4 w-4 mr-2" /> Suspender
+                        </DropdownMenuItem>
+                      )}
+                      {u.status !== 'revoked' && (
+                        <DropdownMenuItem onClick={() => handleStatusChange(u.id, 'revoked')}>
+                          <ShieldX className="h-4 w-4 mr-2" /> Revogar acesso
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuSeparator />
@@ -226,61 +263,29 @@ export default function InternalUsers() {
         </Table>
       </div>
 
-      {/* Invite / Edit Dialog */}
-      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{editId ? 'Editar Usuário' : 'Convidar Usuário'}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Nome</Label>
-              <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Nome completo" />
-            </div>
-            <div className="space-y-2">
-              <Label>Email</Label>
-              <Input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="email@empresa.com" />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Cargo</Label>
-                <Input value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} placeholder="Ex: Engenheiro" />
-              </div>
-              <div className="space-y-2">
-                <Label>Telefone</Label>
-                <Input value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="(11) 99999-9999" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Empresa</Label>
-              <Select value={form.companyId} onValueChange={(v) => setForm((f) => ({ ...f, companyId: v, projectIds: [] }))}>
-                <SelectTrigger><SelectValue placeholder="Selecione a empresa" /></SelectTrigger>
-                <SelectContent>
-                  {clients.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>{c.company}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>Projetos vinculados</Label>
-              <div className="space-y-2 max-h-36 overflow-y-auto border border-border rounded-md p-3">
-                {companyProjects.length === 0 && <p className="text-xs text-muted-foreground">Selecione uma empresa primeiro.</p>}
-                {companyProjects.map((p) => (
-                  <label key={p.id} className="flex items-center gap-2 text-sm cursor-pointer">
-                    <Checkbox checked={form.projectIds.includes(p.id)} onCheckedChange={() => toggleProject(p.id)} />
-                    {p.name}
-                  </label>
-                ))}
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setInviteOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSave}>{editId ? 'Salvar' : 'Enviar Convite'}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Invite / Edit Wizard */}
+      <InviteUserWizard
+        open={wizardOpen}
+        onOpenChange={setWizardOpen}
+        onSubmit={handleWizardSubmit}
+        initialData={editData}
+        editMode={!!editId}
+      />
+
+      {/* Manage Projects Dialog */}
+      {managingUser && (
+        <ManageProjectsDialog
+          open={!!manageProjectsUser}
+          onOpenChange={(open) => { if (!open) setManageProjectsUser(null); }}
+          companyId={managingUser.companyId}
+          currentProjectIds={managingUser.projectIds}
+          onSave={(pids) => {
+            updateUser(managingUser.id, { projectIds: pids });
+            toast({ title: 'Obras atualizadas' });
+            setManageProjectsUser(null);
+          }}
+        />
+      )}
 
       {/* Delete Confirmation */}
       <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open) setDeleteId(null); }}>
