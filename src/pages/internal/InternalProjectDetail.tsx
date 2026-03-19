@@ -146,7 +146,7 @@ const InternalProjectDetail = () => {
         </TabsContent>
 
         <TabsContent value="costs">
-          <CostsTab costs={projectCosts} />
+          <CostsTab costs={projectCosts} projectId={project.id} />
         </TabsContent>
 
         <TabsContent value="documents">
