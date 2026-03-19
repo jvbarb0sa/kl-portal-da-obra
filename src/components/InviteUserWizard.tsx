@@ -142,7 +142,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
                     <AlertTriangle className="h-8 w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Você precisa criar uma empresa antes de enviar acessos.</p>
-                    <Button variant="outline" size="sm">Nova empresa</Button>
+                    <Button variant="outline" size="sm" onClick={() => setCreateClientOpen(true)}>Nova empresa</Button>
                   </div>
                 ) : (
                   <Select

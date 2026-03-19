@@ -183,8 +183,8 @@ const ClientProjectDetail = () => {
                   const attendeeNames = call.attendees.map((aid) => {
                     const member = getTeamMember(aid);
                     if (member) return member.name;
-                    const cl = clients.find(c => c.id === aid);
-                    return cl?.name || aid;
+                     const cl = getStoreClients().find(c => c.id === aid);
+                     return cl?.name || aid;
                   });
 
                   return (

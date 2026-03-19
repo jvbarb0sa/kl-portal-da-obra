@@ -57,6 +57,7 @@ export default function InternalUsers() {
     : byStatus;
   const counts = (s: string) => s === 'all' ? users.length : users.filter((u) => u.status === s).length;
 
+  const { clients } = useClientStore();
   const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
   const projectMap = Object.fromEntries(allProjects.map((p) => [p.id, p]));
 

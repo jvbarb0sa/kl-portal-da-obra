@@ -30,8 +30,8 @@ const typeLabelsShort: Record<TimelineEntryType, string> = {
 function resolvePersonName(id: string): string {
   const member = getTeamMember(id);
   if (member) return member.name;
-  const client = clients.find(c => c.id === id);
-  if (client) return client.name;
+   const client = getStoreClients().find(c => c.id === id);
+   if (client) return client.name;
   return 'Equipe';
 }
 
