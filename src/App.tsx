@@ -13,6 +13,7 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 // Lazy-loaded pages
 const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 // Internal
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
