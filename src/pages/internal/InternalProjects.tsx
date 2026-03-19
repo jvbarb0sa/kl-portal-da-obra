@@ -333,7 +333,9 @@ const InternalProjects = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { resetForm(); setEditDialogOpen(false); }}>Cancelar</Button>
-            <Button onClick={handleEditSubmit}>Salvar</Button>
+            <Button onClick={handleEditSubmit} disabled={updateProjectMutation.isPending}>
+              {updateProjectMutation.isPending ? 'Salvando...' : 'Salvar'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
