@@ -1,23 +1,24 @@
 
 
-## Switcher de Portal (Cliente ↔ Equipe Interna)
+## Corrigir acesso aos painéis — race condition no AuthProvider
 
-Adicionar um botão compacto nas sidebars de ambos os layouts que permite alternar entre portais sem logout. Visível apenas para usuários com ambos os roles (`portalRoles.length > 1`).
+### Problema identificado
+O `onAuthStateChange` no `AuthProvider` usa `await handleUser(...)` dentro do callback. Conforme documentação do Supabase, callbacks assíncronos nesse listener podem causar deadlocks ou bloquear o processamento de eventos auth. Isso faz com que:
+1. O login completa com sucesso
+2. O `onAuthStateChange` dispara mas o `await` bloqueia
+3. `portalRoles` fica `[]` quando o `ProtectedRoute` renderiza
+4. O usuário é redirecionado de volta ao `/login` ou vê "Área incorreta"
 
-### Implementação
+### Solução
+Refatorar o `AuthProvider` para **não usar `await`** dentro do `onAuthStateChange`. Em vez disso, usar o padrão recomendado:
+- O listener apenas atualiza o `user` de forma síncrona
+- Um `useEffect` separado, dependente de `user`, busca roles e profile
 
-**1. Criar componente `PortalSwitcher`** (`src/components/PortalSwitcher.tsx`)
-- Usa `useAuth()` para ler `portalRoles` e `activePortal`
-- Se `portalRoles.length <= 1`, retorna `null` (não renderiza)
-- Renderiza um botão com ícone `ArrowLeftRight` + texto "Ir para {outro portal}"
-- No click: chama `setActivePortal(outroRole)` e navega para a rota raiz do outro portal (`/client/projects` ou `/internal/dashboard`)
+**Arquivo: `src/components/AuthProvider.tsx`**
+- Remover `await` do callback de `onAuthStateChange` — apenas setar `user` e um flag `sessionReady`
+- Mover a lógica de fetch de roles/profile para um `useEffect` que observa `user`
+- Manter `getSession()` para a inicialização, mas também sem bloquear o listener
+- Garantir que `loading` só fica `false` após roles serem carregados
 
-**2. Inserir o `PortalSwitcher` em ambos os layouts**
-- **`InternalLayout.tsx`**: Antes do botão "Configurações" na seção inferior da sidebar
-- **`ClientLayout.tsx`**: Antes do botão "Configurações" na seção inferior da sidebar
-
-### Arquivos a alterar
-- **Novo:** `src/components/PortalSwitcher.tsx`
-- **Editar:** `src/layouts/InternalLayout.tsx` — importar e inserir o switcher
-- **Editar:** `src/layouts/ClientLayout.tsx` — importar e inserir o switcher
+Nenhum outro arquivo precisa mudar.
 
