@@ -174,7 +174,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
                     <AlertTriangle className="h-8 w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Essa empresa ainda não possui obras cadastradas.</p>
-                    <Button variant="outline" size="sm">Nova obra</Button>
+                    <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)}>Nova obra</Button>
                   </div>
                 ) : (
                   <div className="space-y-2 max-h-48 overflow-y-auto border border-border rounded-md p-3">
