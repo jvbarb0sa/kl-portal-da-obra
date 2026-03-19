@@ -9,22 +9,14 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import {
-  Mail, Phone, Briefcase, Building2, Lock, Pencil, Camera,
+  Briefcase, Building2, Lock, Pencil, Camera,
   Shield, Bell, Activity, Monitor, Smartphone, LogOut, ExternalLink,
   FileText, FolderOpen, Clock, Eye,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/components/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
 import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
-
-const initialProfile = {
-  name: 'Ricardo Almeida',
-  initials: 'RA',
-  role: 'Cliente',
-  company: 'Almeida Incorporações',
-  email: 'ricardo@almeida.com.br',
-  phone: '+55 11 99812-3456',
-  department: 'Diretoria',
-};
 
 const companyData = {
   name: 'Almeida Incorporações',
@@ -56,17 +48,23 @@ export default function ClientProfile() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { user, profile, refreshProfile } = useAuth();
 
-  const [profile, setProfile] = useState(initialProfile);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const profileName = profile?.full_name || user?.user_metadata?.full_name || '';
+  const profileTitle = profile?.title || user?.user_metadata?.title || '';
+  const profilePhone = profile?.phone || '';
+  const profileEmail = user?.email || '';
+  const profileAvatar = profile?.avatar_url || null;
+  const initials = profileName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '??';
 
   const [isEditing, setIsEditing] = useState(false);
-  const [editName, setEditName] = useState(profile.name);
-  const [editRole, setEditRole] = useState(profile.role);
-  const [editPhone, setEditPhone] = useState(profile.phone);
+  const [editName, setEditName] = useState(profileName);
+  const [editTitle, setEditTitle] = useState(profileTitle);
+  const [editPhone, setEditPhone] = useState(profilePhone);
   const [editAvatarPreview, setEditAvatarPreview] = useState<string | null>(null);
+  const [editAvatarFile, setEditAvatarFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -77,41 +75,71 @@ export default function ClientProfile() {
   });
 
   const handleStartEditing = () => {
-    setEditName(profile.name);
-    setEditRole(profile.role);
-    setEditPhone(profile.phone);
-    setEditAvatarPreview(avatarPreview);
+    setEditName(profileName);
+    setEditTitle(profileTitle);
+    setEditPhone(profilePhone);
+    setEditAvatarPreview(null);
+    setEditAvatarFile(null);
     setIsEditing(true);
   };
 
   const handleCancelEditing = () => {
     setEditAvatarPreview(null);
+    setEditAvatarFile(null);
     setIsEditing(false);
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editName.trim()) {
       toast({ title: 'Nome é obrigatório', variant: 'destructive' });
       return;
     }
-    const initials = editName.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-    setProfile(prev => ({ ...prev, name: editName.trim(), role: editRole.trim(), phone: editPhone.trim(), initials }));
-    if (editAvatarPreview) setAvatarPreview(editAvatarPreview);
-    setIsEditing(false);
-    toast({ title: 'Perfil atualizado com sucesso' });
+    setSaving(true);
+    try {
+      let avatarUrl = profile?.avatar_url || null;
+
+      if (editAvatarFile && user) {
+        const ext = editAvatarFile.name.split('.').pop();
+        const path = `avatars/${user.id}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from('company-assets')
+          .upload(path, editAvatarFile, { upsert: true });
+        if (uploadError) throw uploadError;
+        const { data: urlData } = supabase.storage.from('company-assets').getPublicUrl(path);
+        avatarUrl = urlData.publicUrl;
+      }
+
+      const { error } = await supabase.from('profiles').update({
+        full_name: editName.trim(),
+        title: editTitle.trim(),
+        phone: editPhone.trim(),
+        avatar_url: avatarUrl,
+      }).eq('id', user!.id);
+
+      if (error) throw error;
+
+      await refreshProfile();
+      setIsEditing(false);
+      toast({ title: 'Perfil atualizado com sucesso' });
+    } catch (err: any) {
+      toast({ title: 'Erro ao salvar perfil', description: err.message, variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setEditAvatarFile(file);
       setEditAvatarPreview(URL.createObjectURL(file));
     }
   };
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentPassword || !newPassword || !confirmPassword) {
+    if (!newPassword || !confirmPassword) {
       toast({ title: 'Preencha todos os campos', variant: 'destructive' });
       return;
     }
@@ -123,8 +151,12 @@ export default function ClientProfile() {
       toast({ title: 'As senhas não coincidem', variant: 'destructive' });
       return;
     }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      toast({ title: 'Erro ao alterar senha', description: error.message, variant: 'destructive' });
+      return;
+    }
     toast({ title: 'Senha alterada com sucesso' });
-    setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
   };
@@ -133,7 +165,7 @@ export default function ClientProfile() {
     toast({ title: 'Todas as sessões foram encerradas' });
   };
 
-  const currentAvatar = isEditing ? (editAvatarPreview ?? avatarPreview) : avatarPreview;
+  const currentAvatar = isEditing ? (editAvatarPreview ?? profileAvatar) : profileAvatar;
 
   const linkedProjects = getStoreProjects().filter(p => p.clientId === 'c1').map(p => {
     const projectStages = getStoreStages().filter(s => s.projectId === p.id);
@@ -151,17 +183,17 @@ export default function ClientProfile() {
         <CardContent className="flex items-center gap-6 p-8">
           <div className="h-20 w-20 rounded-2xl bg-sidebar flex items-center justify-center shrink-0 overflow-hidden">
             {currentAvatar ? (
-              <img src={currentAvatar} alt={profile.name} className="h-full w-full object-cover" />
+              <img src={currentAvatar} alt={profileName} className="h-full w-full object-cover" />
             ) : (
               <span className="font-mono text-2xl font-bold text-sidebar-primary-foreground">
-                {profile.initials}
+                {initials}
               </span>
             )}
           </div>
           <div className="flex-1">
-            <h1 className="text-2xl font-semibold text-foreground">{profile.name}</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{profileName}</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              {profile.role} · {profile.company}
+              {profileTitle} · {companyData.name}
             </p>
           </div>
           {!isEditing && (
@@ -190,8 +222,8 @@ export default function ClientProfile() {
                   onClick={() => fileInputRef.current?.click()}
                   className="relative h-16 w-16 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 group border-2 border-dashed border-border hover:border-primary transition-colors"
                 >
-                  {editAvatarPreview ?? avatarPreview ? (
-                    <img src={(editAvatarPreview ?? avatarPreview)!} alt="" className="h-full w-full object-cover" />
+                  {(editAvatarPreview ?? profileAvatar) ? (
+                    <img src={(editAvatarPreview ?? profileAvatar)!} alt="" className="h-full w-full object-cover" />
                   ) : (
                     <Camera className="h-5 w-5 text-muted-foreground" />
                   )}
@@ -208,12 +240,12 @@ export default function ClientProfile() {
                 <Input id="edit-name" value={editName} onChange={e => setEditName(e.target.value)} placeholder="Seu nome" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-role">Cargo</Label>
-                <Input id="edit-role" value={editRole} onChange={e => setEditRole(e.target.value)} placeholder="Seu cargo" />
+                <Label htmlFor="edit-title">Cargo</Label>
+                <Input id="edit-title" value={editTitle} onChange={e => setEditTitle(e.target.value)} placeholder="Seu cargo" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-email">E-mail</Label>
-                <Input id="edit-email" type="email" value={profile.email} disabled className="opacity-60" />
+                <Input id="edit-email" type="email" value={profileEmail} disabled className="opacity-60" />
                 <p className="text-xs text-muted-foreground">O e-mail não pode ser alterado</p>
               </div>
               <div className="space-y-2">
@@ -222,8 +254,8 @@ export default function ClientProfile() {
               </div>
 
               <div className="flex gap-3 pt-2">
-                <Button type="button" variant="outline" className="flex-1" onClick={handleCancelEditing}>Cancelar</Button>
-                <Button type="submit" className="flex-1">Salvar</Button>
+                <Button type="button" variant="outline" className="flex-1" onClick={handleCancelEditing} disabled={saving}>Cancelar</Button>
+                <Button type="submit" className="flex-1" disabled={saving}>{saving ? 'Salvando...' : 'Salvar'}</Button>
               </div>
             </form>
           </CardContent>
@@ -367,10 +399,6 @@ export default function ClientProfile() {
         </CardHeader>
         <CardContent className="space-y-6">
           <form onSubmit={handleChangePassword} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="current-password">Senha atual</Label>
-              <Input id="current-password" type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="••••••••" />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="new-password">Nova senha</Label>
               <Input id="new-password" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="••••••••" />
