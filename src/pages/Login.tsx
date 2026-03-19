@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowRight, AlertTriangle, ShieldAlert, Clock, UserX, Mail } from 'lucide-react';
+import { ArrowRight, AlertTriangle, ShieldAlert, Clock, UserX, UserRoundX } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { smartLogin } from '@/stores/userStore';
