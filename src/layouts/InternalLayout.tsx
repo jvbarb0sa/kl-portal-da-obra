@@ -163,7 +163,8 @@ export default function InternalLayout() {
       <div className="min-h-screen flex w-full">
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <InternalHeader />
+          <InternalMobileHeader />
+          <InternalDesktopHeader />
           <main className="flex-1 overflow-auto relative pb-20 md:pb-0">
             <AnimatePresence mode="wait">
               <PageTransition key={location.pathname}>
