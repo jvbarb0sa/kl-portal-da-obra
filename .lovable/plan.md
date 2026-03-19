@@ -1,42 +1,32 @@
 
 
-## Wizard premium multi-step para criacao de projeto
+## Problema
 
-### Contexto
-O `CreateClientDialog` ja implementa o padrao wizard premium com 3 steps, animacoes de transicao, `StepIndicator`, `ValidIcon`, `SuccessCheck`, e staggered fade na confirmacao. O dialog de criacao de projeto em `InternalProjects.tsx` e um formulario simples inline. Vamos transformar apenas a **criacao** em wizard (edicao permanece como dialog simples).
+O seletor de portal (Cliente / Equipe Interna) usa `bg-background` vs `bg-muted/50` — ambos são tons muito próximos de branco/cinza claro no tema light, tornando impossível distinguir qual está selecionado. A screenshot confirma: não há contraste visível.
 
-### Arquitetura
+## Solução
 
-**Novo componente: `CreateProjectWizard.tsx`**
+Refatorar o seletor de portal no `Login.tsx` para ter contraste forte e inequívoco:
 
-Wizard de 3 etapas seguindo o mesmo padrao visual do `CreateClientDialog`:
+### Mudanças no seletor (arquivo: `src/pages/Login.tsx`, linhas 148-173)
 
-| Step | Titulo | Campos |
-|------|--------|--------|
-| 0 - Identidade | "Sobre a obra" | Nome*, Descricao, Endereco |
-| 1 - Configuracao | "Planejamento" | Cliente* (Select + botao nova empresa), Datas (inicio/prazo*), Orcamento, Status |
-| 2 - Confirmacao | "Revise os dados" | Cards resumo com icones animados (stagger) |
+**Tab ativa**: fundo primary (laranja sunset), texto branco, shadow
+```
+bg-primary text-primary-foreground shadow-md
+```
 
-Componentes reutilizados do padrao existente:
-- `StepIndicator` (pill animado)
-- `ValidIcon` (checkmark inline)
-- `SuccessCheck` (circulo animado ao criar)
-- Transicoes com `translate-x` + `opacity`
+**Tab inativa**: fundo transparente, texto muted, hover sutil
+```
+text-muted-foreground hover:text-foreground hover:bg-muted/80
+```
 
-Icones por step: `Building2`, `CalendarDays`, `Check`
+**Container**: manter `rounded-lg border border-border bg-muted/40 p-1` para o fundo neutro que contrasta com a tab laranja ativa.
 
-### Mudancas em `InternalProjects.tsx`
+Isso cria uma diferença visual imediata e óbvia — a tab selecionada fica laranja vibrante (a cor primária do sistema), enquanto a inativa fica cinza neutra. Zero ambiguidade.
 
-- Extrair o dialog de criacao para usar `<CreateProjectWizard>` 
-- Manter o dialog de edicao simples existente como esta
-- O botao "Novo Projeto" e o CTA do empty state abrem o wizard
-- Prop `clients` passada ao wizard para o Select de cliente
-- Callback `onCreated` dispara `addProject` e fecha
+### Escopo
 
-### Arquivos afetados
-
-| Arquivo | Mudanca |
-|---|---|
-| `src/components/CreateProjectWizard.tsx` | Novo — wizard 3 steps |
-| `src/pages/internal/InternalProjects.tsx` | Importar wizard, separar dialog de criacao vs edicao |
+- Apenas 1 arquivo alterado: `src/pages/Login.tsx`
+- Apenas as classes CSS das 2 buttons do seletor
+- Nenhuma mudança em cores do design system, tipografia ou estrutura
 
