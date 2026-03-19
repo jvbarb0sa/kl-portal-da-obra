@@ -191,7 +191,7 @@ const Login = () => {
       </div>
 
       {/* Right — form */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
+      <div className="flex-1 flex flex-col items-center justify-start pt-16 md:pt-20 lg:justify-center lg:pt-0 px-6 py-10 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
           {/* Logo — low emphasis */}
           <div className="lg:hidden mb-8" style={stagger(0)}>
