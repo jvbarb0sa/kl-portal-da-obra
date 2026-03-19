@@ -27,17 +27,24 @@ const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [portalMismatch, setPortalMismatch] = useState(false);
 
   // If already logged in, redirect based on actual roles
   useEffect(() => {
     if (user && portalRoles.length > 0) {
-      const target = portalRoles.includes(selectedPortal)
-        ? (selectedPortal === 'internal' ? '/internal/dashboard' : '/client/projects')
-        : (portalRoles[0] === 'internal' ? '/internal/dashboard' : '/client/projects');
-      sessionStorage.setItem('active-portal', portalRoles.includes(selectedPortal) ? selectedPortal : portalRoles[0]);
+      if (!portalRoles.includes(selectedPortal)) {
+        // User doesn't have access to selected portal — show error, sign out
+        setPortalMismatch(true);
+        setLoading(false);
+        supabase.auth.signOut();
+        return;
+      }
+      setPortalMismatch(false);
+      const target = selectedPortal === 'internal' ? '/internal/dashboard' : '/client/projects';
+      sessionStorage.setItem('active-portal', selectedPortal);
       navigate(target, { replace: true });
     }
-  }, [user, portalRoles, navigate]);
+  }, [user, portalRoles, navigate, selectedPortal]);
 
   useEffect(() => {
     previousTheme.current = theme;
