@@ -97,9 +97,12 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
 
   return (
     <div className="p-8">
-      <div className="mb-8">
-        <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{title}</h1>
-        <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{title}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
+        </div>
+        {headerExtra}
       </div>
 
       <div className="panel overflow-x-auto overflow-y-visible">
