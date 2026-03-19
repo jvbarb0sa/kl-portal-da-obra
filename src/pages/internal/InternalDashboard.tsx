@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2, Wallet, BarChart3, Building2, AlertCircle } from 'lucide-react';
 import { getProjectStages, costs } from '@/data/mock';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
@@ -7,16 +7,10 @@ import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/che
 import { StatusBadge } from '@/components/StatusBadge';
 import { Link } from 'react-router-dom';
 
-const trendIcon = {
-  up: <TrendingUp className="h-4 w-4" />,
-  down: <TrendingDown className="h-4 w-4" />,
-  stable: <Minus className="h-4 w-4" />,
-};
-
-const trendClass = {
-  up: 'trend-up',
-  down: 'trend-down',
-  stable: 'trend-stable',
+const trendConfig = {
+  up: { icon: <TrendingUp className="h-3.5 w-3.5" />, bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
+  down: { icon: <TrendingDown className="h-3.5 w-3.5" />, bg: 'bg-red-500/10 text-red-600 dark:text-red-400' },
+  stable: { icon: <Minus className="h-3.5 w-3.5" />, bg: 'bg-muted text-muted-foreground' },
 };
 
 const InternalDashboard = () => {
@@ -31,27 +25,34 @@ const InternalDashboard = () => {
       value: formatCurrency(projects.reduce((s, p) => s + p.budget, 0)),
       trend: 'up' as const,
       change: '+4.2%',
+      icon: <Wallet className="h-4 w-4" />,
+      iconBg: 'bg-primary/10 text-primary',
     },
     {
       label: 'Realizado',
       value: formatCurrency(projects.reduce((s, p) => s + p.spent, 0)),
       trend: 'down' as const,
       change: '-2.1%',
+      icon: <BarChart3 className="h-4 w-4" />,
+      iconBg: 'bg-chart-2/10 text-chart-2',
     },
     {
       label: 'Obras Ativas',
       value: String(projects.filter((p) => p.status === 'active').length),
       trend: 'stable' as const,
       change: '0',
+      icon: <Building2 className="h-4 w-4" />,
+      iconBg: 'bg-status-active/10 text-status-active',
     },
     {
       label: 'Custos Pendentes',
       value: String(costs.filter((c) => c.status === 'pending').length),
       trend: 'up' as const,
       change: formatCurrency(costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0)),
+      icon: <AlertCircle className="h-4 w-4" />,
+      iconBg: 'bg-status-risk/10 text-status-risk',
     },
   ];
-
   return (
     <div className="p-8">
       <div className="mb-8">
