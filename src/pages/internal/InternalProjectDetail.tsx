@@ -1,15 +1,15 @@
 import { useParams, Link } from 'react-router-dom';
 import { formatCurrency } from '@/lib/utils';
-import { getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline } from '@/data/mock';
+import { getProjectStages, getProjectCalls, getProjectCosts, getTeamMember, getProjectTimeline, teamMembers } from '@/data/mock';
 import { getClient, getStoreClients } from '@/stores/clientStore';
-import { useProjectStore, addDocument } from '@/stores/projectStore';
+import { useProjectStore, addDocument, addStage } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -140,7 +140,7 @@ const InternalProjectDetail = () => {
         </TabsList>
 
         <TabsContent value="stages">
-          <StagesTab stages={stages} />
+          <StagesTab stages={stages} projectId={project.id} />
         </TabsContent>
 
         <TabsContent value="costs">
@@ -229,11 +229,73 @@ function MetaCard({ icon: Icon, label, value, subtitle, mono }: { icon: typeof U
   );
 }
 
-function StagesTab({ stages }: { stages: import('@/types').Stage[] }) {
+function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; projectId: string }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [leaderId, setLeaderId] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const { toast } = useToast();
+
+  function handleSubmit() {
+    if (!name || !leaderId || !startDate || !endDate) return;
+    addStage({ projectId, name, leaderId, startDate, endDate });
+    toast({ title: 'Etapa criada', description: name });
+    setName(''); setLeaderId(''); setStartDate(''); setEndDate('');
+    setOpen(false);
+  }
+
   return (
-    <div className="panel divide-y divide-border">
-      {stages.map((stage) => <StageRow key={stage.id} stage={stage} />)}
-    </div>
+    <>
+      <div className="panel divide-y divide-border">
+        <div className="px-5 py-3 border-b border-border flex items-center justify-between">
+          <span className="text-sm text-muted-foreground">{stages.length} etapas</span>
+          <Button size="sm" onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4 mr-1.5" /> Nova Etapa
+          </Button>
+        </div>
+        {stages.map((stage) => <StageRow key={stage.id} stage={stage} />)}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Nova Etapa</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Nome da etapa</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Fundação" />
+            </div>
+            <div className="space-y-2">
+              <Label>Responsável</Label>
+              <Select value={leaderId} onValueChange={setLeaderId}>
+                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectContent>
+                  {teamMembers.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data início</Label>
+                <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Data fim</Label>
+                <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button onClick={handleSubmit} disabled={!name || !leaderId || !startDate || !endDate}>Criar Etapa</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
