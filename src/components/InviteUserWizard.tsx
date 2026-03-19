@@ -190,9 +190,16 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                     ))}
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  {form.projectIds.length} obra(s) selecionada(s)
-                </p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs text-muted-foreground">
+                    {form.projectIds.length} obra(s) selecionada(s)
+                  </p>
+                  {companyProjects.length > 0 && (
+                    <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)} className="text-xs h-7">
+                      Nova obra
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           )}
