@@ -273,7 +273,7 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
               <Select value={leaderId} onValueChange={setLeaderId}>
                 <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
-                  {teamMembers.map((m) => (
+                  {getTeamMembers().map((m) => (
                     <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                   ))}
                 </SelectContent>
