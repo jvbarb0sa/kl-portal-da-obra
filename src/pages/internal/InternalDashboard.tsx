@@ -27,13 +27,13 @@ const InternalDashboard = () => {
   const kpis = [
     {
       label: 'Orçamento Total',
-      value: `R$ ${(projects.reduce((s, p) => s + p.budget, 0) / 1000).toFixed(0)}k`,
+      value: formatCurrency(projects.reduce((s, p) => s + p.budget, 0)),
       trend: 'up' as const,
       change: '+4.2%',
     },
     {
       label: 'Realizado',
-      value: `R$ ${(projects.reduce((s, p) => s + p.spent, 0) / 1000).toFixed(0)}k`,
+      value: formatCurrency(projects.reduce((s, p) => s + p.spent, 0)),
       trend: 'down' as const,
       change: '-2.1%',
     },
@@ -47,7 +47,7 @@ const InternalDashboard = () => {
       label: 'Custos Pendentes',
       value: String(costs.filter((c) => c.status === 'pending').length),
       trend: 'up' as const,
-      change: `R$ ${(costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0) / 1000).toFixed(0)}k`,
+      change: formatCurrency(costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0)),
     },
   ];
 
