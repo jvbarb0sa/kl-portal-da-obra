@@ -43,6 +43,7 @@ interface MonthInfo {
 
 export function GanttChart({ projects: chartProjects, basePath, title, subtitle, headerExtra }: GanttChartProps) {
   const navigate = useNavigate();
+  useChecklistStore(); // subscribe to checklist changes
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(chartProjects.map(p => [p.id, true]))
   );
