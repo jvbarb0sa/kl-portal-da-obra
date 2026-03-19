@@ -1,8 +1,8 @@
 import { TrendingUp, TrendingDown, Minus, LayoutDashboard, FolderKanban, FileText, CheckSquare, Settings } from "lucide-react";
 
 const kpis = [
-  { label: "Orçamento Previsto", value: "R$ 2.450.000", trend: "up" as const, change: "+4.2%" },
-  { label: "Realizado", value: "R$ 1.870.320", trend: "down" as const, change: "-2.1%" },
+  { label: "Orçamento Previsto", value: "R$ 2.450.000,00", trend: "up" as const, change: "+4.2%" },
+  { label: "Realizado", value: "R$ 1.870.320,00", trend: "down" as const, change: "-2.1%" },
   { label: "Obras Ativas", value: "12", trend: "stable" as const, change: "0%" },
   { label: "Aprovações Pendentes", value: "7", trend: "up" as const, change: "+3" },
 ];
