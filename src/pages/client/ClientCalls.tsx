@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 
 const ClientCalls = () => {
-  const { calls } = useProjectStore();
+  const { calls, projects } = useProjectStore();
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -22,11 +22,11 @@ const ClientCalls = () => {
   const [time, setTime] = useState('10:00');
   const [notes, setNotes] = useState('');
 
+  const clientProjects = projects.filter(p => p.clientId === 'c1');
+  const clientProjectIds = clientProjects.map(p => p.id);
   const clientCalls = calls.filter(c => clientProjectIds.includes(c.projectId));
   const scheduled = clientCalls.filter(c => c.status === 'scheduled');
   const past = clientCalls.filter(c => c.status !== 'scheduled');
-
-  const clientProjects = projects.filter(p => p.clientId === 'c1');
 
   const resetForm = () => {
     setTitle(''); setProjectId(''); setDate(''); setTime('10:00'); setNotes('');
