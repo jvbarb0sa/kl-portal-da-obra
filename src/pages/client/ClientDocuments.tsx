@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, FileText, Image as ImageIcon } from 'lucide-react';
+import { Upload, FileText } from 'lucide-react';
 import type { DocumentType } from '@/types';
 
 const clientProjectIds = getStoreProjects().filter(p => p.clientId === 'c1').map(p => p.id);
@@ -28,27 +28,15 @@ const ClientDocuments = () => {
   const { toast } = useToast();
 
   const types = ['all', 'contract', 'technical', 'report'] as const;
-  const typeLabels: Record<string, string> = {
-    all: 'Todos',
-    contract: 'Contratos',
-    technical: 'Técnicos',
-    report: 'Relatórios',
-  };
+  const typeLabels: Record<string, string> = { all: 'Todos', contract: 'Contratos', technical: 'Técnicos', report: 'Relatórios' };
 
-  const filtered = filter === 'all'
-    ? clientDocuments
-    : clientDocuments.filter(d => d.type === filter);
+  const filtered = filter === 'all' ? clientDocuments : clientDocuments.filter(d => d.type === filter);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
-    setFile(f);
-    setName(f.name);
-    if (f.type.startsWith('image/')) {
-      setPreview(URL.createObjectURL(f));
-    } else {
-      setPreview(null);
-    }
+    setFile(f); setName(f.name);
+    setPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
   }
 
   function handleSubmit() {
@@ -58,41 +46,39 @@ const ClientDocuments = () => {
     resetAndClose();
   }
 
-  function resetAndClose() {
-    setFile(null);
-    setPreview(null);
-    setName('');
-    setType('technical');
-    setOpen(false);
-  }
+  function resetAndClose() { setFile(null); setPreview(null); setName(''); setType('technical'); setOpen(false); }
 
   return (
-    <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
+    <div className="p-4 md:p-8">
+      <div className="mb-6 md:mb-8 flex items-center justify-between">
         <div>
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Documentos</h1>
           <p className="text-sm text-muted-foreground mt-1">{clientDocuments.length} documentos disponíveis</p>
         </div>
         <Button size="sm" onClick={() => setOpen(true)}>
-          <Upload className="h-4 w-4 mr-1.5" /> Enviar Documento
+          <Upload className="h-4 w-4 mr-1.5" />
+          <span className="hidden sm:inline">Enviar Documento</span>
+          <span className="sm:hidden">Enviar</span>
         </Button>
       </div>
 
-      {/* Filter */}
-      <div className="flex gap-1 p-1 bg-muted rounded-md mb-6 w-fit">
-        {types.map((t) => (
-          <button
-            key={t}
-            onClick={() => setFilter(t)}
-            className={`px-3 py-1.5 text-sm rounded-sm font-medium transition-colors ${
-              filter === t
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {typeLabels[t]}
-          </button>
-        ))}
+      {/* Filter — scrollable on mobile */}
+      <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 mb-4 md:mb-6">
+        <div className="flex gap-1 p-1 bg-muted rounded-md w-max">
+          {types.map((t) => (
+            <button
+              key={t}
+              onClick={() => setFilter(t)}
+              className={`px-3 py-1.5 text-sm rounded-sm font-medium transition-colors whitespace-nowrap ${
+                filter === t
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {typeLabels[t]}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="panel">
@@ -101,11 +87,8 @@ const ClientDocuments = () => {
 
       <Dialog open={open} onOpenChange={(v) => { if (!v) resetAndClose(); else setOpen(true); }}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Enviar Documento</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle>Enviar Documento</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            {/* File input */}
             <div>
               <Label>Arquivo</Label>
               <input
@@ -116,8 +99,6 @@ const ClientDocuments = () => {
                 className="mt-1.5 block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-primary-foreground hover:file:bg-primary/90 cursor-pointer"
               />
             </div>
-
-            {/* Preview */}
             {file && (
               <div className="flex items-center gap-3 p-3 rounded-md bg-muted/60">
                 {preview ? (
@@ -130,21 +111,12 @@ const ClientDocuments = () => {
                 <div className="min-w-0">
                   <p className="text-sm font-medium truncate">{file.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {file.size < 1024 * 1024
-                      ? `${(file.size / 1024).toFixed(0)} KB`
-                      : `${(file.size / (1024 * 1024)).toFixed(1)} MB`}
+                    {file.size < 1024 * 1024 ? `${(file.size / 1024).toFixed(0)} KB` : `${(file.size / (1024 * 1024)).toFixed(1)} MB`}
                   </p>
                 </div>
               </div>
             )}
-
-            {/* Name */}
-            <div>
-              <Label>Nome do documento</Label>
-              <Input className="mt-1.5" value={name} onChange={e => setName(e.target.value)} />
-            </div>
-
-            {/* Type */}
+            <div><Label>Nome do documento</Label><Input className="mt-1.5" value={name} onChange={e => setName(e.target.value)} /></div>
             <div>
               <Label>Tipo</Label>
               <Select value={type} onValueChange={v => setType(v as DocumentType)}>
@@ -156,16 +128,12 @@ const ClientDocuments = () => {
                 </SelectContent>
               </Select>
             </div>
-
-            {/* Project */}
             <div>
               <Label>Projeto</Label>
               <Select value={projectId} onValueChange={setProjectId}>
                 <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {clientProjects.map(p => (
-                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                  ))}
+                  {clientProjects.map(p => (<SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>

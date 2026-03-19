@@ -20,19 +20,19 @@ const ClientTeam = () => {
   const clientTeam = members.filter(m => involvedMemberIds.has(m.id));
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
+    <div className="p-4 md:p-8">
+      <div className="mb-6 md:mb-8">
         <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Técnicos</h1>
         <p className="text-sm text-muted-foreground mt-1">{clientTeam.length} profissionais envolvidos nos seus projetos</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {clientTeam.map((member) => {
           const memberStages = clientStages.filter(s => s.leaderId === member.id || s.memberIds.includes(member.id));
 
           return (
-            <div key={member.id} className="panel p-5">
-              <div className="flex items-start gap-4 mb-4">
+            <div key={member.id} className="panel p-4 md:p-5">
+              <div className="flex items-start gap-3 md:gap-4 mb-3 md:mb-4">
                 <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                   <span className="font-mono-data text-sm font-medium text-primary">
                     {member.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
@@ -44,9 +44,9 @@ const ClientTeam = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3 md:mb-4">
                 <Mail className="h-3 w-3" />
-                <span>{member.email}</span>
+                <span className="truncate">{member.email}</span>
               </div>
 
               {memberStages.length > 0 && (
@@ -58,12 +58,12 @@ const ClientTeam = () => {
                     {memberStages.map((stage) => {
                       const project = projects.find(p => p.id === stage.projectId);
                       return (
-                        <div key={stage.id} className="flex items-center justify-between">
+                        <div key={stage.id} className="flex items-center justify-between gap-2">
                           <div className="min-w-0">
                             <p className="text-xs text-foreground truncate">{stage.name}</p>
                             <p className="text-xs text-muted-foreground truncate">{project?.name}</p>
                           </div>
-                          <StatusBadge status={stage.status} className="text-[10px]" />
+                          <StatusBadge status={stage.status} className="text-[10px] shrink-0" />
                         </div>
                       );
                     })}

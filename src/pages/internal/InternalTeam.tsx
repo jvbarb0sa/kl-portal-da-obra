@@ -3,6 +3,7 @@ import { getStoreStages, useProjectStore } from '@/stores/projectStore';
 import { useTeamStore, addTeamMember } from '@/stores/teamStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { Mail, Plus, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
@@ -14,6 +15,7 @@ const InternalTeam = () => {
   const { members: teamMembers } = useTeamStore();
   const { projects } = useProjectStore();
   const stages = getStoreStages();
+  const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
@@ -23,22 +25,20 @@ const InternalTeam = () => {
     if (!name.trim() || !role.trim() || !email.trim()) return;
     addTeamMember({ name: name.trim(), role: role.trim(), email: email.trim() });
     toast({ title: 'Membro adicionado', description: `${name.trim()} foi adicionado à equipe.` });
-    setName('');
-    setRole('');
-    setEmail('');
-    setOpen(false);
+    setName(''); setRole(''); setEmail(''); setOpen(false);
   };
 
   return (
-    <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
+    <div className="p-4 md:p-8">
+      <div className="mb-6 md:mb-8 flex items-center justify-between">
         <div>
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Equipe</h1>
           <p className="text-sm text-muted-foreground mt-1">{teamMembers.length} membros ativos</p>
         </div>
         <Button size="sm" onClick={() => setOpen(true)}>
           <Plus className="h-4 w-4 mr-1" />
-          Novo Membro
+          <span className="hidden sm:inline">Novo Membro</span>
+          <span className="sm:hidden">Novo</span>
         </Button>
       </div>
 
@@ -51,13 +51,13 @@ const InternalTeam = () => {
           onAction={() => setOpen(true)}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {teamMembers.map((member) => {
             const memberStages = stages.filter(s => s.leaderId === member.id);
 
             return (
-              <div key={member.id} className="panel p-5">
-                <div className="flex items-start gap-4 mb-4">
+              <div key={member.id} className="panel p-4 md:p-5">
+                <div className="flex items-start gap-3 md:gap-4 mb-3 md:mb-4">
                   <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                     <span className="font-mono-data text-sm font-medium text-primary">
                       {member.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
@@ -69,9 +69,9 @@ const InternalTeam = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3 md:mb-4">
                   <Mail className="h-3 w-3" />
-                  <span>{member.email}</span>
+                  <span className="truncate">{member.email}</span>
                 </div>
 
                 {memberStages.length > 0 && (
@@ -83,12 +83,12 @@ const InternalTeam = () => {
                       {memberStages.slice(0, 3).map((stage) => {
                         const project = projects.find(p => p.id === stage.projectId);
                         return (
-                          <div key={stage.id} className="flex items-center justify-between">
+                          <div key={stage.id} className="flex items-center justify-between gap-2">
                             <div className="min-w-0">
                               <p className="text-xs text-foreground truncate">{stage.name}</p>
                               <p className="text-xs text-muted-foreground truncate">{project?.name}</p>
                             </div>
-                            <StatusBadge status={stage.status} className="text-[10px]" />
+                            <StatusBadge status={stage.status} className="text-[10px] shrink-0" />
                           </div>
                         );
                       })}
