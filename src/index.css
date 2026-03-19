@@ -338,6 +338,11 @@
   .hover-scale:hover {
     transform: scale(1.05);
   }
+
+  /* Safe area for bottom nav on notched devices */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
 
 /* Keyframes */

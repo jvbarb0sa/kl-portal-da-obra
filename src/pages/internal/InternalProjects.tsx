@@ -8,7 +8,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { CreateProjectWizard } from '@/components/CreateProjectWizard';
 import { Link } from 'react-router-dom';
-import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban } from 'lucide-react';
+import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban, ChevronRight, Calendar } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -24,6 +25,8 @@ import {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import type { Project } from '@/types';
 
 const InternalProjects = () => {
@@ -31,6 +34,7 @@ const InternalProjects = () => {
   const { projects } = useProjectStore();
   const { clients } = useClientStore();
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const [search, setSearch] = useState('');
   const [wizardOpen, setWizardOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -95,15 +99,16 @@ const InternalProjects = () => {
   };
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 md:p-8">
+      <div className="flex items-center justify-between mb-6 md:mb-8">
         <div>
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Projetos</h1>
           <p className="text-sm text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
         </div>
-        <Button className="gap-2" onClick={() => setWizardOpen(true)}>
+        <Button className="gap-2" size={isMobile ? 'sm' : 'default'} onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />
-          Novo Projeto
+          <span className="hidden sm:inline">Novo Projeto</span>
+          <span className="sm:hidden">Novo</span>
         </Button>
       </div>
 
@@ -118,7 +123,7 @@ const InternalProjects = () => {
       ) : (
         <>
           {/* Search */}
-          <div className="relative mb-6 max-w-sm">
+          <div className="relative mb-4 md:mb-6 md:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar projeto ou cliente..."
@@ -128,17 +133,66 @@ const InternalProjects = () => {
             />
           </div>
 
-          {/* Table */}
-          <div className="panel">
+          {/* Mobile: Card list */}
+          <div className="md:hidden space-y-3">
+            {filtered.map((project) => {
+              const client = getClient(project.clientId);
+              const progress = getProjectProgressWithChecklist(project.id);
+              const stages = getProjectStages(project.id);
+              const currentStage = stages.find((s) => s.id === project.currentStageId);
+
+              return (
+                <div key={project.id} className="panel overflow-hidden">
+                  <Link
+                    to={`/internal/projects/${project.id}`}
+                    className="block p-4 active:bg-accent/40 transition-colors"
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-sm font-semibold text-foreground truncate">{project.name}</h3>
+                        <p className="text-xs text-muted-foreground mt-0.5">{client?.company}</p>
+                      </div>
+                      <StatusBadge status={project.status} />
+                    </div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full bg-status-${project.status}`} style={{ width: `${progress}%` }} />
+                      </div>
+                      <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{progress}%</span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        <span className="font-mono-data">{format(new Date(project.deadline), 'dd/MM/yy')}</span>
+                      </div>
+                      {currentStage && <span>{currentStage.name}</span>}
+                      <span className="font-mono-data font-medium text-foreground">{formatCurrency(project.budget)}</span>
+                    </div>
+                  </Link>
+                  <div className="border-t border-border px-4 py-2 flex justify-end gap-2">
+                    <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => openEditDialog(project)}>
+                      <Pencil className="h-3.5 w-3.5 mr-1" /> Editar
+                    </Button>
+                    <Button variant="ghost" size="sm" className="h-8 text-xs text-destructive" onClick={() => setDeletingProject(project)}>
+                      <Trash2 className="h-3.5 w-3.5 mr-1" /> Excluir
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop: Table */}
+          <div className="panel hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border">
                     <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Projeto</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden sm:table-cell">Cliente</th>
+                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Cliente</th>
                     <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden md:table-cell">Etapa Atual</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden md:table-cell">Progresso</th>
+                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Etapa Atual</th>
+                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Progresso</th>
                     <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden lg:table-cell">Orçamento</th>
                     <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden lg:table-cell">Prazo</th>
                     <th className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Ações</th>
@@ -158,10 +212,10 @@ const InternalProjects = () => {
                             {project.name}
                           </Link>
                         </td>
-                        <td className="px-5 py-4 text-sm text-muted-foreground hidden sm:table-cell">{client?.company}</td>
+                        <td className="px-5 py-4 text-sm text-muted-foreground">{client?.company}</td>
                         <td className="px-5 py-4"><StatusBadge status={project.status} /></td>
-                        <td className="px-5 py-4 text-sm text-muted-foreground hidden md:table-cell">{currentStage?.name || '—'}</td>
-                        <td className="px-5 py-4 hidden md:table-cell">
+                        <td className="px-5 py-4 text-sm text-muted-foreground">{currentStage?.name || '—'}</td>
+                        <td className="px-5 py-4">
                           <div className="flex items-center gap-2 w-32">
                             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
                               <div className={`h-full rounded-full bg-status-${project.status}`} style={{ width: `${progress}%` }} />
@@ -276,6 +330,22 @@ const InternalProjects = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Alert de exclusão */}
+      <AlertDialog open={!!deletingProject} onOpenChange={(open) => { if (!open) setDeletingProject(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir projeto?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. "{deletingProject?.name}" será removido permanentemente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Excluir</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

@@ -5,6 +5,7 @@ import { NavLink } from '@/components/NavLink';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { UserAvatar } from '@/components/UserAvatar';
+import { MobileBottomNav } from '@/components/MobileBottomNav';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, Menu,
 } from 'lucide-react';
@@ -32,7 +33,7 @@ function InternalSidebar() {
   const { signOut, profile } = useAuth();
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
       <div className="flex items-center py-5 px-6 border-b border-sidebar-border shrink-0">
         <img src={logoWhite} alt="Logo" className={collapsed ? "h-8" : "h-12"} />
       </div>
@@ -120,14 +121,11 @@ function InternalHeader() {
   return (
     <header className="h-14 border-b border-border bg-card shrink-0 flex items-center justify-between px-4 gap-4">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="h-8 w-8 lg:hidden" onClick={toggleSidebar}>
-          <Menu className="h-4 w-4" />
-        </Button>
         <Breadcrumbs />
       </div>
       <div className="flex items-center gap-3">
         <GlobalSearch basePath="/internal" />
-        <Link to="/internal/profile">
+        <Link to="/internal/profile" className="hidden md:block">
           <UserAvatar
             avatarUrl={profile?.avatar_url}
             name={profile?.full_name}
@@ -147,14 +145,15 @@ export default function InternalLayout() {
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
           <InternalHeader />
-          <main className="flex-1 overflow-auto relative">
+          <main className="flex-1 overflow-auto relative pb-20 md:pb-0">
             <Outlet />
-            <div className="fixed bottom-3 right-4 z-10">
+            <div className="fixed bottom-20 md:bottom-3 right-4 z-10">
               <p className="text-[10px] text-muted-foreground/50">Desenvolvido por FCS-STUDIO</p>
             </div>
           </main>
         </div>
       </div>
+      <MobileBottomNav portal="internal" />
       <InternalOnboarding />
     </SidebarProvider>
   );
