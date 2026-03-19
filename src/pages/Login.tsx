@@ -59,7 +59,9 @@ const Login = () => {
       return;
     }
 
-    if (result.reason === 'wrong_portal') {
+    const fail = result as Exclude<typeof result, { ok: true }>;
+
+    if (fail.reason === 'wrong_portal') {
       const isClient = result.correctPortal === 'client';
       setFeedback({
         type: 'wrong_portal',
