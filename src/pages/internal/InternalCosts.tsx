@@ -2,6 +2,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
 import { DollarSign } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -17,6 +18,8 @@ const costCategoryLabel: Record<string, string> = {
 const InternalCosts = () => {
   const { projects, costs } = useProjectStore();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+
   const projectsWithCosts = projects
     .map((project) => {
       const projectCosts = costs.filter((c) => c.projectId === project.id);
@@ -36,8 +39,8 @@ const InternalCosts = () => {
     }>;
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
+    <div className="p-4 md:p-8">
+      <div className="mb-6 md:mb-8">
         <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Custos e Compras</h1>
         <p className="text-sm text-muted-foreground mt-1">Controle financeiro por obra</p>
       </div>
@@ -51,69 +54,99 @@ const InternalCosts = () => {
           onAction={() => navigate('/internal/projects')}
         />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-6 md:space-y-8">
           {projectsWithCosts.map(({ project, costs: projectCosts, pending, approved, paid, total }) => (
             <div key={project.id} className="panel">
               {/* Project header */}
-              <div className="px-5 pt-5 pb-4 border-b border-border flex items-baseline justify-between">
-                <div>
-                  <h2 className="font-display text-base font-semibold text-foreground">{project.name}</h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Orçamento: {formatCurrency(project.budget)} · Gasto total: {formatCurrency(total)}
-                  </p>
+              <div className="px-4 md:px-5 pt-4 md:pt-5 pb-3 md:pb-4 border-b border-border">
+                <div className="flex items-baseline justify-between">
+                  <div>
+                    <h2 className="font-display text-base font-semibold text-foreground">{project.name}</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Orçamento: {formatCurrency(project.budget)} · Gasto: {formatCurrency(total)}
+                    </p>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {projectCosts.length} {projectCosts.length === 1 ? 'item' : 'itens'}
+                  </span>
                 </div>
-                <span className="text-xs text-muted-foreground">
-                  {projectCosts.length} {projectCosts.length === 1 ? 'item' : 'itens'}
-                </span>
               </div>
 
               {/* Mini summary */}
-              <div className="grid grid-cols-3 gap-4 px-5 py-4 border-b border-border">
+              <div className="grid grid-cols-3 gap-3 md:gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-border">
                 {[
                   { label: 'Pendente', value: pending, className: 'text-status-cooling' },
                   { label: 'Aprovado', value: approved, className: 'text-status-active' },
                   { label: 'Pago', value: paid, className: 'text-foreground' },
                 ].map((item) => (
                   <div key={item.label}>
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-1">{item.label}</p>
-                    <p className={`text-lg font-display font-semibold ${item.className}`}>
+                    <p className="text-[10px] md:text-xs font-medium uppercase tracking-wider text-muted-foreground mb-0.5 md:mb-1">{item.label}</p>
+                    <p className={`text-base md:text-lg font-display font-semibold ${item.className}`}>
                       {formatCurrency(item.value)}
                     </p>
                   </div>
                 ))}
               </div>
 
-              {/* Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Descrição</th>
-                      <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden sm:table-cell">Categoria</th>
-                      <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden md:table-cell">Fornecedor</th>
-                      <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
-                      <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Valor</th>
-                      <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden sm:table-cell">Data</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {projectCosts.map((cost) => (
-                      <tr key={cost.id} className="hover:bg-accent/40 transition-colors">
-                        <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
-                        <td className="px-5 py-3 text-sm text-muted-foreground hidden sm:table-cell">{costCategoryLabel[cost.category]}</td>
-                        <td className="px-5 py-3 text-sm text-muted-foreground hidden md:table-cell">{cost.vendor || '—'}</td>
-                        <td className="px-5 py-3"><StatusBadge status={cost.status} /></td>
-                        <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
+              {/* Mobile: Card list */}
+              {isMobile ? (
+                <div className="divide-y divide-border">
+                  {projectCosts.map((cost) => (
+                    <div key={cost.id} className="px-4 py-3">
+                      <div className="flex items-start justify-between mb-1.5">
+                        <p className="text-sm font-medium text-foreground flex-1 mr-2">{cost.description}</p>
+                        <p className="font-mono-data text-sm font-semibold text-foreground shrink-0">
                           {formatCurrency(cost.amount)}
-                        </td>
-                        <td className="px-5 py-3 text-right font-mono-data text-sm text-muted-foreground hidden sm:table-cell">
-                          {format(new Date(cost.date), 'dd/MM/yy')}
-                        </td>
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <span>{costCategoryLabel[cost.category]}</span>
+                          {cost.vendor && <span>· {cost.vendor}</span>}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-data text-[10px] text-muted-foreground">
+                            {format(new Date(cost.date), 'dd/MM/yy')}
+                          </span>
+                          <StatusBadge status={cost.status} className="text-[10px]" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                /* Desktop: Table */
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-border">
+                        <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Descrição</th>
+                        <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Categoria</th>
+                        <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Fornecedor</th>
+                        <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
+                        <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Valor</th>
+                        <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Data</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {projectCosts.map((cost) => (
+                        <tr key={cost.id} className="hover:bg-accent/40 transition-colors">
+                          <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
+                          <td className="px-5 py-3 text-sm text-muted-foreground">{costCategoryLabel[cost.category]}</td>
+                          <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
+                          <td className="px-5 py-3"><StatusBadge status={cost.status} /></td>
+                          <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
+                            {formatCurrency(cost.amount)}
+                          </td>
+                          <td className="px-5 py-3 text-right font-mono-data text-sm text-muted-foreground">
+                            {format(new Date(cost.date), 'dd/MM/yy')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           ))}
         </div>
