@@ -59,7 +59,7 @@ const Login = () => {
       return;
     }
 
-    switch (result.reason) {
+    const fail = result;
       case 'wrong_portal': {
         const isClient = result.correctPortal === 'client';
         setFeedback({
