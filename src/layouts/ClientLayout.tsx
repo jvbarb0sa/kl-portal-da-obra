@@ -109,14 +109,26 @@ export default function ClientLayout() {
 
       {/* Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="border-b border-border px-4 md:px-8 py-3 bg-card flex items-center justify-between gap-4">
+        {/* Mobile Header — hides on scroll */}
+        <MobileHeader>
+          <div className="flex items-center justify-between px-4 py-3">
+            <Breadcrumbs />
+            <div className="flex items-center gap-2">
+              <GlobalSearch basePath="/client" />
+              <NotificationDropdown basePath="/client" />
+            </div>
+          </div>
+        </MobileHeader>
+
+        {/* Desktop Header */}
+        <header className="hidden md:flex border-b border-border px-8 py-3 bg-card items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Breadcrumbs />
           </div>
           <div className="flex items-center gap-3">
             <GlobalSearch basePath="/client" />
             <NotificationDropdown basePath="/client" />
-            <Link to="/client/profile" className="hidden md:block">
+            <Link to="/client/profile">
               <UserAvatar
                 avatarUrl={profile?.avatar_url}
                 name={profile?.full_name}
