@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      calls: {
+        Row: {
+          attendees: string[]
+          date: string
+          duration: number | null
+          id: string
+          notes: string | null
+          project_id: string
+          status: Database["public"]["Enums"]["call_status"]
+          title: string
+        }
+        Insert: {
+          attendees?: string[]
+          date: string
+          duration?: number | null
+          id: string
+          notes?: string | null
+          project_id: string
+          status?: Database["public"]["Enums"]["call_status"]
+          title: string
+        }
+        Update: {
+          attendees?: string[]
+          date?: string
+          duration?: number | null
+          id?: string
+          notes?: string | null
+          project_id?: string
+          status?: Database["public"]["Enums"]["call_status"]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calls_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       checklist_items: {
         Row: {
           completed: boolean
@@ -72,6 +113,136 @@ export type Database = {
           phone?: string | null
         }
         Relationships: []
+      }
+      comments: {
+        Row: {
+          author_id: string
+          author_name: string
+          content: string
+          created_at: string
+          id: string
+          update_id: string
+        }
+        Insert: {
+          author_id: string
+          author_name: string
+          content: string
+          created_at?: string
+          id: string
+          update_id: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          content?: string
+          created_at?: string
+          id?: string
+          update_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      costs: {
+        Row: {
+          amount: number
+          category: Database["public"]["Enums"]["cost_category"]
+          date: string
+          description: string
+          id: string
+          invoice: string | null
+          project_id: string
+          stage_id: string | null
+          status: Database["public"]["Enums"]["cost_status"]
+          vendor: string | null
+        }
+        Insert: {
+          amount?: number
+          category?: Database["public"]["Enums"]["cost_category"]
+          date?: string
+          description: string
+          id: string
+          invoice?: string | null
+          project_id: string
+          stage_id?: string | null
+          status?: Database["public"]["Enums"]["cost_status"]
+          vendor?: string | null
+        }
+        Update: {
+          amount?: number
+          category?: Database["public"]["Enums"]["cost_category"]
+          date?: string
+          description?: string
+          id?: string
+          invoice?: string | null
+          project_id?: string
+          stage_id?: string | null
+          status?: Database["public"]["Enums"]["cost_status"]
+          vendor?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "costs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "costs_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          id: string
+          name: string
+          project_id: string
+          size: string | null
+          type: Database["public"]["Enums"]["document_type"]
+          uploaded_at: string
+          uploaded_by: string
+          url: string
+        }
+        Insert: {
+          id: string
+          name: string
+          project_id: string
+          size?: string | null
+          type?: Database["public"]["Enums"]["document_type"]
+          uploaded_at?: string
+          uploaded_by: string
+          url: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          project_id?: string
+          size?: string | null
+          type?: Database["public"]["Enums"]["document_type"]
+          uploaded_at?: string
+          uploaded_by?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       projects: {
         Row: {
@@ -201,6 +372,54 @@ export type Database = {
         }
         Relationships: []
       }
+      updates: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          id: string
+          is_client_visible: boolean
+          project_id: string
+          stage_id: string | null
+          title: string
+        }
+        Insert: {
+          author_id: string
+          content?: string
+          created_at?: string
+          id: string
+          is_client_visible?: boolean
+          project_id: string
+          stage_id?: string | null
+          title: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          is_client_visible?: boolean
+          project_id?: string
+          stage_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "updates_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "updates_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -209,6 +428,15 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      call_status: "scheduled" | "completed" | "cancelled"
+      cost_category:
+        | "material"
+        | "labor"
+        | "equipment"
+        | "subcontract"
+        | "other"
+      cost_status: "pending" | "approved" | "paid"
+      document_type: "contract" | "technical" | "report" | "photo" | "other"
       project_status:
         | "active"
         | "cooling"
@@ -344,6 +572,10 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      call_status: ["scheduled", "completed", "cancelled"],
+      cost_category: ["material", "labor", "equipment", "subcontract", "other"],
+      cost_status: ["pending", "approved", "paid"],
+      document_type: ["contract", "technical", "report", "photo", "other"],
       project_status: [
         "active",
         "cooling",

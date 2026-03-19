@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useClientsQuery, useTeamMembersQuery, useProjectsQuery, useStagesQuery } from '@/hooks/useSupabaseData';
+import {
+  useClientsQuery, useTeamMembersQuery, useProjectsQuery, useStagesQuery,
+  useUpdatesQuery, useCommentsQuery, useDocumentsQuery, useCallsQuery, useCostsQuery,
+} from '@/hooks/useSupabaseData';
 import { hydrateClients } from '@/stores/clientStore';
 import { hydrateTeamMembers } from '@/stores/teamStore';
-import { hydrateProjects, hydrateStages } from '@/stores/projectStore';
+import {
+  hydrateProjects, hydrateStages, hydrateCalls, hydrateComments,
+  hydrateDocuments, hydrateUpdates, hydrateCosts,
+} from '@/stores/projectStore';
 
 interface DataProviderProps {
   children: React.ReactNode;
@@ -14,19 +20,33 @@ export function DataProvider({ children }: DataProviderProps) {
   const teamQ = useTeamMembersQuery();
   const projectsQ = useProjectsQuery();
   const stagesQ = useStagesQuery();
+  const updatesQ = useUpdatesQuery();
+  const commentsQ = useCommentsQuery();
+  const documentsQ = useDocumentsQuery();
+  const callsQ = useCallsQuery();
+  const costsQ = useCostsQuery();
 
-  const isLoading = clientsQ.isLoading || teamQ.isLoading || projectsQ.isLoading || stagesQ.isLoading;
-  const hasError = clientsQ.error || teamQ.error || projectsQ.error || stagesQ.error;
+  const queries = [clientsQ, teamQ, projectsQ, stagesQ, updatesQ, commentsQ, documentsQ, callsQ, costsQ];
+  const isLoading = queries.some(q => q.isLoading);
+  const hasError = queries.some(q => q.error);
 
   useEffect(() => {
-    if (!isLoading && !hasError && clientsQ.data && teamQ.data && projectsQ.data && stagesQ.data) {
+    if (!isLoading && !hasError &&
+        clientsQ.data && teamQ.data && projectsQ.data && stagesQ.data &&
+        updatesQ.data && commentsQ.data && documentsQ.data && callsQ.data && costsQ.data) {
       hydrateClients(clientsQ.data);
       hydrateTeamMembers(teamQ.data);
       hydrateProjects(projectsQ.data);
       hydrateStages(stagesQ.data);
+      hydrateUpdates(updatesQ.data);
+      hydrateComments(commentsQ.data);
+      hydrateDocuments(documentsQ.data);
+      hydrateCalls(callsQ.data);
+      hydrateCosts(costsQ.data);
       setHydrated(true);
     }
-  }, [isLoading, hasError, clientsQ.data, teamQ.data, projectsQ.data, stagesQ.data]);
+  }, [isLoading, hasError, clientsQ.data, teamQ.data, projectsQ.data, stagesQ.data,
+      updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data]);
 
   if (isLoading) {
     return (

@@ -1,6 +1,5 @@
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2, Wallet, BarChart3, Building2, AlertCircle } from 'lucide-react';
-import { costs } from '@/data/mock';
-import { getProjectStages } from '@/stores/projectStore';
+import { getProjectStages, getStoreCosts } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
@@ -16,7 +15,7 @@ const trendConfig = {
 
 const InternalDashboard = () => {
   useChecklistStore();
-  const { projects, calls } = useProjectStore();
+  const { projects, calls, costs } = useProjectStore();
   const upcomingCalls = calls.filter((c) => c.status === 'scheduled').slice(0, 3);
   const riskProjects = projects.filter((p) => p.status === 'risk');
 

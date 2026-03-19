@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import type { Client, TeamMember, Project, Stage, ChecklistItem } from '@/types';
+import type { Client, TeamMember, Project, Stage, ChecklistItem, Update, Comment, ProjectDocument, Call, Cost } from '@/types';
 
 interface DbProject {
   id: string;
@@ -126,6 +126,106 @@ export function useStagesQuery() {
       return (stagesRes.data || []).map((s: any) =>
         mapStage(s, checklistByStage[s.id] || [])
       );
+    },
+  });
+}
+
+export function useUpdatesQuery() {
+  return useQuery({
+    queryKey: ['updates'],
+    queryFn: async (): Promise<Update[]> => {
+      const { data, error } = await supabase.from('updates').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data || []).map((u: any) => ({
+        id: u.id,
+        projectId: u.project_id,
+        stageId: u.stage_id || undefined,
+        title: u.title,
+        content: u.content,
+        createdAt: u.created_at,
+        authorId: u.author_id,
+        isClientVisible: u.is_client_visible,
+      }));
+    },
+  });
+}
+
+export function useCommentsQuery() {
+  return useQuery({
+    queryKey: ['comments'],
+    queryFn: async (): Promise<Comment[]> => {
+      const { data, error } = await supabase.from('comments').select('*').order('created_at');
+      if (error) throw error;
+      return (data || []).map((c: any) => ({
+        id: c.id,
+        updateId: c.update_id,
+        content: c.content,
+        authorId: c.author_id,
+        authorName: c.author_name,
+        createdAt: c.created_at,
+      }));
+    },
+  });
+}
+
+export function useDocumentsQuery() {
+  return useQuery({
+    queryKey: ['documents'],
+    queryFn: async (): Promise<ProjectDocument[]> => {
+      const { data, error } = await supabase.from('documents').select('*');
+      if (error) throw error;
+      return (data || []).map((d: any) => ({
+        id: d.id,
+        projectId: d.project_id,
+        name: d.name,
+        type: d.type,
+        url: d.url,
+        size: d.size || undefined,
+        uploadedAt: d.uploaded_at,
+        uploadedBy: d.uploaded_by,
+      }));
+    },
+  });
+}
+
+export function useCallsQuery() {
+  return useQuery({
+    queryKey: ['calls'],
+    queryFn: async (): Promise<Call[]> => {
+      const { data, error } = await supabase.from('calls').select('*');
+      if (error) throw error;
+      return (data || []).map((c: any) => ({
+        id: c.id,
+        projectId: c.project_id,
+        title: c.title,
+        date: c.date,
+        duration: c.duration || undefined,
+        notes: c.notes || undefined,
+        status: c.status,
+        attendees: c.attendees || [],
+      }));
+    },
+  });
+}
+
+export function useCostsQuery() {
+  return useQuery({
+    queryKey: ['costs'],
+    queryFn: async (): Promise<Cost[]> => {
+      const { data, error } = await supabase.from('costs').select('*');
+      if (error) throw error;
+      return (data || []).map((c: any) => ({
+        id: c.id,
+        projectId: c.project_id,
+        stageId: c.stage_id || undefined,
+        description: c.description,
+        amount: Number(c.amount),
+        category: c.category,
+        date: c.date,
+        status: c.status,
+        vendor: c.vendor || undefined,
+        invoice: c.invoice || undefined,
+      }));
     },
   });
 }
