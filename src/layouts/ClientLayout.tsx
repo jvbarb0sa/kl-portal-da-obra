@@ -5,7 +5,7 @@ import { useTheme } from 'next-themes';
 import logoWhite from '@/assets/logo-white.svg';
 import logoDark from '@/assets/logo-dark.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
-import PortalGuard from '@/components/PortalGuard';
+import { useAuth } from '@/components/AuthProvider';
 
 const navItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
