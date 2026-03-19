@@ -40,7 +40,7 @@ interface MonthInfo {
   isCurrent: boolean;
 }
 
-export function GanttChart({ projects: chartProjects, basePath, title, subtitle }: GanttChartProps) {
+export function GanttChart({ projects: chartProjects, basePath, title, subtitle, headerExtra }: GanttChartProps) {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(chartProjects.map(p => [p.id, true]))
