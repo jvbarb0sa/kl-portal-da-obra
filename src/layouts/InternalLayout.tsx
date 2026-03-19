@@ -5,6 +5,7 @@ import { NavLink } from '@/components/NavLink';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { UserAvatar } from '@/components/UserAvatar';
+import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import {
   LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, Menu,
@@ -125,6 +126,7 @@ function InternalHeader() {
       </div>
       <div className="flex items-center gap-3">
         <GlobalSearch basePath="/internal" />
+            <NotificationDropdown basePath="/internal" />
         <Link to="/internal/profile" className="hidden md:block">
           <UserAvatar
             avatarUrl={profile?.avatar_url}

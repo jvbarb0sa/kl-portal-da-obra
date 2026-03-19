@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
+import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Menu, X } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
@@ -110,6 +111,7 @@ export default function ClientLayout() {
           </div>
           <div className="flex items-center gap-3">
             <GlobalSearch basePath="/client" />
+            <NotificationDropdown basePath="/client" />
             <Link to="/client/profile" className="hidden md:block">
               <UserAvatar
                 avatarUrl={profile?.avatar_url}
