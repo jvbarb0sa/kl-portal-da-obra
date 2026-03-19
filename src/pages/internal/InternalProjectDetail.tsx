@@ -3,14 +3,14 @@ import { formatCurrency } from '@/lib/utils';
 import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline } from '@/data/mock';
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
-import { useProjectStore, addDocument, addStage } from '@/stores/projectStore';
+import { useProjectStore, addDocument, addStage, addCall, addCost } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useState, useRef } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import type { DocumentType } from '@/types';
+import type { DocumentType, CostCategory, CostStatus } from '@/types';
+import { Textarea } from '@/components/ui/textarea';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -145,7 +146,7 @@ const InternalProjectDetail = () => {
         </TabsContent>
 
         <TabsContent value="costs">
-          <CostsTab costs={projectCosts} />
+          <CostsTab costs={projectCosts} projectId={project.id} />
         </TabsContent>
 
         <TabsContent value="documents">
@@ -161,7 +162,7 @@ const InternalProjectDetail = () => {
         </TabsContent>
 
         <TabsContent value="calls">
-          <CallsTab calls={projectCalls} />
+          <CallsTab calls={projectCalls} projectId={project.id} />
         </TabsContent>
       </Tabs>
 
@@ -367,86 +368,221 @@ function ChecklistItemRow({ item }: { item: import('@/types').ChecklistItem }) {
   );
 }
 
-function CostsTab({ costs }: { costs: import('@/types').Cost[] }) {
+function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; projectId: string }) {
+  const [open, setOpen] = useState(false);
+  const [description, setDescription] = useState('');
+  const [amount, setAmount] = useState('');
+  const [category, setCategory] = useState<CostCategory>('material');
+  const [vendor, setVendor] = useState('');
+  const [date, setDate] = useState('');
+  const [status, setStatus] = useState<CostStatus>('pending');
+  const { toast } = useToast();
+
+  function handleSubmit() {
+    if (!description || !amount || !date) return;
+    addCost({ projectId, description, amount: parseFloat(amount), category, date, status, vendor: vendor || undefined });
+    toast({ title: 'Custo registrado', description });
+    setDescription(''); setAmount(''); setCategory('material'); setVendor(''); setDate(''); setStatus('pending');
+    setOpen(false);
+  }
+
   return (
-    <div className="panel">
-      <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-        <div>
-          <span className="text-sm text-muted-foreground">Total: </span>
-          <span className="font-mono-data text-sm font-semibold text-foreground">
-            {formatCurrency(costs.reduce((s, c) => s + c.amount, 0))}
-          </span>
+    <>
+      <div className="panel">
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+          <div>
+            <span className="text-sm text-muted-foreground">Total: </span>
+            <span className="font-mono-data text-sm font-semibold text-foreground">
+              {formatCurrency(costs.reduce((s, c) => s + c.amount, 0))}
+            </span>
+          </div>
+          <Button size="sm" onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4 mr-1.5" /> Novo Custo
+          </Button>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Descrição</th>
+                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Categoria</th>
+                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Fornecedor</th>
+                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
+                <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Valor</th>
+                <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Data</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {costs.map((cost) => (
+                <tr key={cost.id} className="hover:bg-muted/40 transition-colors">
+                  <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
+                  <td className="px-5 py-3"><StatusBadge status={cost.category as any} /></td>
+                  <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
+                  <td className="px-5 py-3"><StatusBadge status={cost.status} /></td>
+                  <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
+                    {formatCurrency(cost.amount)}
+                  </td>
+                  <td className="px-5 py-3 text-right font-mono-data text-sm text-muted-foreground">
+                    {format(new Date(cost.date), 'dd/MM/yy')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Descrição</th>
-              <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Categoria</th>
-              <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Fornecedor</th>
-              <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
-              <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Valor</th>
-              <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Data</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {costs.map((cost) => (
-              <tr key={cost.id} className="hover:bg-muted/40 transition-colors">
-                <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
-                <td className="px-5 py-3"><StatusBadge status={cost.category as any} /></td>
-                <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
-                <td className="px-5 py-3"><StatusBadge status={cost.status} /></td>
-                <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
-                  {formatCurrency(cost.amount)}
-                </td>
-                <td className="px-5 py-3 text-right font-mono-data text-sm text-muted-foreground">
-                  {format(new Date(cost.date), 'dd/MM/yy')}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Novo Custo</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Descrição</Label>
+              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex: Blocos cerâmicos — lote 4" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Valor (R$)</Label>
+                <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" min="0" step="0.01" />
+              </div>
+              <div className="space-y-2">
+                <Label>Categoria</Label>
+                <Select value={category} onValueChange={(v) => setCategory(v as CostCategory)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="material">Material</SelectItem>
+                    <SelectItem value="labor">Mão de obra</SelectItem>
+                    <SelectItem value="equipment">Equipamento</SelectItem>
+                    <SelectItem value="subcontract">Subcontrato</SelectItem>
+                    <SelectItem value="other">Outro</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Fornecedor (opcional)</Label>
+              <Input value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="Ex: Cerâmica São Paulo" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data</Label>
+                <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Status</Label>
+                <Select value={status} onValueChange={(v) => setStatus(v as CostStatus)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pendente</SelectItem>
+                    <SelectItem value="approved">Aprovado</SelectItem>
+                    <SelectItem value="paid">Pago</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button onClick={handleSubmit} disabled={!description || !amount || !date}>Registrar Custo</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
-function CallsTab({ calls }: { calls: import('@/types').Call[] }) {
-  return (
-    <div className="panel divide-y divide-border">
-      {calls.length === 0 ? (
-        <div className="text-center py-12 text-sm text-muted-foreground">Nenhuma chamada registrada.</div>
-      ) : (
-        calls.map((call) => {
-          const attendeeNames = call.attendees.map((id) => {
-            const member = getTeamMember(id);
-            if (member) return member.name;
-             const cl = getStoreClients().find((c: any) => c.id === id);
-             return cl?.name || id;
-          });
+function CallsTab({ calls, projectId }: { calls: import('@/types').Call[]; projectId: string }) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('10:00');
+  const [notes, setNotes] = useState('');
+  const { toast } = useToast();
 
-          return (
-            <div key={call.id} className="flex items-center px-5 py-4 gap-4">
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground">{call.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{call.notes || 'Sem notas'}</p>
-                <p className="text-xs text-muted-foreground mt-1">{attendeeNames.join(', ')}</p>
+  function handleSubmit() {
+    if (!title || !date) return;
+    addCall({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
+    toast({ title: 'Chamada agendada', description: title });
+    setTitle(''); setDate(''); setTime('10:00'); setNotes('');
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <div className="panel divide-y divide-border">
+        <div className="px-5 py-3 border-b border-border flex items-center justify-between">
+          <span className="text-sm text-muted-foreground">{calls.length} chamadas</span>
+          <Button size="sm" onClick={() => setOpen(true)}>
+            <Phone className="h-4 w-4 mr-1.5" /> Agendar Chamada
+          </Button>
+        </div>
+        {calls.length === 0 ? (
+          <div className="text-center py-12 text-sm text-muted-foreground">Nenhuma chamada registrada.</div>
+        ) : (
+          calls.map((call) => {
+            const attendeeNames = call.attendees.map((id) => {
+              const member = getTeamMember(id);
+              if (member) return member.name;
+              const cl = getStoreClients().find((c: any) => c.id === id);
+              return cl?.name || id;
+            });
+
+            return (
+              <div key={call.id} className="flex items-center px-5 py-4 gap-4">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground">{call.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{call.notes || 'Sem notas'}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{attendeeNames.join(', ')}</p>
+                </div>
+                <StatusBadge status={call.status} />
+                <div className="text-right">
+                  <p className="font-mono-data text-sm text-foreground">
+                    {format(new Date(call.date), "dd MMM", { locale: ptBR })}
+                  </p>
+                  {call.duration && (
+                    <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>
+                  )}
+                </div>
               </div>
-              <StatusBadge status={call.status} />
-              <div className="text-right">
-                <p className="font-mono-data text-sm text-foreground">
-                  {format(new Date(call.date), "dd MMM", { locale: ptBR })}
-                </p>
-                {call.duration && (
-                  <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>
-                )}
+            );
+          })
+        )}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Agendar Chamada</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Título</Label>
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Alinhamento mensal" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data</Label>
+                <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label>Horário</Label>
+                <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
               </div>
             </div>
-          );
-        })
-      )}
-    </div>
+            <div className="space-y-2">
+              <Label>Notas (opcional)</Label>
+              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Pauta ou observações..." rows={3} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button onClick={handleSubmit} disabled={!title || !date}>Agendar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

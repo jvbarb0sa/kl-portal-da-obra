@@ -7,7 +7,8 @@ import {
   clients as mockClients,
   stages as mockStages,
 } from '@/data/mock';
-import type { Project, Call, Comment, ProjectDocument, Stage } from '@/types';
+import type { Project, Call, Comment, ProjectDocument, Stage, Cost } from '@/types';
+import { costs as mockCosts } from '@/data/mock';
 
 // Mutable state
 let projects: Project[] = [...mockProjects];
@@ -158,6 +159,32 @@ export function addStage(data: {
   mockStages.push(newStage);
   emit();
   return newStage;
+}
+
+export function addCost(data: {
+  projectId: string;
+  description: string;
+  amount: number;
+  category: Cost['category'];
+  date: string;
+  status: Cost['status'];
+  vendor?: string;
+  stageId?: string;
+}) {
+  const newCost: Cost = {
+    id: `cost${Date.now()}`,
+    projectId: data.projectId,
+    description: data.description,
+    amount: data.amount,
+    category: data.category,
+    date: data.date,
+    status: data.status,
+    vendor: data.vendor,
+    stageId: data.stageId,
+  };
+  mockCosts.push(newCost);
+  emit();
+  return newCost;
 }
 
 export function addDocument(data: {
