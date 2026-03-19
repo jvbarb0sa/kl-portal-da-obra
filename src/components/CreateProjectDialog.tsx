@@ -83,7 +83,6 @@ export function CreateProjectDialog({ open, onOpenChange, clientId, onCreated }:
             {addProjectMutation.isPending ? 'Criando...' : 'Criar Obra'}
           </Button>
         </DialogFooter>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
