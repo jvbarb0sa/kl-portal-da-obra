@@ -270,7 +270,7 @@ const Login = () => {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs font-medium text-foreground/80">Senha</Label>
+              <Label htmlFor="password" className="text-xs font-semibold text-foreground/70">Senha</Label>
               <Input
                 id="password"
                 type="password"
