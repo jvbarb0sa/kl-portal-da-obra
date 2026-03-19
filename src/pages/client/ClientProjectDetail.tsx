@@ -17,19 +17,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { MentionTextarea } from '@/components/MentionTextarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { format } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
   const [comment, setComment] = useState('');
   const { toast } = useToast();
-  useProjectStore(); // subscribe to changes
+  useProjectStore();
   const project = getStoreProjects().find(p => p.id === id);
 
-  // Call dialog state
   const [callDialogOpen, setCallDialogOpen] = useState(false);
   const [callTitle, setCallTitle] = useState('');
   const [callDate, setCallDate] = useState('');
@@ -38,7 +38,7 @@ const ClientProjectDetail = () => {
 
   if (!project) {
     return (
-      <div className="p-8 text-center text-muted-foreground">
+      <div className="p-6 md:p-8 text-center text-muted-foreground">
         <p>Projeto não encontrado.</p>
         <Link to="/client/projects" className="text-primary hover:underline text-sm mt-2 inline-block">← Voltar</Link>
       </div>
@@ -55,10 +55,10 @@ const ClientProjectDetail = () => {
   const progress = getProjectProgressWithChecklist(project.id);
   const currentStage = stages.find(s => s.id === project.currentStageId);
   const nextStage = stages.find(s => s.status === 'pending');
+  const daysLeft = differenceInDays(new Date(project.deadline), new Date());
 
   const handleSendComment = () => {
     if (!comment.trim()) return;
-    // Find the latest update to attach comment to
     const latestUpdate = projectUpdates.find(u => u.isClientVisible);
     if (latestUpdate) {
       addComment({ updateId: latestUpdate.id, content: comment.trim() });
@@ -84,14 +84,67 @@ const ClientProjectDetail = () => {
   };
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       {/* Breadcrumb */}
-      <Link to="/client/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-6">
+      <Link to="/client/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-4 md:mb-6">
         <ArrowLeft className="h-4 w-4" /> Minhas Obras
       </Link>
 
-      {/* Hero */}
-      <div className="panel p-6 mb-8">
+      {/* === MOBILE HERO === */}
+      <div className="md:hidden space-y-4 mb-6">
+        {/* Status + Progress — dominant block */}
+        <div className="panel p-5">
+          <div className="flex items-start justify-between mb-1">
+            <h1 className="font-display text-lg font-semibold text-foreground tracking-tight leading-tight flex-1 mr-3">
+              {project.name}
+            </h1>
+            <StatusBadge status={project.status} />
+          </div>
+          <p className="text-xs text-muted-foreground mb-5 line-clamp-2">{project.description}</p>
+
+          {/* Big progress */}
+          <div className="flex items-end justify-between mb-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Progresso</p>
+              <p className="text-3xl font-display font-bold text-foreground tracking-tight">{progress}%</p>
+            </div>
+            <div className="text-right">
+              <p className={cn(
+                'text-sm font-semibold',
+                daysLeft < 0 ? 'text-destructive' : daysLeft < 30 ? 'text-status-risk' : 'text-muted-foreground'
+              )}>
+                {daysLeft < 0 ? `${Math.abs(daysLeft)}d atraso` : `${daysLeft}d restantes`}
+              </p>
+              <p className="text-[10px] text-muted-foreground font-mono-data">
+                até {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
+              </p>
+            </div>
+          </div>
+
+          <StageProgress stages={stages} currentStageId={project.currentStageId} />
+        </div>
+
+        {/* Quick info row */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="panel p-4">
+            <div className="flex items-center gap-2 mb-1">
+              <Target className="h-3.5 w-3.5 text-primary" />
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Etapa Atual</p>
+            </div>
+            <p className="text-sm font-semibold text-foreground truncate">{currentStage?.name || '—'}</p>
+          </div>
+          <div className="panel p-4">
+            <div className="flex items-center gap-2 mb-1">
+              <MapPin className="h-3.5 w-3.5 text-primary" />
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Próxima</p>
+            </div>
+            <p className="text-sm font-semibold text-foreground truncate">{nextStage?.name || 'Concluído'}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* === DESKTOP HERO === */}
+      <div className="hidden md:block panel p-6 mb-8">
         <div className="flex items-start justify-between mb-6">
           <div>
             <div className="flex items-center gap-3 mb-2">
@@ -105,11 +158,7 @@ const ClientProjectDetail = () => {
             <p className="text-xs text-muted-foreground">concluído</p>
           </div>
         </div>
-
-        {/* Stage progress */}
         <StageProgress stages={stages} currentStageId={project.currentStageId} className="mb-6" />
-
-        {/* Meta row */}
         <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border">
           <div className="flex items-center gap-2">
             <Target className="h-4 w-4 text-muted-foreground" />
@@ -137,18 +186,17 @@ const ClientProjectDetail = () => {
         </div>
       </div>
 
-      {/* Timeline — PRIMARY BLOCK */}
-      <div className="panel p-5 mb-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-5">Atualizações da Obra</h2>
+      {/* Timeline */}
+      <div className="panel p-4 md:p-5 mb-4 md:mb-8">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4 md:mb-5">Atualizações</h2>
         <UpdateTimeline entries={timeline} />
-        {/* Comment form */}
-        <div className="mt-6 pt-4 border-t border-border">
-          <p className="text-sm font-medium text-foreground mb-2">Deixar um comentário</p>
+        <div className="mt-4 md:mt-6 pt-4 border-t border-border">
+          <p className="text-sm font-medium text-foreground mb-2">Comentário</p>
           <MentionTextarea
             value={comment}
             onChange={setComment}
             members={getTeamMembers()}
-            placeholder="Escreva sua dúvida ou use @ para mencionar alguém..."
+            placeholder="Escreva sua dúvida ou use @ para mencionar..."
             rows={3}
             className="mb-3"
           />
@@ -158,19 +206,17 @@ const ClientProjectDetail = () => {
 
       {/* Secondary tabs */}
       <Tabs defaultValue="documents">
-        <TabsList className="mb-6">
-          <TabsTrigger value="documents">Documentos ({documents.length})</TabsTrigger>
-          <TabsTrigger value="calls">Chamadas ({projectCalls.length})</TabsTrigger>
+        <TabsList className="mb-4 md:mb-6 w-full md:w-auto">
+          <TabsTrigger value="documents" className="flex-1 md:flex-initial">Documentos ({documents.length})</TabsTrigger>
+          <TabsTrigger value="calls" className="flex-1 md:flex-initial">Chamadas ({projectCalls.length})</TabsTrigger>
         </TabsList>
 
-        {/* Documents */}
         <TabsContent value="documents">
           <div className="panel">
             <DocumentList documents={documents} />
           </div>
         </TabsContent>
 
-        {/* Calls */}
         <TabsContent value="calls">
           <div className="space-y-4">
             <div className="flex justify-end">
@@ -184,19 +230,18 @@ const ClientProjectDetail = () => {
                   const attendeeNames = call.attendees.map((aid) => {
                     const member = getTeamMember(aid);
                     if (member) return member.name;
-                     const cl = getStoreClients().find(c => c.id === aid);
-                     return cl?.name || aid;
+                    const cl = getStoreClients().find(c => c.id === aid);
+                    return cl?.name || aid;
                   });
 
                   return (
-                    <div key={call.id} className="flex items-center px-5 py-4 gap-4">
+                    <div key={call.id} className="flex items-center px-4 md:px-5 py-3 md:py-4 gap-3 md:gap-4">
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-foreground">{call.title}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{call.notes || 'Sem notas'}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{attendeeNames.join(', ')}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{call.notes || 'Sem notas'}</p>
                       </div>
                       <StatusBadge status={call.status} />
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         <p className="font-mono-data text-sm text-foreground">
                           {format(new Date(call.date), "dd MMM", { locale: ptBR })}
                         </p>
