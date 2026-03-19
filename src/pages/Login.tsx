@@ -191,27 +191,8 @@ const Login = () => {
       </div>
 
       {/* Right — form */}
-      <div className="flex-1 flex flex-col items-center justify-start pt-16 md:pt-20 lg:justify-center lg:pt-0 px-6 py-10 md:px-10 bg-card relative min-h-screen">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
-          {/* Logo — low emphasis */}
-          <div className="lg:hidden mb-8" style={stagger(0)}>
-            <div className="flex items-center gap-2.5">
-              <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
-              <img src={logoWhite} alt="Logo" className="h-8 hidden dark:block" />
-              <span className="text-border text-sm">|</span>
-              <span className="text-xs font-medium text-muted-foreground tracking-wide">Hub da Obra</span>
-            </div>
-          </div>
-
-          {/* Headline */}
-          <div style={stagger(1)} className="mb-8">
-            <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
-              Acessar sua obra
-            </h2>
-            <p className="text-[13px] text-muted-foreground mt-1">
-              Insira seus dados para continuar
-            </p>
-          </div>
 
           {/* Portal toggle */}
           <div style={stagger(2)} className="mb-6">
