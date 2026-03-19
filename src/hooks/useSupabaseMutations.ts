@@ -159,3 +159,42 @@ export function useUpdateStageStatus() {
     onError: () => toast.error('Erro ao atualizar etapa'),
   });
 }
+
+export function useAddDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: {
+      projectId: string; name: string; type: ProjectDocument['type']; file: File;
+    }) => {
+      const id = crypto.randomUUID();
+      const ext = data.file.name.split('.').pop() || 'bin';
+      const storagePath = `${data.projectId}/${id}.${ext}`;
+
+      // Upload to storage
+      const { error: uploadErr } = await supabase.storage
+        .from('company-assets')
+        .upload(storagePath, data.file, { upsert: true });
+      if (uploadErr) throw uploadErr;
+
+      const { data: urlData } = supabase.storage
+        .from('company-assets')
+        .getPublicUrl(storagePath);
+
+      const size = data.file.size < 1024 * 1024
+        ? `${(data.file.size / 1024).toFixed(0)} KB`
+        : `${(data.file.size / (1024 * 1024)).toFixed(1)} MB`;
+
+      const { error } = await supabase.from('documents').insert({
+        id, project_id: data.projectId, name: data.name, type: data.type,
+        url: urlData.publicUrl, size, uploaded_by: 'current_user',
+        uploaded_at: new Date().toISOString().slice(0, 10),
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['documents'] });
+      toast.success('Documento enviado');
+    },
+    onError: () => toast.error('Erro ao enviar documento'),
+  });
+}
