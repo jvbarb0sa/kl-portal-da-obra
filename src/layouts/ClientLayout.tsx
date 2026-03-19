@@ -4,6 +4,7 @@ import { NavLink } from '@/components/NavLink';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { UserAvatar } from '@/components/UserAvatar';
+import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Menu, X } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
@@ -94,7 +95,7 @@ export default function ClientLayout() {
         <SidebarContent />
       </aside>
 
-      {/* Mobile Sidebar */}
+      {/* Mobile Sidebar (Sheet — kept for settings/more access) */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="p-0 w-[280px] bg-sidebar">
           <SidebarContent onClose={() => setMobileOpen(false)} />
@@ -105,14 +106,11 @@ export default function ClientLayout() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="border-b border-border px-4 md:px-8 py-3 bg-card flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="h-8 w-8 md:hidden" onClick={() => setMobileOpen(true)}>
-              <Menu className="h-4 w-4" />
-            </Button>
             <Breadcrumbs />
           </div>
           <div className="flex items-center gap-3">
             <GlobalSearch basePath="/client" />
-            <Link to="/client/profile">
+            <Link to="/client/profile" className="hidden md:block">
               <UserAvatar
                 avatarUrl={profile?.avatar_url}
                 name={profile?.full_name}
@@ -122,10 +120,11 @@ export default function ClientLayout() {
             </Link>
           </div>
         </header>
-        <main className="flex-1 overflow-auto">
+        <main className="flex-1 overflow-auto pb-20 md:pb-0">
           <Outlet />
         </main>
       </div>
+      <MobileBottomNav portal="client" />
       <ClientOnboarding />
     </div>
   );
