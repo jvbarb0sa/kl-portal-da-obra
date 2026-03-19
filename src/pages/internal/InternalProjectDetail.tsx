@@ -216,13 +216,14 @@ const InternalProjectDetail = () => {
   );
 };
 
-function MetaCard({ icon: Icon, label, value, mono }: { icon: typeof User; label: string; value: string; mono?: boolean }) {
+function MetaCard({ icon: Icon, label, value, subtitle, mono }: { icon: typeof User; label: string; value: string; subtitle?: string; mono?: boolean }) {
   return (
     <div className="panel p-4 flex items-center gap-3">
       <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className={`text-sm font-medium text-foreground truncate ${mono ? 'font-mono-data' : ''}`}>{value}</p>
+        {subtitle && <p className="text-xs text-muted-foreground font-mono-data truncate">{subtitle}</p>}
       </div>
     </div>
   );
