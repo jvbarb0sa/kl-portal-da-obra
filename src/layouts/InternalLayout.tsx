@@ -111,8 +111,11 @@ export default function InternalLayout() {
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-14 border-b border-border bg-card shrink-0" />
-          <main className="flex-1 overflow-auto">
+          <main className="flex-1 overflow-auto relative">
             <Outlet />
+            <div className="fixed bottom-3 right-4 z-10">
+              <p className="text-[10px] text-muted-foreground/50">Desenvolvido por FCS-STUDIO</p>
+            </div>
           </main>
         </div>
       </div>
