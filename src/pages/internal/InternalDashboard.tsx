@@ -1,7 +1,7 @@
 import { TrendingUp, TrendingDown, Minus, AlertTriangle, Clock, CheckCircle2, Wallet, BarChart3, Building2, AlertCircle, FolderKanban, Plus, ChevronRight } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { getProjectStages, getStoreCosts } from '@/stores/projectStore';
-import { formatCurrency } from '@/lib/utils';
+import { getClient } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
