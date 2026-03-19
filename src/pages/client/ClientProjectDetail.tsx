@@ -147,7 +147,7 @@ const ClientProjectDetail = () => {
           <MentionTextarea
             value={comment}
             onChange={setComment}
-            members={teamMembers}
+            members={getTeamMembers()}
             placeholder="Escreva sua dúvida ou use @ para mencionar alguém..."
             rows={3}
             className="mb-3"
