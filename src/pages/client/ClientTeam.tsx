@@ -8,7 +8,8 @@ const ClientTeam = () => {
   const projects = getStoreProjects();
   const stages = getStoreStages();
 
-  const clientProjectIds = projects.filter(p => p.clientId === 'c1').map(p => p.id);
+  // RLS already scopes projects — use all returned projects
+  const clientProjectIds = projects.map(p => p.id);
   const clientStages = stages.filter(s => clientProjectIds.includes(s.projectId));
 
   const involvedMemberIds = new Set<string>();

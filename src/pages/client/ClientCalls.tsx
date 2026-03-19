@@ -1,11 +1,11 @@
-import { useProjectStore, getStoreProjects } from '@/stores/projectStore';
+import { useProjectStore } from '@/stores/projectStore';
 import { useAddCall } from '@/hooks/useSupabaseMutations';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Phone, Plus } from 'lucide-react';
+import { Phone, Plus, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useState } from 'react';
@@ -23,7 +23,8 @@ const ClientCalls = () => {
   const [time, setTime] = useState('10:00');
   const [notes, setNotes] = useState('');
 
-  const clientProjects = projects.filter(p => p.clientId === 'c1');
+  // RLS already scopes projects to accessible ones
+  const clientProjects = projects;
   const clientProjectIds = clientProjects.map(p => p.id);
   const clientCalls = calls.filter(c => clientProjectIds.includes(c.projectId));
   const scheduled = clientCalls.filter(c => c.status === 'scheduled');
@@ -38,9 +39,12 @@ const ClientCalls = () => {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Título, projeto e data são obrigatórios.', variant: 'destructive' });
       return;
     }
-    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
-    toast({ title: 'Chamada solicitada', description: `"${title}" agendada com sucesso.` });
-    resetForm(); setDialogOpen(false);
+    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined }, {
+      onSuccess: () => {
+        toast({ title: 'Chamada solicitada', description: `"${title}" agendada com sucesso.` });
+        resetForm(); setDialogOpen(false);
+      },
+    });
   };
 
   return (
@@ -194,7 +198,10 @@ const ClientCalls = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit}>Solicitar</Button>
+            <Button onClick={handleSubmit} disabled={addCallMutation.isPending}>
+              {addCallMutation.isPending && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+              Solicitar
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

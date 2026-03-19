@@ -1,5 +1,4 @@
 import { useProjectStore } from '@/stores/projectStore';
-import { getStoreProjects } from '@/stores/projectStore';
 import { useAddDocument } from '@/hooks/useSupabaseMutations';
 import { DocumentList } from '@/components/DocumentList';
 import { useState, useRef } from 'react';
@@ -9,15 +8,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, FileText } from 'lucide-react';
+import { Upload, FileText, Loader2 } from 'lucide-react';
 import type { DocumentType } from '@/types';
 
-const clientProjectIds = getStoreProjects().filter(p => p.clientId === 'c1').map(p => p.id);
-const clientProjects = getStoreProjects().filter(p => p.clientId === 'c1');
-
 const ClientDocuments = () => {
-  const { documents } = useProjectStore();
+  const { documents, projects } = useProjectStore();
+  // RLS already scopes data — no need for hardcoded client filter
+  const clientProjects = projects;
+  const clientProjectIds = clientProjects.map(p => p.id);
   const clientDocuments = documents.filter(d => clientProjectIds.includes(d.projectId));
+
   const [filter, setFilter] = useState<string>('all');
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -44,9 +44,12 @@ const ClientDocuments = () => {
 
   function handleSubmit() {
     if (!file || !name || !projectId) return;
-    addDocumentMutation.mutate({ projectId, name, type, file });
-    toast({ title: 'Documento enviado', description: name });
-    resetAndClose();
+    addDocumentMutation.mutate({ projectId, name, type, file }, {
+      onSuccess: () => {
+        toast({ title: 'Documento enviado', description: name });
+        resetAndClose();
+      },
+    });
   }
 
   function resetAndClose() { setFile(null); setPreview(null); setName(''); setType('technical'); setOpen(false); }
@@ -143,7 +146,10 @@ const ClientDocuments = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={resetAndClose}>Cancelar</Button>
-            <Button onClick={handleSubmit} disabled={!file || !name}>Enviar</Button>
+            <Button onClick={handleSubmit} disabled={!file || !name || addDocumentMutation.isPending}>
+              {addDocumentMutation.isPending && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+              Enviar
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

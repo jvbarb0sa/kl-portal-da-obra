@@ -12,7 +12,8 @@ import { ptBR } from 'date-fns/locale';
 const ClientProjects = () => {
   const { projects } = useProjectStore();
   useChecklistStore();
-  const clientProjects = projects.filter(p => p.clientId === 'c1');
+  // RLS already filters projects to only those accessible by the logged-in user
+  const clientProjects = projects;
 
   return (
     <div className="p-4 md:p-8">
