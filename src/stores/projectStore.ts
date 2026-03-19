@@ -50,81 +50,14 @@ export function getStoreStages() { return stages; }
 export function getStoreUpdates() { return updates; }
 export function getStoreCosts() { return costs; }
 
-// Helper functions (previously in mock.ts)
-export function getProjectStages(projectId: string) {
-  return stages.filter(s => s.projectId === projectId).sort((a, b) => a.order - b.order);
-}
+// Re-export selectors from dedicated module
+export {
+  getProjectStages, getProjectProgress, getProjectUpdates,
+  getProjectDocuments, getProjectCalls, getProjectCosts,
+  getUpdateComments, getProjectTimeline,
+} from './projectSelectors';
 
-export function getProjectProgress(projectId: string) {
-  const projectStages = getProjectStages(projectId);
-  if (!projectStages.length) return 0;
-  return Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length);
-}
-
-export function getProjectUpdates(projectId: string) {
-  return updates.filter(u => u.projectId === projectId).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-}
-
-export function getProjectDocuments(projectId: string) {
-  return documents.filter(d => d.projectId === projectId);
-}
-
-export function getProjectCalls(projectId: string) {
-  return calls.filter(c => c.projectId === projectId);
-}
-
-export function getProjectCosts(projectId: string) {
-  return costs.filter(c => c.projectId === projectId);
-}
-
-export function getUpdateComments(updateId: string) {
-  return comments.filter(c => c.updateId === updateId);
-}
-
-export function getProjectTimeline(projectId: string): TimelineEntry[] {
-  const entries: TimelineEntry[] = [];
-
-  for (const u of getProjectUpdates(projectId)) {
-    entries.push({
-      id: `tl-u-${u.id}`, projectId, type: 'update', title: u.title, content: u.content,
-      createdAt: u.createdAt, authorId: u.authorId, isClientVisible: u.isClientVisible,
-      metadata: { updateId: u.id, stageId: u.stageId },
-    });
-  }
-
-  for (const d of getProjectDocuments(projectId)) {
-    entries.push({
-      id: `tl-d-${d.id}`, projectId, type: 'document', title: `Documento enviado: ${d.name}`,
-      content: `Arquivo ${d.type} adicionado ao projeto.`, createdAt: new Date(d.uploadedAt).toISOString(),
-      authorId: d.uploadedBy, isClientVisible: true,
-      metadata: { documentType: d.type, fileSize: d.size },
-    });
-  }
-
-  for (const c of getProjectCalls(projectId)) {
-    entries.push({
-      id: `tl-c-${c.id}`, projectId, type: 'call', title: c.title,
-      content: c.notes || 'Sem notas registradas.', createdAt: c.date,
-      authorId: c.attendees[0] || 't1', isClientVisible: true,
-      metadata: { callStatus: c.status, callDuration: c.duration, attendees: c.attendees },
-    });
-  }
-
-  for (const s of getProjectStages(projectId)) {
-    if (s.status === 'completed') {
-      entries.push({
-        id: `tl-s-${s.id}`, projectId, type: 'stage_change', title: `Etapa concluída: ${s.name}`,
-        content: `Etapa "${s.name}" finalizada com 100% de progresso.`, createdAt: new Date(s.endDate).toISOString(),
-        authorId: s.leaderId, isClientVisible: true,
-        metadata: { stageId: s.id },
-      });
-    }
-  }
-
-  return entries.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-}
-
-// Mutations
+// Legacy local mutations — kept for backward compat but prefer useSupabaseMutations hooks
 export function updateStageStatus(stageId: string, status: Stage['status']) {
   stages = stages.map((s) => (s.id === stageId ? { ...s, status } : s));
   emit();
@@ -141,17 +74,11 @@ export function deleteProject(id: string) {
 }
 
 export function addProject(data: {
-  name: string;
-  clientId: string;
-  description: string;
-  address: string;
-  startDate: string;
-  deadline: string;
-  budget: number;
-  status: Project['status'];
+  name: string; clientId: string; description: string; address: string;
+  startDate: string; deadline: string; budget: number; status: Project['status'];
 }) {
-  const id = `p${Date.now()}`;
-  const stageId = `s${Date.now()}`;
+  const id = crypto.randomUUID();
+  const stageId = crypto.randomUUID();
   const newProject: Project = {
     id, name: data.name, clientId: data.clientId, status: data.status,
     currentStageId: stageId, startDate: data.startDate, deadline: data.deadline,
@@ -168,28 +95,19 @@ export function addProject(data: {
   return newProject;
 }
 
-export function addCall(data: {
-  projectId: string;
-  title: string;
-  date: string;
-  notes?: string;
-}) {
+export function addCall(data: { projectId: string; title: string; date: string; notes?: string }) {
   const newCall: Call = {
-    id: `call${Date.now()}`, projectId: data.projectId, title: data.title,
-    date: data.date, status: 'scheduled', attendees: ['c1', 't1'], notes: data.notes,
+    id: crypto.randomUUID(), projectId: data.projectId, title: data.title,
+    date: data.date, status: 'scheduled', attendees: [], notes: data.notes,
   };
   calls = [newCall, ...calls];
   emit();
   return newCall;
 }
 
-export function addComment(data: {
-  updateId: string;
-  content: string;
-  authorName?: string;
-}) {
+export function addComment(data: { updateId: string; content: string; authorName?: string }) {
   const newComment: Comment = {
-    id: `cm${Date.now()}`, updateId: data.updateId, content: data.content,
+    id: crypto.randomUUID(), updateId: data.updateId, content: data.content,
     authorId: 'c1', authorName: data.authorName || 'Ricardo Almeida',
     createdAt: new Date().toISOString(),
   };
@@ -199,16 +117,12 @@ export function addComment(data: {
 }
 
 export function addStage(data: {
-  projectId: string;
-  name: string;
-  leaderId: string;
-  startDate: string;
-  endDate: string;
+  projectId: string; name: string; leaderId: string; startDate: string; endDate: string;
 }) {
   const existing = stages.filter(s => s.projectId === data.projectId);
   const order = existing.length + 1;
   const newStage: Stage = {
-    id: `s${Date.now()}`, projectId: data.projectId, name: data.name, order,
+    id: crypto.randomUUID(), projectId: data.projectId, name: data.name, order,
     status: 'pending', leaderId: data.leaderId, memberIds: [],
     startDate: data.startDate, endDate: data.endDate, progress: 0,
   };
@@ -218,17 +132,12 @@ export function addStage(data: {
 }
 
 export function addCost(data: {
-  projectId: string;
-  description: string;
-  amount: number;
-  category: Cost['category'];
-  date: string;
-  status: Cost['status'];
-  vendor?: string;
-  stageId?: string;
+  projectId: string; description: string; amount: number;
+  category: Cost['category']; date: string; status: Cost['status'];
+  vendor?: string; stageId?: string;
 }) {
   const newCost: Cost = {
-    id: `cost${Date.now()}`, projectId: data.projectId, description: data.description,
+    id: crypto.randomUUID(), projectId: data.projectId, description: data.description,
     amount: data.amount, category: data.category, date: data.date,
     status: data.status, vendor: data.vendor, stageId: data.stageId,
   };
@@ -238,17 +147,14 @@ export function addCost(data: {
 }
 
 export function addDocument(data: {
-  projectId: string;
-  name: string;
-  type: ProjectDocument['type'];
-  file: File;
+  projectId: string; name: string; type: ProjectDocument['type']; file: File;
 }) {
   const url = URL.createObjectURL(data.file);
   const size = data.file.size < 1024 * 1024
     ? `${(data.file.size / 1024).toFixed(0)} KB`
     : `${(data.file.size / (1024 * 1024)).toFixed(1)} MB`;
   const newDoc: ProjectDocument = {
-    id: `d${Date.now()}`, projectId: data.projectId, name: data.name, type: data.type,
+    id: crypto.randomUUID(), projectId: data.projectId, name: data.name, type: data.type,
     url, size, uploadedAt: new Date().toISOString().slice(0, 10), uploadedBy: 'c1',
   };
   documents = [newDoc, ...documents];

@@ -87,6 +87,32 @@ export type Database = {
           },
         ]
       }
+      client_users: {
+        Row: {
+          client_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          client_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          client_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_users_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           cnpj: string | null
@@ -473,6 +499,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accessible_project_ids: { Args: { _user_id: string }; Returns: string[] }
+      can_access_client: {
+        Args: { _client_id: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
