@@ -223,7 +223,7 @@ const Login = () => {
                 className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-all duration-300 relative z-10 ${
                   selectedPortal === 'client'
                     ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
-                    : 'text-muted-foreground/60 hover:text-foreground/70'
+                    : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
