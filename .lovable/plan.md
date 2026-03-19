@@ -1,53 +1,73 @@
 
 
-## Upload real de avatar no onboarding
+## Plano: 10 melhorias para nivel extraordinario
 
-### O que existe hoje
-- Ambos onboardings (`InternalOnboarding.tsx`, `ClientOnboarding.tsx`) capturam o arquivo de avatar e criam um preview local via `URL.createObjectURL`, mas **nunca fazem upload** — o arquivo é descartado ao salvar.
-- Já existe um bucket `company-assets` (público), mas nenhum bucket para avatars.
-- A tabela `profiles` já tem coluna `avatar_url`.
+Sao 10 entregas independentes, feitas em sequencia. Apos cada uma, listo o que foi concluido.
 
-### Plano
+---
 
-**1. Criar bucket `avatars` (público) via migration**
+### 1. Bug fix: Avatar real na sidebar (ambos layouts)
+Nos dois layouts (`InternalLayout.tsx`, `ClientLayout.tsx`), o avatar mostra apenas iniciais. Trocar o `<div>` de iniciais por um `<img>` quando `profile?.avatar_url` existir, com fallback para iniciais.
 
-```sql
-INSERT INTO storage.buckets (id, name, public) VALUES ('avatars', 'avatars', true);
+### 2. Bug fix: Bucket errado no InternalProfile
+`InternalProfile.tsx` usa `company-assets` para upload de avatar (linha 106-109). Trocar para o bucket `avatars` e usar o path padrao `{userId}/avatar.{ext}`.
 
--- RLS: usuários autenticados podem fazer upload no próprio path
-CREATE POLICY "Users can upload own avatar"
-ON storage.objects FOR INSERT TO authenticated
-WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+### 3. Empty states premium — Dashboard
+Quando `projects.length === 0`, o dashboard mostra KPIs zerados e tabela vazia. Adicionar um empty state com icone SVG, texto motivacional e CTA "Criar primeiro projeto".
 
--- RLS: qualquer autenticado pode ver avatars
-CREATE POLICY "Anyone can view avatars"
-ON storage.objects FOR SELECT TO authenticated
-USING (bucket_id = 'avatars');
+### 4. Empty states premium — Projetos, Equipe, Custos, Timeline
+Mesmo tratamento para cada pagina:
+- **InternalProjects**: quando `filtered.length === 0` e `projects.length === 0`
+- **InternalTeam**: quando `teamMembers.length === 0`
+- **InternalCosts**: quando `projectsWithCosts.length === 0`
+- **InternalTimeline/ClientTimeline**: quando `projects.length === 0`
+- **ClientProjects**: quando `clientProjects.length === 0`
 
--- RLS: usuários podem atualizar/deletar próprio avatar
-CREATE POLICY "Users can update own avatar"
-ON storage.objects FOR UPDATE TO authenticated
-USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+Cada um com icone contextual, mensagem e CTA relevante.
 
-CREATE POLICY "Users can delete own avatar"
-ON storage.objects FOR DELETE TO authenticated
-USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
-```
+### 5. Header funcional — Breadcrumbs dinamicos
+Substituir o `<header>` vazio nos dois layouts por um header com:
+- `SidebarTrigger` (mobile toggle)
+- Breadcrumbs dinamicos baseados na rota atual (ex: "Projetos > Ed. Aurora Tower")
+- Avatar pequeno do usuario no canto direito
 
-**2. Adicionar lógica de upload nos dois onboardings**
+### 6. Header funcional — Busca global
+Adicionar campo de busca no header que filtra projetos e empresas pelo nome, com dropdown de resultados e navegacao direta.
 
-Em ambos `InternalOnboarding.tsx` e `ClientOnboarding.tsx`:
-- Guardar o `File` object selecionado em um state `avatarFile`
-- No `handleAvatarChange`: setar tanto `avatarFile` quanto `avatarPreview`
-- No `dismiss` (ao salvar): fazer upload para `avatars/{userId}/avatar.{ext}` via `supabase.storage.from('avatars').upload(...)`, obter a URL pública, e incluir `avatar_url` no `profiles.update()`
+### 7. Skeleton loaders
+Criar um componente `PageSkeleton` reutilizavel e usar nos pontos de carregamento (quando `useSupabaseData` esta fetchando). Aplicar nas paginas principais: Dashboard, Projetos, Empresas.
 
-A lógica de upload será idêntica nos dois componentes — cerca de 15 linhas adicionais em cada.
+### 8. Wizard premium para criacao de projeto
+Transformar o `Dialog` simples de criacao de projeto em um wizard multi-step (3 etapas) igual ao de empresas:
+1. **Identidade**: nome, descricao, endereco
+2. **Configuracao**: cliente, datas, orcamento, status
+3. **Confirmacao**: resumo visual com icones
 
-### Arquivos afetados
+Com progress bar, animacoes de transicao e validacao reativa.
 
-| Arquivo | Mudança |
+### 9. Responsividade mobile
+- **ClientLayout**: sidebar fixa nao funciona em mobile. Converter para usar `SidebarProvider` + `Sheet` (como o InternalLayout ja faz parcialmente)
+- Ajustar grids de 2-3 colunas para `grid-cols-1` em breakpoints menores
+- Header com hamburger menu visivel em mobile
+
+### 10. Realtime com Supabase
+Habilitar `supabase_realtime` nas tabelas `projects`, `clients`, `stages` e `costs`. Atualizar o `useSupabaseData` hook para subscrever a mudancas em tempo real, fazendo refresh automatico quando outro usuario faz alteracoes.
+
+---
+
+### Ordem de execucao
+Bugs rapidos primeiro (1-2), depois visual polish (3-4), funcionalidades de header (5-6), UX (7-8), mobile (9), e realtime (10).
+
+### Arquivos principais afetados
+| # | Arquivos |
 |---|---|
-| Migration SQL | Criar bucket `avatars` + RLS policies |
-| `src/components/InternalOnboarding.tsx` | Adicionar state `avatarFile`, upload no `dismiss`, salvar `avatar_url` |
-| `src/components/ClientOnboarding.tsx` | Mesma mudança |
+| 1 | `InternalLayout.tsx`, `ClientLayout.tsx` |
+| 2 | `InternalProfile.tsx` |
+| 3 | `InternalDashboard.tsx` |
+| 4 | `InternalProjects.tsx`, `InternalTeam.tsx`, `InternalCosts.tsx`, `InternalTimeline.tsx`, `ClientProjects.tsx`, `ClientTimeline.tsx` |
+| 5-6 | `InternalLayout.tsx`, `ClientLayout.tsx`, novo `Breadcrumbs.tsx`, novo `GlobalSearch.tsx` |
+| 7 | Novo `PageSkeleton.tsx`, paginas que usam dados |
+| 8 | Novo `CreateProjectWizard.tsx`, `InternalProjects.tsx` |
+| 9 | `ClientLayout.tsx`, paginas com grids |
+| 10 | Migration SQL, `useSupabaseData.ts` |
 
