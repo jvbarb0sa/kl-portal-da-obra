@@ -187,6 +187,28 @@ const Login = () => {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+
+            {/* Inline feedback */}
+            {feedback && (
+              <div className={`flex items-start gap-3 p-3 rounded-lg border text-sm ${feedbackConfig[feedback.type]?.bg}`}>
+                {feedbackConfig[feedback.type]?.icon}
+                <div className="flex-1 space-y-2">
+                  <p>{feedback.message}</p>
+                  {feedback.action && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 text-xs"
+                      onClick={feedback.action.onClick}
+                    >
+                      {feedback.action.label}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
             <Button type="submit" className="w-full gap-2">
               Entrar
               <ArrowRight className="h-4 w-4" />
