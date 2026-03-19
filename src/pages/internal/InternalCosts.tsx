@@ -34,7 +34,7 @@ const InternalCosts = () => {
           <div key={item.label} className="panel p-5">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">{item.label}</p>
             <p className={`text-pipeline-value font-display ${item.className}`}>
-              R$ {(item.value / 1000).toFixed(0)}k
+              {formatCurrency(item.value)}
             </p>
           </div>
         ))}
