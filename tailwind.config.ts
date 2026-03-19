@@ -135,6 +135,7 @@ export default {
         "glow-pulse": "glow-pulse 2s cubic-bezier(0.4,0,0.6,1) infinite",
         float: "float 3s ease-in-out infinite",
         shimmer: "shimmer 3s linear infinite",
+        shake: "shake 0.5s ease-in-out",
       },
     },
   },
