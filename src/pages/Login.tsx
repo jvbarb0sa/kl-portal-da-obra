@@ -191,13 +191,13 @@ const Login = () => {
       </div>
 
       {/* Right — form */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
+      <div className="flex-1 flex flex-col items-center justify-center px-5 py-12 sm:px-8 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
           {/* Logo — low emphasis */}
-          <div className="lg:hidden mb-8" style={stagger(0)}>
+          <div className="lg:hidden mb-10" style={stagger(0)}>
             <div className="flex items-center gap-2.5">
-              <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
-              <img src={logoWhite} alt="Logo" className="h-8 hidden dark:block" />
+              <img src={logoDark} alt="Logo" className="h-9 dark:hidden" />
+              <img src={logoWhite} alt="Logo" className="h-9 hidden dark:block" />
               <span className="text-border text-sm">|</span>
               <span className="text-xs font-medium text-muted-foreground tracking-wide">Hub da Obra</span>
             </div>
@@ -205,10 +205,10 @@ const Login = () => {
 
           {/* Headline */}
           <div style={stagger(1)} className="mb-10">
-            <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
+            <h2 className="font-display text-2xl font-bold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
-            <p className="text-[13px] text-foreground/55 mt-1.5">
+            <p className="text-sm text-foreground/55 mt-2">
               Entre para acompanhar seu projeto
             </p>
           </div>
@@ -225,36 +225,36 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3.5 text-sm font-semibold transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'client'
                     ? 'text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
-                <Building2 className="h-3.5 w-3.5" />
+                <Building2 className="h-4 w-4" />
                 Cliente
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3.5 text-sm font-semibold transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'internal'
                     ? 'text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
-                <HardHat className="h-3.5 w-3.5" />
+                <HardHat className="h-4 w-4" />
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-foreground/45 mt-2.5 transition-all duration-300">{portalHint}</p>
+            <p className="text-xs text-foreground/45 mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
-            <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs font-semibold text-foreground/70">E-mail</Label>
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-[13px] font-semibold text-foreground/70">E-mail</Label>
               <Input
                 id="email"
                 type="email"
@@ -262,15 +262,15 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className={`h-12 text-[15px] text-foreground rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/30 ${
+                className={`h-[52px] text-base text-foreground rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/30 ${
                   email
                     ? 'border-border bg-background shadow-sm'
                     : 'border-border/70 bg-card'
                 } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs font-semibold text-foreground/70">Senha</Label>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-[13px] font-semibold text-foreground/70">Senha</Label>
               <Input
                 id="password"
                 type="password"
@@ -278,7 +278,7 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={busy}
-                className={`h-12 text-[15px] text-foreground rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/30 ${
+                className={`h-[52px] text-base text-foreground rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/30 ${
                   password
                     ? 'border-border bg-background shadow-sm'
                     : 'border-border/70 bg-card'
@@ -310,10 +310,10 @@ const Login = () => {
               </div>
             )}
 
-            <div className="pt-2">
+            <div className="pt-3">
               <Button
                 type="submit"
-                className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-xl shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
+                className="group w-full gap-2 h-[56px] text-base font-semibold rounded-xl shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
                 disabled={busy}
               >
                 {buttonContent()}
@@ -323,7 +323,7 @@ const Login = () => {
 
           {/* Recovery — single line */}
           <div className="mt-10 text-center" style={stagger(4)}>
-            <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
+            <button className="text-[13px] text-muted-foreground hover:text-primary transition-colors py-2" onClick={handleForgotPassword}>
               Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
             </button>
           </div>
