@@ -11,6 +11,8 @@ import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 import { useTheme } from 'next-themes';
 
+type PortalTab = 'client' | 'internal';
+
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -18,6 +20,7 @@ const Login = () => {
   const { user, portalRoles } = useAuth();
   const previousTheme = useRef(theme);
 
+  const [selectedPortal, setSelectedPortal] = useState<PortalTab>('client');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
