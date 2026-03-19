@@ -20,7 +20,7 @@ const initialProfile = {
   name: 'Karla Lima',
   initials: 'KL',
   role: 'Admin',
-  company: 'KL Engenharia',
+  company: 'KL Engenharia Elétrica LTDA',
   email: 'karla.lima@klengenharia.com.br',
   phone: '+55 11 99876-5432',
   department: 'Diretoria',
