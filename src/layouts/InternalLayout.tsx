@@ -1,4 +1,6 @@
 import { Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
+import { PageTransition } from '@/components/PageTransition';
 import InternalOnboarding from '@/components/InternalOnboarding';
 import { useAuth } from '@/components/AuthProvider';
 import { NavLink } from '@/components/NavLink';
