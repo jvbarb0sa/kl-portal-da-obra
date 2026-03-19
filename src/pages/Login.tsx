@@ -59,36 +59,28 @@ const Login = () => {
       return;
     }
 
-    const fail = result;
-      case 'wrong_portal': {
-        const isClient = result.correctPortal === 'client';
-        setFeedback({
-          type: 'wrong_portal',
-          message: isClient
-            ? 'Este acesso pertence ao Portal do Cliente. Vamos te levar para o ambiente correto.'
-            : 'Este acesso pertence à Equipe Interna. Use o ambiente interno para continuar.',
-          action: {
-            label: isClient ? 'Mudar para Cliente' : 'Mudar para Equipe Interna',
-            onClick: () => setRole(result.correctPortal),
-          },
-        });
-        break;
-      }
-      case 'invited':
-        setFeedback({ type: 'invited', message: 'Seu acesso foi criado, mas ainda precisa ser ativado. Verifique seu e-mail para o link de ativação.' });
-        break;
-      case 'suspended':
-        setFeedback({ type: 'suspended', message: 'Seu acesso está temporariamente suspenso. Entre em contato com o administrador.' });
-        break;
-      case 'revoked':
-        setFeedback({ type: 'revoked', message: 'Seu acesso foi revogado. Entre em contato com o administrador.' });
-        break;
-      case 'not_found':
-        setFeedback({ type: 'not_found', message: 'Não encontramos uma conta com este e-mail.' });
-        break;
-      case 'wrong_password':
-        setFeedback({ type: 'wrong_password', message: 'Senha incorreta. Verifique e tente novamente.' });
-        break;
+    if (result.reason === 'wrong_portal') {
+      const isClient = result.correctPortal === 'client';
+      setFeedback({
+        type: 'wrong_portal',
+        message: isClient
+          ? 'Este acesso pertence ao Portal do Cliente. Vamos te levar para o ambiente correto.'
+          : 'Este acesso pertence à Equipe Interna. Use o ambiente interno para continuar.',
+        action: {
+          label: isClient ? 'Mudar para Cliente' : 'Mudar para Equipe Interna',
+          onClick: () => setRole(result.correctPortal),
+        },
+      });
+    } else if (result.reason === 'invited') {
+      setFeedback({ type: 'invited', message: 'Seu acesso foi criado, mas ainda precisa ser ativado. Verifique seu e-mail para o link de ativação.' });
+    } else if (result.reason === 'suspended') {
+      setFeedback({ type: 'suspended', message: 'Seu acesso está temporariamente suspenso. Entre em contato com o administrador.' });
+    } else if (result.reason === 'revoked') {
+      setFeedback({ type: 'revoked', message: 'Seu acesso foi revogado. Entre em contato com o administrador.' });
+    } else if (result.reason === 'not_found') {
+      setFeedback({ type: 'not_found', message: 'Não encontramos uma conta com este e-mail.' });
+    } else if (result.reason === 'wrong_password') {
+      setFeedback({ type: 'wrong_password', message: 'Senha incorreta. Verifique e tente novamente.' });
     }
   };
 
