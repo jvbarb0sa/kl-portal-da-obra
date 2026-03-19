@@ -26,6 +26,8 @@ import type { Project } from '@/types';
 const InternalProjects = () => {
   useChecklistStore();
   const { projects } = useProjectStore();
+  const { clients } = useClientStore();
+  const [createClientOpen, setCreateClientOpen] = useState(false);
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
