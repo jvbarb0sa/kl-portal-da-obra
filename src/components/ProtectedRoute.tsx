@@ -9,19 +9,29 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ expectedPortal, children }: ProtectedRouteProps) {
-  const { user, portalRoles, setActivePortal } = useAuth();
+  const { user, portalRoles, setActivePortal, loading } = useAuth();
   const navigate = useNavigate();
+
+  // Show loading while auth state is being resolved
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <p className="text-sm text-muted-foreground">Verificando autenticação...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  // User has the required role — allow access
   if (portalRoles.includes(expectedPortal)) {
     return <>{children}</>;
   }
 
-  // User doesn't have the required role
   const correctPath = portalRoles.includes('client') ? '/client/projects' : '/internal/dashboard';
   const portalLabel = portalRoles.includes('client') ? 'Portal do Cliente' : 'Painel Interno';
 
