@@ -55,8 +55,10 @@ export default function InternalClients() {
     if (!editId || !editName.trim() || !editCompany.trim() || !editEmail.trim()) {
       toast({ title: 'Preencha os campos obrigatórios', variant: 'destructive' }); return;
     }
-    updateClient(editId, { name: editName.trim(), company: editCompany.trim(), cnpj: editCnpj.trim() || undefined, email: editEmail.trim(), phone: editPhone.trim() || undefined });
-    toast({ title: 'Empresa atualizada' }); setEditId(null);
+    updateClientMutation.mutate(
+      { id: editId, name: editName.trim(), company: editCompany.trim(), cnpj: editCnpj.trim() || undefined, email: editEmail.trim(), phone: editPhone.trim() || undefined },
+      { onSuccess: () => setEditId(null) }
+    );
   }
 
   function handleDelete() {
