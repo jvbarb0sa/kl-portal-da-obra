@@ -19,6 +19,8 @@ export default function InternalClients() {
   const { projects } = useProjectStore();
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const updateClientMutation = useUpdateClient();
+  const deleteClientMutation = useDeleteClient();
 
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
