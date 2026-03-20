@@ -1,42 +1,104 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CheckCircle2, AlertTriangle, Building2, FolderKanban } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Building2, FolderKanban, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { findUserByToken, activateUserByToken } from '@/stores/userStore';
-import { getStoreClients } from '@/stores/clientStore';
-import { getStoreProjects } from '@/stores/projectStore';
-import type { SystemUser } from '@/types';
+import { supabase } from '@/integrations/supabase/client';
 import logoDark from '@/assets/logo-dark.svg';
+
+type ActivateState = 'loading' | 'ready' | 'submitting' | 'done' | 'error';
 
 const Activate = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get('token') || '';
 
+  const [state, setState] = useState<ActivateState>('loading');
   const [name, setName] = useState('');
-  const [role, setRole] = useState('');
+  const [title, setTitle] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [invalidToken, setInvalidToken] = useState(false);
-  const [userData, setUserData] = useState<SystemUser | null>(null);
+  const [companyName, setCompanyName] = useState('');
+  const [projectNames, setProjectNames] = useState<string[]>([]);
 
+  // On mount, Supabase auto-exchanges the invite token from the URL hash.
+  // We listen for the SIGNED_IN event with type=invite to know we're ready.
   useEffect(() => {
-    if (!token) { setInvalidToken(true); return; }
-    const user = findUserByToken(token);
-    if (!user || user.status !== 'invited') { setInvalidToken(true); return; }
-    setName(user.name);
-    setRole(user.role);
-    setUserData(user);
-  }, [token]);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (!session?.user) return;
 
-  const company = userData ? getStoreClients().find((c) => c.id === userData.companyId) : null;
-  const linkedProjects = userData ? getStoreProjects().filter((p) => userData.projectIds.includes(p.id)) : [];
+        const meta = session.user.user_metadata ?? {};
+        setName(meta.full_name || '');
+        setTitle(meta.title || '');
 
-  const handleSubmit = (e: React.FormEvent) => {
+        // Fetch company name from client_users → clients
+        const clientId = meta.client_id;
+        if (clientId) {
+          const { data: client } = await supabase
+            .from('clients')
+            .select('company')
+            .eq('id', clientId)
+            .maybeSingle();
+          if (client) setCompanyName(client.company);
+        }
+
+        // Fetch linked project names
+        const projectIds: string[] = meta.project_ids || [];
+        if (projectIds.length > 0) {
+          const { data: projects } = await supabase
+            .from('projects')
+            .select('name')
+            .in('id', projectIds);
+          if (projects) setProjectNames(projects.map((p) => p.name));
+        }
+
+        setState('ready');
+      }
+    );
+
+    // Fallback: if session already exists (page reload), check it
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        const meta = session.user.user_metadata ?? {};
+        setName(meta.full_name || '');
+        setTitle(meta.title || '');
+
+        const clientId = meta.client_id;
+        if (clientId) {
+          supabase.from('clients').select('company').eq('id', clientId).maybeSingle()
+            .then(({ data }) => { if (data) setCompanyName(data.company); });
+        }
+        const projectIds: string[] = meta.project_ids || [];
+        if (projectIds.length > 0) {
+          supabase.from('projects').select('name').in('id', projectIds)
+            .then(({ data }) => { if (data) setProjectNames(data.map((p) => p.name)); });
+        }
+
+        setState('ready');
+      } else {
+        // No session and no hash → invalid link
+        const hash = window.location.hash;
+        if (!hash || !hash.includes('type=invite')) {
+          setState('error');
+        }
+        // Otherwise Supabase is still processing the hash, wait for onAuthStateChange
+      }
+    });
+
+    // Timeout safety
+    const timeout = setTimeout(() => {
+      setState((prev) => (prev === 'loading' ? 'error' : prev));
+    }, 15000);
+
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(timeout);
+    };
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!name.trim()) {
@@ -52,24 +114,69 @@ const Activate = () => {
       return;
     }
 
-    const result = activateUserByToken(token, { name, role, password });
-    if (!result) {
-      toast({ title: 'Erro na ativação', description: 'Token inválido ou já utilizado.', variant: 'destructive' });
+    setState('submitting');
+
+    // Update password and profile metadata
+    const { error } = await supabase.auth.updateUser({
+      password,
+      data: { full_name: name, title },
+    });
+
+    if (error) {
+      toast({ title: 'Erro na ativação', description: error.message, variant: 'destructive' });
+      setState('ready');
       return;
     }
 
-    toast({ title: 'Conta ativada!', description: 'Faça login para acessar o sistema.' });
-    navigate('/login');
+    // Update profile table
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      await supabase.from('profiles').upsert({
+        id: user.id,
+        full_name: name,
+        title,
+      }, { onConflict: 'id' });
+    }
+
+    setState('done');
+    toast({ title: 'Conta ativada!', description: 'Redirecionando...' });
+
+    setTimeout(() => {
+      navigate('/client/projects', { replace: true });
+    }, 1500);
   };
 
-  if (invalidToken) {
+  if (state === 'loading') {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-8">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
+          <p className="text-sm text-muted-foreground">Verificando convite...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (state === 'error') {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-8">
         <div className="text-center max-w-sm space-y-4">
           <AlertTriangle className="h-12 w-12 text-destructive mx-auto" />
           <h1 className="font-display text-xl font-semibold text-foreground">Convite inválido</h1>
-          <p className="text-sm text-muted-foreground">Este link de ativação é inválido ou já foi utilizado.</p>
+          <p className="text-sm text-muted-foreground">Este link de ativação é inválido, expirou ou já foi utilizado.</p>
           <Button onClick={() => navigate('/login')}>Ir para o login</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (state === 'done') {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-8">
+        <div className="text-center max-w-sm space-y-4">
+          <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
+          <h1 className="font-display text-xl font-semibold text-foreground">Conta ativada!</h1>
+          <p className="text-sm text-muted-foreground">Redirecionando para o portal...</p>
         </div>
       </div>
     );
@@ -107,26 +214,30 @@ const Activate = () => {
           <p className="text-sm text-muted-foreground mb-6">Confirme seus dados e crie sua senha.</p>
 
           {/* Context: company & projects */}
-          {company && (
+          {(companyName || projectNames.length > 0) && (
             <div className="border border-border rounded-lg p-4 mb-6 space-y-3 bg-muted/30">
-              <div className="flex items-center gap-2 text-sm">
-                <Building2 className="h-4 w-4 text-muted-foreground" />
-                <span className="text-muted-foreground">Empresa:</span>
-                <span className="font-medium text-foreground">{company.company}</span>
-              </div>
-              <div className="flex items-start gap-2 text-sm">
-                <FolderKanban className="h-4 w-4 text-muted-foreground mt-0.5" />
-                <div>
-                  <span className="text-muted-foreground">Obras vinculadas:</span>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {linkedProjects.map((p) => (
-                      <span key={p.id} className="inline-flex px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
-                        {p.name}
-                      </span>
-                    ))}
+              {companyName && (
+                <div className="flex items-center gap-2 text-sm">
+                  <Building2 className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-muted-foreground">Empresa:</span>
+                  <span className="font-medium text-foreground">{companyName}</span>
+                </div>
+              )}
+              {projectNames.length > 0 && (
+                <div className="flex items-start gap-2 text-sm">
+                  <FolderKanban className="h-4 w-4 text-muted-foreground mt-0.5" />
+                  <div>
+                    <span className="text-muted-foreground">Obras vinculadas:</span>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {projectNames.map((name) => (
+                        <span key={name} className="inline-flex px-1.5 py-0.5 rounded bg-muted text-xs font-mono">
+                          {name}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 
@@ -136,8 +247,8 @@ const Activate = () => {
               <Input id="activate-name" placeholder="Seu nome completo" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="activate-role">Cargo</Label>
-              <Input id="activate-role" placeholder="Ex: Diretor, Engenheiro" value={role} onChange={(e) => setRole(e.target.value)} />
+              <Label htmlFor="activate-title">Cargo</Label>
+              <Input id="activate-title" placeholder="Ex: Diretor, Engenheiro" value={title} onChange={(e) => setTitle(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="activate-password">Senha</Label>
@@ -147,9 +258,12 @@ const Activate = () => {
               <Label htmlFor="activate-confirm">Confirmar senha</Label>
               <Input id="activate-confirm" type="password" placeholder="Repita a senha" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
             </div>
-            <Button type="submit" className="w-full gap-2">
-              <CheckCircle2 className="h-4 w-4" />
-              Ativar conta
+            <Button type="submit" className="w-full gap-2" disabled={state === 'submitting'}>
+              {state === 'submitting' ? (
+                <><Loader2 className="h-4 w-4 animate-spin" /> Ativando...</>
+              ) : (
+                <><CheckCircle2 className="h-4 w-4" /> Ativar conta</>
+              )}
             </Button>
           </form>
 
