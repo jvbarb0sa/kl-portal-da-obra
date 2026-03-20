@@ -82,6 +82,7 @@ function SuccessCheck() {
 
 export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClientDialogProps) {
   const { toast } = useToast();
+  const addClientMutation = useAddClient();
   const [step, setStep] = useState(0);
   const [animDir, setAnimDir] = useState<'next' | 'prev'>('next');
   const [animating, setAnimating] = useState(false);
@@ -125,19 +126,28 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
   const step1Valid = name.trim().length >= 2 && emailValid;
 
   const handleConfirm = () => {
-    const client = addClient({
-      name: name.trim(),
-      company: company.trim(),
-      cnpj: cnpj.replace(/\D/g, '').length === 14 ? cnpj : undefined,
-      email: email.trim(),
-      phone: phone.replace(/\D/g, '').length >= 10 ? phone : undefined,
-    });
-    setSuccess(true);
-    toast({ title: 'Empresa criada', description: `"${company}" foi adicionada com sucesso.` });
-    setTimeout(() => {
-      handleOpenChange(false);
-      onCreated?.(client.id);
-    }, 1800);
+    addClientMutation.mutate(
+      {
+        name: name.trim(),
+        company: company.trim(),
+        cnpj: cnpj.replace(/\D/g, '').length === 14 ? cnpj : undefined,
+        email: email.trim(),
+        phone: phone.replace(/\D/g, '').length >= 10 ? phone : undefined,
+      },
+      {
+        onSuccess: (result) => {
+          setSuccess(true);
+          toast({ title: 'Empresa criada', description: `"${company}" foi adicionada com sucesso.` });
+          setTimeout(() => {
+            handleOpenChange(false);
+            onCreated?.(result.id);
+          }, 1800);
+        },
+        onError: () => {
+          toast({ title: 'Erro ao criar empresa', description: 'Tente novamente.', variant: 'destructive' });
+        },
+      }
+    );
   };
 
   const contentClass = `transition-all duration-300 ease-out ${
