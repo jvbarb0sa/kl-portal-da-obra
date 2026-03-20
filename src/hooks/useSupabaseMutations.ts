@@ -3,6 +3,20 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Project, Call, Comment, Cost, Stage, ProjectDocument } from '@/types';
 import { toast } from 'sonner';
 
+// --- helpers ---
+type Ctx<T> = { previous: T | undefined };
+
+function optimistic<T>(qc: ReturnType<typeof useQueryClient>, key: string[], updater: (old: T[]) => T[]) {
+  const previous = qc.getQueryData<T[]>(key);
+  qc.setQueryData<T[]>(key, (old) => updater(old ?? []));
+  return { previous };
+}
+
+function rollback<T>(qc: ReturnType<typeof useQueryClient>, key: string[], ctx: Ctx<T[]> | undefined) {
+  if (ctx?.previous) qc.setQueryData(key, ctx.previous);
+}
+
+// ─── useAddProject ───
 export function useAddProject() {
   const qc = useQueryClient();
   return useMutation({
@@ -39,6 +53,7 @@ export function useAddProject() {
   });
 }
 
+// ─── useUpdateProject ───
 export function useUpdateProject() {
   const qc = useQueryClient();
   return useMutation({
@@ -59,28 +74,34 @@ export function useUpdateProject() {
       if (data.startDate !== undefined) mapped.start_date = data.startDate;
       const { error } = await supabase.from('projects').update(mapped).eq('id', id);
       if (error) throw error;
+      return { id, ...data };
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['projects'] });
-      toast.success('Projeto atualizado');
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['projects'] });
+      return optimistic<Project>(qc, ['projects'], (old) =>
+        old.map((p) => p.id === vars.id ? { ...p, ...vars } : p)
+      );
     },
-    onError: () => toast.error('Erro ao atualizar projeto'),
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['projects'], ctx);
+      toast.error('Erro ao atualizar projeto');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['projects'] }),
+    onSuccess: () => toast.success('Projeto atualizado'),
   });
 }
 
+// ─── useDeleteProject ───
 export function useDeleteProject() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      // Delete dependent data first (stages, costs, calls, documents, updates)
       await supabase.from('costs').delete().eq('project_id', id);
       await supabase.from('calls').delete().eq('project_id', id);
       await supabase.from('documents').delete().eq('project_id', id);
-      // Delete comments on updates of this project
       const { data: projectUpdates } = await supabase.from('updates').select('id').eq('project_id', id);
       if (projectUpdates?.length) {
-        const updateIds = projectUpdates.map(u => u.id);
-        await supabase.from('comments').delete().in('update_id', updateIds);
+        await supabase.from('comments').delete().in('update_id', projectUpdates.map(u => u.id));
       }
       await supabase.from('updates').delete().eq('project_id', id);
       await supabase.from('checklist_items').delete().in('stage_id',
@@ -89,63 +110,99 @@ export function useDeleteProject() {
       await supabase.from('stages').delete().eq('project_id', id);
       const { error } = await supabase.from('projects').delete().eq('id', id);
       if (error) throw error;
+      return id;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['projects'] });
-      qc.invalidateQueries({ queryKey: ['stages'] });
-      qc.invalidateQueries({ queryKey: ['costs'] });
-      qc.invalidateQueries({ queryKey: ['calls'] });
-      qc.invalidateQueries({ queryKey: ['documents'] });
-      qc.invalidateQueries({ queryKey: ['updates'] });
-      qc.invalidateQueries({ queryKey: ['comments'] });
-      toast.success('Projeto excluído');
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: ['projects'] });
+      return optimistic<Project>(qc, ['projects'], (old) => old.filter((p) => p.id !== id));
     },
-    onError: () => toast.error('Erro ao excluir projeto'),
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['projects'], ctx);
+      toast.error('Erro ao excluir projeto');
+    },
+    onSettled: () => {
+      for (const key of ['projects', 'stages', 'costs', 'calls', 'documents', 'updates', 'comments']) {
+        qc.invalidateQueries({ queryKey: [key] });
+      }
+    },
+    onSuccess: () => toast.success('Projeto excluído'),
   });
 }
 
+// ─── useAddCall ───
 export function useAddCall() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (data: { projectId: string; title: string; date: string; notes?: string }) => {
+      const id = crypto.randomUUID();
       const { error } = await supabase.from('calls').insert({
-        id: crypto.randomUUID(), project_id: data.projectId, title: data.title,
+        id, project_id: data.projectId, title: data.title,
         date: data.date, status: 'scheduled', attendees: [], notes: data.notes || null,
       });
       if (error) throw error;
+      return { id, ...data };
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['calls'] });
-      toast.success('Chamada agendada');
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['calls'] });
+      const newCall: Call = {
+        id: crypto.randomUUID(),
+        projectId: vars.projectId,
+        title: vars.title,
+        date: vars.date,
+        status: 'scheduled',
+        attendees: [],
+        notes: vars.notes,
+      };
+      return optimistic<Call>(qc, ['calls'], (old) => [...old, newCall]);
     },
-    onError: () => toast.error('Erro ao agendar chamada'),
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['calls'], ctx);
+      toast.error('Erro ao agendar chamada');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['calls'] }),
+    onSuccess: () => toast.success('Chamada agendada'),
   });
 }
 
+// ─── useAddComment ───
 export function useAddComment() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (data: { updateId: string; content: string }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Não autenticado');
-
-      // Get profile for display name
       const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
       const authorName = profile?.full_name || user.email || 'Usuário';
 
+      const id = crypto.randomUUID();
       const { error } = await supabase.from('comments').insert({
-        id: crypto.randomUUID(), update_id: data.updateId, content: data.content,
+        id, update_id: data.updateId, content: data.content,
         author_id: user.id, author_name: authorName,
       });
       if (error) throw error;
+      return { id, authorId: user.id, authorName };
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['comments'] });
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['comments'] });
+      const optimisticComment: Comment = {
+        id: `temp-${Date.now()}`,
+        updateId: vars.updateId,
+        content: vars.content,
+        authorId: 'pending',
+        authorName: 'Você',
+        createdAt: new Date().toISOString(),
+      };
+      return optimistic<Comment>(qc, ['comments'], (old) => [...old, optimisticComment]);
     },
-    onError: () => toast.error('Erro ao adicionar comentário'),
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['comments'], ctx);
+      toast.error('Erro ao adicionar comentário');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['comments'] }),
   });
 }
 
+// ─── useAddStage ───
 export function useAddStage() {
   const qc = useQueryClient();
   return useMutation({
@@ -153,21 +210,41 @@ export function useAddStage() {
       projectId: string; name: string; leaderId: string;
       startDate: string; endDate: string; order: number;
     }) => {
+      const id = crypto.randomUUID();
       const { error } = await supabase.from('stages').insert({
-        id: crypto.randomUUID(), project_id: data.projectId, name: data.name,
+        id, project_id: data.projectId, name: data.name,
         order: data.order, status: 'pending', leader_id: data.leaderId,
         member_ids: [], start_date: data.startDate, end_date: data.endDate, progress: 0,
       });
       if (error) throw error;
+      return { id, ...data };
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['stages'] });
-      toast.success('Etapa criada');
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['stages'] });
+      const newStage: Stage = {
+        id: crypto.randomUUID(),
+        projectId: vars.projectId,
+        name: vars.name,
+        order: vars.order,
+        status: 'pending',
+        leaderId: vars.leaderId,
+        memberIds: [],
+        startDate: vars.startDate,
+        endDate: vars.endDate,
+        progress: 0,
+      };
+      return optimistic<Stage>(qc, ['stages'], (old) => [...old, newStage]);
     },
-    onError: () => toast.error('Erro ao criar etapa'),
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['stages'], ctx);
+      toast.error('Erro ao criar etapa');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['stages'] }),
+    onSuccess: () => toast.success('Etapa criada'),
   });
 }
 
+// ─── useAddCost ───
 export function useAddCost() {
   const qc = useQueryClient();
   return useMutation({
@@ -176,21 +253,40 @@ export function useAddCost() {
       category: Cost['category']; date: string; status: Cost['status'];
       vendor?: string; stageId?: string;
     }) => {
+      const id = crypto.randomUUID();
       const { error } = await supabase.from('costs').insert({
-        id: crypto.randomUUID(), project_id: data.projectId, description: data.description,
+        id, project_id: data.projectId, description: data.description,
         amount: data.amount, category: data.category, date: data.date,
         status: data.status, vendor: data.vendor || null, stage_id: data.stageId || null,
       });
       if (error) throw error;
+      return { id, ...data };
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['costs'] });
-      toast.success('Custo adicionado');
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['costs'] });
+      const newCost: Cost = {
+        id: crypto.randomUUID(),
+        projectId: vars.projectId,
+        description: vars.description,
+        amount: vars.amount,
+        category: vars.category,
+        date: vars.date,
+        status: vars.status,
+        vendor: vars.vendor,
+        stageId: vars.stageId,
+      };
+      return optimistic<Cost>(qc, ['costs'], (old) => [...old, newCost]);
     },
-    onError: () => toast.error('Erro ao adicionar custo'),
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['costs'], ctx);
+      toast.error('Erro ao adicionar custo');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['costs'] }),
+    onSuccess: () => toast.success('Custo adicionado'),
   });
 }
 
+// ─── useUpdateStageStatus ───
 export function useUpdateStageStatus() {
   const qc = useQueryClient();
   return useMutation({
@@ -198,13 +294,21 @@ export function useUpdateStageStatus() {
       const { error } = await supabase.from('stages').update({ status }).eq('id', stageId);
       if (error) throw error;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['stages'] });
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['stages'] });
+      return optimistic<Stage>(qc, ['stages'], (old) =>
+        old.map((s) => s.id === vars.stageId ? { ...s, status: vars.status } : s)
+      );
     },
-    onError: () => toast.error('Erro ao atualizar etapa'),
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['stages'], ctx);
+      toast.error('Erro ao atualizar etapa');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['stages'] }),
   });
 }
 
+// ─── useAddDocument ───
 export function useAddDocument() {
   const qc = useQueryClient();
   return useMutation({
