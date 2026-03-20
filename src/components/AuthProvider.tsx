@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // 2) Fetch roles + profile whenever user changes (with retry)
+  // 2) Fetch roles + profile whenever user changes (with retry and error safety)
   useEffect(() => {
     if (!user?.id) {
       setRolesLoaded(true);
@@ -106,29 +106,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setRolesLoaded(false);
 
     async function fetchRolesAndProfile(attempt = 0): Promise<void> {
-      const [{ data: roleData }, { data: profileData }] = await Promise.all([
-        supabase.from('user_roles').select('role').eq('user_id', user!.id),
-        supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle(),
-      ]);
+      try {
+        const [{ data: roleData, error: roleErr }, { data: profileData }] = await Promise.all([
+          supabase.from('user_roles').select('role').eq('user_id', user!.id),
+          supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle(),
+        ]);
 
-      if (cancelled) return;
+        if (cancelled) return;
 
-      const roles = (roleData ?? []).map((r) => r.role as PortalRole);
+        // If the query itself errored (network/timeout), retry once
+        if (roleErr && attempt < 2) {
+          await new Promise((res) => setTimeout(res, 800));
+          if (!cancelled) return fetchRolesAndProfile(attempt + 1);
+          return;
+        }
 
-      // Retry once if roles came back empty (token might not be ready yet)
-      if (roles.length === 0 && attempt < 1) {
-        await new Promise((res) => setTimeout(res, 500));
-        if (!cancelled) return fetchRolesAndProfile(attempt + 1);
-        return;
+        const roles = (roleData ?? []).map((r) => r.role as PortalRole);
+
+        // Retry if roles came back empty (token might not be ready yet)
+        if (roles.length === 0 && attempt < 2) {
+          await new Promise((res) => setTimeout(res, 600));
+          if (!cancelled) return fetchRolesAndProfile(attempt + 1);
+          return;
+        }
+
+        setPortalRoles(roles);
+        setProfile(profileData as Profile | null);
+
+        const saved = sessionStorage.getItem('active-portal') as PortalRole | null;
+        const active = saved && roles.includes(saved) ? saved : roles[0] ?? null;
+        setActivePortalState(active);
+      } catch {
+        // Network-level failure — retry once, then give up gracefully
+        if (!cancelled && attempt < 2) {
+          await new Promise((res) => setTimeout(res, 800));
+          if (!cancelled) return fetchRolesAndProfile(attempt + 1);
+          return;
+        }
+        // Even on failure, mark roles as loaded to avoid infinite loading
+        if (!cancelled) {
+          setPortalRoles([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setRolesLoaded(true);
+        }
       }
-
-      setPortalRoles(roles);
-      setProfile(profileData as Profile | null);
-
-      const saved = sessionStorage.getItem('active-portal') as PortalRole | null;
-      const active = saved && roles.includes(saved) ? saved : roles[0] ?? null;
-      setActivePortalState(active);
-      setRolesLoaded(true);
     }
 
     fetchRolesAndProfile();

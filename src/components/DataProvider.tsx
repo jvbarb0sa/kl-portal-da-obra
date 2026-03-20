@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   useClientsQuery, useTeamMembersQuery, useProjectsQuery, useStagesQuery,
   useUpdatesQuery, useCommentsQuery, useDocumentsQuery, useCallsQuery, useCostsQuery,
@@ -50,6 +52,10 @@ export function DataProvider({ children }: DataProviderProps) {
   }, [isLoading, hasError, clientsQ.data, teamQ.data, projectsQ.data, stagesQ.data,
       updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data]);
 
+  const handleRetry = () => {
+    queries.forEach(q => q.refetch());
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -64,9 +70,13 @@ export function DataProvider({ children }: DataProviderProps) {
   if (hasError) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center space-y-2">
+        <div className="text-center space-y-4">
           <p className="text-destructive font-medium">Erro ao carregar dados</p>
-          <p className="text-sm text-muted-foreground">Tente recarregar a página.</p>
+          <p className="text-sm text-muted-foreground">Verifique sua conexão e tente novamente.</p>
+          <Button variant="outline" size="sm" onClick={handleRetry} className="gap-2">
+            <RefreshCw className="h-4 w-4" />
+            Tentar novamente
+          </Button>
         </div>
       </div>
     );

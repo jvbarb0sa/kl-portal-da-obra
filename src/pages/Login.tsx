@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Building2, HardHat, ArrowRight, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Building2, HardHat, ArrowRight, CheckCircle2, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +13,7 @@ import { useTheme } from 'next-themes';
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
-type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | 'generic' | null;
+type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | 'transient' | 'generic' | null;
 
 const stagger = (i: number) => ({
   animation: `fade-in 0.5s ease-out ${i * 0.1}s both`,
@@ -37,11 +37,70 @@ const ERROR_MESSAGES: Record<string, { title: string; sub: string; type: ErrorTy
   },
 };
 
-function matchError(msg: string): { title: string; sub: string; type: ErrorType } {
+function isTransientError(err: any): boolean {
+  const msg = String(err?.message || err?.error_description || '').toLowerCase();
+  const status = err?.status ?? err?.statusCode ?? 0;
+  if ([500, 502, 503, 504, 522, 524].includes(status)) return true;
+  if (msg.includes('fetch') || msg.includes('network') || msg.includes('timeout') ||
+      msg.includes('failed to fetch') || msg.includes('load failed') ||
+      msg.includes('database error') || msg.includes('context deadline')) return true;
+  return false;
+}
+
+function matchError(err: any): { title: string; sub: string; type: ErrorType } {
+  const msg = String(err?.message || err?.error_description || '');
+
   for (const [key, val] of Object.entries(ERROR_MESSAGES)) {
     if (msg.includes(key)) return val;
   }
+
+  if (isTransientError(err)) {
+    return {
+      title: 'Serviço temporariamente indisponível',
+      sub: 'Tente novamente em instantes. Se o problema persistir, recarregue a página.',
+      type: 'transient',
+    };
+  }
+
+  // Empty or unreadable error object
+  if (!msg || msg === '{}' || msg === 'undefined') {
+    return {
+      title: 'Não foi possível validar seu acesso',
+      sub: 'Tente novamente. Se o problema continuar, recarregue a página.',
+      type: 'transient',
+    };
+  }
+
   return { title: msg, sub: 'Tente novamente ou entre em contato com a equipe.', type: 'generic' };
+}
+
+/** signIn with a 12s timeout and 1 automatic retry on transient failures */
+async function resilientSignIn(email: string, password: string): Promise<{ error: any | null }> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const result = await Promise.race([
+        supabase.auth.signInWithPassword({ email, password }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Tempo de conexão esgotado. Tente novamente.')), 12_000),
+        ),
+      ]);
+      if (result.error) {
+        if (attempt === 0 && isTransientError(result.error)) {
+          await new Promise(r => setTimeout(r, 1000));
+          continue;
+        }
+        return { error: result.error };
+      }
+      return { error: null };
+    } catch (err: any) {
+      if (attempt === 0 && isTransientError(err)) {
+        await new Promise(r => setTimeout(r, 1000));
+        continue;
+      }
+      return { error: err };
+    }
+  }
+  return { error: new Error('Serviço temporariamente indisponível') };
 }
 
 const Login = () => {
@@ -61,7 +120,7 @@ const Login = () => {
 
   const busy = loginState !== 'idle';
 
-  // Redirect when auth context provides user + roles (no setTimeout, no remount issues)
+  // Redirect when auth context provides user + roles
   useEffect(() => {
     if (loading || !user || portalRoles.length === 0) return;
 
@@ -105,15 +164,12 @@ const Login = () => {
     setLoginState('loading');
     setErrorInfo(null);
 
-    try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-      if (signInError) throw signInError;
-      // Navigation will be handled by the useEffect above once AuthProvider updates
-    } catch (err: any) {
-      const parsed = matchError(err?.message || 'Erro inesperado');
-      setErrorInfo(parsed);
+    const { error } = await resilientSignIn(email.trim(), password);
+    if (error) {
+      setErrorInfo(matchError(error));
       setLoginState('idle');
     }
+    // On success, navigation is handled by the useEffect above
   };
 
   const handleResendConfirmation = async () => {
