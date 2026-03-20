@@ -14,6 +14,7 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Activate = lazy(() => import("./pages/Activate"));
 
 // Internal
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
