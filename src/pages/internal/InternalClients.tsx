@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useClientStore, updateClient, deleteClient } from '@/stores/clientStore';
+import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
+import { useUpdateClient, useDeleteClient } from '@/hooks/useSupabaseMutations';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
