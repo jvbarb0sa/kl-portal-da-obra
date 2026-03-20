@@ -1,75 +1,38 @@
 
 
-# Redesign Premium da Tela de Login — Nível Produto
+## Diagnóstico
 
-## O que muda
+O problema raiz: **AuthProvider bloqueia a renderização de TODOS os filhos** (incluindo a página de Login) enquanto carrega os roles do usuário. Após o `signInWithPassword` funcionar:
 
-Reescrever a tela de login (`src/pages/Login.tsx`) com foco em:
-- Remover signup público (acesso é por convite)
-- Copy intencional e contextual
-- Mensagens de erro inteligentes e específicas
-- Animações staggered de entrada (fade + slide up)
-- Micro-interações nos inputs e botão
-- Espaçamento respirado e hierarquia clara
-- Texto contextual abaixo do toggle (muda com portal selecionado)
-- Rodapé com "Desenvolvido por FCS-STUDIO"
+1. `onAuthStateChange` seta o `user` → `rolesLoaded` vira `false` → `loading = true`
+2. AuthProvider substitui Login por um spinner ("Verificando autenticação...")
+3. Login é **desmontado** — perde todo estado local (incluindo `loginState`)
+4. Quando roles carregam, Login **remonta** com estado fresco — mas `selectedPortal` reseta para `'client'`
+5. Se a query de roles demora ou falha silenciosamente (timeout de conexão observado nos logs), o spinner fica para sempre
 
-## Mudanças no arquivo `src/pages/Login.tsx`
+## Plano de Correção
 
-### Remover completamente
-- Estado `isSignUp` e toda lógica de signup
-- Botão "Criar conta" / "Não tem conta?"
-- Import `UserPlus`
+### 1. AuthProvider: remover o gate de loading
 
-### Header mobile (topo)
-- Logo + "KL Engenharia" + "Hub da Obra"
-- Abaixo: microcopy "Acesso exclusivo para clientes convidados" em `text-muted-foreground/60`
+Atualmente AuthProvider retorna um spinner ao invés dos filhos quando `loading=true`. Mudar para **sempre renderizar children** via `AuthContext.Provider`, passando `loading` pelo contexto. Componentes individuais decidem o que mostrar.
 
-### Headline
-- "Acessar sua obra" (em vez de "Entrar")
-- Subtexto: "Acompanhe o andamento, documentos e atualizações"
+### 2. ProtectedRoute: assumir o loading gate
 
-### Toggle — texto contextual
-- Abaixo do toggle, texto muda:
-  - Cliente: "Acompanhe sua obra"
-  - Equipe Interna: "Acesso administrativo"
-- Texto pequeno, `text-muted-foreground/60`, transição suave
+Mover a lógica de loading para ProtectedRoute — exibir spinner enquanto `loading=true`, redirecionar para `/login` quando `loading=false && !user`.
 
-### Inputs
-- Aumentar altura para `h-12`
-- Transição de foco: `focus:scale-[1.01]` + ring suave
+### 3. Login: simplificar fluxo de redirect
 
-### Mensagens de erro inteligentes
-- `Invalid login credentials` → "Este acesso não foi encontrado. Verifique se você recebeu o convite por e-mail."
-- `Email not confirmed` → "Seu acesso ainda não foi ativado. Verifique seu e-mail para concluir."
-- Portal mismatch → "Este acesso pertence ao Portal do Cliente. Vamos te redirecionar." (com auto-switch)
+- Remover o `setTimeout` de 400ms (causa atraso desnecessário)
+- Navegar direto no `useEffect` quando `user` e `portalRoles` estão disponíveis
+- Não depender de remount — o componente nunca será desmontado durante o auth flow
 
-### Botão
-- Adicionar `active:scale-[0.98]` para micro-interação de tap
-- Manter full-width com arrow
+### 4. Retry na query de roles
 
-### Bloco inferior (substituir signup)
-- "Acesso liberado pela equipe da obra" — `text-muted-foreground/50`
-- "Problemas para acessar?" + botão "Recuperar acesso" (chama `handleForgotPassword`)
-- Texto discreto final: "Se você não recebeu o acesso, entre em contato com a equipe responsável pela obra."
+Adicionar retry (1x) no fetch de roles dentro do AuthProvider para cobrir timeouts de conexão transitórios.
 
-### Rodapé
-- "Desenvolvido por FCS-STUDIO" — `fixed bottom-3 right-4 text-[10px] text-muted-foreground/40`
+### Arquivos alterados
 
-### Animações de entrada
-- Cada seção com staggered delay usando inline `style={{ animation }}`:
-  - Logo: 0s
-  - Headline: 0.1s
-  - Toggle: 0.2s
-  - Form: 0.3s
-  - Footer: 0.4s
-- Animação: `stagger-fade 0.5s ease-out Xs both` (reutilizando keyframe existente ou fade-in)
-
-### Desktop (painel esquerdo)
-- Sem mudanças estruturais — apenas atualizar copy do headline para "Centro de controle da sua obra" (já está) e subtexto
-
-## Escopo
-- 1 arquivo: `src/pages/Login.tsx`
-- Remove `isSignUp` state e toda lógica de signup
-- Nenhuma mudança em componentes UI, cores ou tipografia do design system
+- `src/components/AuthProvider.tsx` — remover loading gate, adicionar retry
+- `src/components/ProtectedRoute.tsx` — adicionar check de loading
+- `src/pages/Login.tsx` — simplificar redirect, remover setTimeout
 
