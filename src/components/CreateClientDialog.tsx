@@ -320,9 +320,9 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
                 <ArrowRight className="h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={handleConfirm} size="sm" className="gap-1.5">
-                <Check className="h-4 w-4" />
-                Criar Empresa
+              <Button onClick={handleConfirm} size="sm" className="gap-1.5" disabled={addClientMutation.isPending}>
+                {addClientMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {addClientMutation.isPending ? 'Criando...' : 'Criar Empresa'}
               </Button>
             )}
           </div>

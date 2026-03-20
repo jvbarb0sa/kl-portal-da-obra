@@ -68,7 +68,7 @@ export default function InternalClients() {
       toast({ title: 'Não é possível excluir', description: `"${c?.company}" possui projetos vinculados.`, variant: 'destructive' });
       setDeleteId(null); return;
     }
-    deleteClient(deleteId); toast({ title: 'Empresa excluída' }); setDeleteId(null);
+    deleteClientMutation.mutate(deleteId, { onSuccess: () => setDeleteId(null), onError: () => setDeleteId(null) });
   }
 
   return (
