@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import type { Project, Call, Comment, Cost, Stage, ProjectDocument } from '@/types';
+import type { Client, Project, Call, Comment, Cost, Stage, ProjectDocument } from '@/types';
 import { toast } from 'sonner';
 
 // --- helpers ---
@@ -49,7 +49,89 @@ export function useAddProject() {
       qc.invalidateQueries({ queryKey: ['stages'] });
       toast.success('Projeto criado com sucesso');
     },
-    onError: () => toast.error('Erro ao criar projeto'),
+    onError: (err: any) => {
+      console.error('useAddProject error:', err);
+      const msg = err?.message?.includes('foreign key')
+        ? 'Cliente não encontrado. Crie a empresa antes do projeto.'
+        : 'Erro ao criar projeto. Tente novamente.';
+      toast.error(msg);
+    },
+  });
+}
+
+// ─── useAddClient ───
+export function useAddClient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { name: string; company: string; cnpj?: string; email: string; phone?: string }) => {
+      const id = crypto.randomUUID();
+      const { error } = await supabase.from('clients').insert({
+        id, name: data.name, company: data.company,
+        cnpj: data.cnpj || null, email: data.email, phone: data.phone || null,
+      });
+      if (error) throw error;
+      return { id, ...data };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['clients'] });
+      toast.success('Empresa criada com sucesso');
+    },
+    onError: (err: any) => {
+      console.error('useAddClient error:', err);
+      toast.error('Erro ao criar empresa. Tente novamente.');
+    },
+  });
+}
+
+// ─── useUpdateClient ───
+export function useUpdateClient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...data }: { id: string; name?: string; company?: string; cnpj?: string; email?: string; phone?: string }) => {
+      const mapped: Record<string, any> = {};
+      if (data.name !== undefined) mapped.name = data.name;
+      if (data.company !== undefined) mapped.company = data.company;
+      if (data.cnpj !== undefined) mapped.cnpj = data.cnpj || null;
+      if (data.email !== undefined) mapped.email = data.email;
+      if (data.phone !== undefined) mapped.phone = data.phone || null;
+      const { error } = await supabase.from('clients').update(mapped).eq('id', id);
+      if (error) throw error;
+      return { id, ...data };
+    },
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['clients'] });
+      return optimistic<Client>(qc, ['clients'], (old) =>
+        old.map((c) => c.id === vars.id ? { ...c, ...vars } : c)
+      );
+    },
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['clients'], ctx);
+      toast.error('Erro ao atualizar empresa');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['clients'] }),
+    onSuccess: () => toast.success('Empresa atualizada'),
+  });
+}
+
+// ─── useDeleteClient ───
+export function useDeleteClient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('clients').delete().eq('id', id);
+      if (error) throw error;
+      return id;
+    },
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: ['clients'] });
+      return optimistic<Client>(qc, ['clients'], (old) => old.filter((c) => c.id !== id));
+    },
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['clients'], ctx);
+      toast.error('Erro ao excluir empresa');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['clients'] }),
+    onSuccess: () => toast.success('Empresa excluída'),
   });
 }
 

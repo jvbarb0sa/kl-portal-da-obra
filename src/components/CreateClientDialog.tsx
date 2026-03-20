@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { addClient } from '@/stores/clientStore';
+import { useAddClient } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, User, Mail, Phone, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { Building2, User, Mail, Phone, ArrowRight, ArrowLeft, Check, Loader2 } from 'lucide-react';
 
 interface CreateClientDialogProps {
   open: boolean;
@@ -82,6 +82,7 @@ function SuccessCheck() {
 
 export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClientDialogProps) {
   const { toast } = useToast();
+  const addClientMutation = useAddClient();
   const [step, setStep] = useState(0);
   const [animDir, setAnimDir] = useState<'next' | 'prev'>('next');
   const [animating, setAnimating] = useState(false);
@@ -125,19 +126,28 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
   const step1Valid = name.trim().length >= 2 && emailValid;
 
   const handleConfirm = () => {
-    const client = addClient({
-      name: name.trim(),
-      company: company.trim(),
-      cnpj: cnpj.replace(/\D/g, '').length === 14 ? cnpj : undefined,
-      email: email.trim(),
-      phone: phone.replace(/\D/g, '').length >= 10 ? phone : undefined,
-    });
-    setSuccess(true);
-    toast({ title: 'Empresa criada', description: `"${company}" foi adicionada com sucesso.` });
-    setTimeout(() => {
-      handleOpenChange(false);
-      onCreated?.(client.id);
-    }, 1800);
+    addClientMutation.mutate(
+      {
+        name: name.trim(),
+        company: company.trim(),
+        cnpj: cnpj.replace(/\D/g, '').length === 14 ? cnpj : undefined,
+        email: email.trim(),
+        phone: phone.replace(/\D/g, '').length >= 10 ? phone : undefined,
+      },
+      {
+        onSuccess: (result) => {
+          setSuccess(true);
+          toast({ title: 'Empresa criada', description: `"${company}" foi adicionada com sucesso.` });
+          setTimeout(() => {
+            handleOpenChange(false);
+            onCreated?.(result.id);
+          }, 1800);
+        },
+        onError: () => {
+          toast({ title: 'Erro ao criar empresa', description: 'Tente novamente.', variant: 'destructive' });
+        },
+      }
+    );
   };
 
   const contentClass = `transition-all duration-300 ease-out ${
@@ -310,9 +320,9 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
                 <ArrowRight className="h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={handleConfirm} size="sm" className="gap-1.5">
-                <Check className="h-4 w-4" />
-                Criar Empresa
+              <Button onClick={handleConfirm} size="sm" className="gap-1.5" disabled={addClientMutation.isPending}>
+                {addClientMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {addClientMutation.isPending ? 'Criando...' : 'Criar Empresa'}
               </Button>
             )}
           </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useClientStore, updateClient, deleteClient } from '@/stores/clientStore';
+import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
+import { useUpdateClient, useDeleteClient } from '@/hooks/useSupabaseMutations';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,8 @@ export default function InternalClients() {
   const { projects } = useProjectStore();
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const updateClientMutation = useUpdateClient();
+  const deleteClientMutation = useDeleteClient();
 
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
@@ -52,8 +55,10 @@ export default function InternalClients() {
     if (!editId || !editName.trim() || !editCompany.trim() || !editEmail.trim()) {
       toast({ title: 'Preencha os campos obrigatórios', variant: 'destructive' }); return;
     }
-    updateClient(editId, { name: editName.trim(), company: editCompany.trim(), cnpj: editCnpj.trim() || undefined, email: editEmail.trim(), phone: editPhone.trim() || undefined });
-    toast({ title: 'Empresa atualizada' }); setEditId(null);
+    updateClientMutation.mutate(
+      { id: editId, name: editName.trim(), company: editCompany.trim(), cnpj: editCnpj.trim() || undefined, email: editEmail.trim(), phone: editPhone.trim() || undefined },
+      { onSuccess: () => setEditId(null) }
+    );
   }
 
   function handleDelete() {
@@ -63,7 +68,7 @@ export default function InternalClients() {
       toast({ title: 'Não é possível excluir', description: `"${c?.company}" possui projetos vinculados.`, variant: 'destructive' });
       setDeleteId(null); return;
     }
-    deleteClient(deleteId); toast({ title: 'Empresa excluída' }); setDeleteId(null);
+    deleteClientMutation.mutate(deleteId, { onSuccess: () => setDeleteId(null), onError: () => setDeleteId(null) });
   }
 
   return (
