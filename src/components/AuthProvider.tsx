@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(data as Profile | null);
   }, [user]);
 
-  // 1) Auth listener — synchronous only, no await
+  // 1) Auth listener
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
@@ -82,7 +82,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     );
 
-    // Bootstrap from existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setSessionReady(true);
@@ -96,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // 2) Fetch roles + profile whenever user changes
+  // 2) Fetch roles + profile whenever user changes (with retry)
   useEffect(() => {
     if (!user?.id) {
       setRolesLoaded(true);
@@ -106,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     setRolesLoaded(false);
 
-    async function load() {
+    async function fetchRolesAndProfile(attempt = 0): Promise<void> {
       const [{ data: roleData }, { data: profileData }] = await Promise.all([
         supabase.from('user_roles').select('role').eq('user_id', user!.id),
         supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle(),
@@ -115,17 +114,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (cancelled) return;
 
       const roles = (roleData ?? []).map((r) => r.role as PortalRole);
+
+      // Retry once if roles came back empty (token might not be ready yet)
+      if (roles.length === 0 && attempt < 1) {
+        await new Promise((res) => setTimeout(res, 500));
+        if (!cancelled) return fetchRolesAndProfile(attempt + 1);
+        return;
+      }
+
       setPortalRoles(roles);
       setProfile(profileData as Profile | null);
 
-      // Resolve active portal
       const saved = sessionStorage.getItem('active-portal') as PortalRole | null;
       const active = saved && roles.includes(saved) ? saved : roles[0] ?? null;
       setActivePortalState(active);
       setRolesLoaded(true);
     }
 
-    load();
+    fetchRolesAndProfile();
     return () => { cancelled = true; };
   }, [user?.id]);
 
@@ -133,17 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut();
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-muted-foreground">Verificando autenticação...</p>
-        </div>
-      </div>
-    );
-  }
-
+  // Always render children — individual routes handle their own loading states
   return (
     <AuthContext.Provider value={{
       user,

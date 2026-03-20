@@ -48,7 +48,7 @@ const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
-  const { user, portalRoles } = useAuth();
+  const { user, portalRoles, loading } = useAuth();
   const previousTheme = useRef(theme);
 
   const [selectedPortal, setSelectedPortal] = useState<PortalTab>('client');
@@ -61,22 +61,22 @@ const Login = () => {
 
   const busy = loginState !== 'idle';
 
-  // Redirect if already logged in
+  // Redirect when auth context provides user + roles (no setTimeout, no remount issues)
   useEffect(() => {
-    if (user && portalRoles.length > 0) {
-      if (!portalRoles.includes(selectedPortal)) {
-        setPortalMismatch(true);
-        setLoginState('idle');
-        supabase.auth.signOut();
-        return;
-      }
-      setPortalMismatch(false);
-      setLoginState('success');
-      const target = selectedPortal === 'internal' ? '/internal/dashboard' : '/client/projects';
-      sessionStorage.setItem('active-portal', selectedPortal);
-      setTimeout(() => navigate(target, { replace: true }), 400);
+    if (loading || !user || portalRoles.length === 0) return;
+
+    if (!portalRoles.includes(selectedPortal)) {
+      setPortalMismatch(true);
+      setLoginState('idle');
+      return;
     }
-  }, [user, portalRoles, navigate, selectedPortal]);
+
+    setPortalMismatch(false);
+    setLoginState('success');
+    sessionStorage.setItem('active-portal', selectedPortal);
+    const target = selectedPortal === 'internal' ? '/internal/dashboard' : '/client/projects';
+    navigate(target, { replace: true });
+  }, [user, portalRoles, loading, selectedPortal, navigate]);
 
   // Force light theme
   useEffect(() => {
@@ -108,6 +108,7 @@ const Login = () => {
     try {
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
+      // Navigation will be handled by the useEffect above once AuthProvider updates
     } catch (err: any) {
       const parsed = matchError(err?.message || 'Erro inesperado');
       setErrorInfo(parsed);
@@ -193,7 +194,6 @@ const Login = () => {
       {/* Right — form */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
-          {/* Logo — low emphasis */}
           <div className="lg:hidden mb-8" style={stagger(0)}>
             <div className="flex items-center gap-2.5">
               <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
@@ -203,7 +203,6 @@ const Login = () => {
             </div>
           </div>
 
-          {/* Headline */}
           <div style={stagger(1)} className="mb-10">
             <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
               Acessar sua obra
@@ -213,10 +212,8 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Portal toggle */}
           <div style={stagger(2)} className="mb-8">
             <div className="relative flex rounded-xl bg-muted/50 p-1 gap-0.5">
-              {/* Sliding indicator */}
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
                 style={{ left: selectedPortal === 'client' ? '4px' : 'calc(50% + 0px)' }}
@@ -251,7 +248,6 @@ const Login = () => {
             <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
             <div className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
@@ -286,7 +282,6 @@ const Login = () => {
               />
             </div>
 
-            {/* Inline errors — minimal */}
             {portalMismatch && (
               <p className="text-[13px] text-destructive font-medium animate-fade-in">
                 Este acesso pertence ao portal {selectedPortal === 'internal' ? 'Cliente' : 'Equipe Interna'}.
@@ -321,7 +316,6 @@ const Login = () => {
             </div>
           </form>
 
-          {/* Recovery — single line */}
           <div className="mt-10 text-center" style={stagger(4)}>
             <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
               Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
@@ -329,7 +323,6 @@ const Login = () => {
           </div>
         </div>
 
-        {/* Footer */}
         <p className="absolute bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] text-muted-foreground/50 select-none">
           Desenvolvido por FCS-STUDIO
         </p>
