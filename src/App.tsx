@@ -64,6 +64,7 @@ const App = () => (
                 <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/activate" element={<Activate />} />
 
                 {/* Protected routes wrapped in DataProvider */}
                 <Route path="/internal" element={
