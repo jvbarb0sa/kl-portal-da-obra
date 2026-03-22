@@ -9,22 +9,20 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
-import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Menu, X, MessageCircle } from 'lucide-react';
+import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Menu, X } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import { useAuth } from '@/components/AuthProvider';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
-import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 
-const baseNavItems = [
+const navItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
   { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
   { title: 'Documentos', url: '/client/documents', icon: FileText },
   { title: 'Técnicos', url: '/client/team', icon: Users },
   { title: 'Chamadas', url: '/client/calls', icon: Phone },
-  { title: 'Chat', url: '/client/chat', icon: MessageCircle, badgeKey: 'chat' as const },
 ];
 
 function SidebarContentInner({ onClose }: { onClose?: () => void }) {
