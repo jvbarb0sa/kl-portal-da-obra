@@ -1,20 +1,14 @@
 
 
-## Plano: Remover Chat do Portal do Cliente
+## Plano: Fixar tag "Desenvolvido por FCS-STUDIO" no bottom
 
-O chat será exclusivo do portal interno por enquanto. Remover todas as referências no lado do cliente.
+**Problema**: A tag está dentro do fluxo do `<main>`, ficando logo abaixo do conteúdo — quando há pouco conteúdo, ela fica "solta" no meio da tela (como na screenshot). O usuário quer ela sempre grudada no rodapé da viewport, mas sem sobrepor elementos interativos.
 
-**Alterações:**
+**Solução**: Usar `sticky bottom-0` dentro do `<main>` com `pointer-events-none` para nunca bloquear cliques. Isso faz a tag acompanhar o scroll e ficar sempre visível no bottom, mas como é `pointer-events-none`, botões e cards por trás continuam clicáveis.
 
-1. **`src/layouts/ClientLayout.tsx`**
-   - Remover item "Chat" do `baseNavItems`
-   - Remover import de `MessageCircle` e `useChatUnreadCount`
-   - Remover lógica de badge/unread do `SidebarContentInner`
+**Arquivos**:
 
-2. **`src/App.tsx`**
-   - Remover rotas `/client/chat` e `/client/chat/:conversationId`
-   - Remover import de `ClientChat`
+1. **`src/layouts/InternalLayout.tsx`** (linha 198) — Trocar de `<p className="text-right pr-4 pb-2 pt-4 ...">` para `<p className="sticky bottom-0 text-right pr-4 py-2 pointer-events-none ...">`
 
-3. **`src/pages/client/ClientChat.tsx`**
-   - Deletar o arquivo (não será mais usado)
+2. **`src/layouts/ClientLayout.tsx`** (linha 147) — Mesma alteração
 
