@@ -182,6 +182,8 @@ function InternalDesktopHeader() {
 
 export default function InternalLayout() {
   const location = useLocation();
+  const isChat = location.pathname.startsWith('/internal/chat');
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
@@ -189,14 +191,20 @@ export default function InternalLayout() {
         <div className="flex-1 flex flex-col min-w-0">
           <InternalMobileHeader />
           <InternalDesktopHeader />
-          <main className="flex-1 overflow-auto relative pb-20 md:pb-0">
-            <AnimatePresence mode="wait">
-              <PageTransition key={location.pathname}>
-                <Outlet />
-              </PageTransition>
-            </AnimatePresence>
-            <p className="sticky bottom-0 text-right pr-4 py-2 pointer-events-none text-[10px] text-muted-foreground/50 select-none">Desenvolvido por FCS-STUDIO</p>
-          </main>
+          {isChat ? (
+            <main className="flex-1 min-h-0 overflow-hidden">
+              <Outlet />
+            </main>
+          ) : (
+            <main className="flex-1 overflow-auto relative pb-20 md:pb-0">
+              <AnimatePresence mode="wait">
+                <PageTransition key={location.pathname}>
+                  <Outlet />
+                </PageTransition>
+              </AnimatePresence>
+              <p className="sticky bottom-0 text-right pr-4 py-2 pointer-events-none text-[10px] text-muted-foreground/50 select-none">Desenvolvido por FCS-STUDIO</p>
+            </main>
+          )}
         </div>
       </div>
       <MobileBottomNav portal="internal" />
