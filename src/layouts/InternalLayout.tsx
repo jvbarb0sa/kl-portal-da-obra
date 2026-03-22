@@ -11,7 +11,7 @@ import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import {
-  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, Menu,
+  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, Menu, MessageCircle,
 } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import PortalSwitcher from '@/components/PortalSwitcher';
@@ -29,6 +29,7 @@ const navItems = [
   { title: 'Timeline', url: '/internal/timeline', icon: GanttChart },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle },
 ];
 
 function InternalSidebar() {

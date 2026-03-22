@@ -28,6 +28,7 @@ import InternalTimeline from "./pages/internal/InternalTimeline";
 import InternalUsers from "./pages/internal/InternalUsers";
 import InternalSettings from "./pages/internal/InternalSettings";
 import InternalClients from "./pages/internal/InternalClients";
+import InternalChat from "./pages/internal/InternalChat";
 import ClientProjects from "./pages/client/ClientProjects";
 import ClientProjectDetail from "./pages/client/ClientProjectDetail";
 import ClientDocuments from "./pages/client/ClientDocuments";
@@ -36,6 +37,7 @@ import ClientCalls from "./pages/client/ClientCalls";
 import ClientTimeline from "./pages/client/ClientTimeline";
 import ClientProfile from "./pages/client/ClientProfile";
 import ClientSettings from "./pages/client/ClientSettings";
+import ClientChat from "./pages/client/ClientChat";
 
 const queryClient = new QueryClient();
 
@@ -81,6 +83,8 @@ const App = () => (
                   <Route path="clients" element={<InternalClients />} />
                   <Route path="settings" element={<InternalSettings />} />
                   <Route path="profile" element={<InternalProfile />} />
+                  <Route path="chat" element={<InternalChat />} />
+                  <Route path="chat/:conversationId" element={<InternalChat />} />
                 </Route>
 
                 <Route path="/client" element={
@@ -99,6 +103,8 @@ const App = () => (
                   <Route path="timeline" element={<ClientTimeline />} />
                   <Route path="settings" element={<ClientSettings />} />
                   <Route path="profile" element={<ClientProfile />} />
+                  <Route path="chat" element={<ClientChat />} />
+                  <Route path="chat/:conversationId" element={<ClientChat />} />
                 </Route>
 
                 <Route path="*" element={<NotFound />} />

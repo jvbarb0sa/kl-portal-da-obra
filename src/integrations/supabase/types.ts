@@ -208,6 +208,74 @@ export type Database = {
           },
         ]
       }
+      conversation_members: {
+        Row: {
+          conversation_id: string
+          id: string
+          joined_at: string
+          last_read_at: string | null
+          muted_until: string | null
+          role: Database["public"]["Enums"]["conversation_member_role"]
+          user_id: string
+        }
+        Insert: {
+          conversation_id: string
+          id?: string
+          joined_at?: string
+          last_read_at?: string | null
+          muted_until?: string | null
+          role?: Database["public"]["Enums"]["conversation_member_role"]
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          id?: string
+          joined_at?: string
+          last_read_at?: string | null
+          muted_until?: string | null
+          role?: Database["public"]["Enums"]["conversation_member_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_members_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          icon: string | null
+          id: string
+          is_pinned: boolean
+          name: string | null
+          type: Database["public"]["Enums"]["conversation_type"]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          icon?: string | null
+          id?: string
+          is_pinned?: boolean
+          name?: string | null
+          type: Database["public"]["Enums"]["conversation_type"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          icon?: string | null
+          id?: string
+          is_pinned?: boolean
+          name?: string | null
+          type?: Database["public"]["Enums"]["conversation_type"]
+        }
+        Relationships: []
+      }
       costs: {
         Row: {
           amount: number
@@ -299,6 +367,85 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_reads: {
+        Row: {
+          id: string
+          message_id: string
+          read_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          message_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          message_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reads_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          deleted_at: string | null
+          file_name: string | null
+          file_size: string | null
+          file_url: string | null
+          id: string
+          sender_id: string | null
+          type: Database["public"]["Enums"]["message_type"]
+          updated_at: string | null
+        }
+        Insert: {
+          content?: string
+          conversation_id: string
+          created_at?: string
+          deleted_at?: string | null
+          file_name?: string | null
+          file_size?: string | null
+          file_url?: string | null
+          id?: string
+          sender_id?: string | null
+          type?: Database["public"]["Enums"]["message_type"]
+          updated_at?: string | null
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          file_name?: string | null
+          file_size?: string | null
+          file_url?: string | null
+          id?: string
+          sender_id?: string | null
+          type?: Database["public"]["Enums"]["message_type"]
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
             referencedColumns: ["id"]
           },
         ]
@@ -544,10 +691,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_conversation_member: {
+        Args: { _conversation_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "client" | "internal"
       call_status: "scheduled" | "completed" | "cancelled"
+      conversation_member_role: "admin" | "member"
+      conversation_type: "channel" | "group" | "direct"
       cost_category:
         | "material"
         | "labor"
@@ -556,6 +709,7 @@ export type Database = {
         | "other"
       cost_status: "pending" | "approved" | "paid"
       document_type: "contract" | "technical" | "report" | "photo" | "other"
+      message_type: "text" | "image" | "pdf" | "file" | "system"
       project_status:
         | "active"
         | "cooling"
@@ -693,9 +847,12 @@ export const Constants = {
     Enums: {
       app_role: ["client", "internal"],
       call_status: ["scheduled", "completed", "cancelled"],
+      conversation_member_role: ["admin", "member"],
+      conversation_type: ["channel", "group", "direct"],
       cost_category: ["material", "labor", "equipment", "subcontract", "other"],
       cost_status: ["pending", "approved", "paid"],
       document_type: ["contract", "technical", "report", "photo", "other"],
+      message_type: ["text", "image", "pdf", "file", "system"],
       project_status: [
         "active",
         "cooling",
