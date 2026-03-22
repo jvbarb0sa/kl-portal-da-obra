@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Building2, HardHat, ArrowRight, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Building2, HardHat, ArrowRight, CheckCircle2, RefreshCw, Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -117,6 +117,7 @@ const Login = () => {
   const [errorInfo, setErrorInfo] = useState<{ title: string; sub: string; type: ErrorType } | null>(null);
   const [portalMismatch, setPortalMismatch] = useState(false);
   const [resending, setResending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const busy = loginState !== 'idle';
 
@@ -323,19 +324,29 @@ const Login = () => {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password" className="text-xs font-medium text-foreground/80">Senha</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={busy}
-                className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
-                  password
-                    ? 'border-border bg-background shadow-sm'
-                    : 'border-border/50 bg-muted/25'
-                } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={busy}
+                  className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 pr-11 ${
+                    password
+                      ? 'border-border bg-background shadow-sm'
+                      : 'border-border/50 bg-muted/25'
+                  } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
+                />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground/70 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             {portalMismatch && (
