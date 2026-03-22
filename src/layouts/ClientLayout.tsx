@@ -112,7 +112,7 @@ export default function ClientLayout() {
     <div className="min-h-screen flex bg-background">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-[280px] flex-shrink-0 border-r border-sidebar-border flex-col">
-        <SidebarContent />
+        <SidebarContentInner />
       </aside>
 
       {/* Mobile Sidebar (Sheet — kept for settings/more access) */}
