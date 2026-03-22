@@ -37,6 +37,12 @@ function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const { signOut, profile } = useAuth();
+  const chatUnread = useChatUnreadCount();
+
+  const navItems = baseNavItems.map((item) => ({
+    ...item,
+    badge: item.badgeKey === 'chat' ? chatUnread : undefined,
+  }));
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
