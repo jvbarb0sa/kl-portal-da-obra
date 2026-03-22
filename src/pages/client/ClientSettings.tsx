@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
+import { useAuth } from '@/components/AuthProvider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -12,7 +13,12 @@ import { Building2, Bell, Palette, Globe, Clock, MessageSquare, FileText, Phone,
 
 export default function ClientSettings() {
   const { toast } = useToast();
-  const [displayName, setDisplayName] = useState('Ricardo Almeida');
+  const { profile } = useAuth();
+  const [displayName, setDisplayName] = useState(profile?.full_name ?? '');
+
+  useEffect(() => {
+    if (profile?.full_name) setDisplayName(profile.full_name);
+  }, [profile]);
   const [language, setLanguage] = useState('pt-BR');
   const [timezone, setTimezone] = useState('america-sao-paulo');
   const { theme, setTheme } = useTheme();
