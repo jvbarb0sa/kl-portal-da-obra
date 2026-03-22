@@ -42,7 +42,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   ];
 
   return (
-    <div className="w-[280px] border-r border-border bg-card flex flex-col h-full">
+    <div className="w-full md:w-[280px] border-r border-border bg-card flex flex-col h-full">
       <div className="px-4 pt-4 pb-2 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">Mensagens</h2>
