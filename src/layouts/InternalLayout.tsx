@@ -74,6 +74,11 @@ function InternalSidebar() {
                       {!collapsed && (
                         <span className="flex-1 flex items-center justify-between">
                           {item.title}
+                          {(item as any).label && (
+                            <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground ml-auto">
+                              {(item as any).label}
+                            </span>
+                          )}
                           {item.badge !== undefined && item.badge > 0 && (
                             <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center ml-auto">
                               {item.badge}
