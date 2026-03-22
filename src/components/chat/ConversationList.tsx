@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Search, Plus } from 'lucide-react';
+import { Search, Plus, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ConversationItem } from './ConversationItem';
-import { ChatConversation } from './chatMockData';
+import { ChatConversation } from '@/hooks/useChatData';
 
 type Filter = 'all' | 'groups' | 'direct' | 'unread';
 
@@ -13,14 +13,16 @@ interface ConversationListProps {
   activeId: string | null;
   onSelect: (id: string) => void;
   onNewConversation: () => void;
+  currentUserId: string;
+  loading?: boolean;
 }
 
-export function ConversationList({ conversations, activeId, onSelect, onNewConversation }: ConversationListProps) {
+export function ConversationList({ conversations, activeId, onSelect, onNewConversation, currentUserId, loading }: ConversationListProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
 
   const filtered = conversations.filter((c) => {
-    if (search && !c.name.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !(c.name || '').toLowerCase().includes(search.toLowerCase())) return false;
     if (filter === 'groups') return c.type === 'group';
     if (filter === 'direct') return c.type === 'direct';
     if (filter === 'unread') return c.unreadCount > 0;
@@ -41,7 +43,6 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
   return (
     <div className="w-[280px] border-r border-border bg-card flex flex-col h-full">
-      {/* Header */}
       <div className="px-4 pt-4 pb-2 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-foreground">Mensagens</h2>
@@ -58,7 +59,6 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
             className="pl-8 h-8 text-sm"
           />
         </div>
-        {/* Filter pills */}
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
           {filters.map((f) => (
             <button
@@ -76,45 +76,51 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
         </div>
       </div>
 
-      {/* Conversation list */}
       <ScrollArea className="flex-1">
-        <div className="px-2 pb-2">
-          {/* Pinned / Channel */}
-          {pinned.length > 0 && (
-            <div className="mb-1">
-              {pinned.map((c) => (
-                <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} />
-              ))}
-            </div>
-          )}
-          {channels.length > 0 && channels.map((c) => (
-            <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} />
-          ))}
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="px-4 py-8 text-center">
+            <p className="text-sm text-muted-foreground">Nenhuma conversa encontrada</p>
+          </div>
+        ) : (
+          <div className="px-2 pb-2">
+            {pinned.length > 0 && (
+              <div className="mb-1">
+                {pinned.map((c) => (
+                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+                ))}
+              </div>
+            )}
+            {channels.map((c) => (
+              <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+            ))}
 
-          {/* Groups */}
-          {groups.length > 0 && filter !== 'direct' && (
-            <>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-3 pt-3 pb-1">
-                Grupos de Obra
-              </p>
-              {groups.map((c) => (
-                <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} />
-              ))}
-            </>
-          )}
+            {groups.length > 0 && filter !== 'direct' && (
+              <>
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-3 pt-3 pb-1">
+                  Grupos de Obra
+                </p>
+                {groups.map((c) => (
+                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+                ))}
+              </>
+            )}
 
-          {/* Directs */}
-          {directs.length > 0 && filter !== 'groups' && (
-            <>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-3 pt-3 pb-1">
-                Direto
-              </p>
-              {directs.map((c) => (
-                <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} />
-              ))}
-            </>
-          )}
-        </div>
+            {directs.length > 0 && filter !== 'groups' && (
+              <>
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-3 pt-3 pb-1">
+                  Direto
+                </p>
+                {directs.map((c) => (
+                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+                ))}
+              </>
+            )}
+          </div>
+        )}
       </ScrollArea>
     </div>
   );

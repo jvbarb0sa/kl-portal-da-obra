@@ -1,8 +1,8 @@
 import { useRef, useEffect, useState } from 'react';
-import { Search, MoreVertical, Users } from 'lucide-react';
+import { Search, MoreVertical, Users, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ChatConversation, ChatMessage, getUserById, formatMessageDate, CURRENT_USER_ID } from './chatMockData';
+import { ChatConversation, ChatMessage, formatMessageDate } from '@/hooks/useChatData';
 import { MessageBubble } from './MessageBubble';
 import { DateSeparator } from './DateSeparator';
 import { ChatInput } from './ChatInput';
@@ -14,9 +14,12 @@ interface ChatAreaProps {
   messages: ChatMessage[];
   onToggleInfo: () => void;
   onSendMessage: (content: string) => void;
+  onSendFile: (file: File, caption?: string) => void;
+  currentUserId: string;
+  loading?: boolean;
 }
 
-export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage }: ChatAreaProps) {
+export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, currentUserId, loading }: ChatAreaProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -38,15 +41,10 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage }
   }
 
   const isGroup = conversation.type !== 'direct';
-  const otherUser = !isGroup ? getUserById(conversation.members.find((m) => m !== CURRENT_USER_ID) || '') : null;
+  const otherMember = !isGroup ? conversation.members.find((m) => m.userId !== currentUserId) : null;
 
-  // Header subtitle
   const subtitle = isGroup
     ? `${conversation.members.length} membros`
-    : otherUser?.online
-    ? 'online'
-    : otherUser?.lastSeen
-    ? `visto às ${new Date(otherUser.lastSeen).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
     : '';
 
   return (
@@ -59,16 +57,11 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage }
               <Users className="h-4 w-4 text-[hsl(var(--navy))]" />
             </div>
           ) : (
-            <div className="relative">
-              <UserAvatar name={otherUser?.name} className="h-9 w-9 rounded-full" initialsClassName="text-[10px]" />
-              {otherUser?.online && (
-                <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-green-500 border-2 border-card" />
-              )}
-            </div>
+            <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-9 w-9 rounded-full" initialsClassName="text-[10px]" />
           )}
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-foreground truncate">{conversation.name}</h3>
-            <p className="text-[11px] text-muted-foreground">{subtitle}</p>
+            {subtitle && <p className="text-[11px] text-muted-foreground">{subtitle}</p>}
           </div>
         </div>
         <div className="flex items-center gap-1">
@@ -84,7 +77,11 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage }
       {/* Messages */}
       <ScrollArea className="flex-1 bg-background">
         <div className="px-4 py-2 min-h-full">
-          {messages.length === 0 ? (
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : messages.length === 0 ? (
             <ChatEmptyState type="no-messages" />
           ) : (
             groupedMessages.map((group) => (
@@ -99,6 +96,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage }
                       message={msg}
                       showSender={isGroup}
                       isConsecutive={isConsecutive}
+                      currentUserId={currentUserId}
                     />
                   );
                 })}
@@ -110,7 +108,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage }
       </ScrollArea>
 
       {/* Input */}
-      <ChatInput onSend={onSendMessage} />
+      <ChatInput onSend={onSendMessage} onSendFile={onSendFile} />
     </div>
   );
 }

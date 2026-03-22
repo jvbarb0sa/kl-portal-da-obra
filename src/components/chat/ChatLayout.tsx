@@ -4,26 +4,31 @@ import { ConversationList } from './ConversationList';
 import { ChatArea } from './ChatArea';
 import { ChatInfoPanel } from './ChatInfoPanel';
 import { ChatEmptyState } from './ChatEmptyState';
-import { mockConversations, mockMessages, getConversationMessages, ChatMessage, CURRENT_USER_ID } from './chatMockData';
+import { useChatData, useChatMessages, useSendMessage } from '@/hooks/useChatData';
+import { useAuth } from '@/components/AuthProvider';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 interface ChatLayoutProps {
-  basePath: string; // '/internal' or '/client'
+  basePath: string;
 }
 
 export function ChatLayout({ basePath }: ChatLayoutProps) {
   const { conversationId } = useParams();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const { user } = useAuth();
+  const currentUserId = user?.id || '';
+
+  const { conversations, loading: convsLoading, totalUnread } = useChatData();
+  const { messages, loading: msgsLoading } = useChatMessages(conversationId);
+  const { sendTextMessage, sendFileMessage } = useSendMessage();
 
   const [infoPanelOpen, setInfoPanelOpen] = useState(false);
-  const [localMessages, setLocalMessages] = useState<ChatMessage[]>(mockMessages);
   const [mobileView, setMobileView] = useState<'list' | 'chat' | 'info'>('list');
 
-  const activeConversation = mockConversations.find((c) => c.id === conversationId) || null;
-  const messages = activeConversation ? localMessages.filter((m) => m.conversationId === activeConversation.id) : [];
+  const activeConversation = conversations.find((c) => c.id === conversationId) || null;
 
   const handleSelect = useCallback((id: string) => {
     navigate(`${basePath}/chat/${id}`);
@@ -31,18 +36,14 @@ export function ChatLayout({ basePath }: ChatLayoutProps) {
   }, [navigate, basePath, isMobile]);
 
   const handleSendMessage = useCallback((content: string) => {
-    if (!activeConversation) return;
-    const newMsg: ChatMessage = {
-      id: `m-${Date.now()}`,
-      conversationId: activeConversation.id,
-      senderId: CURRENT_USER_ID,
-      type: 'text',
-      content,
-      createdAt: new Date().toISOString(),
-      readBy: [CURRENT_USER_ID],
-    };
-    setLocalMessages((prev) => [...prev, newMsg]);
-  }, [activeConversation]);
+    if (!conversationId) return;
+    sendTextMessage(conversationId, content);
+  }, [conversationId, sendTextMessage]);
+
+  const handleSendFile = useCallback((file: File, caption?: string) => {
+    if (!conversationId) return;
+    sendFileMessage(conversationId, file, caption);
+  }, [conversationId, sendFileMessage]);
 
   const handleBackToList = () => setMobileView('list');
 
@@ -62,6 +63,9 @@ export function ChatLayout({ basePath }: ChatLayoutProps) {
             messages={messages}
             onToggleInfo={() => setMobileView('info')}
             onSendMessage={handleSendMessage}
+            onSendFile={handleSendFile}
+            currentUserId={currentUserId}
+            loading={msgsLoading}
           />
         </div>
       );
@@ -70,7 +74,7 @@ export function ChatLayout({ basePath }: ChatLayoutProps) {
     if (mobileView === 'info' && activeConversation) {
       return (
         <div className="flex flex-col h-[calc(100vh-8rem)]">
-          <ChatInfoPanel conversation={activeConversation} onClose={() => setMobileView('chat')} />
+          <ChatInfoPanel conversation={activeConversation} onClose={() => setMobileView('chat')} currentUserId={currentUserId} />
         </div>
       );
     }
@@ -78,10 +82,12 @@ export function ChatLayout({ basePath }: ChatLayoutProps) {
     return (
       <div className="h-[calc(100vh-8rem)]">
         <ConversationList
-          conversations={mockConversations}
+          conversations={conversations}
           activeId={conversationId || null}
           onSelect={handleSelect}
           onNewConversation={() => {}}
+          currentUserId={currentUserId}
+          loading={convsLoading}
         />
       </div>
     );
@@ -91,10 +97,12 @@ export function ChatLayout({ basePath }: ChatLayoutProps) {
   return (
     <div className="flex h-[calc(100vh-3.5rem)] overflow-hidden">
       <ConversationList
-        conversations={mockConversations}
+        conversations={conversations}
         activeId={conversationId || null}
         onSelect={handleSelect}
         onNewConversation={() => {}}
+        currentUserId={currentUserId}
+        loading={convsLoading}
       />
 
       {activeConversation ? (
@@ -103,6 +111,9 @@ export function ChatLayout({ basePath }: ChatLayoutProps) {
           messages={messages}
           onToggleInfo={() => setInfoPanelOpen(!infoPanelOpen)}
           onSendMessage={handleSendMessage}
+          onSendFile={handleSendFile}
+          currentUserId={currentUserId}
+          loading={msgsLoading}
         />
       ) : (
         <div className="flex-1">
@@ -111,7 +122,7 @@ export function ChatLayout({ basePath }: ChatLayoutProps) {
       )}
 
       {infoPanelOpen && activeConversation && (
-        <ChatInfoPanel conversation={activeConversation} onClose={() => setInfoPanelOpen(false)} />
+        <ChatInfoPanel conversation={activeConversation} onClose={() => setInfoPanelOpen(false)} currentUserId={currentUserId} />
       )}
     </div>
   );

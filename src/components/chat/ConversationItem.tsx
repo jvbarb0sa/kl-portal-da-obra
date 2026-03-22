@@ -1,14 +1,15 @@
-import { Megaphone, Building2, User } from 'lucide-react';
-import { ChatConversation, formatMessageTime, getUserById } from './chatMockData';
+import { Megaphone, Building2 } from 'lucide-react';
+import { ChatConversation, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
 
 interface ConversationItemProps {
   conversation: ChatConversation;
   isActive: boolean;
   onClick: () => void;
+  currentUserId: string;
 }
 
-function ConversationIcon({ conversation }: { conversation: ChatConversation }) {
+function ConversationIcon({ conversation, currentUserId }: { conversation: ChatConversation; currentUserId: string }) {
   if (conversation.type === 'channel') {
     return (
       <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -23,19 +24,13 @@ function ConversationIcon({ conversation }: { conversation: ChatConversation }) 
       </div>
     );
   }
-  // Direct — show other user's avatar
-  const otherUser = getUserById(conversation.members.find((m) => m !== 'u1') || '');
+  const other = conversation.members.find((m) => m.userId !== currentUserId);
   return (
-    <div className="relative">
-      <UserAvatar name={otherUser?.name} className="h-10 w-10 rounded-full" initialsClassName="text-xs" />
-      {otherUser?.online && (
-        <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-green-500 border-2 border-card" />
-      )}
-    </div>
+    <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-10 w-10 rounded-full" initialsClassName="text-xs" />
   );
 }
 
-export function ConversationItem({ conversation, isActive, onClick }: ConversationItemProps) {
+export function ConversationItem({ conversation, isActive, onClick, currentUserId }: ConversationItemProps) {
   const lastTime = conversation.lastMessage
     ? formatMessageTime(conversation.lastMessage.timestamp)
     : '';
@@ -49,7 +44,7 @@ export function ConversationItem({ conversation, isActive, onClick }: Conversati
           : 'hover:bg-muted/50'
       }`}
     >
-      <ConversationIcon conversation={conversation} />
+      <ConversationIcon conversation={conversation} currentUserId={currentUserId} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">
           <span className={`text-sm truncate ${isActive ? 'font-semibold text-foreground' : 'font-medium text-foreground'}`}>
