@@ -195,9 +195,7 @@ export default function InternalLayout() {
                 <Outlet />
               </PageTransition>
             </AnimatePresence>
-            <div className="fixed bottom-20 md:bottom-3 right-4 z-10">
-              <p className="text-[10px] text-muted-foreground/50">Desenvolvido por FCS-STUDIO</p>
-            </div>
+            <p className="text-right pr-4 pb-2 pt-4 text-[10px] text-muted-foreground/50 select-none">Desenvolvido por FCS-STUDIO</p>
           </main>
         </div>
       </div>
