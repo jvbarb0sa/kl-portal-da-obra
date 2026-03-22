@@ -1,6 +1,5 @@
 import { useState, useRef, KeyboardEvent } from 'react';
-import { Send, Paperclip, X, FileText, Image as ImageIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Send, Paperclip, X, FileText, Image as ImageIcon, Smile, Camera, Archive } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface ChatInputProps {
@@ -23,6 +22,7 @@ export function ChatInput({ onSend, onSendFile, disabled }: ChatInputProps) {
 
   const charCount = text.length;
   const showCounter = charCount >= 900;
+  const isActive = text.trim().length > 0 || !!pendingFile;
 
   const handleSend = () => {
     if (pendingFile) {
@@ -52,13 +52,12 @@ export function ChatInput({ onSend, onSendFile, disabled }: ChatInputProps) {
     setText(value);
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 120) + 'px';
+      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 140) + 'px';
     }
   };
 
   const triggerFileInput = (type: 'image' | 'doc') => {
     setFileType(type);
-    // Need a tiny delay so the accept attribute updates
     setTimeout(() => fileInputRef.current?.click(), 50);
   };
 
@@ -72,7 +71,6 @@ export function ChatInput({ onSend, onSendFile, disabled }: ChatInputProps) {
     } else {
       setPendingPreview(null);
     }
-    // Reset so same file can be re-selected
     e.target.value = '';
   };
 
@@ -83,7 +81,7 @@ export function ChatInput({ onSend, onSendFile, disabled }: ChatInputProps) {
   };
 
   return (
-    <div className="border-t border-border bg-card px-4 py-3">
+    <div className="bg-white px-4 py-3" style={{ borderTop: '1px solid #e2e8f0' }}>
       {/* Hidden file input */}
       <input
         ref={fileInputRef}
@@ -95,40 +93,50 @@ export function ChatInput({ onSend, onSendFile, disabled }: ChatInputProps) {
 
       {/* File preview */}
       {pendingFile && (
-        <div className="flex items-center gap-2 mb-2 p-2 bg-muted rounded-md">
+        <div className="flex items-center gap-2 mb-2 p-2.5 rounded-lg" style={{ background: '#f0f2f5' }}>
           {pendingPreview ? (
-            <img src={pendingPreview} alt="" className="h-12 w-12 rounded object-cover" />
+            <img src={pendingPreview} alt="" className="h-12 w-12 rounded-lg object-cover" />
           ) : pendingFile.type === 'application/pdf' ? (
-            <FileText className="h-5 w-5 text-destructive flex-shrink-0" />
+            <div className="h-10 w-10 rounded-lg flex items-center justify-center" style={{ background: '#fef2f2' }}>
+              <FileText className="h-5 w-5" style={{ color: '#dc2626' }} />
+            </div>
           ) : (
-            <FileText className="h-5 w-5 text-primary flex-shrink-0" />
+            <div className="h-10 w-10 rounded-lg flex items-center justify-center" style={{ background: '#eff6ff' }}>
+              <FileText className="h-5 w-5" style={{ color: '#3b82f6' }} />
+            </div>
           )}
           <div className="min-w-0 flex-1">
-            <span className="text-sm text-foreground truncate block">{pendingFile.name}</span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[13px] font-medium truncate block" style={{ color: '#0a0f1e' }}>{pendingFile.name}</span>
+            <span className="text-[11px]" style={{ color: '#718096' }}>
               {(pendingFile.size / 1024).toFixed(0)} KB
             </span>
           </div>
-          <button onClick={clearFile} className="text-muted-foreground hover:text-foreground">
+          <button onClick={clearFile} className="p-1 rounded-full transition-colors" style={{ color: '#718096' }}>
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-2.5">
         {/* Attach button */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-foreground flex-shrink-0">
-              <Paperclip className="h-5 w-5" />
-            </Button>
+            <button
+              className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors"
+              style={{ background: '#f0f2f5', border: '1px solid #e2e8f0', color: '#4a5568' }}
+            >
+              <Paperclip className="h-[18px] w-[18px]" />
+            </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-40">
-            <DropdownMenuItem onClick={() => triggerFileInput('image')}>
-              <ImageIcon className="h-4 w-4 mr-2" /> Imagem
+          <DropdownMenuContent align="start" className="w-56 rounded-xl p-1.5" style={{ boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
+            <DropdownMenuItem onClick={() => triggerFileInput('image')} className="rounded-lg py-2 px-3">
+              <Camera className="h-4 w-4 mr-3" style={{ color: '#8b5cf6' }} /> Imagem ou foto
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => triggerFileInput('doc')}>
-              <FileText className="h-4 w-4 mr-2" /> PDF / Documento
+            <DropdownMenuItem onClick={() => triggerFileInput('doc')} className="rounded-lg py-2 px-3">
+              <FileText className="h-4 w-4 mr-3" style={{ color: '#dc2626' }} /> PDF / Documento
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => triggerFileInput('doc')} className="rounded-lg py-2 px-3">
+              <Archive className="h-4 w-4 mr-3" style={{ color: '#f59e0b' }} /> Arquivo compactado
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -140,27 +148,86 @@ export function ChatInput({ onSend, onSendFile, disabled }: ChatInputProps) {
             value={text}
             onChange={(e) => handleInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={pendingFile ? 'Legenda (opcional)...' : 'Mensagem... (Shift+Enter para nova linha)'}
+            placeholder={pendingFile ? 'Legenda (opcional)...' : 'Mensagem...'}
             rows={1}
             disabled={disabled}
-            className="w-full resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 max-h-[120px]"
+            className="w-full resize-none rounded-xl px-3.5 py-2.5 pr-10 text-[14px] outline-none transition-all"
+            style={{
+              background: '#f7f9fc',
+              border: '1.5px solid #e2e8f0',
+              color: '#1e2a3a',
+              minHeight: '42px',
+              maxHeight: '140px',
+              lineHeight: '1.5',
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = '#1a2b5e';
+              e.currentTarget.style.background = '#ffffff';
+              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(26,43,94,0.08)';
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = '#e2e8f0';
+              e.currentTarget.style.background = '#f7f9fc';
+              e.currentTarget.style.boxShadow = 'none';
+            }}
           />
+          {/* Emoji button */}
+          <button
+            className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+            style={{ color: '#a0aec0' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#e8472a')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = '#a0aec0')}
+          >
+            <Smile className="h-5 w-5" />
+          </button>
           {showCounter && (
-            <span className={`absolute right-2 bottom-1.5 text-[10px] ${charCount >= MAX_CHARS ? 'text-destructive' : 'text-muted-foreground'}`}>
+            <span
+              className="absolute right-10 bottom-2 text-[11px]"
+              style={{ color: charCount >= 980 ? '#ef4444' : '#a0aec0' }}
+            >
               {charCount}/{MAX_CHARS}
             </span>
           )}
         </div>
 
         {/* Send button */}
-        <Button
-          size="icon"
-          className="h-9 w-9 flex-shrink-0"
+        <button
           onClick={handleSend}
-          disabled={disabled || (!text.trim() && !pendingFile)}
+          disabled={disabled || !isActive}
+          className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200"
+          style={
+            isActive
+              ? {
+                  background: 'linear-gradient(135deg, #1a2b5e, #2e5096)',
+                  color: '#ffffff',
+                  boxShadow: '0 4px 12px rgba(26,43,94,0.35)',
+                  cursor: 'pointer',
+                }
+              : {
+                  background: '#f0f2f5',
+                  color: '#a0aec0',
+                  cursor: 'default',
+                }
+          }
+          onMouseEnter={(e) => {
+            if (isActive) {
+              e.currentTarget.style.transform = 'translateY(-1px)';
+              e.currentTarget.style.boxShadow = '0 6px 16px rgba(26,43,94,0.4)';
+            }
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+            if (isActive) e.currentTarget.style.boxShadow = '0 4px 12px rgba(26,43,94,0.35)';
+          }}
+          onMouseDown={(e) => {
+            if (isActive) e.currentTarget.style.transform = 'scale(0.94)';
+          }}
+          onMouseUp={(e) => {
+            e.currentTarget.style.transform = 'translateY(0)';
+          }}
         >
-          <Send className="h-4 w-4" />
-        </Button>
+          <Send className="h-[18px] w-[18px]" />
+        </button>
       </div>
     </div>
   );
