@@ -44,14 +44,7 @@ function SidebarContentInner({ onClose }: { onClose?: () => void }) {
             activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-[3px] border-primary -ml-px"
           >
             <item.icon className="h-[18px] w-[18px]" />
-            <span className="flex-1 flex items-center justify-between">
-              {item.title}
-              {item.badge && item.badge > 0 && (
-                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center">
-                  {item.badge}
-                </span>
-              )}
-            </span>
+            <span>{item.title}</span>
           </NavLink>
         ))}
       </nav>
