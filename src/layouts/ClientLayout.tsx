@@ -27,12 +27,6 @@ const navItems = [
 
 function SidebarContentInner({ onClose }: { onClose?: () => void }) {
   const { signOut, profile } = useAuth();
-  const chatUnread = useChatUnreadCount();
-
-  const navItems = baseNavItems.map((item) => ({
-    ...item,
-    badge: item.badgeKey === 'chat' ? chatUnread : undefined,
-  }));
 
   return (
     <div className="flex flex-col h-full bg-sidebar">
