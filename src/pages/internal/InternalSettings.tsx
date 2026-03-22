@@ -128,8 +128,8 @@ export default function InternalSettings() {
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="pt-BR">Português (BR)</SelectItem>
-                      <SelectItem value="en-US">English (US)</SelectItem>
-                      <SelectItem value="es">Español</SelectItem>
+                      <SelectItem value="en-US" disabled>English (US) <span className="text-[10px] text-muted-foreground ml-2">em breve!</span></SelectItem>
+                      <SelectItem value="es" disabled>Español <span className="text-[10px] text-muted-foreground ml-2">em breve!</span></SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
