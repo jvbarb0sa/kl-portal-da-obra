@@ -41,7 +41,7 @@ function InternalSidebar() {
 
   const navItems = baseNavItems.map((item) => ({
     ...item,
-    badge: item.badgeKey === 'chat' ? chatUnread : undefined,
+    badge: (item as any).badgeKey === 'chat' ? chatUnread : undefined,
   }));
 
   return (
