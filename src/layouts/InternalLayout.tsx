@@ -29,6 +29,7 @@ const navItems = [
   { title: 'Timeline', url: '/internal/timeline', icon: GanttChart },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle },
 ];
 
 function InternalSidebar() {
