@@ -117,6 +117,7 @@ const Login = () => {
   const [errorInfo, setErrorInfo] = useState<{ title: string; sub: string; type: ErrorType } | null>(null);
   const [portalMismatch, setPortalMismatch] = useState(false);
   const [resending, setResending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const busy = loginState !== 'idle';
 
