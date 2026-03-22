@@ -23,7 +23,7 @@ const navItems = [
   { title: 'Documentos', url: '/client/documents', icon: FileText },
   { title: 'Técnicos', url: '/client/team', icon: Users },
   { title: 'Chamadas', url: '/client/calls', icon: Phone },
-  { title: 'Chat', url: '/client/chat', icon: MessageCircle },
+  { title: 'Chat', url: '/client/chat', icon: MessageCircle, badge: 4 },
 ];
 
 function SidebarContent({ onClose }: { onClose?: () => void }) {
