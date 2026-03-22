@@ -29,7 +29,7 @@ const navItems = [
   { title: 'Timeline', url: '/internal/timeline', icon: GanttChart },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
-  { title: 'Chat', url: '/internal/chat', icon: MessageCircle },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badge: 4 },
 ];
 
 function InternalSidebar() {
@@ -56,8 +56,24 @@ function InternalSidebar() {
                       className="hover:bg-sidebar-accent/60"
                       activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-[3px] border-primary -ml-px"
                     >
-                      <item.icon className="h-[18px] w-[18px] mr-2" />
-                      {!collapsed && <span>{item.title}</span>}
+                      <div className="relative">
+                        <item.icon className="h-[18px] w-[18px] mr-2" />
+                        {item.badge && item.badge > 0 && collapsed && (
+                          <span className="absolute -top-1.5 -right-0.5 bg-primary text-primary-foreground text-[8px] font-bold rounded-full h-3.5 min-w-[14px] px-0.5 flex items-center justify-center">
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                      {!collapsed && (
+                        <span className="flex-1 flex items-center justify-between">
+                          {item.title}
+                          {item.badge && item.badge > 0 && (
+                            <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center ml-auto">
+                              {item.badge}
+                            </span>
+                          )}
+                        </span>
+                      )}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

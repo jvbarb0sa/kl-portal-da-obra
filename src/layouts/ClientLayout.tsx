@@ -23,7 +23,7 @@ const navItems = [
   { title: 'Documentos', url: '/client/documents', icon: FileText },
   { title: 'Técnicos', url: '/client/team', icon: Users },
   { title: 'Chamadas', url: '/client/calls', icon: Phone },
-  { title: 'Chat', url: '/client/chat', icon: MessageCircle },
+  { title: 'Chat', url: '/client/chat', icon: MessageCircle, badge: 4 },
 ];
 
 function SidebarContent({ onClose }: { onClose?: () => void }) {
@@ -45,7 +45,14 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
             activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-[3px] border-primary -ml-px"
           >
             <item.icon className="h-[18px] w-[18px]" />
-            <span>{item.title}</span>
+            <span className="flex-1 flex items-center justify-between">
+              {item.title}
+              {item.badge && item.badge > 0 && (
+                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center">
+                  {item.badge}
+                </span>
+              )}
+            </span>
           </NavLink>
         ))}
       </nav>
