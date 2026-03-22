@@ -37,7 +37,7 @@ import ClientCalls from "./pages/client/ClientCalls";
 import ClientTimeline from "./pages/client/ClientTimeline";
 import ClientProfile from "./pages/client/ClientProfile";
 import ClientSettings from "./pages/client/ClientSettings";
-import ClientChat from "./pages/client/ClientChat";
+
 
 const queryClient = new QueryClient();
 
@@ -103,8 +103,6 @@ const App = () => (
                   <Route path="timeline" element={<ClientTimeline />} />
                   <Route path="settings" element={<ClientSettings />} />
                   <Route path="profile" element={<ClientProfile />} />
-                  <Route path="chat" element={<ClientChat />} />
-                  <Route path="chat/:conversationId" element={<ClientChat />} />
                 </Route>
 
                 <Route path="*" element={<NotFound />} />

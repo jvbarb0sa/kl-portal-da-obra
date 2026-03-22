@@ -9,32 +9,24 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
-import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Menu, X, MessageCircle } from 'lucide-react';
+import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Menu, X } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import { useAuth } from '@/components/AuthProvider';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
-import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 
-const baseNavItems = [
+const navItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
   { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
   { title: 'Documentos', url: '/client/documents', icon: FileText },
   { title: 'Técnicos', url: '/client/team', icon: Users },
   { title: 'Chamadas', url: '/client/calls', icon: Phone },
-  { title: 'Chat', url: '/client/chat', icon: MessageCircle, badgeKey: 'chat' as const },
 ];
 
 function SidebarContentInner({ onClose }: { onClose?: () => void }) {
   const { signOut, profile } = useAuth();
-  const chatUnread = useChatUnreadCount();
-
-  const navItems = baseNavItems.map((item) => ({
-    ...item,
-    badge: item.badgeKey === 'chat' ? chatUnread : undefined,
-  }));
 
   return (
     <div className="flex flex-col h-full bg-sidebar">
@@ -52,14 +44,7 @@ function SidebarContentInner({ onClose }: { onClose?: () => void }) {
             activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium border-l-[3px] border-primary -ml-px"
           >
             <item.icon className="h-[18px] w-[18px]" />
-            <span className="flex-1 flex items-center justify-between">
-              {item.title}
-              {item.badge && item.badge > 0 && (
-                <span className="bg-primary text-primary-foreground text-[10px] font-bold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center">
-                  {item.badge}
-                </span>
-              )}
-            </span>
+            <span>{item.title}</span>
           </NavLink>
         ))}
       </nav>
