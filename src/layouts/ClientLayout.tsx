@@ -118,7 +118,7 @@ export default function ClientLayout() {
       {/* Mobile Sidebar (Sheet — kept for settings/more access) */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="p-0 w-[280px] bg-sidebar">
-          <SidebarContent onClose={() => setMobileOpen(false)} />
+          <SidebarContentInner onClose={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
 
