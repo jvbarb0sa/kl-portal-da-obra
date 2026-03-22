@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Building2, HardHat, ArrowRight, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Building2, HardHat, ArrowRight, CheckCircle2, RefreshCw, Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
