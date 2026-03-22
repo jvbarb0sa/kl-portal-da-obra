@@ -8,37 +8,34 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { DataProvider } from "@/components/DataProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { PageSkeleton } from "@/components/PageSkeleton";
 
-// Lazy-loaded pages
+// Lazy-loaded entry points (first load only)
 const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Activate = lazy(() => import("./pages/Activate"));
-
-// Internal
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
-const InternalDashboard = lazy(() => import("./pages/internal/InternalDashboard"));
-const InternalProjects = lazy(() => import("./pages/internal/InternalProjects"));
-const InternalProjectDetail = lazy(() => import("./pages/internal/InternalProjectDetail"));
-const InternalProfile = lazy(() => import("./pages/internal/InternalProfile"));
-const InternalCosts = lazy(() => import("./pages/internal/InternalCosts"));
-const InternalTeam = lazy(() => import("./pages/internal/InternalTeam"));
-const InternalTimeline = lazy(() => import("./pages/internal/InternalTimeline"));
-const InternalUsers = lazy(() => import("./pages/internal/InternalUsers"));
-const InternalSettings = lazy(() => import("./pages/internal/InternalSettings"));
-const InternalClients = lazy(() => import("./pages/internal/InternalClients"));
-
-// Client
 const ClientLayout = lazy(() => import("./layouts/ClientLayout"));
-const ClientProjects = lazy(() => import("./pages/client/ClientProjects"));
-const ClientProjectDetail = lazy(() => import("./pages/client/ClientProjectDetail"));
-const ClientDocuments = lazy(() => import("./pages/client/ClientDocuments"));
-const ClientTeam = lazy(() => import("./pages/client/ClientTeam"));
-const ClientCalls = lazy(() => import("./pages/client/ClientCalls"));
-const ClientTimeline = lazy(() => import("./pages/client/ClientTimeline"));
-const ClientProfile = lazy(() => import("./pages/client/ClientProfile"));
-const ClientSettings = lazy(() => import("./pages/client/ClientSettings"));
+
+// Direct imports — no Suspense flicker on sub-route navigation
+import InternalDashboard from "./pages/internal/InternalDashboard";
+import InternalProjects from "./pages/internal/InternalProjects";
+import InternalProjectDetail from "./pages/internal/InternalProjectDetail";
+import InternalProfile from "./pages/internal/InternalProfile";
+import InternalCosts from "./pages/internal/InternalCosts";
+import InternalTeam from "./pages/internal/InternalTeam";
+import InternalTimeline from "./pages/internal/InternalTimeline";
+import InternalUsers from "./pages/internal/InternalUsers";
+import InternalSettings from "./pages/internal/InternalSettings";
+import InternalClients from "./pages/internal/InternalClients";
+import ClientProjects from "./pages/client/ClientProjects";
+import ClientProjectDetail from "./pages/client/ClientProjectDetail";
+import ClientDocuments from "./pages/client/ClientDocuments";
+import ClientTeam from "./pages/client/ClientTeam";
+import ClientCalls from "./pages/client/ClientCalls";
+import ClientTimeline from "./pages/client/ClientTimeline";
+import ClientProfile from "./pages/client/ClientProfile";
+import ClientSettings from "./pages/client/ClientSettings";
 
 const queryClient = new QueryClient();
 
@@ -66,7 +63,6 @@ const App = () => (
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/activate" element={<Activate />} />
 
-                {/* Protected routes wrapped in DataProvider */}
                 <Route path="/internal" element={
                   <ProtectedRoute expectedPortal="internal">
                     <DataProvider>
