@@ -1,10 +1,21 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.23.8/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const inviteSchema = z.object({
+  email: z.string().email().max(255),
+  fullName: z.string().max(255).optional().default(""),
+  title: z.string().max(255).optional().default(""),
+  phone: z.string().max(50).optional().default(""),
+  clientId: z.string().min(1).max(100),
+  projectIds: z.array(z.string().max(100)).optional().default([]),
+  portalRole: z.enum(["contato_principal", "acompanhante", "aprovador", "observador"]).optional().default("acompanhante"),
+});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -12,9 +23,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Verify caller is authenticated and internal
+    // Verify caller is authenticated
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
+    if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Missing authorization" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -25,24 +36,28 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-    // Verify caller role
+    // Verify caller via getClaims
     const callerClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: { user: caller } } = await callerClient.auth.getUser();
-    if (!caller) {
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
+    const callerId = claimsData.claims.sub;
+
     // Check caller is internal
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
     const { data: roleData } = await adminClient
       .from("user_roles")
       .select("role")
-      .eq("user_id", caller.id)
+      .eq("user_id", callerId)
       .eq("role", "internal")
       .maybeSingle();
 
@@ -53,12 +68,28 @@ Deno.serve(async (req) => {
       });
     }
 
-    const body = await req.json();
-    const { email, fullName, title, phone, clientId, projectIds, portalRole } = body;
-
-    if (!email || !clientId) {
-      return new Response(JSON.stringify({ error: "email and clientId are required" }), {
+    // Validate input with Zod
+    const rawBody = await req.json();
+    const parseResult = inviteSchema.safeParse(rawBody);
+    if (!parseResult.success) {
+      return new Response(JSON.stringify({ error: "Invalid input", details: parseResult.error.flatten() }), {
         status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { email, fullName, title, phone, clientId, projectIds, portalRole } = parseResult.data;
+
+    // Verify the clientId actually exists
+    const { data: clientExists } = await adminClient
+      .from("clients")
+      .select("id")
+      .eq("id", clientId)
+      .maybeSingle();
+
+    if (!clientExists) {
+      return new Response(JSON.stringify({ error: "Client not found" }), {
+        status: 404,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -66,13 +97,13 @@ Deno.serve(async (req) => {
     // 1) Create or invite the user via admin API
     const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
       data: {
-        full_name: fullName || "",
-        title: title || "",
-        phone: phone || "",
+        full_name: fullName,
+        title: title,
+        phone: phone,
         account_type: "client",
-        portal_role: portalRole || "acompanhante",
+        portal_role: portalRole,
         client_id: clientId,
-        project_ids: projectIds || [],
+        project_ids: projectIds,
       },
       redirectTo: `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/activate`,
     });
@@ -80,18 +111,15 @@ Deno.serve(async (req) => {
     if (inviteError) {
       // If user already exists, just link them
       if (inviteError.message?.includes("already been registered") || inviteError.message?.includes("already exists")) {
-        // Get existing user
         const { data: { users: existingUsers } } = await adminClient.auth.admin.listUsers();
         const existingUser = existingUsers?.find((u: any) => u.email === email);
 
         if (existingUser) {
-          // Ensure client role exists
           await adminClient.from("user_roles").upsert(
             { user_id: existingUser.id, role: "client" },
             { onConflict: "user_id,role" }
           );
 
-          // Link to client
           await adminClient.from("client_users").upsert(
             { user_id: existingUser.id, client_id: clientId },
             { onConflict: "user_id,client_id" }
@@ -124,7 +152,7 @@ Deno.serve(async (req) => {
       console.error("Error linking client_user:", linkError);
     }
 
-    // 3) Ensure 'client' role is assigned (trigger should handle this, but be safe)
+    // 3) Ensure 'client' role is assigned
     await adminClient.from("user_roles").upsert(
       { user_id: newUserId, role: "client" },
       { onConflict: "user_id,role" }
