@@ -356,31 +356,33 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 text-left transition-all duration-100 rounded-lg"
+      className="w-full flex items-center text-left transition-all duration-100"
       style={{
-        padding: '10px 14px', height: '62px',
-        background: isActive ? 'rgba(255,255,255,0.09)' : isChannel ? 'rgba(232,71,42,0.06)' : 'transparent',
-        borderLeft: isActive ? '3px solid #e8472a' : isChannel ? '2px solid #e8472a' : '3px solid transparent',
+        padding: isActive ? '10px 14px 10px 11px' : '10px 14px',
+        height: '58px',
+        gap: '10px',
+        background: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
+        borderLeft: isActive ? '3px solid #e8472a' : '3px solid transparent',
       }}
-      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; }}
-      onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = isChannel ? 'rgba(232,71,42,0.06)' : 'transparent'; }}
+      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
+      onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
     >
       {/* Avatar */}
       {conv.type === 'channel' ? (
-        <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'linear-gradient(135deg, #e8472a, #d03d22)' }}>
-          <Hash className="h-5 w-5 text-white" />
+        <div className="flex items-center justify-center flex-shrink-0" style={{ height: '38px', width: '38px', borderRadius: '10px', background: '#e8472a' }}>
+          <Hash className="h-4 w-4 text-white" />
         </div>
       ) : conv.type === 'group' ? (
-        <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: '#122044' }}>
-          <HardHat className="h-5 w-5 text-white" />
+        <div className="flex items-center justify-center flex-shrink-0" style={{ height: '38px', width: '38px', borderRadius: '10px', background: '#122044' }}>
+          <svg className="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         </div>
       ) : (
-        <div className="relative">
-          <div className="h-10 w-10 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ background: otherUser?.avatarBg || '#374151' }}>
+        <div className="relative flex-shrink-0">
+          <div className="rounded-full flex items-center justify-center text-white text-[11px] font-bold" style={{ height: '38px', width: '38px', background: otherUser?.avatarBg || '#374151' }}>
             {otherUser?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
           </div>
           {otherUser?.status === 'online' && (
-            <div className="absolute -bottom-0.5 -right-0.5 h-[9px] w-[9px] rounded-full border-2" style={{ background: '#10b981', borderColor: '#0c1631' }} />
+            <div className="absolute rounded-full" style={{ bottom: 0, right: 0, height: '8px', width: '8px', background: '#10b981', border: '2px solid #0c1631' }} />
           )}
         </div>
       )}
@@ -394,7 +396,7 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
           <div className="flex items-center justify-between mt-0.5">
             <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.35)' }}>{preview}</p>
             {unread > 0 && (
-              <span className="ml-2 flex-shrink-0 text-[10px] font-bold rounded-full h-5 min-w-[20px] px-1.5 flex items-center justify-center" style={{ background: '#e8472a', color: '#fff' }}>
+              <span className="ml-2 flex-shrink-0 text-[10px] font-bold rounded-full flex items-center justify-center" style={{ background: '#e8472a', color: '#fff', height: '20px', minWidth: '20px', padding: '0 5px' }}>
                 {unread}
               </span>
             )}
