@@ -224,73 +224,83 @@ function ConversationListMock({
   }
 
   return (
-    <div className="w-full h-full flex flex-col" style={{ background: '#0c1631' }}>
+    <div className="w-full h-full flex flex-col overflow-hidden" style={{ background: '#0c1631' }}>
       {/* Header */}
-      <div className="px-4 pt-4 pb-0">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-bold text-white">Mensagens</h2>
+      <div style={{ padding: '16px 16px 12px' }}>
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-[16px] font-bold text-white">Mensagens</h2>
           <button
-            className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors"
+            className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors"
             style={{ background: 'rgba(255,255,255,0.08)' }}
             title="Nova conversa"
           >
-            <SquarePen className="h-4 w-4 text-white/70" />
+            <SquarePen className="h-3.5 w-3.5 text-white/70" />
           </button>
         </div>
 
         {/* User row */}
-        <div className="flex items-center gap-2 mb-3">
+        <div className="flex items-center gap-2" style={{ padding: '0 0 12px' }}>
           <div className="relative">
             <div className="h-7 w-7 rounded-full flex items-center justify-center text-white text-[9px] font-bold" style={{ background: currentUser?.avatarBg }}>
               {currentUser?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
             </div>
-            <div className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2" style={{ background: '#10b981', borderColor: '#0c1631' }} />
+            <div className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full" style={{ background: '#10b981', border: '2px solid #0c1631' }} />
           </div>
-          <div className="min-w-0">
-            <p className="text-[13px] font-medium truncate" style={{ color: 'hsl(218 40% 86%)' }}>
-              {currentUser?.name}
-            </p>
-          </div>
+          <p className="text-[13px] font-medium truncate" style={{ color: 'hsl(218 40% 86%)' }}>
+            {currentUser?.name}
+          </p>
         </div>
       </div>
 
       {/* Search */}
-      <div className="mx-3 mb-2">
-        <div className="flex items-center gap-2 rounded-[10px] px-3 py-2 transition-colors"
-          style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.08)' }}>
-          <Search className="h-4 w-4 flex-shrink-0" style={{ color: 'rgba(255,255,255,0.3)' }} />
+      <div style={{ margin: '0 12px 10px' }}>
+        <div className="flex items-center rounded-lg transition-colors"
+          style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.08)', height: '34px', padding: '0 10px', gap: '8px' }}>
+          <Search className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'rgba(255,255,255,0.3)' }} />
           <input
             type="text" placeholder="Buscar conversa..." value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="bg-transparent border-none outline-none w-full text-[13px] placeholder:text-white/30 text-white/80"
+            className="bg-transparent border-none outline-none w-full text-[12px] placeholder:text-white/30 text-white/80"
           />
         </div>
       </div>
 
       {/* Filters */}
-      <div className="flex gap-1.5 px-3 mb-2 overflow-x-auto no-scrollbar">
+      <div className="flex overflow-x-auto" style={{ gap: '6px', padding: '0 12px 10px', scrollbarWidth: 'none' }}>
         {filters.map((f) => (
           <button
             key={f.key} onClick={() => setFilter(f.key)}
-            className="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"
-            style={filter === f.key
-              ? { background: '#e8472a', color: '#ffffff', border: 'none' }
-              : { background: 'transparent', color: 'rgba(255,255,255,0.4)', border: '1px solid rgba(255,255,255,0.1)' }
-            }
+            className="whitespace-nowrap transition-all flex items-center justify-center"
+            style={{
+              height: '26px',
+              padding: '0 12px',
+              borderRadius: '13px',
+              fontSize: '11px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              ...(filter === f.key
+                ? { background: '#e8472a', color: '#ffffff', border: 'none', boxShadow: '0 2px 8px rgba(232,71,42,0.35)' }
+                : { background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.45)', border: '1px solid rgba(255,255,255,0.1)' }
+              ),
+            }}
+            onMouseEnter={(e) => { if (filter !== f.key) { e.currentTarget.style.background = 'rgba(255,255,255,0.11)'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)'; } }}
+            onMouseLeave={(e) => { if (filter !== f.key) { e.currentTarget.style.background = 'rgba(255,255,255,0.07)'; e.currentTarget.style.color = 'rgba(255,255,255,0.45)'; } }}
           >{f.label}</button>
         ))}
       </div>
 
       {/* List */}
-      <ScrollArea className="flex-1">
-        <div className="px-1.5 pb-2">
+      <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
+        <style>{`.chat-list-scroll::-webkit-scrollbar { width: 0; display: none; }`}</style>
+        <div className="chat-list-scroll pb-2">
           {channels.length > 0 && channels.map((c) => (
             <ConvItem key={c.id} conv={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} lastMsg={getLastMsg(c.id)} />
           ))}
 
           {groups.length > 0 && filter !== 'direct' && (
             <>
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+              <div style={{ margin: '0 14px', borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+              <p className="uppercase" style={{ padding: '12px 14px 5px', fontSize: '9px', fontWeight: 800, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.2)' }}>
                 GRUPOS DE OBRA
               </p>
               {groups.map((c) => (
@@ -301,7 +311,8 @@ function ConversationListMock({
 
           {directs.length > 0 && filter !== 'groups' && (
             <>
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+              <div style={{ margin: '0 14px', borderTop: '1px solid rgba(255,255,255,0.06)' }} />
+              <p className="uppercase" style={{ padding: '12px 14px 5px', fontSize: '9px', fontWeight: 800, letterSpacing: '0.1em', color: 'rgba(255,255,255,0.2)' }}>
                 DIRETO
               </p>
               {directs.map((c) => (
@@ -310,7 +321,7 @@ function ConversationListMock({
             </>
           )}
         </div>
-      </ScrollArea>
+      </div>
     </div>
   );
 }
