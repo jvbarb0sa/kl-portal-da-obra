@@ -20,8 +20,9 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
+import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 
-const navItems = [
+const baseNavItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutDashboard },
   { title: 'Projetos', url: '/internal/projects', icon: FolderKanban },
   { title: 'Custos', url: '/internal/costs', icon: DollarSign },
@@ -29,13 +30,19 @@ const navItems = [
   { title: 'Timeline', url: '/internal/timeline', icon: GanttChart },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
-  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badge: 4 },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
 ];
 
 function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const { signOut, profile } = useAuth();
+  const chatUnread = useChatUnreadCount();
+
+  const navItems = baseNavItems.map((item) => ({
+    ...item,
+    badge: item.badgeKey === 'chat' ? chatUnread : undefined,
+  }));
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">

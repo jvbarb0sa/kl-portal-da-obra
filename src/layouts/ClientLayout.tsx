@@ -16,18 +16,25 @@ import { useAuth } from '@/components/AuthProvider';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 
-const navItems = [
+const baseNavItems = [
   { title: 'Obras', url: '/client/projects', icon: FolderKanban },
   { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
   { title: 'Documentos', url: '/client/documents', icon: FileText },
   { title: 'Técnicos', url: '/client/team', icon: Users },
   { title: 'Chamadas', url: '/client/calls', icon: Phone },
-  { title: 'Chat', url: '/client/chat', icon: MessageCircle, badge: 4 },
+  { title: 'Chat', url: '/client/chat', icon: MessageCircle, badgeKey: 'chat' as const },
 ];
 
-function SidebarContent({ onClose }: { onClose?: () => void }) {
+function SidebarContentInner({ onClose }: { onClose?: () => void }) {
   const { signOut, profile } = useAuth();
+  const chatUnread = useChatUnreadCount();
+
+  const navItems = baseNavItems.map((item) => ({
+    ...item,
+    badge: item.badgeKey === 'chat' ? chatUnread : undefined,
+  }));
 
   return (
     <div className="flex flex-col h-full bg-sidebar">
@@ -105,13 +112,13 @@ export default function ClientLayout() {
     <div className="min-h-screen flex bg-background">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-[280px] flex-shrink-0 border-r border-sidebar-border flex-col">
-        <SidebarContent />
+        <SidebarContentInner />
       </aside>
 
       {/* Mobile Sidebar (Sheet — kept for settings/more access) */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="p-0 w-[280px] bg-sidebar">
-          <SidebarContent onClose={() => setMobileOpen(false)} />
+          <SidebarContentInner onClose={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
 
