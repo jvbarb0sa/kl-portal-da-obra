@@ -159,6 +159,7 @@ export default function ClientLayout() {
               <Outlet />
             </PageTransition>
           </AnimatePresence>
+          <p className="text-right pr-4 pb-2 pt-4 text-[10px] text-muted-foreground/50 select-none">Desenvolvido por FCS-STUDIO</p>
         </main>
       </div>
       <MobileBottomNav portal="client" />
