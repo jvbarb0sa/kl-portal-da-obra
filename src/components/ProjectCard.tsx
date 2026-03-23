@@ -37,50 +37,6 @@ const statusBarColor: Record<string, string> = {
   lost: 'bg-status-error',
 };
 
-// --- Operational insight ---
-
-function getOperationalInsight(
-  stages: Stage[],
-  progress: number,
-  project: Project
-): { text: string; tone: 'positive' | 'neutral' | 'warning' } {
-  const now = new Date();
-  const deadline = new Date(project.deadline);
-  const daysLeft = differenceInCalendarDays(deadline, now);
-
-  // Check for blocked stages
-  const blockedStages = stages.filter(s => s.status === 'blocked');
-  if (blockedStages.length > 0) {
-    return {
-      text: `${blockedStages.length} ${blockedStages.length === 1 ? 'etapa bloqueada' : 'etapas bloqueadas'}`,
-      tone: 'warning',
-    };
-  }
-
-  // Check if behind schedule
-  if (daysLeft < 30 && progress < 70) {
-    return { text: 'Prazo próximo — progresso abaixo do esperado', tone: 'warning' };
-  }
-
-  if (project.status === 'risk') {
-    return { text: 'Obra requer atenção', tone: 'warning' };
-  }
-
-  if (project.status === 'paused') {
-    return { text: 'Obra temporariamente pausada', tone: 'neutral' };
-  }
-
-  if (progress === 0) {
-    return { text: 'Aguardando início das atividades', tone: 'neutral' };
-  }
-
-  if (progress === 100) {
-    return { text: 'Todas as etapas concluídas', tone: 'positive' };
-  }
-
-  return { text: 'Tudo dentro do planejado', tone: 'positive' };
-}
-
 // --- Timeline position ---
 
 function getTimelinePosition(startDate: string, deadline: string): number {
