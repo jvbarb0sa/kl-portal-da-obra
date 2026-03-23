@@ -143,7 +143,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* ── PROGRESSO ── */}
-        <div className="mb-5">
+        <div className="mb-6">
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-[12px] text-muted-foreground">
               {completedStages} de {totalStages} {totalStages === 1 ? 'etapa concluída' : 'etapas concluídas'}
