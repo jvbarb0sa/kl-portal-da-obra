@@ -105,7 +105,7 @@ function InternalSidebar() {
         </Link>
 
         {/* Actions */}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
           <div className={`px-3 py-3 space-y-1 ${collapsed ? 'px-2' : ''}`}>
             <PortalSwitcher collapsed={collapsed} />
             <SidebarMenu>
@@ -113,9 +113,9 @@ function InternalSidebar() {
                 <SidebarMenuButton asChild>
                   <NavLink
                     to="/internal/settings"
-                    className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150"
+                    className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                     activeClassName=""
-                    style={{ color: 'rgba(255,255,255,0.5)' }}
+                    style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
                     <Settings className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Configurações</span>}
@@ -129,8 +129,8 @@ function InternalSidebar() {
                       await signOut();
                       window.location.href = '/login';
                     }}
-                    className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150"
-                    style={{ color: 'rgba(255,255,255,0.5)' }}
+                    className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                    style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
                     <LogOut className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Sair</span>}
