@@ -191,19 +191,19 @@ const InternalProjects = () => {
           </div>
 
           {/* Desktop: Table */}
-          <div className="panel hidden md:block">
+          <div className="panel hidden md:block overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Projeto</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Cliente</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Etapa Atual</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Progresso</th>
-                    <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden lg:table-cell">Orçamento</th>
-                    <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden lg:table-cell">Prazo</th>
-                    <th className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Ações</th>
+                  <tr>
+                    <th className="text-left px-4 py-2.5">Projeto</th>
+                    <th className="text-left px-4 py-2.5">Cliente</th>
+                    <th className="text-left px-4 py-2.5">Status</th>
+                    <th className="text-left px-4 py-2.5">Etapa Atual</th>
+                    <th className="text-left px-4 py-2.5">Progresso</th>
+                    <th className="text-right px-4 py-2.5 hidden lg:table-cell">Orçamento</th>
+                    <th className="text-right px-4 py-2.5 hidden lg:table-cell">Prazo</th>
+                    <th className="text-center px-4 py-2.5">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
