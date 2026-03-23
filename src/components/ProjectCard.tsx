@@ -69,12 +69,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
   const insight = getOperationalInsight(stages, progress, project);
 
-  const insightColors = {
-    positive: 'text-status-success',
-    neutral: 'text-muted-foreground',
-    warning: 'text-status-warning',
-  };
-
   return (
     <Link
       to={`/client/projects/${project.id}`}
