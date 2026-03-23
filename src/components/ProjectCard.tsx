@@ -5,7 +5,8 @@ import { getProjectStages } from '@/stores/projectStore';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getClient } from '@/stores/clientStore';
 import { ChevronRight } from 'lucide-react';
-import type { Project, Stage } from '@/types';
+import { OperationalInsight, getOperationalInsight } from '@/components/OperationalInsight';
+import type { Project } from '@/types';
 
 // --- Status helpers ---
 
