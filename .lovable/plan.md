@@ -1,26 +1,29 @@
 
 
-## Plano: Redesign do indicador de item ativo na sidebar
+## Plano: Elevar a "Pill luminosa" de 9.5 para 10/10
 
-**Problema**: O ícone laranja sobre fundo navy escuro tem contraste ruim e parece genérico.
+**Melhorias refinadas sobre o design atual:**
 
-**Nova abordagem — "Pill luminosa"**: Em vez de colorir o ícone, o item ativo recebe uma barra vertical fina e luminosa à esquerda (accent glow) + fundo com gradiente sutil. Os ícones mantêm a cor branca sempre.
+### 1. Glow duplo na barra vertical
+- Aumentar a barra de `3px` para `3.5px`
+- Adicionar glow em duas camadas: `0 0 8px rgba(232,71,42,0.5), 0 0 20px rgba(232,71,42,0.15)` — cria uma aura mais rica e profunda sem ficar exagerada
 
-### Design do estado ativo:
-- Barra lateral esquerda: `3px`, `border-radius: 2px`, cor `#e8472a`, com `box-shadow: 0 0 8px rgba(232,71,42,0.4)` (glow sutil)
-- Fundo: gradiente horizontal `rgba(232,71,42,0.12)` → `transparent` (fade da esquerda para direita)
-- Texto: `#ffffff`, `font-weight: 600`
-- Ícone: `#ffffff` (NÃO mais laranja — fica branco puro como os demais)
-- `border-radius: 8px` no item
+### 2. Gradiente de fundo mais elaborado
+- Trocar o gradiente linear simples por um com dois stops: `linear-gradient(90deg, rgba(232,71,42,0.14) 0%, rgba(232,71,42,0.04) 60%, transparent 100%)` — fade mais longo e orgânico
 
-### Design dos estados normais (sem mudança):
-- Texto `rgba(255,255,255,0.7)`, hover `0.9`
-- Ícone herda cor do texto
+### 3. Transição suave ao trocar de rota
+- Adicionar `transition: all 200ms ease` nos estilos do NavLink para que o background e a cor façam fade in/out ao navegar entre itens
+- A barra vertical também ganha transição de opacidade
+
+### 4. Ícone com leve brilho extra no ativo
+- Aplicar `filter: drop-shadow(0 0 3px rgba(255,255,255,0.25))` no ícone ativo — dá um glow branco sutil que destaca sem colorir
+
+### 5. Letter-spacing micro no texto ativo
+- Adicionar `letterSpacing: '0.01em'` no item ativo para dar micro-respiro tipográfico premium
 
 ### Arquivos alterados:
-1. **`src/layouts/InternalLayout.tsx`** — Refatorar o `NavLink` ativo: remover `color: #e8472a` do ícone, aplicar pseudo-element ou wrapper com a barra + gradiente
-2. **`src/layouts/ClientLayout.tsx`** — Mesma mudança
+- `src/layouts/InternalLayout.tsx` — NavLink dos itens de navegação
+- `src/layouts/ClientLayout.tsx` — Mesma mudança espelhada
 
-### Implementação técnica:
-Usar um `div` wrapper relativo com `::before` pseudo-element para a barra, ou inline styles com `borderLeft` + `background: linear-gradient(...)`. A barra fica posicionada absolute à esquerda do item.
+Nenhuma mudança estrutural, apenas refinamento visual.
 
