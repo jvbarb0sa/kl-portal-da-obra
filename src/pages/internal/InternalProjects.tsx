@@ -6,10 +6,9 @@ import { useProjectStore } from '@/stores/projectStore';
 import { useUpdateProject, useDeleteProject } from '@/hooks/useSupabaseMutations';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
-import { EmptyState } from '@/components/EmptyState';
 import { CreateProjectWizard } from '@/components/CreateProjectWizard';
 import { Link } from 'react-router-dom';
-import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban, ChevronRight, Calendar } from 'lucide-react';
+import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -120,16 +119,15 @@ const InternalProjects = () => {
       </div>
 
       {projects.length === 0 ? (
-        <EmptyState
-          icon={FolderKanban}
-          title="Nenhum projeto cadastrado"
-          description="Crie seu primeiro projeto para começar a gerenciar obras, equipes e cronogramas."
-          actionLabel="Criar primeiro projeto"
-          onAction={() => setWizardOpen(true)}
-        />
+        <div className="py-12">
+          <p className="text-[15px] text-muted-foreground mb-4">Nenhum projeto cadastrado ainda.</p>
+          <Button onClick={() => setWizardOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            Criar primeiro projeto
+          </Button>
+        </div>
       ) : (
         <>
-          <div className="border-b border-border mb-5" />
           {/* Search */}
           <div className="relative mb-5 md:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -150,7 +148,7 @@ const InternalProjects = () => {
               const currentStage = stages.find((s) => s.id === project.currentStageId);
 
               return (
-                <div key={project.id} className="panel overflow-hidden">
+                <div key={project.id} className="panel overflow-hidden relative">
                   <Link
                     to={`/internal/projects/${project.id}`}
                     className="block p-4 active:bg-accent/40 transition-colors"
@@ -169,21 +167,27 @@ const InternalProjects = () => {
                       <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{progress}%</span>
                     </div>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        <span className="font-mono-data">{format(new Date(project.deadline), 'dd/MM/yy')}</span>
-                      </div>
+                      <span className="font-mono-data">{format(new Date(project.deadline), 'dd/MM/yy')}</span>
                       {currentStage && <span>{currentStage.name}</span>}
                       <span className="font-mono-data font-medium text-foreground">{formatCurrency(project.budget)}</span>
                     </div>
                   </Link>
-                  <div className="border-t border-border px-4 py-2 flex justify-end gap-2">
-                    <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => openEditDialog(project)}>
-                      <Pencil className="h-3.5 w-3.5 mr-1" /> Editar
-                    </Button>
-                    <Button variant="ghost" size="sm" className="h-8 text-xs text-destructive" onClick={() => setDeletingProject(project)}>
-                      <Trash2 className="h-3.5 w-3.5 mr-1" /> Excluir
-                    </Button>
+                  <div className="absolute top-3 right-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-7 w-7">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => openEditDialog(project)}>
+                          <Pencil className="h-4 w-4 mr-2" /> Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeletingProject(project)}>
+                          <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               );
@@ -203,7 +207,7 @@ const InternalProjects = () => {
                     <th className="text-left px-4 py-2.5">Progresso</th>
                     <th className="text-right px-4 py-2.5 hidden lg:table-cell">Orçamento</th>
                     <th className="text-right px-4 py-2.5 hidden lg:table-cell">Prazo</th>
-                    <th className="text-center px-4 py-2.5">Ações</th>
+                    <th className="w-12 px-4 py-2.5"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -224,22 +228,17 @@ const InternalProjects = () => {
                         <td className="px-4 py-3"><StatusBadge status={project.status} /></td>
                         <td className="px-4 py-3 text-[13px] text-muted-foreground">
                           {currentStage?.name ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-blue-50 text-blue-600 text-[12px] font-medium dark:bg-blue-500/10 dark:text-blue-400">{currentStage.name}</span>
+                            <span>{currentStage.name}</span>
                           ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-50 text-slate-400 text-[12px] font-medium dark:bg-slate-500/10 dark:text-slate-400">Não iniciado</span>
+                            <span className="text-muted-foreground/50">—</span>
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2 w-[80px]">
-                            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                              <div className="h-full rounded-full" style={{ width: `${Math.max(progress, 2)}%`, background: 'hsl(var(--navy))' }} />
-                            </div>
-                            <span className="font-mono-data text-[12px] text-muted-foreground w-8 text-right">{progress}%</span>
-                          </div>
+                          <span className={`font-mono-data text-[13px] font-medium ${progress >= 70 ? 'text-emerald-600 dark:text-emerald-400' : progress < 30 ? 'text-destructive' : 'text-muted-foreground'}`}>{progress}%</span>
                         </td>
                         <td className="px-4 py-3 text-right hidden lg:table-cell">
                           <p className="font-mono-data text-[13px] text-foreground">{formatCurrency(project.budget)}</p>
-                          <p className={`font-mono-data text-[11px] ${project.spent > project.budget ? 'text-red-500' : 'text-emerald-500'}`}>gasto: {formatCurrency(project.spent)}</p>
+                          <p className={`font-mono-data text-[11px] ${project.spent > project.budget ? 'text-destructive' : 'text-muted-foreground'}`}>{formatCurrency(project.spent)}</p>
                         </td>
                         <td className="px-4 py-3 text-right font-mono-data text-[13px] text-muted-foreground hidden lg:table-cell">
                           {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
