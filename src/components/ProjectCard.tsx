@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { format, differenceInCalendarDays, differenceInCalendarDays as diffDays } from 'date-fns';
+import { format, differenceInCalendarDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getProjectStages } from '@/stores/projectStore';
-import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
+import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getClient } from '@/stores/clientStore';
 import { ChevronRight } from 'lucide-react';
 import type { Project, Stage } from '@/types';
