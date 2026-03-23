@@ -229,9 +229,9 @@ const InternalProjects = () => {
                         <td className="px-4 py-3"><StatusBadge status={project.status} /></td>
                         <td className="px-4 py-3 text-[13px] text-muted-foreground">
                           {currentStage?.name ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-blue-50 text-blue-600 text-[12px] font-medium dark:bg-blue-500/10 dark:text-blue-400">{currentStage.name}</span>
+                            <span>{currentStage.name}</span>
                           ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-50 text-slate-400 text-[12px] font-medium dark:bg-slate-500/10 dark:text-slate-400">Não iniciado</span>
+                            <span className="text-muted-foreground/50">—</span>
                           )}
                         </td>
                         <td className="px-4 py-3">
