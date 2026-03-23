@@ -7,7 +7,6 @@ import { useUpdateProject, useDeleteProject } from '@/hooks/useSupabaseMutations
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { CreateProjectWizard } from '@/components/CreateProjectWizard';
-import { CreateProjectWizard } from '@/components/CreateProjectWizard';
 import { Link } from 'react-router-dom';
 import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban } from 'lucide-react';
 import { Input } from '@/components/ui/input';
