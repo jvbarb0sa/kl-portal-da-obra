@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeftRight } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 
 export default function PortalSwitcher({ collapsed = false }: { collapsed?: boolean }) {
   const { portalRoles, activePortal, setActivePortal } = useAuth();
@@ -18,12 +19,17 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
   };
 
   return (
-    <button
-      onClick={handleSwitch}
-      className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150"
-    >
-      <ArrowLeftRight className="h-[18px] w-[18px]" />
-      {!collapsed && <span>Ir para {label}</span>}
-    </button>
+    <SidebarMenuItem>
+      <SidebarMenuButton asChild>
+        <button
+          onClick={handleSwitch}
+          className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+          style={{ color: 'rgba(255,255,255,0.7)' }}
+        >
+          <ArrowLeftRight className="h-[18px] w-[18px]" />
+          {!collapsed && <span>Ir para {label}</span>}
+        </button>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
   );
 }

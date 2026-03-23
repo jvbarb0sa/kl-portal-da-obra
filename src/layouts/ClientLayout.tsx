@@ -106,8 +106,8 @@ function ClientSidebar() {
         {/* Actions */}
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
           <div className={`px-3 pt-[24px] space-y-1 ${collapsed ? 'px-2' : ''}`}>
-            <PortalSwitcher collapsed={collapsed} />
             <SidebarMenu>
+              <PortalSwitcher collapsed={collapsed} />
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                   <NavLink
