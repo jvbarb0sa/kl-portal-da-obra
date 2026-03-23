@@ -277,8 +277,17 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Orçamento (R$)</Label>
-                    <Input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="0" />
+                    <Label>Orçamento</Label>
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      value={budget ? formatCurrency(Number(budget)) : ''}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, '');
+                        setBudget(raw);
+                      }}
+                      placeholder="R$ 0,00"
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label>Status</Label>
