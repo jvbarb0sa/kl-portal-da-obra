@@ -294,7 +294,7 @@
 
 @layer utilities {
   .hover-lift {
-    @apply transition-all duration-[180ms];
+    transition: all 180ms ease;
   }
   .hover-lift:hover {
     transform: translateY(-1px);

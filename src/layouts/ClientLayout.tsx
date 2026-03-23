@@ -32,7 +32,7 @@ function SidebarContentInner({ onClose }: { onClose?: () => void }) {
     <div className="flex flex-col h-full bg-sidebar">
       {/* Logo */}
       <div className="flex items-center px-[18px] py-5 pb-4">
-        <img src={logoWhite} alt="Logo" className="h-10 flex-shrink-0" />
+        <img src={logoWhite} alt="Logo" className="h-14 flex-shrink-0" />
       </div>
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }} />
 
