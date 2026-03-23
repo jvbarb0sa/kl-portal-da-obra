@@ -117,11 +117,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* ── SITUAÇÃO OPERACIONAL ── */}
-        <div className={`text-[12px] font-medium mb-6 ${insightColors[insight.tone]}`}>
-          {insight.tone === 'positive' && '✓ '}
-          {insight.tone === 'warning' && '⚠ '}
-          {insight.text}
-        </div>
+        <OperationalInsight insight={insight} className="mb-6" />
 
         {/* ── INFORMAÇÕES PRINCIPAIS ── */}
         <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-[12px] mb-6">
