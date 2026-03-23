@@ -96,53 +96,53 @@ const ClientProjectDetail = () => {
 
       {/* === MOBILE HERO === */}
       <div className="md:hidden space-y-4 mb-6">
-        {/* Status + Progress — dominant block */}
         <div className="panel p-5">
           <div className="flex items-start justify-between mb-1">
-            <h1 className="font-display text-lg font-semibold text-foreground tracking-tight leading-tight flex-1 mr-3">
+            <h1 className="text-[17px] font-bold text-foreground tracking-tight leading-tight flex-1 mr-3">
               {project.name}
             </h1>
             <StatusBadge status={project.status} />
           </div>
-          <p className="text-xs text-muted-foreground mb-5 line-clamp-2">{project.description}</p>
+          <p className="text-xs text-muted-foreground mb-4 line-clamp-2">{project.description}</p>
 
-          {/* Big progress */}
-          <div className="flex items-end justify-between mb-3">
+          {/* Progress with context */}
+          <div className="flex items-baseline justify-between mb-2">
+            <span className="text-[12px] text-muted-foreground">
+              {stages.filter(s => s.status === 'completed').length} de {stages.length} etapas concluídas
+            </span>
+            <span className="font-mono-data text-[13px] font-semibold text-foreground">{progress}%</span>
+          </div>
+          <StageProgress stages={stages} currentStageId={project.currentStageId} className="mb-4" />
+
+          {/* Operational insight */}
+          <OperationalInsight stages={stages} progress={progress} project={project} className="mb-4" />
+
+          {/* Info grid */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-[12px]">
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Progresso</p>
-              <p className="text-3xl font-display font-bold text-foreground tracking-tight">{progress}%</p>
+              <span className="text-muted-foreground/60">Etapa atual</span>
+              <p className="text-foreground font-medium mt-0.5">{currentStage?.name || '—'}</p>
             </div>
-            <div className="text-right">
-              <p className={cn(
-                'text-sm font-semibold',
-                daysLeft < 0 ? 'text-destructive' : daysLeft < 30 ? 'text-status-risk' : 'text-muted-foreground'
+            <div>
+              <span className="text-muted-foreground/60">Prazo restante</span>
+              <p className={cn('font-mono-data font-medium mt-0.5',
+                daysLeft < 0 ? 'text-destructive' : daysLeft < 30 ? 'text-status-warning' : 'text-foreground'
               )}>
-                {daysLeft < 0 ? `${Math.abs(daysLeft)}d atraso` : `${daysLeft}d restantes`}
-              </p>
-              <p className="text-[10px] text-muted-foreground font-mono-data">
-                até {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
+                {daysLeft < 0 ? `${Math.abs(daysLeft)}d atrasado` : `${daysLeft} dias`}
               </p>
             </div>
-          </div>
-
-          <StageProgress stages={stages} currentStageId={project.currentStageId} />
-        </div>
-
-        {/* Quick info row */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="panel p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <Target className="h-3.5 w-3.5 text-primary" />
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Etapa Atual</p>
+            <div>
+              <span className="text-muted-foreground/60">Entrega prevista</span>
+              <p className="font-mono-data text-foreground mt-0.5">
+                {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
+              </p>
             </div>
-            <p className="text-sm font-semibold text-foreground truncate">{currentStage?.name || '—'}</p>
-          </div>
-          <div className="panel p-4">
-            <div className="flex items-center gap-2 mb-1">
-              <MapPin className="h-3.5 w-3.5 text-primary" />
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Próxima</p>
-            </div>
-            <p className="text-sm font-semibold text-foreground truncate">{nextStage?.name || 'Concluído'}</p>
+            {nextStage && (
+              <div>
+                <span className="text-muted-foreground/60">Próxima etapa</span>
+                <p className="text-foreground font-medium mt-0.5 truncate">{nextStage.name}</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -151,41 +151,51 @@ const ClientProjectDetail = () => {
       <div className="hidden md:block panel p-6 mb-8">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{project.name}</h1>
+            <div className="flex items-center gap-3 mb-1">
+              <h1 className="text-xl font-bold text-foreground tracking-tight">{project.name}</h1>
               <StatusBadge status={project.status} />
             </div>
-            <p className="text-sm text-muted-foreground max-w-2xl">{project.description}</p>
+            <p className="text-[13px] text-muted-foreground max-w-2xl">{project.description}</p>
           </div>
-          <div className="text-right">
-            <p className="text-pipeline-value font-display text-foreground">{progress}%</p>
-            <p className="text-xs text-muted-foreground">concluído</p>
+          <div className="text-right shrink-0">
+            <div className="flex items-baseline gap-1">
+              <span className="font-mono-data text-2xl font-bold text-foreground">{progress}</span>
+              <span className="text-[13px] font-semibold text-muted-foreground">%</span>
+            </div>
+            <p className="text-[12px] text-muted-foreground">
+              {stages.filter(s => s.status === 'completed').length} de {stages.length} etapas
+            </p>
           </div>
         </div>
-        <StageProgress stages={stages} currentStageId={project.currentStageId} className="mb-6" />
-        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border">
-          <div className="flex items-center gap-2">
-            <Target className="h-4 w-4 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Etapa Atual</p>
-              <p className="text-sm font-medium text-foreground">{currentStage?.name || '—'}</p>
-            </div>
+
+        <StageProgress stages={stages} currentStageId={project.currentStageId} className="mb-5" />
+
+        {/* Operational insight */}
+        <OperationalInsight stages={stages} progress={progress} project={project} className="mb-5" />
+
+        {/* Info grid — no icons, no separators */}
+        <div className="grid grid-cols-4 gap-6 text-[12px]">
+          <div>
+            <span className="text-muted-foreground/60">Etapa atual</span>
+            <p className="text-[13px] font-medium text-foreground mt-0.5">{currentStage?.name || '—'}</p>
           </div>
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Prazo Final</p>
-              <p className="text-sm font-medium text-foreground font-mono-data">
-                {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
-              </p>
-            </div>
+          <div>
+            <span className="text-muted-foreground/60">Entrega prevista</span>
+            <p className="text-[13px] font-mono-data text-foreground mt-0.5">
+              {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Próxima Etapa</p>
-              <p className="text-sm font-medium text-foreground">{nextStage?.name || 'Concluído'}</p>
-            </div>
+          <div>
+            <span className="text-muted-foreground/60">Próxima etapa</span>
+            <p className="text-[13px] font-medium text-foreground mt-0.5">{nextStage?.name || 'Concluído'}</p>
+          </div>
+          <div>
+            <span className="text-muted-foreground/60">Prazo restante</span>
+            <p className={cn('text-[13px] font-mono-data font-medium mt-0.5',
+              daysLeft < 0 ? 'text-destructive' : daysLeft < 30 ? 'text-status-warning' : 'text-foreground'
+            )}>
+              {daysLeft < 0 ? `${Math.abs(daysLeft)}d atrasado` : `${daysLeft} dias`}
+            </p>
           </div>
         </div>
       </div>
