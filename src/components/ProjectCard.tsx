@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { format, differenceInCalendarDays, differenceInCalendarDays as diffDays } from 'date-fns';
+import { format, differenceInCalendarDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getProjectStages } from '@/stores/projectStore';
-import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
+import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getClient } from '@/stores/clientStore';
 import { ChevronRight } from 'lucide-react';
 import type { Project, Stage } from '@/types';
@@ -19,21 +19,21 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusDotColor: Record<string, string> = {
-  active: 'bg-emerald-500',
-  completed: 'bg-emerald-500',
-  cooling: 'bg-amber-400',
+  active: 'bg-status-success',
+  completed: 'bg-status-success',
+  cooling: 'bg-status-warning',
   paused: 'bg-muted-foreground/40',
-  risk: 'bg-destructive',
-  lost: 'bg-destructive',
+  risk: 'bg-status-error',
+  lost: 'bg-status-error',
 };
 
 const statusBarColor: Record<string, string> = {
-  active: 'bg-emerald-500',
-  completed: 'bg-emerald-500',
-  cooling: 'bg-amber-400',
+  active: 'bg-status-success',
+  completed: 'bg-status-success',
+  cooling: 'bg-status-warning',
   paused: 'bg-muted-foreground/30',
-  risk: 'bg-destructive',
-  lost: 'bg-destructive',
+  risk: 'bg-status-error',
+  lost: 'bg-status-error',
 };
 
 // --- Operational insight ---
@@ -113,9 +113,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const insight = getOperationalInsight(stages, progress, project);
 
   const insightColors = {
-    positive: 'text-emerald-600 dark:text-emerald-400',
+    positive: 'text-status-success',
     neutral: 'text-muted-foreground',
-    warning: 'text-amber-600 dark:text-amber-400',
+    warning: 'text-status-warning',
   };
 
   return (
@@ -123,9 +123,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
       to={`/client/projects/${project.id}`}
       className="group block rounded-lg border border-border bg-card transition-all duration-200 hover:border-foreground/20 hover:shadow-card-hover"
     >
-      <div className="p-5 md:p-6">
+      <div className="p-6 md:p-8">
         {/* ── HEADER ── */}
-        <div className="flex items-start justify-between gap-3 mb-5">
+        <div className="flex items-start justify-between gap-4 mb-6">
           <div className="min-w-0">
             <h2 className="text-[17px] font-bold text-foreground leading-snug tracking-tight">
               {project.name}
@@ -143,7 +143,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* ── PROGRESSO ── */}
-        <div className="mb-5">
+        <div className="mb-6">
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-[12px] text-muted-foreground">
               {completedStages} de {totalStages} {totalStages === 1 ? 'etapa concluída' : 'etapas concluídas'}
@@ -166,14 +166,14 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* ── SITUAÇÃO OPERACIONAL ── */}
-        <div className={`text-[12px] font-medium mb-5 ${insightColors[insight.tone]}`}>
+        <div className={`text-[12px] font-medium mb-6 ${insightColors[insight.tone]}`}>
           {insight.tone === 'positive' && '✓ '}
           {insight.tone === 'warning' && '⚠ '}
           {insight.text}
         </div>
 
         {/* ── INFORMAÇÕES PRINCIPAIS ── */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-[12px] mb-5">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-[12px] mb-6">
           <div>
             <span className="text-muted-foreground/60">Início</span>
             <p className="font-mono-data text-foreground mt-0.5">
@@ -194,14 +194,14 @@ export function ProjectCard({ project }: ProjectCardProps) {
           )}
           <div>
             <span className="text-muted-foreground/60">Prazo restante</span>
-            <p className={`font-mono-data mt-0.5 ${daysLeft < 30 ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'}`}>
+            <p className={`font-mono-data mt-0.5 ${daysLeft < 30 ? 'text-status-warning' : 'text-foreground'}`}>
               {daysLeft > 0 ? `${daysLeft} dias` : daysLeft === 0 ? 'Hoje' : `${Math.abs(daysLeft)}d atrasado`}
             </p>
           </div>
         </div>
 
         {/* ── MINI TIMELINE ── */}
-        <div className="mb-5">
+        <div className="mb-6">
           <div className="flex items-center justify-between text-[10px] text-muted-foreground/50 mb-1.5">
             <span>{format(new Date(project.startDate), "MMM yy", { locale: ptBR })}</span>
             <span>Hoje</span>

@@ -328,9 +328,9 @@ const InternalProjects = () => {
                 <Select value={status} onValueChange={setStatus}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="active">Ativo</SelectItem>
-                    <SelectItem value="cooling">Em espera</SelectItem>
-                    <SelectItem value="risk">Em risco</SelectItem>
+                    <SelectItem value="active">Em andamento</SelectItem>
+                    <SelectItem value="cooling">Aguardando</SelectItem>
+                    <SelectItem value="risk">Atenção necessária</SelectItem>
                     <SelectItem value="paused">Pausado</SelectItem>
                   </SelectContent>
                 </Select>
