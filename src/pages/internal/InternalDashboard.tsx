@@ -1,5 +1,5 @@
-import { AlertTriangle, Clock, Calendar } from 'lucide-react';
-import { differenceInDays, format, isToday } from 'date-fns';
+import { AlertTriangle, Clock, Calendar, ArrowRight, TrendingUp, Activity, Video } from 'lucide-react';
+import { differenceInDays, format, isToday, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getProjectStages, getStoreCosts } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
@@ -8,15 +8,206 @@ import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
+import { getOperationalInsight, type InsightResult } from '@/components/OperationalInsight';
 import { Link, useNavigate } from 'react-router-dom';
 import { FolderKanban } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+/* ── System Status Summary ── */
+function SystemStatusBanner({ alerts }: { alerts: string[] }) {
+  if (alerts.length === 0) {
+    return (
+      <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/5 border border-emerald-200/60 dark:border-emerald-500/15 px-5 py-3.5 mb-6 flex items-center gap-3">
+        <div className="h-2 w-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
+        <p className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
+          Sistema operacional — tudo dentro do planejado
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl bg-amber-50 dark:bg-amber-500/5 border border-amber-200/60 dark:border-amber-500/15 px-5 py-3.5 mb-6">
+      <div className="flex items-center gap-2 mb-2">
+        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-amber-700 dark:text-amber-400">
+          Atenção necessária
+        </p>
+      </div>
+      <div className="space-y-1">
+        {alerts.map((alert, i) => (
+          <p key={i} className="text-[12.5px] text-amber-800/80 dark:text-amber-300/80 pl-5">
+            • {alert}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── Contextual KPI Card ── */
+function KpiCard({
+  label,
+  value,
+  context,
+  contextTone = 'neutral',
+  href,
+  alert,
+}: {
+  label: string;
+  value: string;
+  context?: string;
+  contextTone?: 'neutral' | 'warning' | 'positive';
+  href?: string;
+  alert?: boolean;
+}) {
+  const contextColor = {
+    neutral: 'text-muted-foreground',
+    warning: 'text-amber-600 dark:text-amber-400',
+    positive: 'text-emerald-600 dark:text-emerald-400',
+  }[contextTone];
+
+  const content = (
+    <div className={`panel p-5 transition-all duration-200 ${href ? 'hover:border-foreground/20 cursor-pointer' : ''} ${alert ? 'border-amber-300/60 dark:border-amber-500/20' : ''}`}>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/70 mb-2">{label}</p>
+      <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data leading-none">{value}</p>
+      {context && (
+        <p className={`text-[11.5px] mt-2 font-medium ${contextColor}`}>
+          {context}
+        </p>
+      )}
+    </div>
+  );
+
+  return href ? <Link to={href}>{content}</Link> : content;
+}
+
+/* ── Rich Project Row ── */
+function ProjectRow({ project }: { project: ReturnType<typeof useProjectStore>['projects'][0] }) {
+  const client = getClient(project.clientId);
+  const stages = getProjectStages(project.id);
+  const progress = getProjectProgressWithChecklist(project.id);
+  const insight = getOperationalInsight(stages, progress, project);
+  const completedStages = stages.filter(s => s.status === 'completed').length;
+  const currentStage = stages.find(s => s.status === 'in_progress');
+
+  return (
+    <Link
+      to={`/internal/projects/${project.id}`}
+      className="block px-5 py-4 hover:bg-accent/30 transition-colors duration-150"
+    >
+      {/* Top row: name + status */}
+      <div className="flex items-start justify-between gap-3 mb-2.5">
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-bold text-foreground truncate leading-tight">{project.name}</p>
+          <p className="text-[12px] text-muted-foreground/70 mt-0.5">{client?.company}</p>
+        </div>
+        <StatusBadge status={project.status} />
+      </div>
+
+      {/* Progress bar */}
+      <div className="mb-2.5">
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-muted-foreground/60">
+            {stages.length === 0
+              ? 'Nenhuma etapa definida'
+              : `${completedStages} de ${stages.length} etapas concluídas`}
+          </p>
+          {progress > 0 && (
+            <span className="text-[11px] font-bold font-mono-data text-foreground">{progress}%</span>
+          )}
+        </div>
+        <div className="h-[5px] bg-foreground/[0.06] rounded-full overflow-hidden">
+          <div
+            className="h-full rounded-full transition-all duration-700 ease-out"
+            style={{
+              width: `${Math.max(progress, progress > 0 ? 3 : 0)}%`,
+              background: progress === 100
+                ? 'hsl(var(--status-success))'
+                : 'hsl(var(--navy))',
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Insight + Next stage */}
+      <div className="flex items-center justify-between gap-3">
+        <p className={`text-[11.5px] font-medium ${
+          insight.tone === 'warning' ? 'text-amber-600 dark:text-amber-400'
+            : insight.tone === 'positive' ? 'text-emerald-600 dark:text-emerald-400'
+            : 'text-muted-foreground'
+        }`}>
+          {insight.tone === 'warning' && '⚠ '}
+          {insight.tone === 'positive' && '✓ '}
+          {insight.text}
+        </p>
+        {currentStage && (
+          <p className="text-[11px] text-muted-foreground/60 truncate shrink-0">
+            Etapa: {currentStage.name}
+          </p>
+        )}
+      </div>
+    </Link>
+  );
+}
+
+/* ── Deadline Row ── */
+function DeadlineRow({ project, daysLeft }: { project: ReturnType<typeof useProjectStore>['projects'][0]; daysLeft: number }) {
+  const isLate = daysLeft < 0;
+  const isUrgent = daysLeft >= 0 && daysLeft < 7;
+  const isSafe = daysLeft >= 7;
+
+  const barColor = isLate ? 'bg-destructive' : isUrgent ? 'bg-amber-500' : 'bg-emerald-500';
+  const badgeClass = isLate
+    ? 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20'
+    : isUrgent
+    ? 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
+    : 'text-muted-foreground';
+
+  const label = isLate
+    ? `${Math.abs(daysLeft)}d atrasado`
+    : `${daysLeft}d`;
+
+  const contextLabel = isLate
+    ? 'Prazo ultrapassado'
+    : isUrgent
+    ? 'Prazo próximo'
+    : 'Dentro do prazo';
+
+  return (
+    <Link
+      to={`/internal/projects/${project.id}`}
+      className="flex items-center gap-3 px-5 py-3 hover:bg-accent/30 transition-colors"
+    >
+      <div className={`w-[3px] h-8 rounded-full ${barColor}`} />
+      <div className="flex-1 min-w-0">
+        <p className="text-[13px] font-semibold text-foreground truncate">{project.name}</p>
+        <p className="text-[11px] text-muted-foreground/60">
+          {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
+          <span className="mx-1.5">·</span>
+          <span className={isLate ? 'text-destructive' : isUrgent ? 'text-amber-600 dark:text-amber-400' : ''}>
+            {contextLabel}
+          </span>
+        </p>
+      </div>
+      <span className={`text-[11px] font-bold whitespace-nowrap ${
+        isLate ? 'text-destructive' : isUrgent ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'
+      }`}>
+        {label}
+      </span>
+    </Link>
+  );
+}
+
+/* ══════════════════════════════════════════════ */
+/* ██  DASHBOARD                               ██ */
+/* ══════════════════════════════════════════════ */
 
 const InternalDashboard = () => {
   useChecklistStore();
   const navigate = useNavigate();
   const { projects, calls, costs } = useProjectStore();
   const upcomingCalls = calls.filter((c) => c.status === 'scheduled').slice(0, 3);
-  const riskProjects = projects.filter((p) => p.status === 'risk');
 
   const today = new Date();
   const dayOfWeek = format(today, "EEEE, d 'de' MMMM", { locale: ptBR });
@@ -37,148 +228,156 @@ const InternalDashboard = () => {
 
   const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
   const totalSpent = projects.reduce((s, p) => s + p.spent, 0);
-  const activeCount = projects.filter((p) => p.status === 'active').length;
+  const activeProjects = projects.filter(p => p.status === 'active');
+  const activeCount = activeProjects.length;
   const pendingCosts = costs.filter((c) => c.status === 'pending');
   const pendingTotal = pendingCosts.reduce((s, c) => s + c.amount, 0);
-  const hasPendingAlert = pendingCosts.length > 0;
+  const riskProjects = projects.filter((p) => p.status === 'risk');
 
-  const activeProjects = projects.filter(p => p.status === 'active');
   const projectDeadlines = activeProjects.map(p => ({
     ...p,
     daysLeft: differenceInDays(new Date(p.deadline), today),
   })).sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 5);
 
+  // ── System alerts ──
+  const systemAlerts: string[] = [];
+  if (totalSpent === 0 && totalBudget > 0) systemAlerts.push('Nenhum faturamento registrado');
+  if (riskProjects.length > 0) systemAlerts.push(`${riskProjects.length} ${riskProjects.length === 1 ? 'obra' : 'obras'} com atenção necessária`);
+  const lateProjects = projectDeadlines.filter(p => p.daysLeft < 0);
+  if (lateProjects.length > 0) systemAlerts.push(`${lateProjects.length} ${lateProjects.length === 1 ? 'prazo ultrapassado' : 'prazos ultrapassados'}`);
+  if (pendingCosts.length > 0) systemAlerts.push(`${pendingCosts.length} ${pendingCosts.length === 1 ? 'custo pendente' : 'custos pendentes'} (${formatCurrency(pendingTotal)})`);
+
+  // Check if all projects have 0 progress
+  const allZeroProgress = projects.every(p => getProjectProgressWithChecklist(p.id) === 0);
+  if (allZeroProgress && projects.length > 0) systemAlerts.push('Nenhuma atividade iniciada em obras ativas');
+
+  // ── KPI context messages ──
+  const budgetContext = totalSpent === 0
+    ? 'Sem faturamento registrado'
+    : totalSpent > totalBudget
+    ? `Excedido em ${formatCurrency(totalSpent - totalBudget)}`
+    : `${Math.round((totalSpent / totalBudget) * 100)}% utilizado`;
+
+  const budgetTone: 'neutral' | 'warning' | 'positive' = totalSpent === 0
+    ? 'neutral'
+    : totalSpent > totalBudget
+    ? 'warning'
+    : 'positive';
+
+  const spentContext = totalSpent === 0
+    ? 'Nenhum custo registrado'
+    : `De ${formatCurrency(totalBudget)} orçado`;
+
+  const pendingContext = pendingCosts.length === 0
+    ? 'Tudo aprovado'
+    : `${formatCurrency(pendingTotal)} a aprovar`;
+
   return (
     <div className="p-4 md:p-7 max-w-[1200px]">
-      {/* Data contextual — sutil */}
-      <p className="text-[12px] text-muted-foreground mb-5 capitalize">{dayOfWeek}</p>
+      {/* Date */}
+      <p className="text-[12px] text-muted-foreground/70 mb-4 capitalize">{dayOfWeek}</p>
 
-      {/* KPIs — hierarquia com tensão */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        {/* Orçamento vs Realizado — dominam */}
-        <div className="panel p-4 col-span-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground mb-1">Orçamento</p>
-          <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data">{formatCurrency(totalBudget)}</p>
-        </div>
-        <div className="panel p-4 col-span-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground mb-1">Realizado</p>
-          <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data">{formatCurrency(totalSpent)}</p>
-        </div>
-        {/* Secundários — menor peso */}
-        <div className="panel p-4 col-span-1">
-          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground mb-1">Obras Ativas</p>
-          <p className="text-[20px] font-semibold text-foreground tracking-tight">{activeCount}</p>
-        </div>
-        <Link to="/internal/costs" className={`panel p-4 col-span-1 hover:border-foreground/20 transition-colors ${hasPendingAlert ? 'border-destructive/40' : ''}`}>
-          <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground mb-1">Custos Pendentes</p>
-          <div className="flex items-baseline gap-2">
-            <p className={`text-[20px] font-semibold tracking-tight ${hasPendingAlert ? 'text-destructive' : 'text-foreground'}`}>{pendingCosts.length}</p>
-            {hasPendingAlert && (
-              <span className="text-[12px] text-muted-foreground font-mono-data">{formatCurrency(pendingTotal)}</span>
-            )}
-          </div>
-        </Link>
+      {/* System Status Banner */}
+      <SystemStatusBanner alerts={systemAlerts} />
+
+      {/* KPIs — contextual */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
+        <KpiCard
+          label="Orçamento Total"
+          value={formatCurrency(totalBudget)}
+          context={budgetContext}
+          contextTone={budgetTone}
+        />
+        <KpiCard
+          label="Realizado"
+          value={formatCurrency(totalSpent)}
+          context={spentContext}
+          contextTone={totalSpent === 0 ? 'neutral' : 'positive'}
+        />
+        <KpiCard
+          label="Obras Ativas"
+          value={String(activeCount)}
+          context={activeCount === 0 ? 'Nenhuma obra em execução' : `${projects.length} total no sistema`}
+          contextTone={activeCount === 0 ? 'neutral' : 'positive'}
+        />
+        <KpiCard
+          label="Custos Pendentes"
+          value={String(pendingCosts.length)}
+          context={pendingContext}
+          contextTone={pendingCosts.length > 0 ? 'warning' : 'positive'}
+          href="/internal/costs"
+          alert={pendingCosts.length > 0}
+        />
       </div>
 
-      {/* Projetos + Prazos */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 mb-5">
-        {/* Lista de projetos */}
+      {/* Projects + Deadlines */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 mb-5">
+        {/* Rich project list */}
         <div className="panel overflow-hidden">
-          <div className="px-5 py-3 border-b border-border">
-            <h2 className="text-[14px] font-semibold text-foreground">Projetos Ativos</h2>
+          <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Activity className="h-3.5 w-3.5 text-foreground/40" />
+              <h2 className="text-[14px] font-bold text-foreground">Projetos Ativos</h2>
+            </div>
+            <Link
+              to="/internal/projects"
+              className="text-[11px] font-semibold text-muted-foreground/60 hover:text-foreground transition-colors flex items-center gap-1 group"
+            >
+              Ver todos
+              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
-          <div className="divide-y divide-border">
-            {projects.slice(0, 5).map((project) => {
-              const client = getClient(project.clientId);
-              const progress = getProjectProgressWithChecklist(project.id);
-
-              return (
-                <Link
-                  key={project.id}
-                  to={`/internal/projects/${project.id}`}
-                  className="flex items-center px-5 py-3 hover:bg-accent/40 transition-colors duration-100"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-foreground truncate">{project.name}</p>
-                    <span className="text-[12px] text-muted-foreground">{client?.company}</span>
-                  </div>
-                  <div className="mx-3">
-                    <StatusBadge status={project.status} />
-                  </div>
-                  <div className="w-20 hidden md:block">
-                    <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${Math.max(progress, 2)}%`,
-                          background: 'hsl(var(--navy))',
-                        }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-muted-foreground/60 mt-0.5 text-right">
-                      {progress === 0 ? '—' : `${progress}%`}
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
+          <div className="divide-y divide-border/60">
+            {projects.slice(0, 5).map((project) => (
+              <ProjectRow key={project.id} project={project} />
+            ))}
           </div>
         </div>
 
-        {/* Prazos */}
+        {/* Deadlines with urgency */}
         <div className="panel overflow-hidden">
-          <div className="px-5 py-3 border-b border-border flex items-center gap-2">
-            <h2 className="text-[14px] font-semibold text-foreground">Prazos</h2>
+          <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
+            <Clock className="h-3.5 w-3.5 text-foreground/40" />
+            <h2 className="text-[14px] font-bold text-foreground">Prazos</h2>
             {projectDeadlines.some(p => p.daysLeft < 7) && (
-              <AlertTriangle className="h-3.5 w-3.5 text-status-warning" />
+              <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
             )}
           </div>
-          <div className="divide-y divide-border">
-            {projectDeadlines.map((p) => {
-              const urgencyColor = p.daysLeft < 3 ? 'bg-destructive' : p.daysLeft < 7 ? 'bg-status-warning' : 'bg-status-info';
-              const textColor = p.daysLeft < 3 ? 'text-destructive' : p.daysLeft < 7 ? 'text-status-warning' : 'text-muted-foreground';
-              return (
-                <Link key={p.id} to={`/internal/projects/${p.id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/40 transition-colors">
-                  <div className={`w-[3px] h-7 rounded-full ${urgencyColor}`} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
-                    <p className="text-[11px] font-mono-data text-muted-foreground">
-                      {format(new Date(p.deadline), "dd MMM yyyy", { locale: ptBR })}
-                    </p>
-                  </div>
-                  <p className={`text-[11px] font-semibold ${textColor} whitespace-nowrap`}>
-                    {p.daysLeft < 0 ? `${Math.abs(p.daysLeft)}d atrasado` : `${p.daysLeft}d`}
-                  </p>
-                </Link>
-              );
-            })}
+          <div className="divide-y divide-border/60">
+            {projectDeadlines.map((p) => (
+              <DeadlineRow key={p.id} project={p} daysLeft={p.daysLeft} />
+            ))}
             {projectDeadlines.length === 0 && (
-              <p className="px-5 py-4 text-[12px] text-muted-foreground">Nenhum prazo próximo</p>
+              <p className="px-5 py-5 text-[12px] text-muted-foreground/60">Nenhum prazo ativo</p>
             )}
           </div>
         </div>
       </div>
 
-      {/* Alertas + Reuniões */}
+      {/* Alerts + Meetings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {riskProjects.length > 0 && (
           <div className="panel overflow-hidden">
-            <div className="px-5 py-3 border-b border-border flex items-center gap-2">
-              <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
-              <h2 className="text-[14px] font-semibold text-foreground">Alertas</h2>
+            <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
+              <AlertTriangle className="h-3.5 w-3.5 text-destructive/70" />
+              <h2 className="text-[14px] font-bold text-foreground">Alertas</h2>
+              <span className="text-[10px] font-bold text-destructive bg-red-50 dark:bg-red-500/10 px-2 py-0.5 rounded-md">
+                {riskProjects.length}
+              </span>
             </div>
-            <div className="divide-y divide-border">
+            <div className="divide-y divide-border/60">
               {riskProjects.map((p) => (
                 <Link
                   key={p.id}
                   to={`/internal/projects/${p.id}`}
-                  className="flex items-center gap-3 px-5 py-2.5 hover:bg-accent/40 transition-colors"
+                  className="flex items-center gap-3 px-5 py-3 hover:bg-accent/30 transition-colors"
                 >
-                  <div className="w-[3px] h-6 rounded-full bg-destructive" />
-                  <div className="min-w-0">
+                  <div className="w-[3px] h-7 rounded-full bg-destructive" />
+                  <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
-                    <p className="text-[12px] text-destructive">Prazo em risco</p>
+                    <p className="text-[11.5px] text-destructive/80">Requer atenção imediata</p>
                   </div>
+                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/40" />
                 </Link>
               ))}
             </div>
@@ -186,25 +385,39 @@ const InternalDashboard = () => {
         )}
 
         <div className="panel overflow-hidden">
-          <div className="px-5 py-3 border-b border-border">
-            <h2 className="text-[14px] font-semibold text-foreground">Reuniões</h2>
+          <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
+            <Video className="h-3.5 w-3.5 text-foreground/40" />
+            <h2 className="text-[14px] font-bold text-foreground">Reuniões</h2>
           </div>
           {upcomingCalls.length === 0 ? (
-            <p className="px-5 py-4 text-[12px] text-muted-foreground">Nenhuma reunião agendada</p>
+            <div className="px-5 py-6 text-center">
+              <p className="text-[12.5px] text-muted-foreground/60 mb-3">Nenhuma reunião agendada</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-[12px] h-8"
+                onClick={() => navigate('/internal/projects')}
+              >
+                <Calendar className="h-3.5 w-3.5 mr-1.5" />
+                Agendar reunião
+              </Button>
+            </div>
           ) : (
-            <div className="divide-y divide-border">
+            <div className="divide-y divide-border/60">
               {upcomingCalls.map((call) => {
                 const callIsToday = isToday(new Date(call.date));
                 return (
-                  <div key={call.id} className="flex items-center justify-between px-5 py-2.5">
+                  <div key={call.id} className="flex items-center justify-between px-5 py-3">
                     <div className="min-w-0">
                       <p className={`text-[13px] font-semibold ${callIsToday ? 'text-foreground' : 'text-muted-foreground'}`}>{call.title}</p>
-                      <p className="text-[11px] text-muted-foreground font-mono-data">
+                      <p className="text-[11px] text-muted-foreground/60 font-mono-data">
                         {callIsToday ? 'Hoje' : format(new Date(call.date), "dd MMM", { locale: ptBR })}
                       </p>
                     </div>
                     {callIsToday && (
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-status-warning">Hoje</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-md">
+                        Hoje
+                      </span>
                     )}
                   </div>
                 );
