@@ -149,7 +149,7 @@ const InternalProjects = () => {
               const currentStage = stages.find((s) => s.id === project.currentStageId);
 
               return (
-                <div key={project.id} className="panel overflow-hidden">
+                <div key={project.id} className="panel overflow-hidden relative">
                   <Link
                     to={`/internal/projects/${project.id}`}
                     className="block p-4 active:bg-accent/40 transition-colors"
@@ -168,21 +168,27 @@ const InternalProjects = () => {
                       <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{progress}%</span>
                     </div>
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        <span className="font-mono-data">{format(new Date(project.deadline), 'dd/MM/yy')}</span>
-                      </div>
+                      <span className="font-mono-data">{format(new Date(project.deadline), 'dd/MM/yy')}</span>
                       {currentStage && <span>{currentStage.name}</span>}
                       <span className="font-mono-data font-medium text-foreground">{formatCurrency(project.budget)}</span>
                     </div>
                   </Link>
-                  <div className="border-t border-border px-4 py-2 flex justify-end gap-2">
-                    <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => openEditDialog(project)}>
-                      <Pencil className="h-3.5 w-3.5 mr-1" /> Editar
-                    </Button>
-                    <Button variant="ghost" size="sm" className="h-8 text-xs text-destructive" onClick={() => setDeletingProject(project)}>
-                      <Trash2 className="h-3.5 w-3.5 mr-1" /> Excluir
-                    </Button>
+                  <div className="absolute top-3 right-3">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-7 w-7">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => openEditDialog(project)}>
+                          <Pencil className="h-4 w-4 mr-2" /> Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeletingProject(project)}>
+                          <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               );
