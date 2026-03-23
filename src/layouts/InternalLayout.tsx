@@ -44,11 +44,11 @@ function InternalSidebar() {
       <div className="flex items-center px-[18px] py-5 pb-4 shrink-0">
         <img src={logoWhite} alt="Logo" className={collapsed ? "h-8" : "h-14"} />
       </div>
-      <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }} />
+      <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.12)' }} />
 
       <SidebarContent className="pt-3">
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.1em] px-5 pt-3.5 pb-1" style={{ color: 'rgba(255,255,255,0.25)' }}>
+          <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.1em] px-5 pt-3.5 pb-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
             Operações
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -60,10 +60,10 @@ function InternalSidebar() {
                     <SidebarMenuButton asChild>
                       <NavLink
                         to={item.url}
-                        className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150"
+                        className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                         activeClassName=""
                         style={{
-                          color: isActive ? '#ffffff' : 'rgba(255,255,255,0.5)',
+                          color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
                           backgroundColor: isActive ? 'rgba(255,255,255,0.1)' : 'transparent',
                           fontWeight: isActive ? 600 : 500,
                         }}
@@ -93,19 +93,19 @@ function InternalSidebar() {
         <Link
           to="/internal/profile"
           className={`flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sidebar-accent/40 ${collapsed ? 'justify-center px-2' : ''}`}
-          style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
+          style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}
         >
           <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
           {!collapsed && (
             <div className="min-w-0 text-left">
               <p className="text-[13px] font-semibold text-white truncate">{profile?.full_name || 'Usuário'}</p>
-              <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.45)' }}>{profile?.title || ''}</p>
+              <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>{profile?.title || ''}</p>
             </div>
           )}
         </Link>
 
         {/* Actions */}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
           <div className={`px-3 py-3 space-y-1 ${collapsed ? 'px-2' : ''}`}>
             <PortalSwitcher collapsed={collapsed} />
             <SidebarMenu>
@@ -113,9 +113,9 @@ function InternalSidebar() {
                 <SidebarMenuButton asChild>
                   <NavLink
                     to="/internal/settings"
-                    className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150"
+                    className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                     activeClassName=""
-                    style={{ color: 'rgba(255,255,255,0.5)' }}
+                    style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
                     <Settings className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Configurações</span>}
@@ -129,8 +129,8 @@ function InternalSidebar() {
                       await signOut();
                       window.location.href = '/login';
                     }}
-                    className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150"
-                    style={{ color: 'rgba(255,255,255,0.5)' }}
+                    className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                    style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
                     <LogOut className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Sair</span>}

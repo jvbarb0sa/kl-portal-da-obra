@@ -34,7 +34,7 @@ function SidebarContentInner({ onClose }: { onClose?: () => void }) {
       <div className="flex items-center px-[18px] py-5 pb-4">
         <img src={logoWhite} alt="Logo" className="h-14 flex-shrink-0" />
       </div>
-      <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }} />
+      <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.12)' }} />
 
       {/* Nav */}
       <nav className="flex-1 px-2 py-4 space-y-[2px]">
@@ -45,10 +45,10 @@ function SidebarContentInner({ onClose }: { onClose?: () => void }) {
               key={item.title}
               to={item.url}
               onClick={onClose}
-              className="flex items-center gap-[9px] mx-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150"
+              className="flex items-center gap-[9px] mx-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
               activeClassName=""
               style={{
-                color: isActive ? '#ffffff' : 'rgba(255,255,255,0.5)',
+                color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
                 backgroundColor: isActive ? 'rgba(255,255,255,0.1)' : 'transparent',
                 fontWeight: isActive ? 600 : 500,
               }}
@@ -69,22 +69,22 @@ function SidebarContentInner({ onClose }: { onClose?: () => void }) {
           to="/client/profile"
           onClick={onClose}
           className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sidebar-accent/40"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
+          style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}
         >
           <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-white truncate">{profile?.full_name || 'Usuário'}</p>
-            <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.45)' }}>{profile?.title || ''}</p>
+            <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>{profile?.title || ''}</p>
           </div>
         </Link>
-        <div className="px-3 py-3 space-y-1" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="px-3 py-3 space-y-1" style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
           <PortalSwitcher />
           <NavLink
             to="/client/settings"
             onClick={onClose}
-            className="flex items-center gap-[9px] mx-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150"
+            className="flex items-center gap-[9px] mx-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
             activeClassName=""
-            style={{ color: 'rgba(255,255,255,0.5)' }}
+            style={{ color: 'rgba(255,255,255,0.7)' }}
           >
             <Settings className="h-[18px] w-[18px]" />
             <span>Configurações</span>
@@ -94,8 +94,8 @@ function SidebarContentInner({ onClose }: { onClose?: () => void }) {
               await signOut();
               window.location.href = '/login';
             }}
-            className="w-full flex items-center gap-[9px] mx-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150"
-            style={{ color: 'rgba(255,255,255,0.5)' }}
+            className="w-full flex items-center gap-[9px] mx-2 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+            style={{ color: 'rgba(255,255,255,0.7)' }}
           >
             <LogOut className="h-[18px] w-[18px]" />
             <span>Sair</span>
