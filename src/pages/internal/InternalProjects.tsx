@@ -208,7 +208,7 @@ const InternalProjects = () => {
                     <th className="text-left px-4 py-2.5">Progresso</th>
                     <th className="text-right px-4 py-2.5 hidden lg:table-cell">Orçamento</th>
                     <th className="text-right px-4 py-2.5 hidden lg:table-cell">Prazo</th>
-                    <th className="text-center px-4 py-2.5">Ações</th>
+                    <th className="w-12 px-4 py-2.5"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
