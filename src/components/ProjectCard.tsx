@@ -113,9 +113,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const insight = getOperationalInsight(stages, progress, project);
 
   const insightColors = {
-    positive: 'text-emerald-600 dark:text-emerald-400',
+    positive: 'text-status-success',
     neutral: 'text-muted-foreground',
-    warning: 'text-amber-600 dark:text-amber-400',
+    warning: 'text-status-warning',
   };
 
   return (
