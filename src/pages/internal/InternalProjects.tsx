@@ -239,7 +239,7 @@ const InternalProjects = () => {
                         </td>
                         <td className="px-4 py-3 text-right hidden lg:table-cell">
                           <p className="font-mono-data text-[13px] text-foreground">{formatCurrency(project.budget)}</p>
-                          <p className={`font-mono-data text-[11px] ${project.spent > project.budget ? 'text-red-500' : 'text-emerald-500'}`}>gasto: {formatCurrency(project.spent)}</p>
+                          <p className={`font-mono-data text-[11px] ${project.spent > project.budget ? 'text-destructive' : 'text-muted-foreground'}`}>{formatCurrency(project.spent)}</p>
                         </td>
                         <td className="px-4 py-3 text-right font-mono-data text-[13px] text-muted-foreground hidden lg:table-cell">
                           {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
