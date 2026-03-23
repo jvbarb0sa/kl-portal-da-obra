@@ -21,11 +21,12 @@ const ClientTeam = () => {
   const clientTeam = members.filter(m => involvedMemberIds.has(m.id));
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="mb-6 md:mb-8">
-        <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Técnicos</h1>
-        <p className="text-sm text-muted-foreground mt-1">{clientTeam.length} profissionais envolvidos nos seus projetos</p>
+    <div className="p-4 md:p-7 max-w-[1200px]">
+      <div className="mb-6">
+        <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: '-0.3px' }}>Técnicos</h1>
+        <p className="text-[13px] text-muted-foreground mt-1">{clientTeam.length} profissionais envolvidos nos seus projetos</p>
       </div>
+      <div className="border-b border-border mb-6" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {clientTeam.map((member) => {
