@@ -235,12 +235,7 @@ const InternalProjects = () => {
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2 w-[80px]">
-                            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                              <div className="h-full rounded-full" style={{ width: `${Math.max(progress, 2)}%`, background: 'hsl(var(--navy))' }} />
-                            </div>
-                            <span className="font-mono-data text-[12px] text-muted-foreground w-8 text-right">{progress}%</span>
-                          </div>
+                          <span className={`font-mono-data text-[13px] font-medium ${progress >= 70 ? 'text-emerald-600 dark:text-emerald-400' : progress < 30 ? 'text-destructive' : 'text-muted-foreground'}`}>{progress}%</span>
                         </td>
                         <td className="px-4 py-3 text-right hidden lg:table-cell">
                           <p className="font-mono-data text-[13px] text-foreground">{formatCurrency(project.budget)}</p>
