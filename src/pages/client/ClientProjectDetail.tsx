@@ -202,7 +202,7 @@ const ClientProjectDetail = () => {
 
       {/* Timeline */}
       <div className="panel p-4 md:p-5 mb-4 md:mb-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4 md:mb-5">Atualizações</h2>
+        <h2 className="text-[13px] font-semibold text-foreground mb-4 md:mb-5">Atualizações</h2>
         <UpdateTimeline entries={timeline} />
         <div className="mt-4 md:mt-6 pt-4 border-t border-border">
           <p className="text-sm font-medium text-foreground mb-2">Comentário</p>
