@@ -217,6 +217,9 @@ export default function InternalLayout() {
                   <Outlet />
                 </PageTransition>
               </AnimatePresence>
+              <p className="text-center text-[10px] text-muted-foreground/50 select-none pointer-events-none py-4">
+                Desenvolvido por FCS-STUDIO
+              </p>
             </main>
           )}
         </div>
