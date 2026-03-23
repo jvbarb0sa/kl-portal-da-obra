@@ -312,6 +312,11 @@ const InternalDashboard = () => {
         />
       </div>
 
+      {/* Financial Evolution Chart */}
+      {costs.length > 0 && (
+        <FinancialChart costs={costs} totalBudget={totalBudget} projects={projects} />
+      )}
+
       {/* Projects + Deadlines */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 mb-5">
         {/* Rich project list */}
