@@ -19,21 +19,21 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusDotColor: Record<string, string> = {
-  active: 'bg-emerald-500',
-  completed: 'bg-emerald-500',
-  cooling: 'bg-amber-400',
+  active: 'bg-status-success',
+  completed: 'bg-status-success',
+  cooling: 'bg-status-warning',
   paused: 'bg-muted-foreground/40',
-  risk: 'bg-destructive',
-  lost: 'bg-destructive',
+  risk: 'bg-status-error',
+  lost: 'bg-status-error',
 };
 
 const statusBarColor: Record<string, string> = {
-  active: 'bg-emerald-500',
-  completed: 'bg-emerald-500',
-  cooling: 'bg-amber-400',
+  active: 'bg-status-success',
+  completed: 'bg-status-success',
+  cooling: 'bg-status-warning',
   paused: 'bg-muted-foreground/30',
-  risk: 'bg-destructive',
-  lost: 'bg-destructive',
+  risk: 'bg-status-error',
+  lost: 'bg-status-error',
 };
 
 // --- Operational insight ---
