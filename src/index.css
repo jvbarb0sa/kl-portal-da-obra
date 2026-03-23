@@ -293,15 +293,6 @@
 }
 
 @layer utilities {
-  .hover-lift {
-    transition: all 180ms ease;
-  }
-  .hover-lift:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: hsl(214 18% 78%);
-  }
-
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }

@@ -201,7 +201,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* ── MINI TIMELINE ── */}
-        <div className="mb-5">
+        <div className="mb-6">
           <div className="flex items-center justify-between text-[10px] text-muted-foreground/50 mb-1.5">
             <span>{format(new Date(project.startDate), "MMM yy", { locale: ptBR })}</span>
             <span>Hoje</span>
