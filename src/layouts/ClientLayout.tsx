@@ -54,25 +54,28 @@ function ClientSidebar() {
                     <SidebarMenuButton asChild>
                       <NavLink
                         to={item.url}
-                        className="relative flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
+                        className="relative flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
                         activeClassName=""
                         style={{
                           color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
-                          background: isActive ? 'linear-gradient(90deg, rgba(232,71,42,0.12) 0%, transparent 100%)' : 'transparent',
+                          background: isActive ? 'linear-gradient(90deg, rgba(232,71,42,0.14) 0%, rgba(232,71,42,0.04) 60%, transparent 100%)' : 'transparent',
                           fontWeight: isActive ? 600 : 500,
+                          letterSpacing: isActive ? '0.01em' : 'normal',
+                          transition: 'all 200ms ease',
                         }}
                       >
                         {isActive && (
                           <span
-                            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-r-sm"
+                            className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-sm"
                             style={{
+                              width: '3.5px',
                               height: '60%',
                               backgroundColor: '#e8472a',
-                              boxShadow: '0 0 8px rgba(232,71,42,0.4)',
+                              boxShadow: '0 0 8px rgba(232,71,42,0.5), 0 0 20px rgba(232,71,42,0.15)',
                             }}
                           />
                         )}
-                        <item.icon className="h-[18px] w-[18px] shrink-0" />
+                        <item.icon className="h-[18px] w-[18px] shrink-0" style={{ filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'filter 200ms ease' }} />
                         {!collapsed && <span>{item.title}</span>}
                       </NavLink>
                     </SidebarMenuButton>
