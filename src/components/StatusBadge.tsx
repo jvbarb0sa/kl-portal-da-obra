@@ -2,33 +2,33 @@ import type { ProjectStatus, StageStatus, CallStatus, CostStatus, DocumentType, 
 import { cn } from '@/lib/utils';
 
 const statusConfig: Record<string, { label: string; className: string }> = {
-  // Project statuses
-  active: { label: 'Ativo', className: 'bg-status-active/10 text-status-active border-status-active/20' },
-  cooling: { label: 'Esfriando', className: 'bg-status-cooling/10 text-status-cooling border-status-cooling/20' },
-  risk: { label: 'Risco', className: 'bg-status-risk/10 text-status-risk border-status-risk/20' },
-  lost: { label: 'Perdido', className: 'bg-status-lost/10 text-status-lost border-status-lost/20' },
-  completed: { label: 'Concluído', className: 'bg-status-active/10 text-status-active border-status-active/20' },
-  paused: { label: 'Pausado', className: 'bg-muted text-muted-foreground border-border' },
+  // Project statuses — "Ativo" is GREEN
+  active: { label: 'Ativo', className: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20' },
+  cooling: { label: 'Esfriando', className: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20' },
+  risk: { label: 'Risco', className: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20' },
+  lost: { label: 'Perdido', className: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20' },
+  completed: { label: 'Concluído', className: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20' },
+  paused: { label: 'Pausado', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
   // Stage statuses
-  pending: { label: 'Pendente', className: 'bg-muted text-muted-foreground border-border' },
-  in_progress: { label: 'Em Andamento', className: 'bg-status-active/10 text-status-active border-status-active/20' },
-  blocked: { label: 'Bloqueado', className: 'bg-status-risk/10 text-status-risk border-status-risk/20' },
+  pending: { label: 'Pendente', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
+  in_progress: { label: 'Em Andamento', className: 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20' },
+  blocked: { label: 'Bloqueado', className: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20' },
   // Call statuses
-  scheduled: { label: 'Agendada', className: 'bg-status-active/10 text-status-active border-status-active/20' },
-  cancelled: { label: 'Cancelada', className: 'bg-muted text-muted-foreground border-border' },
+  scheduled: { label: 'Agendada', className: 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20' },
+  cancelled: { label: 'Cancelada', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
   // Cost statuses
-  approved: { label: 'Aprovado', className: 'bg-status-cooling/10 text-status-cooling border-status-cooling/20' },
-  paid: { label: 'Pago', className: 'bg-status-active/10 text-status-active border-status-active/20' },
+  approved: { label: 'Aprovado', className: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20' },
+  paid: { label: 'Pago', className: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20' },
   // Document types
-  contract: { label: 'Contrato', className: 'bg-primary/10 text-primary border-primary/20' },
-  technical: { label: 'Técnico', className: 'bg-status-cooling/10 text-status-cooling border-status-cooling/20' },
-  report: { label: 'Relatório', className: 'bg-accent text-accent-foreground border-border' },
-  photo: { label: 'Foto', className: 'bg-muted text-muted-foreground border-border' },
-  other: { label: 'Outro', className: 'bg-muted text-muted-foreground border-border' },
-  // User statuses
-  invited: { label: 'Convidado', className: 'bg-primary/10 text-primary border-primary/20' },
-  suspended: { label: 'Suspenso', className: 'bg-status-cooling/10 text-status-cooling border-status-cooling/20' },
-  revoked: { label: 'Revogado', className: 'bg-status-lost/10 text-status-lost border-status-lost/20' },
+  contract: { label: 'Contrato', className: 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20' },
+  technical: { label: 'Técnico', className: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20' },
+  report: { label: 'Relatório', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
+  photo: { label: 'Foto', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
+  other: { label: 'Outro', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
+  // User statuses — "active" already covered, "suspended" RED, "invited" GREY
+  invited: { label: 'Convidado', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
+  suspended: { label: 'Suspenso', className: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20' },
+  revoked: { label: 'Revogado', className: 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
 };
 
 interface StatusBadgeProps {
@@ -37,10 +37,10 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
-  const config = statusConfig[status] || { label: status, className: 'bg-muted text-muted-foreground border-border' };
+  const config = statusConfig[status] || { label: status, className: 'bg-slate-50 text-slate-500 border-slate-200' };
   return (
     <span className={cn(
-      'inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-medium font-mono-data',
+      'inline-flex items-center px-2.5 py-0.5 rounded-md border text-xs font-semibold',
       config.className,
       className
     )}>
