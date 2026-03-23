@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { AlertTriangle, Clock, Calendar, ArrowRight, TrendingUp, Activity, Video } from 'lucide-react';
-import { differenceInDays, format, isToday, formatDistanceToNow } from 'date-fns';
+import { differenceInDays, format, isToday, parseISO, startOfMonth, eachMonthOfInterval, isBefore, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getProjectStages, getStoreCosts } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
@@ -12,6 +13,7 @@ import { getOperationalInsight, type InsightResult } from '@/components/Operatio
 import { Link, useNavigate } from 'react-router-dom';
 import { FolderKanban } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 
 /* ── System Status Summary ── */
 function SystemStatusBanner({ alerts }: { alerts: string[] }) {
