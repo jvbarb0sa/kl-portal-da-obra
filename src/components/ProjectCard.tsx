@@ -5,6 +5,7 @@ import { getProjectStages } from '@/stores/projectStore';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getClient } from '@/stores/clientStore';
 import { ChevronRight } from 'lucide-react';
+import { OperationalInsight, getOperationalInsight } from '@/components/OperationalInsight';
 import type { Project, Stage } from '@/types';
 
 // --- Status helpers ---
@@ -35,50 +36,6 @@ const statusBarColor: Record<string, string> = {
   risk: 'bg-status-error',
   lost: 'bg-status-error',
 };
-
-// --- Operational insight ---
-
-function getOperationalInsight(
-  stages: Stage[],
-  progress: number,
-  project: Project
-): { text: string; tone: 'positive' | 'neutral' | 'warning' } {
-  const now = new Date();
-  const deadline = new Date(project.deadline);
-  const daysLeft = differenceInCalendarDays(deadline, now);
-
-  // Check for blocked stages
-  const blockedStages = stages.filter(s => s.status === 'blocked');
-  if (blockedStages.length > 0) {
-    return {
-      text: `${blockedStages.length} ${blockedStages.length === 1 ? 'etapa bloqueada' : 'etapas bloqueadas'}`,
-      tone: 'warning',
-    };
-  }
-
-  // Check if behind schedule
-  if (daysLeft < 30 && progress < 70) {
-    return { text: 'Prazo próximo — progresso abaixo do esperado', tone: 'warning' };
-  }
-
-  if (project.status === 'risk') {
-    return { text: 'Obra requer atenção', tone: 'warning' };
-  }
-
-  if (project.status === 'paused') {
-    return { text: 'Obra temporariamente pausada', tone: 'neutral' };
-  }
-
-  if (progress === 0) {
-    return { text: 'Aguardando início das atividades', tone: 'neutral' };
-  }
-
-  if (progress === 100) {
-    return { text: 'Todas as etapas concluídas', tone: 'positive' };
-  }
-
-  return { text: 'Tudo dentro do planejado', tone: 'positive' };
-}
 
 // --- Timeline position ---
 
@@ -111,12 +68,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const timelinePos = getTimelinePosition(project.startDate, project.deadline);
 
   const insight = getOperationalInsight(stages, progress, project);
-
-  const insightColors = {
-    positive: 'text-status-success',
-    neutral: 'text-muted-foreground',
-    warning: 'text-status-warning',
-  };
 
   return (
     <Link
@@ -166,11 +117,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* ── SITUAÇÃO OPERACIONAL ── */}
-        <div className={`text-[12px] font-medium mb-6 ${insightColors[insight.tone]}`}>
-          {insight.tone === 'positive' && '✓ '}
-          {insight.tone === 'warning' && '⚠ '}
-          {insight.text}
-        </div>
+        <OperationalInsight insight={insight} className="mb-6" />
 
         {/* ── INFORMAÇÕES PRINCIPAIS ── */}
         <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-[12px] mb-6">
