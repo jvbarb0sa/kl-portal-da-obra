@@ -54,18 +54,25 @@ function ClientSidebar() {
                     <SidebarMenuButton asChild>
                       <NavLink
                         to={item.url}
-                        className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                        className="relative flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
                         activeClassName=""
                         style={{
                           color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
-                          backgroundColor: isActive ? 'rgba(255,255,255,0.1)' : 'transparent',
+                          background: isActive ? 'linear-gradient(90deg, rgba(232,71,42,0.12) 0%, transparent 100%)' : 'transparent',
                           fontWeight: isActive ? 600 : 500,
                         }}
                       >
-                        <item.icon
-                          className="h-[18px] w-[18px] shrink-0"
-                          style={{ color: isActive ? '#e8472a' : 'inherit' }}
-                        />
+                        {isActive && (
+                          <span
+                            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-r-sm"
+                            style={{
+                              height: '60%',
+                              backgroundColor: '#e8472a',
+                              boxShadow: '0 0 8px rgba(232,71,42,0.4)',
+                            }}
+                          />
+                        )}
+                        <item.icon className="h-[18px] w-[18px] shrink-0" />
                         {!collapsed && <span>{item.title}</span>}
                       </NavLink>
                     </SidebarMenuButton>
