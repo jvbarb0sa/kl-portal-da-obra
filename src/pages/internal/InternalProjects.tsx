@@ -9,7 +9,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { CreateProjectWizard } from '@/components/CreateProjectWizard';
 import { CreateProjectWizard } from '@/components/CreateProjectWizard';
 import { Link } from 'react-router-dom';
-import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban, ChevronRight, Calendar } from 'lucide-react';
+import { Search, Plus, MoreHorizontal, Pencil, Trash2, FolderKanban } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
