@@ -73,6 +73,11 @@ function InternalSidebar() {
                           style={{ color: isActive ? '#e8472a' : 'inherit' }}
                         />
                         {!collapsed && <span>{item.title}</span>}
+                        {!collapsed && item.title === 'Chat' && (
+                          <span className="ml-auto text-[9px] font-semibold px-1.5 py-0.5 rounded" style={{ background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.4)' }}>
+                            EM BREVE
+                          </span>
+                        )}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
