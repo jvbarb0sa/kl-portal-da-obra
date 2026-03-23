@@ -1,22 +1,26 @@
 
 
-## Plano: Migrar sidebar do cliente para o padrão do portal interno
+## Plano: Redesign do indicador de item ativo na sidebar
 
-**Diferenças atuais**: A sidebar do cliente usa um `<aside>` + `<Sheet>` manual, enquanto a interna usa o componente `<Sidebar>` do shadcn com `SidebarProvider`, `SidebarContent`, `SidebarMenu`, etc. Isso resulta em inconsistência visual e comportamental.
+**Problema**: O ícone laranja sobre fundo navy escuro tem contraste ruim e parece genérico.
 
-**Mudanças em `src/layouts/ClientLayout.tsx`**:
+**Nova abordagem — "Pill luminosa"**: Em vez de colorir o ícone, o item ativo recebe uma barra vertical fina e luminosa à esquerda (accent glow) + fundo com gradiente sutil. Os ícones mantêm a cor branca sempre.
 
-1. **Adotar componentes shadcn Sidebar** — Substituir o `<aside>` manual e o `<Sheet>` pelo mesmo padrão do interno: `SidebarProvider` > `Sidebar collapsible="icon"` > `SidebarContent` > `SidebarGroup` > `SidebarMenu` > `SidebarMenuItem` > `SidebarMenuButton`.
+### Design do estado ativo:
+- Barra lateral esquerda: `3px`, `border-radius: 2px`, cor `#e8472a`, com `box-shadow: 0 0 8px rgba(232,71,42,0.4)` (glow sutil)
+- Fundo: gradiente horizontal `rgba(232,71,42,0.12)` → `transparent` (fade da esquerda para direita)
+- Texto: `#ffffff`, `font-weight: 600`
+- Ícone: `#ffffff` (NÃO mais laranja — fica branco puro como os demais)
+- `border-radius: 8px` no item
 
-2. **Adicionar label de seção** — Incluir `SidebarGroupLabel` com "Meu Portal" (ou similar) no mesmo estilo do "Operações" do interno (`text-[9px] font-extrabold uppercase`, `rgba(255,255,255,0.4)`).
+### Design dos estados normais (sem mudança):
+- Texto `rgba(255,255,255,0.7)`, hover `0.9`
+- Ícone herda cor do texto
 
-3. **Footer com SidebarMenu** — Envolver Settings e Sair em `SidebarMenu` > `SidebarMenuItem` > `SidebarMenuButton` para ter o mesmo comportamento de collapse do interno.
+### Arquivos alterados:
+1. **`src/layouts/InternalLayout.tsx`** — Refatorar o `NavLink` ativo: remover `color: #e8472a` do ícone, aplicar pseudo-element ou wrapper com a barra + gradiente
+2. **`src/layouts/ClientLayout.tsx`** — Mesma mudança
 
-4. **Suporte a collapse** — Usar `useSidebar()` para obter `collapsed` e esconder labels de texto quando colapsado, exatamente como o interno faz.
-
-5. **Wrap layout com SidebarProvider** — O `ClientLayout` root passa a usar `<SidebarProvider>` envolvendo tudo, igual ao interno.
-
-6. **Remover Sheet** — O `<Sheet>` manual para mobile não é mais necessário pois o Sidebar shadcn já gerencia o mobile.
-
-Nenhuma mudança em lógica de rotas, auth ou dados.
+### Implementação técnica:
+Usar um `div` wrapper relativo com `::before` pseudo-element para a barra, ou inline styles com `borderLeft` + `background: linear-gradient(...)`. A barra fica posicionada absolute à esquerda do item.
 
