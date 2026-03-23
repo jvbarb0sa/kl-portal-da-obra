@@ -53,16 +53,16 @@
     --navy-active: 220 38% 24%;
     --navy-light: 220 36% 28%;
 
-    /* Status — semantic */
-    --status-success: 160 60% 45%;
+    /* Status — functional (OK / ATENÇÃO / RISCO / INFO) */
+    --status-success: 142 71% 45%;
     --status-warning: 38 92% 50%;
-    --status-error: 0 72% 51%;
-    --status-info: 217 72% 56%;
+    --status-error: 0 84% 60%;
+    --status-info: 217 91% 60%;
 
-    /* Legacy status mappings */
-    --status-active: 160 60% 45%;
+    /* Status mappings — project */
+    --status-active: 142 71% 45%;
     --status-cooling: 38 65% 40%;
-    --status-risk: 20 75% 42%;
+    --status-risk: 0 84% 55%;
     --status-lost: 0 72% 45%;
 
     /* Charts */
