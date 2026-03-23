@@ -173,7 +173,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* ── INFORMAÇÕES PRINCIPAIS ── */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-[12px] mb-5">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-[12px] mb-6">
           <div>
             <span className="text-muted-foreground/60">Início</span>
             <p className="font-mono-data text-foreground mt-0.5">
