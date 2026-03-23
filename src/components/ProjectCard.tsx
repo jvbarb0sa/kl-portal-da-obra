@@ -123,7 +123,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       to={`/client/projects/${project.id}`}
       className="group block rounded-lg border border-border bg-card transition-all duration-200 hover:border-foreground/20 hover:shadow-card-hover"
     >
-      <div className="p-5 md:p-6">
+      <div className="p-6 md:p-8">
         {/* ── HEADER ── */}
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="min-w-0">
