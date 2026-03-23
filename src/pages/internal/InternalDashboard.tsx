@@ -69,7 +69,7 @@ const InternalDashboard = () => {
           <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground mb-1">Obras Ativas</p>
           <p className="text-[20px] font-semibold text-foreground tracking-tight">{activeCount}</p>
         </div>
-        <div className={`panel p-4 col-span-1 ${hasPendingAlert ? 'border-destructive/40' : ''}`}>
+        <Link to="/internal/costs" className={`panel p-4 col-span-1 hover:border-foreground/20 transition-colors ${hasPendingAlert ? 'border-destructive/40' : ''}`}>
           <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground mb-1">Custos Pendentes</p>
           <div className="flex items-baseline gap-2">
             <p className={`text-[20px] font-semibold tracking-tight ${hasPendingAlert ? 'text-destructive' : 'text-foreground'}`}>{pendingCosts.length}</p>
@@ -77,7 +77,7 @@ const InternalDashboard = () => {
               <span className="text-[12px] text-muted-foreground font-mono-data">{formatCurrency(pendingTotal)}</span>
             )}
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* Projetos + Prazos */}
