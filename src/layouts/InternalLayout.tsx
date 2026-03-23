@@ -42,7 +42,7 @@ function InternalSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
       {/* Logo */}
       <div className="flex items-center px-[18px] py-5 pb-4 shrink-0">
-        <img src={logoWhite} alt="Logo" className={collapsed ? "h-7" : "h-10"} />
+        <img src={logoWhite} alt="Logo" className={collapsed ? "h-8" : "h-14"} />
       </div>
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }} />
 
