@@ -98,7 +98,7 @@ function InternalSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Footer — user profile */}
+      {/* Footer */}
       <div className="mt-auto">
         <Link
           to="/internal/profile"
@@ -116,7 +116,7 @@ function InternalSidebar() {
 
         {/* Actions */}
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
-          <div className={`px-3 py-3 space-y-1 ${collapsed ? 'px-2' : ''}`}>
+          <div className={`px-3 pt-[24px] space-y-1 ${collapsed ? 'px-2' : ''}`}>
             <PortalSwitcher collapsed={collapsed} />
             <SidebarMenu>
               <SidebarMenuItem>
@@ -149,6 +149,18 @@ function InternalSidebar() {
               </SidebarMenuItem>
             </SidebarMenu>
           </div>
+
+          {/* Dev credit */}
+          {!collapsed && (
+            <div className="px-5 pt-8 pb-8">
+              <p className="text-[9px] leading-tight" style={{ color: 'rgba(255,255,255,0.25)' }}>
+                Desenvolvido por
+              </p>
+              <p className="text-[10px] font-semibold leading-tight mt-0.5" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                FCS-STUDIO
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </Sidebar>
@@ -217,9 +229,6 @@ export default function InternalLayout() {
                   <Outlet />
                 </PageTransition>
               </AnimatePresence>
-              <p className="text-center text-[10px] text-muted-foreground/50 select-none pointer-events-none py-4">
-                Desenvolvido por FCS-STUDIO
-              </p>
             </main>
           )}
         </div>
