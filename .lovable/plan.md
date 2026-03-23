@@ -1,16 +1,22 @@
 
 
-## Plano: Corrigir travamento na troca de portal
+## Plano: Migrar sidebar do cliente para o padrão do portal interno
 
-**Problema raiz identificado**: O `ProtectedRoute` verifica se o usuário TEM a role (`portalRoles.includes(expectedPortal)`) mas nunca sincroniza `activePortal` com o portal atual da rota. Isso causa descompasso: o usuário está em `/client/...` mas `activePortal` ainda pode estar como `internal`, confundindo sidebar, PortalSwitcher e qualquer lógica que dependa de `activePortal`.
+**Diferenças atuais**: A sidebar do cliente usa um `<aside>` + `<Sheet>` manual, enquanto a interna usa o componente `<Sidebar>` do shadcn com `SidebarProvider`, `SidebarContent`, `SidebarMenu`, etc. Isso resulta em inconsistência visual e comportamental.
 
-Além disso, a página de Login seta `sessionStorage` diretamente (`sessionStorage.setItem`) em vez de usar `setActivePortal()` do contexto, fazendo com que o estado React não atualize.
+**Mudanças em `src/layouts/ClientLayout.tsx`**:
 
-**Correções**:
+1. **Adotar componentes shadcn Sidebar** — Substituir o `<aside>` manual e o `<Sheet>` pelo mesmo padrão do interno: `SidebarProvider` > `Sidebar collapsible="icon"` > `SidebarContent` > `SidebarGroup` > `SidebarMenu` > `SidebarMenuItem` > `SidebarMenuButton`.
 
-1. **`src/components/ProtectedRoute.tsx`** — Adicionar sincronização: quando `portalRoles.includes(expectedPortal)` for true e `activePortal !== expectedPortal`, chamar `setActivePortal(expectedPortal)` para garantir consistência entre rota e estado.
+2. **Adicionar label de seção** — Incluir `SidebarGroupLabel` com "Meu Portal" (ou similar) no mesmo estilo do "Operações" do interno (`text-[9px] font-extrabold uppercase`, `rgba(255,255,255,0.4)`).
 
-2. **`src/pages/Login.tsx`** (linha ~136) — Trocar `sessionStorage.setItem('active-portal', selectedPortal)` por usar `setActivePortal(selectedPortal)` do `useAuth()`, que já atualiza tanto o state React quanto o sessionStorage.
+3. **Footer com SidebarMenu** — Envolver Settings e Sair em `SidebarMenu` > `SidebarMenuItem` > `SidebarMenuButton` para ter o mesmo comportamento de collapse do interno.
 
-3. **`src/components/PortalGuard.tsx`** — Arquivo usa chave errada (`portal-role` em vez de `active-portal`) e não é referenciado em nenhum lugar. Pode ser removido ou corrigido. Vou removê-lo pois é código morto.
+4. **Suporte a collapse** — Usar `useSidebar()` para obter `collapsed` e esconder labels de texto quando colapsado, exatamente como o interno faz.
+
+5. **Wrap layout com SidebarProvider** — O `ClientLayout` root passa a usar `<SidebarProvider>` envolvendo tudo, igual ao interno.
+
+6. **Remover Sheet** — O `<Sheet>` manual para mobile não é mais necessário pois o Sidebar shadcn já gerencia o mobile.
+
+Nenhuma mudança em lógica de rotas, auth ou dados.
 
