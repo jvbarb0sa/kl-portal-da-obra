@@ -3,120 +3,103 @@
 @tailwind utilities;
 
 /*
- * KL | Hub da Obra — Design System
- * Industrial Editorial · Anti-IA · Precision App
+ * KL | Hub da Obra — Design System v2
+ * Professional SaaS · Clean · Precise
  * All colors in HSL.
  */
 
 @layer base {
   :root {
-    --font-display: 'IBM Plex Sans', system-ui, sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-display: 'Inter', system-ui, sans-serif;
+    --font-mono: 'Inter', ui-monospace, monospace;
 
-    /* Layer 0 — Base: warm off-white with subtle blue-grey tint */
-    --background: 220 20% 95%;
-    --foreground: 225 25% 12%;
+    /* Layer 0 — App background: cool grey */
+    --background: 214 20% 97%;
+    --foreground: 220 30% 9%;
 
-    /* Layer 1 — Card: crisp white, clearly elevated */
+    /* Layer 1 — Card: crisp white */
     --card: 0 0% 100%;
-    --card-foreground: 225 25% 12%;
+    --card-foreground: 220 30% 9%;
 
-    /* Layer 2 — Popover: same as card */
+    /* Layer 2 — Popover */
     --popover: 0 0% 100%;
-    --popover-foreground: 225 25% 12%;
+    --popover-foreground: 220 30% 9%;
 
     /* Functional */
-    --primary: 6 100% 58%;
+    --primary: 8 81% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 18% 91%;
-    --secondary-foreground: 225 20% 15%;
+    --secondary: 210 20% 96%;
+    --secondary-foreground: 220 20% 18%;
 
-    --muted: 220 16% 90%;
-    --muted-foreground: 220 10% 42%;
+    --muted: 214 18% 93%;
+    --muted-foreground: 215 16% 43%;
 
-    --accent: 220 18% 93%;
-    --accent-foreground: 225 20% 15%;
+    --accent: 214 20% 96%;
+    --accent-foreground: 220 20% 18%;
 
-    --destructive: 0 72% 48%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 82%;
-    --input: 220 14% 82%;
-    --ring: 6 100% 58%;
+    --border: 214 20% 88%;
+    --input: 214 20% 88%;
+    --ring: 8 81% 53%;
 
-    --radius: 0.375rem;
+    --radius: 0.5rem;
 
-    /* Sunset Orange palette */
-    --sunset-50: 4 100% 97%;
-    --sunset-100: 4 100% 94%;
-    --sunset-200: 5 100% 89%;
-    --sunset-300: 5 100% 81%;
-    --sunset-400: 6 100% 70%;
-    --sunset-500: 6 100% 64%;
-    --sunset-600: 8 88% 51%;
-    --sunset-700: 8 85% 42%;
-    --sunset-800: 8 82% 35%;
-    --sunset-900: 7 76% 31%;
-    --sunset-950: 7 88% 15%;
+    /* Navy sidebar palette */
+    --navy: 220 45% 15%;
+    --navy-hover: 220 40% 20%;
+    --navy-active: 220 38% 24%;
+    --navy-light: 220 36% 28%;
 
-    /* Navy palette for chat */
-    --navy: 226 93% 23%;
-    --kl-navy-950: 224 60% 7%;
-    --kl-navy-900: 226 55% 12%;
-    --kl-navy-800: 226 55% 17%;
-    --kl-navy-700: 226 55% 24%;
-    --kl-navy-600: 226 52% 31%;
-    --kl-navy-500: 226 52% 38%;
-    --kl-navy-200: 216 35% 58%;
-    --kl-navy-100: 218 40% 86%;
-    --kl-navy-50: 220 45% 96%;
+    /* Status — semantic */
+    --status-success: 160 60% 45%;
+    --status-warning: 38 92% 50%;
+    --status-error: 0 72% 51%;
+    --status-info: 217 72% 56%;
 
-    /* Status — deeper tones for light mode readability */
-    --status-active: 6 85% 52%;
-    --status-cooling: 40 65% 40%;
+    /* Legacy status mappings */
+    --status-active: 160 60% 45%;
+    --status-cooling: 38 65% 40%;
     --status-risk: 20 75% 42%;
     --status-lost: 0 72% 45%;
 
-    /* Charts — orange/navy spectrum */
-    --chart-1: 6 100% 58%;
-    --chart-2: 6 100% 70%;
-    --chart-3: 226 93% 23%;
-    --chart-4: 226 80% 35%;
-    --chart-5: 8 88% 51%;
+    /* Charts */
+    --chart-1: 8 81% 53%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 220 45% 15%;
+    --chart-4: 217 72% 56%;
+    --chart-5: 38 92% 50%;
     --chart-axis: 220 10% 32%;
     --chart-grid: 220 12% 86%;
 
-    /* Shadows (light) — richer, more layered */
-    --shadow-card: 0 1px 3px hsla(225, 20%, 12%, 0.06), 0 2px 8px hsla(225, 20%, 12%, 0.04);
-    --shadow-card-hover: 0 4px 12px hsla(225, 20%, 12%, 0.10), 0 1px 4px hsla(225, 20%, 12%, 0.06);
+    /* Shadows */
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
 
     /* Sidebar — Navy */
-    --sidebar-background: 226 93% 23%;
+    --sidebar-background: 220 45% 15%;
     --sidebar-foreground: 0 0% 85%;
-    --sidebar-primary: 6 100% 58%;
+    --sidebar-primary: 8 81% 53%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 226 80% 18%;
+    --sidebar-accent: 220 38% 24%;
     --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 226 60% 30%;
-    --sidebar-ring: 6 100% 58%;
+    --sidebar-border: 220 40% 22%;
+    --sidebar-ring: 8 81% 53%;
   }
 
   .dark {
-    /* Layer 0 — Base: deep ink */
     --background: 228 16% 6%;
     --foreground: 210 20% 93%;
 
-    /* Layer 3 — Card: clearly elevated */
     --card: 226 14% 12%;
     --card-foreground: 210 20% 93%;
 
-    /* Layer 4 — Popover: highest elevation */
     --popover: 226 14% 15%;
     --popover-foreground: 210 20% 93%;
 
-    /* Functional */
-    --primary: 6 100% 62%;
+    --primary: 8 81% 58%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 226 14% 16%;
@@ -133,47 +116,43 @@
 
     --border: 226 12% 20%;
     --input: 226 12% 18%;
-    --ring: 6 100% 62%;
+    --ring: 8 81% 58%;
 
-    /* Status (dark) — vivid for readability */
-    --status-active: 6 100% 65%;
+    --status-active: 160 60% 55%;
     --status-cooling: 40 65% 58%;
     --status-risk: 20 80% 58%;
     --status-lost: 0 72% 58%;
 
-    /* Charts (dark) */
-    --chart-1: 6 100% 62%;
-    --chart-2: 6 90% 72%;
+    --chart-1: 8 81% 58%;
+    --chart-2: 160 60% 55%;
     --chart-3: 226 80% 45%;
     --chart-4: 226 70% 58%;
-    --chart-5: 8 85% 50%;
+    --chart-5: 38 85% 50%;
     --chart-axis: 215 10% 55%;
     --chart-grid: 226 10% 22%;
 
-    /* Shadows (dark) — deeper, more dramatic */
     --shadow-card: 0 2px 8px hsla(228, 40%, 2%, 0.7), 0 0 0 1px hsla(226, 20%, 24%, 0.25);
     --shadow-card-hover: 0 8px 24px hsla(228, 40%, 2%, 0.8), 0 0 0 1px hsla(226, 20%, 28%, 0.35);
 
-    /* Sidebar (dark) — distinct navy, richer */
     --sidebar-background: 226 55% 14%;
     --sidebar-foreground: 215 20% 68%;
-    --sidebar-primary: 6 100% 62%;
+    --sidebar-primary: 8 81% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 226 50% 20%;
     --sidebar-accent-foreground: 210 20% 93%;
     --sidebar-border: 226 40% 22%;
-    --sidebar-ring: 6 100% 62%;
+    --sidebar-ring: 8 81% 58%;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
-    transition: background-color 0.3s ease, color 0.2s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.18s ease;
   }
 
   html {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   body {
@@ -202,7 +181,8 @@
 @layer components {
   /* Panel — standard card surface */
   .panel {
-    @apply bg-card border border-border rounded-lg;
+    @apply bg-card border border-border;
+    border-radius: 12px;
     box-shadow: var(--shadow-card);
   }
   .panel:hover {
@@ -225,16 +205,6 @@
   .gradient-primary {
     background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.7));
   }
-  .gradient-shimmer {
-    background: linear-gradient(
-      90deg,
-      hsl(var(--muted)) 0%,
-      hsl(var(--muted) / 0.5) 50%,
-      hsl(var(--muted)) 100%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 3s linear infinite;
-  }
 
   /* Status colors */
   .status-active { color: hsl(var(--status-active)); }
@@ -246,27 +216,9 @@
   .status-lost { color: hsl(var(--status-lost)); }
   .bg-status-lost { background-color: hsl(var(--status-lost)); }
 
-  /* Trend indicators */
-  .trend-up { color: hsl(var(--status-active)); }
-  .trend-down { color: hsl(var(--status-risk)); }
-  .trend-stable { color: hsl(var(--muted-foreground)); }
-
-  /* Pipeline value typography */
-  .text-pipeline-value {
-    font-size: clamp(1.5rem, 4vw, 1.875rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-  }
-
   /* Mono data */
   .font-mono-data {
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-  }
-
-  /* Kanban column flash */
-  .column-flash {
-    animation: column-flash 0.4s ease-out;
   }
 
   /* Shadow utilities */
@@ -276,24 +228,46 @@
   .shadow-card-hover {
     box-shadow: var(--shadow-card-hover);
   }
-  .shadow-glow {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+
+  /* Table styling */
+  table thead tr {
+    background-color: hsl(214 20% 98%);
   }
-  .shadow-glow-lg {
-    box-shadow: 0 0 40px hsl(var(--primary) / 0.4);
+  table thead th {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: hsl(215 16% 43%);
+    padding: 10px 16px;
+    border-bottom: 1px solid hsl(var(--border));
   }
-  .shadow-premium {
-    box-shadow: 0 8px 30px hsla(225, 20%, 12%, 0.14), 0 2px 6px hsla(225, 20%, 12%, 0.06);
+  table tbody td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: hsl(220 30% 9%);
   }
-  .shadow-premium-lg {
-    box-shadow: 0 20px 60px hsla(225, 20%, 12%, 0.18), 0 4px 12px hsla(225, 20%, 12%, 0.08);
+  table tbody tr {
+    border-bottom: 1px solid hsl(214 25% 96%);
+  }
+  table tbody tr:last-child {
+    border-bottom: none;
+  }
+  table tbody tr:hover {
+    background-color: hsl(214 20% 98%);
   }
 
-  :is(.dark) .shadow-premium {
-    box-shadow: 0 8px 30px hsla(228, 20%, 2%, 0.5);
+  :is(.dark) table thead tr {
+    background-color: hsl(var(--accent) / 0.5);
   }
-  :is(.dark) .shadow-premium-lg {
-    box-shadow: 0 20px 60px hsla(228, 20%, 2%, 0.6);
+  :is(.dark) table tbody td {
+    color: hsl(var(--foreground));
+  }
+  :is(.dark) table tbody tr {
+    border-bottom-color: hsl(var(--border));
+  }
+  :is(.dark) table tbody tr:hover {
+    background-color: hsl(var(--accent) / 0.5);
   }
 
   :is(.dark) .glass {
@@ -302,8 +276,6 @@
   :is(.dark) .glass-strong {
     background: hsl(var(--card) / 0.85);
   }
-
-  /* Dark mode — input surfaces: subtle recessed look, not black holes */
   :is(.dark) .panel input:not([type="checkbox"]):not([type="radio"]),
   :is(.dark) .panel textarea,
   :is(.dark) .panel [role="combobox"] {
@@ -315,64 +287,41 @@
   :is(.dark) .panel [role="combobox"]:focus {
     background-color: hsl(var(--background) / 0.5);
   }
-
-  /* Dark mode — table row hovers */
-  :is(.dark) tr:hover {
-    background-color: hsl(var(--accent) / 0.5);
-  }
-
-  /* Dark mode — subtle card border glow on hover */
   :is(.dark) .panel:hover {
     border-color: hsl(var(--border) / 0.8);
-  }
-
-  /* Light mode — table header background for visual weight */
-  :not(.dark) table thead tr {
-    background-color: hsl(var(--muted) / 0.5);
-  }
-
-  /* Light mode — panel hover lift */
-  :not(.dark) .panel {
-    border-color: hsl(var(--border) / 0.8);
-  }
-  :not(.dark) .panel:hover {
-    border-color: hsl(var(--border));
   }
 }
 
 @layer utilities {
-  .hover-scale {
-    @apply transition-transform duration-200;
+  .hover-lift {
+    @apply transition-all duration-[180ms];
   }
-  .hover-scale:hover {
-    transform: scale(1.05);
+  .hover-lift:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: hsl(214 18% 78%);
   }
 
-  /* Safe area for bottom nav on notched devices */
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
 /* Keyframes */
+@keyframes fade-in {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 8px hsl(var(--primary) / 0.2); }
-  50% { box-shadow: 0 0 20px hsl(var(--primary) / 0.4); }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
-@keyframes column-flash {
-  0% { background-color: hsl(var(--primary) / 0.1); }
-  100% { background-color: transparent; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
 }
 
 /* Premium wizard/onboarding animations */
@@ -403,14 +352,8 @@
   100% { transform: scaleX(1); opacity: 1; }
 }
 
-@keyframes confetti-burst {
-  0% { transform: translateY(0) scale(1); opacity: 1; }
-  100% { transform: translateY(-40px) scale(0.5); opacity: 0; }
-}
-
 .animate-hero-scale-in { animation: hero-scale-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 .animate-stagger-fade { animation: stagger-fade 0.4s ease-out forwards; }
 .animate-success-draw { animation: success-draw 0.6s ease-out 0.3s forwards; stroke-dasharray: 48; stroke-dashoffset: 48; }
 .animate-success-circle { animation: success-circle 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 .animate-pill-slide { animation: pill-slide 0.3s ease-out forwards; }
-.animate-confetti-burst { animation: confetti-burst 0.8s ease-out forwards; }
