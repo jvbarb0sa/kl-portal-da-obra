@@ -194,7 +194,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           )}
           <div>
             <span className="text-muted-foreground/60">Prazo restante</span>
-            <p className={`font-mono-data mt-0.5 ${daysLeft < 30 ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'}`}>
+            <p className={`font-mono-data mt-0.5 ${daysLeft < 30 ? 'text-status-warning' : 'text-foreground'}`}>
               {daysLeft > 0 ? `${daysLeft} dias` : daysLeft === 0 ? 'Hoje' : `${Math.abs(daysLeft)}d atrasado`}
             </p>
           </div>
