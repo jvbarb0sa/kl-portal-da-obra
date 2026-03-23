@@ -106,11 +106,11 @@ const InternalProjects = () => {
   };
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="flex items-center justify-between mb-6 md:mb-8">
+    <div className="p-4 md:p-7 max-w-[1200px]">
+      <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Projetos</h1>
-          <p className="text-sm text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
+          <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: '-0.3px' }}>Projetos</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
         </div>
         <Button className="gap-2" size={isMobile ? 'sm' : 'default'} onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />
