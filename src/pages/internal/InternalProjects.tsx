@@ -120,16 +120,15 @@ const InternalProjects = () => {
       </div>
 
       {projects.length === 0 ? (
-        <EmptyState
-          icon={FolderKanban}
-          title="Nenhum projeto cadastrado"
-          description="Crie seu primeiro projeto para começar a gerenciar obras, equipes e cronogramas."
-          actionLabel="Criar primeiro projeto"
-          onAction={() => setWizardOpen(true)}
-        />
+        <div className="py-12">
+          <p className="text-[15px] text-muted-foreground mb-4">Nenhum projeto cadastrado ainda.</p>
+          <Button onClick={() => setWizardOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" />
+            Criar primeiro projeto
+          </Button>
+        </div>
       ) : (
         <>
-          <div className="border-b border-border mb-5" />
           {/* Search */}
           <div className="relative mb-5 md:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
