@@ -1,29 +1,53 @@
 
+## Plano: corrigir o PortalSwitcher no rodapé da sidebar
 
-## Plano: Elevar a "Pill luminosa" de 9.5 para 10/10
+**Problema identificado**: o `PortalSwitcher` ainda está fora do mesmo padrão estrutural dos outros itens do footer. Hoje ele é um `<button>` solto com espaçamento próprio, enquanto `Configurações` e `Sair` usam `SidebarMenu > SidebarMenuItem > SidebarMenuButton`. Isso cria inconsistência visual, comportamento diferente no collapse e sensação de “bug” no bloco inferior.
 
-**Melhorias refinadas sobre o design atual:**
+### O que vou ajustar
 
-### 1. Glow duplo na barra vertical
-- Aumentar a barra de `3px` para `3.5px`
-- Adicionar glow em duas camadas: `0 0 8px rgba(232,71,42,0.5), 0 0 20px rgba(232,71,42,0.15)` — cria uma aura mais rica e profunda sem ficar exagerada
+1. **Padronizar o PortalSwitcher com os outros actions**
+   - Refatorar `src/components/PortalSwitcher.tsx` para ele usar o mesmo shape visual de `Configurações` e `Sair`
+   - Mesmos paddings, gap, altura visual, raio e tipografia
+   - Mesmo comportamento no hover
 
-### 2. Gradiente de fundo mais elaborado
-- Trocar o gradiente linear simples por um com dois stops: `linear-gradient(90deg, rgba(232,71,42,0.14) 0%, rgba(232,71,42,0.04) 60%, transparent 100%)` — fade mais longo e orgânico
+2. **Corrigir comportamento no modo collapsed**
+   - Hoje o componente só esconde o texto, mas não adapta alinhamento/padding como os outros itens
+   - Vou centralizar corretamente o ícone no modo icon-only e remover sobras laterais para ele ficar idêntico ao restante da sidebar colapsada
 
-### 3. Transição suave ao trocar de rota
-- Adicionar `transition: all 200ms ease` nos estilos do NavLink para que o background e a cor façam fade in/out ao navegar entre itens
-- A barra vertical também ganha transição de opacidade
+3. **Integrar o PortalSwitcher dentro do mesmo bloco de menu**
+   - Em `src/layouts/InternalLayout.tsx` e `src/layouts/ClientLayout.tsx`, o switcher deve entrar no mesmo `SidebarMenu`
+   - Isso garante consistência de spacing vertical e hierarchy no footer
+   - Também evita que ele “quebre” a leitura entre perfil, ações e assinatura
 
-### 4. Ícone com leve brilho extra no ativo
-- Aplicar `filter: drop-shadow(0 0 3px rgba(255,255,255,0.25))` no ícone ativo — dá um glow branco sutil que destaca sem colorir
+4. **Refinar a hierarquia do footer**
+   - Manter o espaçamento entre:
+     - perfil -> actions
+     - actions -> assinatura
+   - Mas fazer o PortalSwitcher parecer uma ação nativa do sistema, não um elemento separado
 
-### 5. Letter-spacing micro no texto ativo
-- Adicionar `letterSpacing: '0.01em'` no item ativo para dar micro-respiro tipográfico premium
+5. **Preservar a assinatura FCS-STUDIO**
+   - O crédito continua abaixo de `Sair`
+   - Sem competir visualmente com as ações
+   - Mantendo alinhamento à esquerda e contraste sutil
 
-### Arquivos alterados:
-- `src/layouts/InternalLayout.tsx` — NavLink dos itens de navegação
-- `src/layouts/ClientLayout.tsx` — Mesma mudança espelhada
+### Arquivos envolvidos
+- `src/components/PortalSwitcher.tsx`
+- `src/layouts/InternalLayout.tsx`
+- `src/layouts/ClientLayout.tsx`
 
-Nenhuma mudança estrutural, apenas refinamento visual.
+### Resultado esperado
+O rodapé da sidebar vai ficar com este fluxo visual:
 
+```text
+[ perfil ]
+   24px
+[ trocar portal ]
+[ configurações ]
+[ sair ]
+   32–40px
+[ Desenvolvido por ]
+[ FCS-STUDIO ]
+```
+
+### Detalhe técnico
+A principal correção não é só “mexer no spacing”, e sim **parar de tratar o PortalSwitcher como botão isolado**. Ele precisa seguir a mesma API visual e estrutural do restante do footer para eliminar a sensação de desalinhamento e comportamento inconsistente.
