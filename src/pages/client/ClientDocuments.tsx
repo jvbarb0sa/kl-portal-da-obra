@@ -8,12 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, FileText, Loader2 } from 'lucide-react';
+import { Upload, FileText, Loader2, FolderOpen } from 'lucide-react';
 import type { DocumentType } from '@/types';
 
 const ClientDocuments = () => {
   const { documents, projects } = useProjectStore();
-  // RLS already scopes data — no need for hardcoded client filter
   const clientProjects = projects;
   const clientProjectIds = clientProjects.map(p => p.id);
   const clientDocuments = documents.filter(d => clientProjectIds.includes(d.projectId));
@@ -55,27 +54,28 @@ const ClientDocuments = () => {
   function resetAndClose() { setFile(null); setPreview(null); setName(''); setType('technical'); setOpen(false); }
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="mb-6 md:mb-8 flex items-center justify-between">
+    <div className="p-4 md:p-7 max-w-[1200px]">
+      <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Documentos</h1>
-          <p className="text-sm text-muted-foreground mt-1">{clientDocuments.length} documentos disponíveis</p>
+          <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: '-0.3px' }}>Documentos</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">{clientDocuments.length} documentos disponíveis</p>
         </div>
-        <Button size="sm" onClick={() => setOpen(true)}>
-          <Upload className="h-4 w-4 mr-1.5" />
+        <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5">
+          <Upload className="h-4 w-4" />
           <span className="hidden sm:inline">Enviar Documento</span>
           <span className="sm:hidden">Enviar</span>
         </Button>
       </div>
+      <div className="border-b border-border mb-6" />
 
-      {/* Filter — scrollable on mobile */}
-      <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 mb-4 md:mb-6">
-        <div className="flex gap-1 p-1 bg-muted rounded-md w-max">
+      {/* Filter tabs */}
+      <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 mb-5">
+        <div className="flex gap-1 p-1 bg-muted rounded-lg w-max">
           {types.map((t) => (
             <button
               key={t}
               onClick={() => setFilter(t)}
-              className={`px-3 py-1.5 text-sm rounded-sm font-medium transition-colors whitespace-nowrap ${
+              className={`px-3.5 py-1.5 text-[13px] rounded-md font-medium transition-colors whitespace-nowrap ${
                 filter === t
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
@@ -87,9 +87,21 @@ const ClientDocuments = () => {
         </div>
       </div>
 
-      <div className="panel">
-        <DocumentList documents={filtered} />
-      </div>
+      {filtered.length === 0 && clientDocuments.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="h-12 w-12 rounded-xl border border-border flex items-center justify-center mb-4">
+            <FolderOpen className="h-6 w-6 text-muted-foreground/40" />
+          </div>
+          <h3 className="text-[15px] font-semibold text-foreground mb-1.5">Nenhum documento disponível ainda</h3>
+          <p className="text-[13px] text-muted-foreground max-w-[380px] leading-relaxed">
+            Os documentos do seu projeto aparecerão aqui quando forem enviados pela equipe KL.
+          </p>
+        </div>
+      ) : (
+        <div className="panel overflow-hidden">
+          <DocumentList documents={filtered} />
+        </div>
+      )}
 
       <Dialog open={open} onOpenChange={(v) => { if (!v) resetAndClose(); else setOpen(true); }}>
         <DialogContent className="sm:max-w-md">
@@ -106,17 +118,17 @@ const ClientDocuments = () => {
               />
             </div>
             {file && (
-              <div className="flex items-center gap-3 p-3 rounded-md bg-muted/60">
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/60">
                 {preview ? (
-                  <img src={preview} alt="preview" className="h-16 w-16 rounded-md object-cover" />
+                  <img src={preview} alt="preview" className="h-14 w-14 rounded-lg object-cover" />
                 ) : (
-                  <div className="h-16 w-16 rounded-md bg-muted flex items-center justify-center">
-                    <FileText className="h-6 w-6 text-muted-foreground" />
+                  <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center">
+                    <FileText className="h-5 w-5 text-muted-foreground" />
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{file.name}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[13px] font-medium truncate">{file.name}</p>
+                  <p className="text-[12px] text-muted-foreground">
                     {file.size < 1024 * 1024 ? `${(file.size / 1024).toFixed(0)} KB` : `${(file.size / (1024 * 1024)).toFixed(1)} MB`}
                   </p>
                 </div>

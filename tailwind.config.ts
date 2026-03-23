@@ -66,11 +66,21 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        navy: {
+          DEFAULT: "hsl(var(--navy))",
+          hover: "hsl(var(--navy-hover))",
+          active: "hsl(var(--navy-active))",
+          light: "hsl(var(--navy-light))",
+        },
         status: {
           active: "hsl(var(--status-active))",
           cooling: "hsl(var(--status-cooling))",
           risk: "hsl(var(--status-risk))",
           lost: "hsl(var(--status-lost))",
+          success: "hsl(var(--status-success))",
+          warning: "hsl(var(--status-warning))",
+          error: "hsl(var(--status-error))",
+          info: "hsl(var(--status-info))",
         },
         chart: {
           "1": "hsl(var(--chart-1))",
@@ -106,22 +116,6 @@ export default {
           "0%": { opacity: "0", transform: "translateY(10px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
-        "glow-pulse": {
-          "0%, 100%": {
-            boxShadow: "0 0 8px hsl(var(--primary) / 0.2)",
-          },
-          "50%": {
-            boxShadow: "0 0 20px hsl(var(--primary) / 0.4)",
-          },
-        },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-6px)" },
-        },
-        shimmer: {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" },
-        },
         shake: {
           "0%, 100%": { transform: "translateX(0)" },
           "10%, 30%, 50%, 70%, 90%": { transform: "translateX(-4px)" },
@@ -132,9 +126,6 @@ export default {
         "accordion-down": "accordion-down 0.15s ease-out",
         "accordion-up": "accordion-up 0.15s ease-out",
         "fade-in": "fade-in 0.15s ease-out",
-        "glow-pulse": "glow-pulse 2s cubic-bezier(0.4,0,0.6,1) infinite",
-        float: "float 3s ease-in-out infinite",
-        shimmer: "shimmer 3s linear infinite",
         shake: "shake 0.5s ease-in-out",
       },
     },

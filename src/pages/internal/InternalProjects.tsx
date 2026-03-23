@@ -106,11 +106,11 @@ const InternalProjects = () => {
   };
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="flex items-center justify-between mb-6 md:mb-8">
+    <div className="p-4 md:p-7 max-w-[1200px]">
+      <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Projetos</h1>
-          <p className="text-sm text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
+          <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: '-0.3px' }}>Projetos</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
         </div>
         <Button className="gap-2" size={isMobile ? 'sm' : 'default'} onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />
@@ -129,14 +129,15 @@ const InternalProjects = () => {
         />
       ) : (
         <>
+          <div className="border-b border-border mb-5" />
           {/* Search */}
-          <div className="relative mb-4 md:mb-6 md:max-w-sm">
+          <div className="relative mb-5 md:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar projeto ou cliente..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="pl-9 h-[34px] text-[13px]"
             />
           </div>
 
@@ -190,19 +191,19 @@ const InternalProjects = () => {
           </div>
 
           {/* Desktop: Table */}
-          <div className="panel hidden md:block">
+          <div className="panel hidden md:block overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Projeto</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Cliente</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Etapa Atual</th>
-                    <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Progresso</th>
-                    <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden lg:table-cell">Orçamento</th>
-                    <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3 hidden lg:table-cell">Prazo</th>
-                    <th className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Ações</th>
+                  <tr>
+                    <th className="text-left px-4 py-2.5">Projeto</th>
+                    <th className="text-left px-4 py-2.5">Cliente</th>
+                    <th className="text-left px-4 py-2.5">Status</th>
+                    <th className="text-left px-4 py-2.5">Etapa Atual</th>
+                    <th className="text-left px-4 py-2.5">Progresso</th>
+                    <th className="text-right px-4 py-2.5 hidden lg:table-cell">Orçamento</th>
+                    <th className="text-right px-4 py-2.5 hidden lg:table-cell">Prazo</th>
+                    <th className="text-center px-4 py-2.5">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -213,29 +214,35 @@ const InternalProjects = () => {
                     const currentStage = stages.find((s) => s.id === project.currentStageId);
 
                     return (
-                      <tr key={project.id} className="hover:bg-accent/40 transition-colors duration-150">
-                        <td className="px-5 py-4">
-                          <Link to={`/internal/projects/${project.id}`} className="text-sm font-medium text-foreground hover:text-primary transition-colors">
+                      <tr key={project.id}>
+                        <td className="px-4 py-3">
+                          <Link to={`/internal/projects/${project.id}`} className="text-[14px] font-semibold text-foreground hover:text-primary transition-colors">
                             {project.name}
                           </Link>
                         </td>
-                        <td className="px-5 py-4 text-sm text-muted-foreground">{client?.company}</td>
-                        <td className="px-5 py-4"><StatusBadge status={project.status} /></td>
-                        <td className="px-5 py-4 text-sm text-muted-foreground">{currentStage?.name || '—'}</td>
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-2 w-32">
+                        <td className="px-4 py-3 text-[13px] text-muted-foreground">{client?.company}</td>
+                        <td className="px-4 py-3"><StatusBadge status={project.status} /></td>
+                        <td className="px-4 py-3 text-[13px] text-muted-foreground">
+                          {currentStage?.name ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-blue-50 text-blue-600 text-[12px] font-medium dark:bg-blue-500/10 dark:text-blue-400">{currentStage.name}</span>
+                          ) : (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-50 text-slate-400 text-[12px] font-medium dark:bg-slate-500/10 dark:text-slate-400">Não iniciado</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2 w-[80px]">
                             <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-                              <div className={`h-full rounded-full bg-status-${project.status}`} style={{ width: `${progress}%` }} />
+                              <div className="h-full rounded-full" style={{ width: `${Math.max(progress, 2)}%`, background: 'hsl(var(--navy))' }} />
                             </div>
-                            <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{progress}%</span>
+                            <span className="font-mono-data text-[12px] text-muted-foreground w-8 text-right">{progress}%</span>
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-right hidden lg:table-cell">
-                          <p className="font-mono-data text-sm text-foreground">{formatCurrency(project.budget)}</p>
-                          <p className="font-mono-data text-xs text-muted-foreground">gasto: {formatCurrency(project.spent)}</p>
+                        <td className="px-4 py-3 text-right hidden lg:table-cell">
+                          <p className="font-mono-data text-[13px] text-foreground">{formatCurrency(project.budget)}</p>
+                          <p className={`font-mono-data text-[11px] ${project.spent > project.budget ? 'text-red-500' : 'text-emerald-500'}`}>gasto: {formatCurrency(project.spent)}</p>
                         </td>
-                        <td className="px-5 py-4 text-right font-mono-data text-sm text-muted-foreground hidden lg:table-cell">
-                          {new Date(project.deadline).toLocaleDateString('pt-BR')}
+                        <td className="px-4 py-3 text-right font-mono-data text-[13px] text-muted-foreground hidden lg:table-cell">
+                          {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
                         </td>
                         <td className="px-5 py-4 text-center">
                           <DropdownMenu>

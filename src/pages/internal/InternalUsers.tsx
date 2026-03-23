@@ -113,12 +113,12 @@ export default function InternalUsers() {
   const managingUser = manageProjectsUser ? users.find((u) => u.id === manageProjectsUser) : null;
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+    <div className="p-4 md:p-7 max-w-[1200px] space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-xl md:text-2xl font-semibold text-foreground">Gestão de Usuários</h1>
-          <p className="text-sm text-muted-foreground mt-1">{users.length} usuários cadastrados</p>
+          <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: '-0.3px' }}>Gestão de Usuários</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">{users.length} usuários cadastrados</p>
         </div>
         <Button onClick={openInvite} className="gap-2" size={isMobile ? 'sm' : 'default'}>
           <UserPlus className="h-4 w-4" />
