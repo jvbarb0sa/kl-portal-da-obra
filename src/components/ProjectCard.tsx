@@ -166,7 +166,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         </div>
 
         {/* ── SITUAÇÃO OPERACIONAL ── */}
-        <div className={`text-[12px] font-medium mb-5 ${insightColors[insight.tone]}`}>
+        <div className={`text-[12px] font-medium mb-6 ${insightColors[insight.tone]}`}>
           {insight.tone === 'positive' && '✓ '}
           {insight.tone === 'warning' && '⚠ '}
           {insight.text}
