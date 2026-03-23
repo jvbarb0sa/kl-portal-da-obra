@@ -37,29 +37,13 @@ export function GlobalSearch({ basePath }: GlobalSearchProps) {
 
   return (
     <div ref={ref} className="relative w-full max-w-[240px]">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
       <input
         value={query}
         onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
         placeholder="Buscar..."
-        className="w-full h-[34px] pl-[34px] pr-3 text-[13px] rounded-lg border transition-all duration-150 outline-none"
-        style={{
-          background: 'hsl(214 20% 97%)',
-          borderColor: 'hsl(214 20% 88%)',
-          color: 'hsl(220 30% 9%)',
-        }}
-        onFocus={(e) => {
-          e.currentTarget.style.borderColor = 'hsl(220 45% 15%)';
-          e.currentTarget.style.background = '#fff';
-          e.currentTarget.style.boxShadow = '0 0 0 3px rgba(15,31,61,0.08)';
-          setOpen(true);
-        }}
-        onBlur={(e) => {
-          e.currentTarget.style.borderColor = 'hsl(214 20% 88%)';
-          e.currentTarget.style.background = 'hsl(214 20% 97%)';
-          e.currentTarget.style.boxShadow = 'none';
-        }}
+        className="w-full h-[34px] pl-[34px] pr-3 text-[13px] rounded-lg border transition-all duration-150 outline-none bg-accent border-border text-foreground focus:border-foreground focus:bg-card focus:ring-2 focus:ring-foreground/5"
       />
       {open && q && (
         <div className="absolute top-full left-0 right-0 mt-1 bg-popover border border-border rounded-lg shadow-lg z-50 overflow-hidden">
