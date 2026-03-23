@@ -125,7 +125,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
     >
       <div className="p-6 md:p-8">
         {/* ── HEADER ── */}
-        <div className="flex items-start justify-between gap-3 mb-5">
+        <div className="flex items-start justify-between gap-4 mb-6">
           <div className="min-w-0">
             <h2 className="text-[17px] font-bold text-foreground leading-snug tracking-tight">
               {project.name}
