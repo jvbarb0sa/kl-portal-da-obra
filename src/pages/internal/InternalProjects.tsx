@@ -129,14 +129,15 @@ const InternalProjects = () => {
         />
       ) : (
         <>
+          <div className="border-b border-border mb-5" />
           {/* Search */}
-          <div className="relative mb-4 md:mb-6 md:max-w-sm">
+          <div className="relative mb-5 md:max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar projeto ou cliente..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="pl-9 h-[34px] text-[13px]"
             />
           </div>
 
