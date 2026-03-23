@@ -69,12 +69,12 @@ function SidebarContentInner({ onClose }: { onClose?: () => void }) {
           to="/client/profile"
           onClick={onClose}
           className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sidebar-accent/40"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
+          style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}
         >
           <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-white truncate">{profile?.full_name || 'Usuário'}</p>
-            <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.45)' }}>{profile?.title || ''}</p>
+            <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>{profile?.title || ''}</p>
           </div>
         </Link>
         <div className="px-3 py-3 space-y-1" style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}>
