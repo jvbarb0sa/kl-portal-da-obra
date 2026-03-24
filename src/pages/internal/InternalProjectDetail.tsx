@@ -5,13 +5,14 @@ import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore'
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { useAddDocument, useAddStage, useAddCall, useAddCost } from '@/hooks/useSupabaseMutations';
+import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -321,6 +322,8 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
 
 function StageRow({ stage }: { stage: import('@/types').Stage }) {
   const [open, setOpen] = useState(false);
+  const [newItemLabel, setNewItemLabel] = useState('');
+  const addChecklistItem = useAddChecklistItem();
   const leader = getTeamMember(stage.leaderId);
   const hasChecklist = stage.checklist && stage.checklist.length > 0;
   const resolvedChecklist = stage.checklist?.map(i => ({
@@ -331,8 +334,15 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
   const totalCount = resolvedChecklist?.length ?? 0;
   const stageProgress = getStageProgressWithChecklist(stage);
 
+  function handleAddItem() {
+    const label = newItemLabel.trim();
+    if (!label) return;
+    addChecklistItem.mutate({ stageId: stage.id, label, order: (stage.checklist?.length ?? 0) + 1 });
+    setNewItemLabel('');
+  }
+
   const rowContent = (
-    <div className={`flex items-center px-5 py-4 gap-4 ${hasChecklist ? 'cursor-pointer hover:bg-muted/40 transition-colors' : ''}`}>
+    <div className="flex items-center px-5 py-4 gap-4 cursor-pointer hover:bg-muted/40 transition-colors">
       <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center shrink-0">
         <span className="font-mono-data text-xs text-muted-foreground">{stage.order}</span>
       </div>
@@ -352,22 +362,28 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
         </div>
         <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{stageProgress}%</span>
       </div>
-      {hasChecklist && (
-        <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-      )}
+      <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
     </div>
   );
-
-  if (!hasChecklist) return rowContent;
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger asChild>{rowContent}</CollapsibleTrigger>
       <CollapsibleContent>
         <div className="px-5 pb-4 pl-[4.25rem] space-y-2">
-          {stage.checklist!.map((item) => (
+          {stage.checklist?.map((item) => (
             <ChecklistItemRow key={item.id} item={item} stage={stage} />
           ))}
+          <div className="flex items-center gap-2 pt-1">
+            <Plus className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <input
+              className="text-xs bg-transparent border-none outline-none placeholder:text-muted-foreground/50 text-foreground flex-1"
+              placeholder="Novo item... (Enter para adicionar)"
+              value={newItemLabel}
+              onChange={(e) => setNewItemLabel(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') handleAddItem(); }}
+            />
+          </div>
         </div>
       </CollapsibleContent>
     </Collapsible>
@@ -376,13 +392,22 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
 
 function ChecklistItemRow({ item, stage }: { item: import('@/types').ChecklistItem; stage: import('@/types').Stage }) {
   const checked = getChecklistItemState(item.id, item.completed);
+  const deleteChecklistItem = useDeleteChecklistItem();
   return (
-    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggleChecklistItem(item.id, item.completed, stage); }}>
-      <Checkbox checked={checked} className="h-3.5 w-3.5" />
-      <span className={`text-xs ${checked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
-        {item.label}
-      </span>
-    </label>
+    <div className="group flex items-center gap-2.5">
+      <label className="flex items-center gap-2.5 cursor-pointer flex-1" onClick={(e) => { e.preventDefault(); toggleChecklistItem(item.id, item.completed, stage); }}>
+        <Checkbox checked={checked} className="h-3.5 w-3.5" />
+        <span className={`text-xs ${checked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+          {item.label}
+        </span>
+      </label>
+      <button
+        className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-destructive/10"
+        onClick={() => deleteChecklistItem.mutate(item.id)}
+      >
+        <X className="h-3 w-3 text-destructive" />
+      </button>
+    </div>
   );
 }
 
