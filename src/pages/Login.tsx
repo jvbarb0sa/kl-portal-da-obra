@@ -300,7 +300,7 @@ const Login = () => {
             <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
