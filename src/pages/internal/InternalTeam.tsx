@@ -39,8 +39,14 @@ const InternalTeam = () => {
 
   const handleSubmit = () => {
     if (!name.trim() || !role.trim() || !email.trim()) return;
-    addMember.mutate({ name: name.trim(), role: role.trim(), email: email.trim() });
-    setName(''); setRole(''); setEmail(''); setOpen(false);
+    addMember.mutate(
+      { name: name.trim(), role: role.trim(), email: email.trim() },
+      {
+        onSuccess: () => {
+          setName(''); setRole(''); setEmail(''); setOpen(false);
+        },
+      }
+    );
   };
 
   const openEdit = (member: TeamMember) => {

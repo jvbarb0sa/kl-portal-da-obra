@@ -245,13 +245,20 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
   const { toast } = useToast();
   const addStageMutation = useAddStage();
 
+  const teamMembers = getTeamMembers();
+
   function handleSubmit() {
     if (!name || !leaderId || !startDate || !endDate) return;
     const existing = stages.length;
-    addStageMutation.mutate({ projectId, name, leaderId, startDate, endDate, order: existing + 1 });
-    toast({ title: 'Etapa criada', description: name });
-    setName(''); setLeaderId(''); setStartDate(''); setEndDate('');
-    setOpen(false);
+    addStageMutation.mutate(
+      { projectId, name, leaderId, startDate, endDate, order: existing + 1 },
+      {
+        onSuccess: () => {
+          setName(''); setLeaderId(''); setStartDate(''); setEndDate('');
+          setOpen(false);
+        },
+      }
+    );
   }
 
   return (
@@ -281,9 +288,13 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
               <Select value={leaderId} onValueChange={setLeaderId}>
                 <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
-                  {getTeamMembers().map((m) => (
-                    <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
-                  ))}
+                  {teamMembers.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-muted-foreground">Adicione membros na página de Equipe primeiro.</div>
+                  ) : (
+                    teamMembers.map((m) => (
+                      <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>
