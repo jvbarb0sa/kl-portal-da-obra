@@ -37,7 +37,7 @@ export interface ChatMessage {
   senderId: string | null;
   senderName: string;
   senderAvatar: string | null;
-  type: 'text' | 'image' | 'pdf' | 'file' | 'system';
+  type: 'text' | 'image' | 'pdf' | 'file' | 'system' | 'audio';
   content: string;
   fileUrl: string | null;
   fileName: string | null;
