@@ -116,8 +116,8 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
       {/* Play / Pause */}
       <button
         onClick={toggle}
-        className="h-11 w-11 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200 active:scale-95"
-        style={{ background: btnBg, color: btnIcon, boxShadow: isMine ? 'none' : '0 2px 8px rgba(0,0,0,0.15)' }}
+        className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
+        style={{ background: btnBg, color: btnIcon, boxShadow: isMine ? 'none' : '0 1px 3px rgba(0,0,0,0.1)' }}
       >
         {playing
           ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
@@ -180,7 +180,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   if (message.type === 'system') {
     return (
       <div className="flex justify-center my-3">
-        <span className="text-[11px] italic px-4 py-1.5 rounded-full" style={{ color: '#a0aec0', background: 'rgba(0,0,0,0.04)' }}>
+        <span className="text-[11px] font-medium px-4 py-1.5 rounded-full" style={{ color: '#64748b', background: '#f0f2f5', border: '1px solid #e2e8f0' }}>
           {message.content}
         </span>
       </div>
@@ -248,7 +248,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 <div
                   className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
                   style={{
-                    background: isMine ? 'rgba(255,255,255,0.1)' : '#f0f2f5',
+                    background: isMine ? 'rgba(255,255,255,0.1)' : '#e8ecf1',
                     borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.4)' : '#1a2b5e'}`,
                   }}
                 >
@@ -264,15 +264,12 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               {/* Image */}
               {message.type === 'image' && message.fileUrl && (
                 <div className="mb-1.5 -mx-1 -mt-0.5">
-                  <div className="relative rounded-[10px] overflow-hidden cursor-pointer group/img" onClick={() => setLightbox(true)}>
+                  <div className="rounded-[10px] overflow-hidden cursor-pointer" onClick={() => setLightbox(true)}>
                     <img
                       src={message.fileUrl}
                       alt={message.fileName || 'Imagem'}
-                      className="max-w-[280px] w-full transition-transform duration-200"
+                      className="max-w-[280px] w-full"
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/20 transition-all flex items-center justify-center">
-                      <SearchIcon className="h-6 w-6 text-white opacity-0 group-hover/img:opacity-100 transition-opacity" />
-                    </div>
                   </div>
                 </div>
               )}
@@ -290,12 +287,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     background: isMine ? 'rgba(255,255,255,0.1)' : '#f7f9fc',
                   }}
                 >
-                  <div
-                    className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: `${fileInfo.color}15` }}
-                  >
-                    <fileInfo.icon className="h-5 w-5" style={{ color: fileInfo.color }} />
-                  </div>
+                  <fileInfo.icon className="h-5 w-5 flex-shrink-0" style={{ color: fileInfo.color }} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0a0f1e' }}>
                       {message.fileName}
@@ -349,7 +341,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   <button
                     key={r.emoji}
                     onClick={() => onReact?.(message.id, r.emoji)}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] transition-all hover:scale-105"
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] transition-colors hover:bg-[#e2e8f0]"
                     style={{
                       background: r.reacted ? 'hsl(220 45% 96%)' : '#f0f2f5',
                       border: r.reacted ? '1px solid rgba(26,43,94,0.2)' : '1px solid transparent',
@@ -364,7 +356,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
             {/* Hover toolbar — anchored to bubble edge */}
               <div
-                className={`absolute -top-3 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1 py-0.5 rounded-lg z-10 transition-all duration-150 ${hovered ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'}`}
+                className={`absolute -top-3 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1 py-0.5 rounded-lg z-10 transition-opacity duration-150 ${hovered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
                 style={{
                   background: '#ffffff',
                   border: '1px solid #e2e8f0',
@@ -416,11 +408,3 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   );
 }
 
-function SearchIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return (
-    <svg className={className} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-  );
-}
