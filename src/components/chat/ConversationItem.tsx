@@ -97,7 +97,7 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
           <span className="text-[13px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.9)' }}>
             {conversation.name}
           </span>
-          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: 'rgba(255,255,255,0.3)' }}>
+          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: 'rgba(255,255,255,0.45)' }}>
             {lastTime}
           </span>
         </div>
