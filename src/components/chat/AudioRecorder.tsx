@@ -15,6 +15,7 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
   const [elapsed, setElapsed] = useState(0);
   const [isRecording, setIsRecording] = useState(true);
   const [bars, setBars] = useState<number[]>(() => Array(BAR_COUNT).fill(MIN_BAR_H));
+  const [exiting, setExiting] = useState(false);
 
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
@@ -108,38 +109,40 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
     audioCtxRef.current?.close();
   };
 
-  const handleConfirm = () => {
+  const exitThen = (cb: () => void) => {
+    setExiting(true);
     setIsRecording(false);
     setBars(Array(BAR_COUNT).fill(MIN_BAR_H));
+    setTimeout(cb, 200);
+  };
 
-    const recorder = mediaRecorder.current;
-    if (!recorder || recorder.state === 'inactive') {
-      if (chunks.current.length > 0) {
-        onRecorded(buildBlob());
-      } else {
-        onCancel();
+  const handleConfirm = () => {
+    const finish = () => {
+      const recorder = mediaRecorder.current;
+      if (!recorder || recorder.state === 'inactive') {
+        cleanup();
+        if (chunks.current.length > 0) onRecorded(buildBlob());
+        else onCancel();
+        return;
       }
-      cleanup();
-      return;
-    }
-
-    recorder.onstop = () => {
-      cleanup();
-      if (chunks.current.length > 0) {
-        onRecorded(buildBlob());
-      } else {
-        onCancel();
-      }
+      recorder.onstop = () => {
+        cleanup();
+        if (chunks.current.length > 0) onRecorded(buildBlob());
+        else onCancel();
+      };
+      recorder.stop();
     };
-    recorder.stop();
+    exitThen(finish);
   };
 
   const handleCancel = () => {
-    if (mediaRecorder.current && mediaRecorder.current.state !== 'inactive') {
-      mediaRecorder.current.stop();
-    }
-    cleanup();
-    onCancel();
+    exitThen(() => {
+      if (mediaRecorder.current && mediaRecorder.current.state !== 'inactive') {
+        mediaRecorder.current.stop();
+      }
+      cleanup();
+      onCancel();
+    });
   };
 
   const formatTime = (s: number) => {
@@ -150,7 +153,7 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
 
   return (
     <div
-      className="bg-card px-4 py-3 flex items-center gap-3 animate-fade-in"
+      className={`bg-card px-4 py-3 flex items-center gap-3 ${exiting ? 'animate-fade-out-down' : 'animate-fade-in'}`}
       style={{
         borderTop: '1px solid transparent',
         borderImage: 'linear-gradient(90deg, hsl(var(--border)) 0%, hsl(var(--navy) / 0.15) 50%, hsl(var(--border)) 100%) 1',
