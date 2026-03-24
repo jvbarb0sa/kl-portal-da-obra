@@ -1,28 +1,23 @@
 
 
-## Correção: Criar Equipe e Etapas do Projeto
+## Melhoria da Toolbar de Ações nas Mensagens
 
-### Problemas Identificados
+### Problema
+A toolbar de ações (emoji, reply, pin, more) aparece com `position: absolute; top: -36px`, flutuando **acima** da mensagem. Quando há mensagens consecutivas próximas, ela sobrepõe o conteúdo acima, ficando difícil de clicar e visualmente confusa.
 
-1. **Equipe (InternalTeam.tsx)**: O `addTeamMember` usa apenas o store local em memória (`teamStore.ts`), gerando IDs como `'tm' + Date.now()`. Nunca persiste no banco de dados (`team_members` table). Os membros desaparecem ao recarregar a página.
+### Solução
+Mover a toolbar para **dentro da bolha**, no canto superior direito (mensagens recebidas) ou superior esquerdo (mensagens enviadas), como uma barra inline que aparece no hover — similar ao padrão do Slack/WhatsApp Web. Isso elimina o problema de sobreposição.
 
-2. **Etapas (InternalProjectDetail.tsx)**: A criação de etapas depende de selecionar um "Responsável" do `getTeamMembers()`. Se a equipe está vazia (porque não persistiu), o dropdown fica vazio e não dá para criar etapa. Além disso, o `leader_id` salvo no banco pode ter formato incompatível (IDs locais `tm...` vs UUIDs do banco).
+### Mudanças em `MessageBubble.tsx`
 
-### Mudanças
+1. **Remover o absolute top negativo** — a toolbar não vai mais flutuar fora do container da mensagem.
 
-#### 1. `src/hooks/useSupabaseMutations.ts` — Adicionar `useAddTeamMember`
-- Nova mutation que insere no banco via `supabase.from('team_members').insert(...)`, gerando UUID com `crypto.randomUUID()`
-- Invalida query `['team_members']` no sucesso
-- Toast de sucesso/erro
+2. **Posicionar a toolbar como overlay interno** — dentro do `<div>` da bolha, com `absolute top-0 right-0` (ou `left-0` para mensagens próprias), com um leve offset negativo vertical (`-top-3`) para ficar elegantemente na borda superior da bolha sem sair do container pai.
 
-#### 2. `src/pages/internal/InternalTeam.tsx` — Usar mutation real
-- Trocar `addTeamMember` (store local) por `useAddTeamMember` (Supabase)
-- Manter o mesmo formulário e UX
+3. **Manter o `z-10`** e o estilo visual (fundo branco, borda, sombra, rounded-full), mas agora ancorado ao container da bolha em vez do container do row inteiro.
 
-#### 3. `src/stores/teamStore.ts` — Manter `addTeamMember` local como fallback mas garantir hydrate funciona
-- Sem mudanças necessárias — o hydrate já funciona, o problema é que o insert nunca chega ao banco
+4. **Ajustar o container pai** da bolha para ter `overflow-visible` e posição relativa, garantindo que a toolbar fique visualmente "colada" na borda da bolha.
 
-### Arquivos modificados
-- `src/hooks/useSupabaseMutations.ts` — nova mutation `useAddTeamMember`
-- `src/pages/internal/InternalTeam.tsx` — usar a mutation real em vez do store local
+### Arquivo modificado
+- `src/components/chat/MessageBubble.tsx` — reposicionar toolbar de hover
 
