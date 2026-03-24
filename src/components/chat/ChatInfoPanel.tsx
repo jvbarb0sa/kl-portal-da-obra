@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { X, UserPlus, LogOut, FileText, Image as ImageIcon, CheckSquare, HardHat } from 'lucide-react';
+import { X, UserPlus, LogOut, FileText, Image as ImageIcon, CheckSquare, HardHat, Pin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/UserAvatar';
-import { ChatConversation } from '@/hooks/useChatData';
+import { ChatConversation, ChatMessage } from '@/hooks/useChatData';
 
 type Tab = 'details' | 'files' | 'tasks';
 
