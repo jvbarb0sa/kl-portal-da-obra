@@ -23,7 +23,7 @@ const MAX_CHARS = 1000;
 const ACCEPTED_IMAGE = 'image/jpeg,image/png,image/webp';
 const ACCEPTED_DOC = '.pdf,.dwg,.dxf,.xlsx,.docx,.png,.jpg,.zip';
 
-export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId }: ChatInputProps) {
+export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName }: ChatInputProps) {
   const [text, setText] = useState('');
   const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string | null }[]>([]);
   const [recording, setRecording] = useState(false);
