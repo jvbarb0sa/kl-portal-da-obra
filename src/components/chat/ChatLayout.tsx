@@ -183,7 +183,7 @@ export function ChatLayout() {
 import { Search, SquarePen, Loader2, Pin } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-type Filter = 'all' | 'groups' | 'direct' | 'pinned';
+import { Search, SquarePen, Loader2, Pin, Check } from 'lucide-react';
 
 function ConversationListMock({
   conversations, activeId, onSelect, localMessages,
