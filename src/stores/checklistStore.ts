@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { getProjectStages, getStoreStages, updateStageStatus } from '@/stores/projectStore';
+import { supabase } from '@/integrations/supabase/client';
 import type { Stage } from '@/types';
 
 // Module-level state
@@ -22,16 +23,22 @@ function getSnapshot() {
 // Public API
 export function toggleChecklistItem(itemId: string, defaultValue: boolean, stage?: Stage) {
   const current = itemId in checklistOverrides ? checklistOverrides[itemId] : defaultValue;
-  checklistOverrides = { ...checklistOverrides, [itemId]: !current };
+  const newValue = !current;
+  checklistOverrides = { ...checklistOverrides, [itemId]: newValue };
   emitChange();
+
+  // Persist to database
+  supabase.from('checklist_items').update({ completed: newValue }).eq('id', itemId).then();
 
   // Auto-update stage status based on checklist progress
   if (stage) {
     const progress = getStageProgressWithChecklist(stage);
     if (progress === 100 && stage.status !== 'completed') {
       updateStageStatus(stage.id, 'completed');
+      supabase.from('stages').update({ status: 'completed' }).eq('id', stage.id).then();
     } else if (progress < 100 && stage.status === 'completed') {
       updateStageStatus(stage.id, 'in_progress');
+      supabase.from('stages').update({ status: 'in_progress' }).eq('id', stage.id).then();
     }
   }
 }
