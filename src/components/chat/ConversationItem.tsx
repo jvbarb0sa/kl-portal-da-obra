@@ -96,12 +96,6 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
         </div>
         {lastMsg && (
           <div className="flex items-center gap-1 mt-0.5">
-            {isSentByMe && (
-              <span className="flex-shrink-0 flex items-center" style={{ color: '#3b82f6' }}>
-                <Check className="h-3 w-3" />
-                <Check className="h-3 w-3 -ml-1.5" />
-              </span>
-            )}
             <p
               className="text-[12px] truncate"
               style={{ color: hasUnread ? '#4b5563' : '#9ca3af' }}
