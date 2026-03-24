@@ -304,8 +304,9 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
         {/* Hover toolbar */}
         {hovered && (
           <div
-            className={`absolute top-0 ${isMine ? 'left-0 -translate-x-full mr-1' : 'right-0 translate-x-full ml-1'} flex items-center gap-1 px-1.5 py-1 rounded-full z-10`}
+            className={`absolute ${isMine ? 'right-0' : 'left-0'} flex items-center gap-1 px-1.5 py-1 rounded-full z-10`}
             style={{
+              top: '-36px',
               background: '#ffffff',
               border: '1px solid #e2e8f0',
               boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
