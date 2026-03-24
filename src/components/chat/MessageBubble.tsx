@@ -180,7 +180,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   if (message.type === 'system') {
     return (
       <div className="flex justify-center my-3">
-        <span className="text-[11px] italic px-4 py-1.5 rounded-full" style={{ color: '#a0aec0', background: 'rgba(0,0,0,0.04)' }}>
+        <span className="text-[11px] font-medium px-4 py-1.5 rounded-full" style={{ color: '#64748b', background: '#f0f2f5', border: '1px solid #e2e8f0' }}>
           {message.content}
         </span>
       </div>
