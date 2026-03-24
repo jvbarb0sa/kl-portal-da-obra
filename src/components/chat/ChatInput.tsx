@@ -140,7 +140,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
   const TOOL_BTN = 'h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors';
 
   return (
-    <div className="px-3 pb-3 pt-1">
+    <div className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 shrink-0">
       {/* Hidden file input */}
       <input
         ref={fileInputRef}
