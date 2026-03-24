@@ -66,13 +66,17 @@ export default function InternalChat() {
     if (!activeId || !user?.id) return;
     const fileName = `audio-${Date.now()}.webm`;
     const filePath = `${activeId}/${fileName}`;
-    const { error } = await supabase.storage.from('chat-files').upload(filePath, blob);
-    if (error) { console.error('Audio upload error:', error); return; }
+    const { error: uploadErr } = await supabase.storage.from('chat-files').upload(filePath, blob, { contentType: 'audio/webm' });
+    if (uploadErr) {
+      console.error('Audio upload error:', uploadErr);
+      toast({ title: 'Erro ao enviar áudio', description: uploadErr.message, variant: 'destructive' });
+      return;
+    }
     const { data: urlData } = await supabase.storage.from('chat-files').createSignedUrl(filePath, 60 * 60 * 24 * 365);
     const fileUrl = urlData?.signedUrl || '';
     const sizeKb = blob.size / 1024;
     const fileSize = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${Math.round(sizeKb)} KB`;
-    await supabase.from('messages').insert({
+    const { error: insertErr } = await supabase.from('messages').insert({
       conversation_id: activeId,
       sender_id: user.id,
       type: 'audio' as any,
@@ -81,6 +85,10 @@ export default function InternalChat() {
       file_name: fileName,
       file_size: fileSize,
     });
+    if (insertErr) {
+      console.error('Audio message insert error:', insertErr);
+      toast({ title: 'Erro ao salvar mensagem de áudio', description: insertErr.message, variant: 'destructive' });
+    }
   }, [activeId, user?.id]);
 
   const handleNewConversation = useCallback(() => {
