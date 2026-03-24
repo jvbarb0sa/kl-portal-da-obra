@@ -333,25 +333,22 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center text-left transition-all duration-100"
+      className="w-full flex items-center text-left transition-colors duration-100"
       style={{
-        padding: isActive ? '10px 14px 10px 11px' : '10px 14px',
-        height: '58px',
+        padding: '10px 12px',
+        borderRadius: '12px',
         gap: '10px',
-        background: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
-        borderLeft: isActive ? '3px solid #e8472a' : '3px solid transparent',
+        background: isActive ? '#f0f4ff' : 'transparent',
       }}
-      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
-      onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
     >
       {/* Avatar */}
       {conv.type === 'channel' ? (
-        <div className="flex items-center justify-center flex-shrink-0" style={{ height: '38px', width: '38px', borderRadius: '10px', background: '#e8472a' }}>
+        <div className="flex items-center justify-center flex-shrink-0" style={{ height: '38px', width: '38px', borderRadius: '50%', background: '#e8472a' }}>
           <Hash className="h-4 w-4 text-white" />
         </div>
       ) : conv.type === 'group' ? (
-        <div className="flex items-center justify-center flex-shrink-0" style={{ height: '38px', width: '38px', borderRadius: '10px', background: '#122044' }}>
-          <svg className="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <div className="flex items-center justify-center flex-shrink-0" style={{ height: '38px', width: '38px', borderRadius: '50%', background: '#1a2b5e' }}>
+          <HardHat className="h-4 w-4 text-white/80" />
         </div>
       ) : (
         <div className="relative flex-shrink-0">
@@ -359,25 +356,23 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
             {otherUser?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
           </div>
           {otherUser?.status === 'online' && (
-            <div className="absolute rounded-full" style={{ bottom: 0, right: 0, height: '8px', width: '8px', background: '#10b981', border: '2px solid #0c1631' }} />
+            <div className="absolute rounded-full" style={{ bottom: 0, right: 0, height: '9px', width: '9px', background: '#22c55e', border: '2px solid #ffffff' }} />
           )}
         </div>
       )}
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">
-          <span className="text-[13px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.9)' }}>{displayName}</span>
-          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: 'rgba(255,255,255,0.3)' }}>{time}</span>
-        </div>
-        {preview && (
-          <div className="flex items-center justify-between mt-0.5">
-            <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.35)' }}>{preview}</p>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-[13px] truncate" style={{ color: '#1a1a1a', fontWeight: unread > 0 ? 700 : 500 }}>{displayName}</span>
             {unread > 0 && (
-              <span className="ml-2 flex-shrink-0 text-[10px] font-bold rounded-full flex items-center justify-center" style={{ background: '#e8472a', color: '#fff', height: '20px', minWidth: '20px', padding: '0 5px' }}>
-                {unread}
-              </span>
+              <div className="flex-shrink-0 h-2 w-2 rounded-full" style={{ background: '#3b82f6' }} />
             )}
           </div>
+          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: '#9ca3af' }}>{time}</span>
+        </div>
+        {preview && (
+          <p className="text-[12px] truncate mt-0.5" style={{ color: unread > 0 ? '#4b5563' : '#9ca3af' }}>{preview}</p>
         )}
       </div>
     </button>
