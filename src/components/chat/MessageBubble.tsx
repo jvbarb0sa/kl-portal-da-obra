@@ -341,7 +341,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   <button
                     key={r.emoji}
                     onClick={() => onReact?.(message.id, r.emoji)}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] transition-all hover:scale-105"
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] transition-colors hover:bg-[#e2e8f0]"
                     style={{
                       background: r.reacted ? 'hsl(220 45% 96%)' : '#f0f2f5',
                       border: r.reacted ? '1px solid rgba(26,43,94,0.2)' : '1px solid transparent',
