@@ -131,6 +131,7 @@ export default {
         "accordion-up": "accordion-up 0.15s ease-out",
         "fade-in": "fade-in 0.15s ease-out",
         shake: "shake 0.5s ease-in-out",
+        "fade-out-down": "fade-out-down 0.2s ease-in forwards",
       },
     },
   },

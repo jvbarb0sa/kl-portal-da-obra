@@ -153,7 +153,7 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
 
   return (
     <div
-      className="bg-card px-4 py-3 flex items-center gap-3 animate-fade-in"
+      className={`bg-card px-4 py-3 flex items-center gap-3 ${exiting ? 'animate-fade-out-down' : 'animate-fade-in'}`}
       style={{
         borderTop: '1px solid transparent',
         borderImage: 'linear-gradient(90deg, hsl(var(--border)) 0%, hsl(var(--navy) / 0.15) 50%, hsl(var(--border)) 100%) 1',
