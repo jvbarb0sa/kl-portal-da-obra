@@ -4,6 +4,7 @@ import { useChatData, useChatMessages, useSendMessage, ChatConversation } from '
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { usePresence } from '@/hooks/usePresence';
 import { ConversationList } from '@/components/chat/ConversationList';
 import { ChatArea } from '@/components/chat/ChatArea';
 import { ChatInfoPanel } from '@/components/chat/ChatInfoPanel';
@@ -19,6 +20,7 @@ export default function InternalChat() {
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const currentUserId = user?.id || '';
+  const onlineUsers = usePresence(user?.id);
 
   const { conversations, loading: convsLoading, refetch: refetchConvs } = useChatData();
   const { sendTextMessage, sendFileMessage } = useSendMessage();
@@ -187,6 +189,7 @@ export default function InternalChat() {
             onNewConversation={handleNewConversation}
             currentUserId={currentUserId}
             loading={convsLoading}
+            onlineUsers={onlineUsers}
           />
         </div>
         <NewConversationDialog open={newConvOpen} onClose={() => setNewConvOpen(false)} onCreated={handleConversationCreated} currentUserId={currentUserId} />
@@ -205,6 +208,7 @@ export default function InternalChat() {
             onNewConversation={handleNewConversation}
             currentUserId={currentUserId}
             loading={convsLoading}
+            onlineUsers={onlineUsers}
           />
         </div>
 

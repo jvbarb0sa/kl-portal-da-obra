@@ -15,9 +15,10 @@ interface ConversationListProps {
   onNewConversation: () => void;
   currentUserId: string;
   loading?: boolean;
+  onlineUsers?: Set<string>;
 }
 
-export function ConversationList({ conversations, activeId, onSelect, onNewConversation, currentUserId, loading }: ConversationListProps) {
+export function ConversationList({ conversations, activeId, onSelect, onNewConversation, currentUserId, loading, onlineUsers }: ConversationListProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const { profile } = useAuth();
@@ -135,12 +136,12 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
                   📌 FIXADOS
                 </p>
                 {pinned.map((c) => (
-                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
                 ))}
               </>
             )}
             {channels.map((c) => (
-              <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+              <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
             ))}
 
             {groups.length > 0 && filter !== 'direct' && (
@@ -149,7 +150,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
                   GRUPOS DE OBRA
                 </p>
                 {groups.map((c) => (
-                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
                 ))}
               </>
             )}
@@ -160,7 +161,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
                   DIRETO
                 </p>
                 {directs.map((c) => (
-                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
                 ))}
               </>
             )}
