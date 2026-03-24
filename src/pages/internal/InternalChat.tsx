@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useChatData, useChatMessages, useSendMessage, ChatConversation } from '@/hooks/useChatData';
+import { useChatData, useChatMessages, useSendMessage, ChatConversation, ChatMessage } from '@/hooks/useChatData';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -46,7 +46,7 @@ export default function InternalChat() {
   }, [conversations, activeId, isMobile]);
 
   const activeConversation = conversations.find((c) => c.id === activeId) || null;
-  const { messages, loading: msgsLoading } = useChatMessages(activeId || undefined);
+  const { messages, loading: msgsLoading, addOptimisticMessage, removeOptimisticMessage } = useChatMessages(activeId || undefined);
 
   const handleSelect = useCallback((id: string) => {
     setActiveId(id);
@@ -55,28 +55,88 @@ export default function InternalChat() {
   }, [isMobile, navigate]);
 
   const handleSendMessage = useCallback(async (content: string, replyToId?: string) => {
-    if (!activeId) return;
+    if (!activeId || !currentUserId) return;
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: tempId,
+      conversationId: activeId,
+      senderId: currentUserId,
+      senderName: profile?.full_name || 'Eu',
+      senderAvatar: profile?.avatar_url || null,
+      type: 'text',
+      content,
+      fileUrl: null,
+      fileName: null,
+      fileSize: null,
+      createdAt: new Date().toISOString(),
+      readBy: [currentUserId],
+      replyToId: replyToId || null,
+      isPinned: false,
+    };
+    addOptimisticMessage(optimistic);
     const { error } = await sendTextMessage(activeId, content, replyToId);
     if (error) {
+      removeOptimisticMessage(tempId);
       toast({ title: 'Erro ao enviar mensagem', description: error.message, variant: 'destructive' });
     }
-  }, [activeId, sendTextMessage]);
+  }, [activeId, currentUserId, profile, sendTextMessage, addOptimisticMessage, removeOptimisticMessage]);
 
   const handleSendFile = useCallback(async (file: File, caption?: string) => {
-    if (!activeId) return;
+    if (!activeId || !currentUserId) return;
+    const isImage = file.type.startsWith('image/');
+    const isPdf = file.type === 'application/pdf';
+    const msgType = isImage ? 'image' : isPdf ? 'pdf' : 'file';
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: tempId,
+      conversationId: activeId,
+      senderId: currentUserId,
+      senderName: profile?.full_name || 'Eu',
+      senderAvatar: profile?.avatar_url || null,
+      type: msgType,
+      content: caption || '',
+      fileUrl: isImage ? URL.createObjectURL(file) : null,
+      fileName: file.name,
+      fileSize: `${Math.round(file.size / 1024)} KB`,
+      createdAt: new Date().toISOString(),
+      readBy: [currentUserId],
+      replyToId: null,
+      isPinned: false,
+    };
+    addOptimisticMessage(optimistic);
     const { error } = await sendFileMessage(activeId, file, caption);
     if (error) {
+      removeOptimisticMessage(tempId);
       toast({ title: 'Erro ao enviar arquivo', description: error.message, variant: 'destructive' });
     }
-  }, [activeId, sendFileMessage]);
+  }, [activeId, currentUserId, profile, sendFileMessage, addOptimisticMessage, removeOptimisticMessage]);
 
   const handleSendAudio = useCallback(async (blob: Blob) => {
     if (!activeId || !user?.id) return;
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: tempId,
+      conversationId: activeId,
+      senderId: currentUserId,
+      senderName: profile?.full_name || 'Eu',
+      senderAvatar: profile?.avatar_url || null,
+      type: 'audio',
+      content: '',
+      fileUrl: null,
+      fileName: 'audio.webm',
+      fileSize: `${Math.round(blob.size / 1024)} KB`,
+      createdAt: new Date().toISOString(),
+      readBy: [currentUserId],
+      replyToId: null,
+      isPinned: false,
+    };
+    addOptimisticMessage(optimistic);
     try {
       const fileName = `audio-${Date.now()}.webm`;
       const filePath = `${activeId}/${fileName}`;
       const { error: uploadErr } = await supabase.storage.from('chat-files').upload(filePath, blob, { contentType: 'audio/webm' });
       if (uploadErr) {
+        removeOptimisticMessage(tempId);
         toast({ title: 'Erro ao enviar áudio', description: uploadErr.message, variant: 'destructive' });
         return;
       }
@@ -94,12 +154,14 @@ export default function InternalChat() {
         file_size: fileSize,
       });
       if (insertErr) {
+        removeOptimisticMessage(tempId);
         toast({ title: 'Erro ao salvar mensagem de áudio', description: insertErr.message, variant: 'destructive' });
       }
     } catch (err) {
+      removeOptimisticMessage(tempId);
       toast({ title: 'Erro ao enviar áudio', description: 'Tente novamente.', variant: 'destructive' });
     }
-  }, [activeId, user?.id]);
+  }, [activeId, user?.id, currentUserId, profile, addOptimisticMessage, removeOptimisticMessage]);
 
   const handleNewConversation = useCallback(() => {
     setNewConvOpen(true);
