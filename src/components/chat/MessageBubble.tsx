@@ -51,10 +51,11 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [playbackRate, setPlaybackRate] = useState(1);
   const audioRef = useRef<HTMLAudioElement>(null);
   const waveRef = useRef<HTMLDivElement>(null);
 
-  const BAR_COUNT = 32;
+  const BAR_COUNT = 48;
   const bars = useRef(generateWaveform(src, BAR_COUNT)).current;
 
   const toggle = () => {
@@ -62,6 +63,13 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
     if (playing) audioRef.current.pause();
     else audioRef.current.play();
     setPlaying(!playing);
+  };
+
+  const cycleSpeed = () => {
+    const speeds = [1, 1.5, 2];
+    const next = speeds[(speeds.indexOf(playbackRate) + 1) % speeds.length];
+    setPlaybackRate(next);
+    if (audioRef.current) audioRef.current.playbackRate = next;
   };
 
   const seek = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -79,19 +87,25 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
     return `${m}:${sec.toString().padStart(2, '0')}`;
   };
 
-  const activeColor = isMine ? 'rgba(255,255,255,0.85)' : 'hsl(222 47% 25%)';
-  const inactiveColor = isMine ? 'rgba(255,255,255,0.22)' : 'hsl(222 20% 82%)';
-  const btnBg = isMine ? 'rgba(255,255,255,0.15)' : 'hsl(222 47% 25%)';
-  const btnColor = isMine ? '#ffffff' : '#ffffff';
-  const timeColor = isMine ? 'rgba(255,255,255,0.55)' : 'hsl(220 10% 50%)';
+  const currentTime = audioRef.current?.currentTime || 0;
+  const filledColor = '#3b82f6';
+  const unfilledColor = isMine ? 'rgba(255,255,255,0.2)' : '#d1d5db';
+  const btnBg = isMine ? 'rgba(255,255,255,0.15)' : '#1a1a1a';
+  const btnIcon = '#ffffff';
+  const timerColor = playing ? filledColor : (isMine ? 'rgba(255,255,255,0.55)' : '#94a3b8');
+  const speedBg = isMine ? 'rgba(255,255,255,0.12)' : '#f1f5f9';
+  const speedColor = isMine ? 'rgba(255,255,255,0.8)' : '#475569';
 
   return (
-    <div className="flex items-center gap-2.5 py-1 min-w-[200px]">
+    <div className="flex items-center gap-3 py-1.5 min-w-[260px]">
       <audio
         ref={audioRef}
         src={src}
         preload="metadata"
-        onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)}
+        onLoadedMetadata={() => {
+          setDuration(audioRef.current?.duration || 0);
+          if (audioRef.current) audioRef.current.playbackRate = playbackRate;
+        }}
         onTimeUpdate={() => {
           const a = audioRef.current;
           if (a && a.duration) setProgress(a.currentTime / a.duration);
@@ -99,44 +113,56 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
         onEnded={() => { setPlaying(false); setProgress(0); }}
       />
 
-      {/* Play / Pause button */}
+      {/* Play / Pause */}
       <button
         onClick={toggle}
-        className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200 active:scale-95"
-        style={{ background: btnBg, color: btnColor, boxShadow: isMine ? 'none' : '0 2px 6px rgba(26,43,94,0.2)' }}
+        className="h-11 w-11 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200 active:scale-95"
+        style={{ background: btnBg, color: btnIcon, boxShadow: isMine ? 'none' : '0 2px 8px rgba(0,0,0,0.15)' }}
       >
         {playing
           ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
           : <Play className="h-[18px] w-[18px] ml-0.5" fill="currentColor" />}
       </button>
 
-      {/* Waveform + duration */}
-      <div className="flex-1 flex flex-col gap-1">
-        <div
-          ref={waveRef}
-          onClick={seek}
-          className="flex items-end gap-[2px] h-[26px] cursor-pointer group"
-        >
-          {bars.map((h, i) => {
-            const filled = i / BAR_COUNT <= progress;
-            return (
-              <div
-                key={i}
-                className="flex-1 rounded-full transition-colors duration-150"
-                style={{
-                  height: `${h}px`,
-                  minWidth: '2.5px',
-                  maxWidth: '4px',
-                  background: filled ? activeColor : inactiveColor,
-                }}
-              />
-            );
-          })}
-        </div>
-        <span className="text-[10px] font-mono leading-none select-none" style={{ color: timeColor }}>
-          {formatDur(playing ? (audioRef.current?.currentTime || 0) : duration)}
-        </span>
+      {/* Timer */}
+      <span
+        className="text-[14px] font-bold font-mono tabular-nums min-w-[36px] select-none"
+        style={{ color: timerColor }}
+      >
+        {formatDur(playing ? currentTime : duration)}
+      </span>
+
+      {/* Waveform */}
+      <div
+        ref={waveRef}
+        onClick={seek}
+        className="flex-1 flex items-end gap-[1.5px] h-[28px] cursor-pointer relative"
+      >
+        {bars.map((h, i) => {
+          const filled = i / BAR_COUNT <= progress;
+          return (
+            <div
+              key={i}
+              className="flex-1 rounded-full transition-colors duration-100"
+              style={{
+                height: `${h}px`,
+                minWidth: '2px',
+                maxWidth: '3.5px',
+                background: filled ? filledColor : unfilledColor,
+              }}
+            />
+          );
+        })}
       </div>
+
+      {/* Speed control */}
+      <button
+        onClick={cycleSpeed}
+        className="flex-shrink-0 px-2 py-1 rounded-full text-[11px] font-bold transition-all active:scale-95 select-none"
+        style={{ background: speedBg, color: speedColor }}
+      >
+        {playbackRate}x
+      </button>
     </div>
   );
 }
