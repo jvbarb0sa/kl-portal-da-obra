@@ -246,7 +246,7 @@ const Login = () => {
       {/* Right — form */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
-          <div className="lg:hidden mb-8" style={stagger(0)}>
+          <div className="lg:hidden mb-8">
             <div className="flex items-center gap-2.5">
               <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
               <img src={logoWhite} alt="Logo" className="h-8 hidden dark:block" />
