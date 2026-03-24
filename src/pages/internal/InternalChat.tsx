@@ -1,15 +1,176 @@
-import { MessageCircle } from 'lucide-react';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useChatData, useChatMessages, useSendMessage, ChatConversation } from '@/hooks/useChatData';
+import { useAuth } from '@/components/AuthProvider';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { ConversationList } from '@/components/chat/ConversationList';
+import { ChatArea } from '@/components/chat/ChatArea';
+import { ChatInfoPanel } from '@/components/chat/ChatInfoPanel';
+import { ChatEmptyState } from '@/components/chat/ChatEmptyState';
+import { ArrowLeft, Users, HardHat, Hash } from 'lucide-react';
+import { UserAvatar } from '@/components/UserAvatar';
 
 export default function InternalChat() {
-  return (
-    <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-      <div className="h-16 w-16 rounded-2xl flex items-center justify-center mb-5" style={{ background: 'hsl(220 45% 96%)' }}>
-        <MessageCircle className="h-8 w-8" style={{ color: '#1a2b5e' }} />
+  const { conversationId } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isMobile = useIsMobile();
+  const currentUserId = user?.id || '';
+
+  const { conversations, loading: convsLoading, refetch: refetchConvs } = useChatData();
+  const { sendTextMessage, sendFileMessage } = useSendMessage();
+
+  const [activeId, setActiveId] = useState<string | null>(conversationId || null);
+  const [infoPanelOpen, setInfoPanelOpen] = useState(false);
+  const [mobileView, setMobileView] = useState<'list' | 'chat' | 'info'>('list');
+
+  // Sync URL param
+  useEffect(() => {
+    if (conversationId && conversationId !== activeId) {
+      setActiveId(conversationId);
+      if (isMobile) setMobileView('chat');
+    }
+  }, [conversationId]);
+
+  // Auto-select first conversation on desktop
+  useEffect(() => {
+    if (!isMobile && !activeId && conversations.length > 0) {
+      setActiveId(conversations[0].id);
+    }
+  }, [conversations, activeId, isMobile]);
+
+  const activeConversation = conversations.find((c) => c.id === activeId) || null;
+  const { messages, loading: msgsLoading } = useChatMessages(activeId || undefined);
+
+  const handleSelect = useCallback((id: string) => {
+    setActiveId(id);
+    navigate(`/internal/chat/${id}`, { replace: true });
+    if (isMobile) setMobileView('chat');
+  }, [isMobile, navigate]);
+
+  const handleSendMessage = useCallback((content: string) => {
+    if (!activeId) return;
+    sendTextMessage(activeId, content);
+  }, [activeId, sendTextMessage]);
+
+  const handleSendFile = useCallback((file: File, caption?: string) => {
+    if (!activeId) return;
+    sendFileMessage(activeId, file, caption);
+  }, [activeId, sendFileMessage]);
+
+  const handleNewConversation = useCallback(() => {
+    // Placeholder for new conversation dialog
+  }, []);
+
+  // ─── MOBILE ───
+  if (isMobile) {
+    if (mobileView === 'chat' && activeConversation) {
+      const isGroup = activeConversation.type !== 'direct';
+      const otherMember = !isGroup
+        ? activeConversation.members.find((m) => m.userId !== currentUserId)
+        : null;
+      return (
+        <div className="flex flex-col h-[calc(100dvh-8rem)]">
+          <div className="flex items-center gap-3 px-3 py-2 shrink-0 bg-white" style={{ borderBottom: '1px solid #e2e8f0' }}>
+            <button onClick={() => { setMobileView('list'); navigate('/internal/chat'); }} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#1a2b5e' }}>
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            {activeConversation.type === 'channel' ? (
+              <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #e8472a, #d03d22)' }}>
+                <Hash className="h-4 w-4 text-white" />
+              </div>
+            ) : isGroup ? (
+              <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: '#122044' }}>
+                <HardHat className="h-4 w-4 text-white" />
+              </div>
+            ) : (
+              <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-8 w-8 rounded-full" initialsClassName="text-[10px]" />
+            )}
+            <div className="min-w-0 flex-1">
+              <h3 className="text-[14px] font-bold truncate" style={{ color: '#0a0f1e' }}>
+                {activeConversation.name}
+              </h3>
+            </div>
+            <button onClick={() => setMobileView('info')} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#4a5568' }}>
+              <Users className="h-4 w-4" />
+            </button>
+          </div>
+          <ChatArea
+            conversation={activeConversation}
+            messages={messages}
+            onToggleInfo={() => setMobileView('info')}
+            onSendMessage={handleSendMessage}
+            onSendFile={handleSendFile}
+            currentUserId={currentUserId}
+            loading={msgsLoading}
+          />
+        </div>
+      );
+    }
+
+    if (mobileView === 'info' && activeConversation) {
+      return (
+        <div className="flex flex-col h-[calc(100dvh-8rem)]">
+          <div className="flex items-center gap-2 px-3 py-2 shrink-0 bg-white" style={{ borderBottom: '1px solid #e2e8f0' }}>
+            <button onClick={() => setMobileView('chat')} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#1a2b5e' }}>
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <h3 className="text-[14px] font-bold" style={{ color: '#0a0f1e' }}>Detalhes</h3>
+          </div>
+          <ChatInfoPanel conversation={activeConversation} onClose={() => setMobileView('chat')} currentUserId={currentUserId} />
+        </div>
+      );
+    }
+
+    return (
+      <div className="h-[calc(100dvh-8rem)]">
+        <ConversationList
+          conversations={conversations}
+          activeId={activeId}
+          onSelect={handleSelect}
+          onNewConversation={handleNewConversation}
+          currentUserId={currentUserId}
+          loading={convsLoading}
+        />
       </div>
-      <h2 className="text-xl font-bold text-foreground mb-2">Chat em breve</h2>
-      <p className="text-sm text-muted-foreground max-w-xs">
-        O módulo de chat está sendo finalizado e estará disponível em breve.
-      </p>
+    );
+  }
+
+  // ─── DESKTOP ───
+  return (
+    <div className="flex h-full w-full overflow-hidden">
+      <div className="w-[288px] flex-shrink-0 h-full">
+        <ConversationList
+          conversations={conversations}
+          activeId={activeId}
+          onSelect={handleSelect}
+          onNewConversation={handleNewConversation}
+          currentUserId={currentUserId}
+          loading={convsLoading}
+        />
+      </div>
+
+      {activeConversation ? (
+        <ChatArea
+          conversation={activeConversation}
+          messages={messages}
+          onToggleInfo={() => setInfoPanelOpen(!infoPanelOpen)}
+          onSendMessage={handleSendMessage}
+          onSendFile={handleSendFile}
+          currentUserId={currentUserId}
+          loading={msgsLoading}
+        />
+      ) : (
+        <div className="flex-1 min-w-0">
+          <ChatEmptyState type="no-selection" onNewConversation={handleNewConversation} />
+        </div>
+      )}
+
+      {infoPanelOpen && activeConversation && (
+        <div className="w-[280px] flex-shrink-0 h-full">
+          <ChatInfoPanel conversation={activeConversation} onClose={() => setInfoPanelOpen(false)} currentUserId={currentUserId} />
+        </div>
+      )}
     </div>
   );
 }

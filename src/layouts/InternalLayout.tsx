@@ -83,11 +83,6 @@ function InternalSidebar() {
                         )}
                         <item.icon className="h-[18px] w-[18px] shrink-0" style={{ filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'filter 200ms ease' }} />
                         {!collapsed && <span>{item.title}</span>}
-                        {!collapsed && item.title === 'Chat' && (
-                          <span className="ml-auto text-[9px] font-semibold px-1.5 py-0.5 rounded" style={{ background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.4)' }}>
-                            EM BREVE
-                          </span>
-                        )}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
