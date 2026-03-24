@@ -245,13 +245,20 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
   const { toast } = useToast();
   const addStageMutation = useAddStage();
 
+  const teamMembers = getTeamMembers();
+
   function handleSubmit() {
     if (!name || !leaderId || !startDate || !endDate) return;
     const existing = stages.length;
-    addStageMutation.mutate({ projectId, name, leaderId, startDate, endDate, order: existing + 1 });
-    toast({ title: 'Etapa criada', description: name });
-    setName(''); setLeaderId(''); setStartDate(''); setEndDate('');
-    setOpen(false);
+    addStageMutation.mutate(
+      { projectId, name, leaderId, startDate, endDate, order: existing + 1 },
+      {
+        onSuccess: () => {
+          setName(''); setLeaderId(''); setStartDate(''); setEndDate('');
+          setOpen(false);
+        },
+      }
+    );
   }
 
   return (
