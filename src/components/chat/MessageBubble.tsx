@@ -237,7 +237,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                       color: '#ffffff',
                     }
                   : {
-                      background: '#f0f2f5',
+                      background: '#ffffff',
                       borderRadius: '18px 18px 18px 4px',
                       color: '#1e2a3a',
                     }
