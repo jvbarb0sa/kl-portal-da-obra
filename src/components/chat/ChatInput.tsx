@@ -39,7 +39,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     supabase.channel(`typing-${conversationId}`).send({
       type: 'broadcast',
       event: 'typing',
-      payload: { userId: currentUserId, name: 'Você' },
+      payload: { userId: currentUserId, name: currentUserName || 'Alguém' },
     });
     typingTimeoutRef.current = setTimeout(() => {
       typingTimeoutRef.current = undefined;
