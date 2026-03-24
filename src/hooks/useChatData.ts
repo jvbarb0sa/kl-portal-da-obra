@@ -39,11 +39,13 @@ export interface ChatMessage {
   senderAvatar: string | null;
   type: 'text' | 'image' | 'pdf' | 'file' | 'system' | 'audio';
   content: string;
-  fileUrl: string | null;
-  fileName: string | null;
-  fileSize: string | null;
-  createdAt: string;
-  readBy: string[];
+      fileUrl: string | null;
+      fileName: string | null;
+      fileSize: string | null;
+      createdAt: string;
+      readBy: string[];
+      replyToId: string | null;
+      isPinned: boolean;
 }
 
 /* ────────── Helpers ────────── */
