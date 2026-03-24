@@ -80,6 +80,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
   const handleInput = (value: string) => {
     if (value.length > MAX_CHARS) return;
     setText(value);
+    broadcastTyping();
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 140) + 'px';
