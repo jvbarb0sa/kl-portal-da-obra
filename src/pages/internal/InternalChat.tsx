@@ -20,6 +20,7 @@ export default function InternalChat() {
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const currentUserId = user?.id || '';
+  const onlineUsers = usePresence(user?.id);
 
   const { conversations, loading: convsLoading, refetch: refetchConvs } = useChatData();
   const { sendTextMessage, sendFileMessage } = useSendMessage();
