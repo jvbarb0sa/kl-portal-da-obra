@@ -132,8 +132,8 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
           <div className="px-1.5 pb-2">
             {pinned.length > 0 && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-3 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
-                  📌 FIXADOS
+                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] px-3 pt-3 pb-1" style={{ color: 'rgba(255,255,255,0.3)' }}>
+                  Fixados
                 </p>
                 {pinned.map((c) => (
                   <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
