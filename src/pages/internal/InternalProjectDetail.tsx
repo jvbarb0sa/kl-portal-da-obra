@@ -5,6 +5,7 @@ import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore'
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { useAddDocument, useAddStage, useAddCall, useAddCost } from '@/hooks/useSupabaseMutations';
+import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
