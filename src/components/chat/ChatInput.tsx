@@ -44,12 +44,8 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
       typingTimeoutRef.current = undefined;
     }, 2000);
   }, [conversationId, currentUserId]);
-  const [text, setText] = useState('');
-  const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string | null }[]>([]);
-  const [recording, setRecording] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [fileType, setFileType] = useState<'image' | 'doc'>('image');
+
+
 
   const charCount = text.length;
   const showCounter = charCount >= 900;
