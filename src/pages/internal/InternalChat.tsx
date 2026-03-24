@@ -208,6 +208,7 @@ export default function InternalChat() {
             onNewConversation={handleNewConversation}
             currentUserId={currentUserId}
             loading={convsLoading}
+            onlineUsers={onlineUsers}
           />
         </div>
 
