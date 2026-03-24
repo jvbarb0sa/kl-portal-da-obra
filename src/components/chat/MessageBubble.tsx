@@ -183,7 +183,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             <div className="w-8 flex-shrink-0" />
           ) : null}
 
-          <div className="min-w-[80px]">
+          <div className="min-w-[80px] relative">
             {/* Sender name */}
             {showSender && !isMine && !isConsecutive && (
               <p className="text-[12px] font-bold mb-1 ml-1" style={{ color: '#1a2b5e' }}>
