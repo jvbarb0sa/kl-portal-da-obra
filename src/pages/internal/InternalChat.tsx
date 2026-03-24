@@ -180,6 +180,7 @@ export default function InternalChat() {
           onToggleInfo={() => setInfoPanelOpen(!infoPanelOpen)}
           onSendMessage={handleSendMessage}
           onSendFile={handleSendFile}
+          onSendAudio={handleSendAudio}
           currentUserId={currentUserId}
           loading={msgsLoading}
         />
