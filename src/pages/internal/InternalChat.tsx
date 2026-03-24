@@ -113,11 +113,30 @@ export default function InternalChat() {
 
   const handleSendAudio = useCallback(async (blob: Blob) => {
     if (!activeId || !user?.id) return;
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: tempId,
+      conversationId: activeId,
+      senderId: currentUserId,
+      senderName: profile?.full_name || 'Eu',
+      senderAvatar: profile?.avatar_url || null,
+      type: 'audio',
+      content: '',
+      fileUrl: null,
+      fileName: 'audio.webm',
+      fileSize: `${Math.round(blob.size / 1024)} KB`,
+      createdAt: new Date().toISOString(),
+      readBy: [currentUserId],
+      replyToId: null,
+      isPinned: false,
+    };
+    addOptimisticMessage(optimistic);
     try {
       const fileName = `audio-${Date.now()}.webm`;
       const filePath = `${activeId}/${fileName}`;
       const { error: uploadErr } = await supabase.storage.from('chat-files').upload(filePath, blob, { contentType: 'audio/webm' });
       if (uploadErr) {
+        removeOptimisticMessage(tempId);
         toast({ title: 'Erro ao enviar áudio', description: uploadErr.message, variant: 'destructive' });
         return;
       }
@@ -135,12 +154,14 @@ export default function InternalChat() {
         file_size: fileSize,
       });
       if (insertErr) {
+        removeOptimisticMessage(tempId);
         toast({ title: 'Erro ao salvar mensagem de áudio', description: insertErr.message, variant: 'destructive' });
       }
     } catch (err) {
+      removeOptimisticMessage(tempId);
       toast({ title: 'Erro ao enviar áudio', description: 'Tente novamente.', variant: 'destructive' });
     }
-  }, [activeId, user?.id]);
+  }, [activeId, user?.id, currentUserId, profile, addOptimisticMessage, removeOptimisticMessage]);
 
   const handleNewConversation = useCallback(() => {
     setNewConvOpen(true);
