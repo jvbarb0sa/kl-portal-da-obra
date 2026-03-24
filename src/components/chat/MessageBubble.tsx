@@ -1,4 +1,4 @@
-import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal, Play, Pause } from 'lucide-react';
+import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal, Play, Pause, Loader2 } from 'lucide-react';
 import { ChatMessage, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useState, useRef } from 'react';
