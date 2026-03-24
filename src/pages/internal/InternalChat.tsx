@@ -121,7 +121,7 @@ export default function InternalChat() {
         : null;
       return (
         <>
-          <div className="flex flex-col h-[calc(100dvh-8rem)]">
+           <div className="flex flex-col h-full min-h-0 overflow-hidden">
             <div className="flex items-center gap-3 px-3 py-2 shrink-0 bg-white" style={{ borderBottom: '1px solid #e2e8f0' }}>
               <button onClick={() => { setMobileView('list'); navigate('/internal/chat'); }} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#1a2b5e' }}>
                 <ArrowLeft className="h-5 w-5" />
