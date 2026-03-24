@@ -1,4 +1,4 @@
-import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal, Play, Pause } from 'lucide-react';
+import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal, Play, Pause, Loader2 } from 'lucide-react';
 import { ChatMessage, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useState, useRef } from 'react';
@@ -49,6 +49,7 @@ function generateWaveform(seed: string, count: number): number[] {
 
 function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
@@ -60,9 +61,18 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
 
   const toggle = () => {
     if (!audioRef.current) return;
-    if (playing) audioRef.current.pause();
-    else audioRef.current.play();
-    setPlaying(!playing);
+    if (playing) {
+      audioRef.current.pause();
+      setPlaying(false);
+    } else {
+      setLoading(true);
+      const playPromise = audioRef.current.play();
+      if (playPromise) {
+        playPromise
+          .then(() => { setPlaying(true); setLoading(false); })
+          .catch(() => { setLoading(false); });
+      }
+    }
   };
 
   const cycleSpeed = () => {
@@ -101,7 +111,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
       <audio
         ref={audioRef}
         src={src}
-        preload="metadata"
+        preload="auto"
         onLoadedMetadata={() => {
           setDuration(audioRef.current?.duration || 0);
           if (audioRef.current) audioRef.current.playbackRate = playbackRate;
@@ -119,9 +129,11 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
         className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
         style={{ background: btnBg, color: btnIcon, boxShadow: isMine ? 'none' : '0 1px 3px rgba(0,0,0,0.1)' }}
       >
-        {playing
-          ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
-          : <Play className="h-[18px] w-[18px] ml-0.5" fill="currentColor" />}
+        {loading
+          ? <Loader2 className="h-[18px] w-[18px] animate-spin" />
+          : playing
+            ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
+            : <Play className="h-[18px] w-[18px] ml-0.5" fill="currentColor" />}
       </button>
 
       {/* Timer */}
