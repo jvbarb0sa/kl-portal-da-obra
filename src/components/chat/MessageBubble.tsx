@@ -248,7 +248,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 <div
                   className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
                   style={{
-                    background: isMine ? 'rgba(255,255,255,0.1)' : '#f0f2f5',
+                    background: isMine ? 'rgba(255,255,255,0.1)' : '#e8ecf1',
                     borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.4)' : '#1a2b5e'}`,
                   }}
                 >
