@@ -40,7 +40,7 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
   );
 }
 
-export function ConversationItem({ conversation, isActive, onClick, currentUserId }: ConversationItemProps) {
+export function ConversationItem({ conversation, isActive, onClick, currentUserId, onlineUsers }: ConversationItemProps) {
   const lastTime = conversation.lastMessage
     ? formatMessageTime(conversation.lastMessage.timestamp)
     : '';
