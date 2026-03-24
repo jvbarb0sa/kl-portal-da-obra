@@ -101,16 +101,16 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
       </div>
 
       {/* Filters */}
-      <div className="flex gap-1.5 px-3 mb-2 overflow-x-auto no-scrollbar">
+      <div className="flex gap-1 px-3 mb-2 overflow-x-auto no-scrollbar">
         {filters.map((f) => (
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
-            className="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"
+            className="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors"
             style={
               filter === f.key
-                ? { background: '#e8472a', color: '#ffffff', border: 'none' }
-                : { background: 'transparent', color: 'rgba(255,255,255,0.55)', border: '1px solid rgba(255,255,255,0.15)' }
+                ? { background: 'rgba(232,71,42,0.15)', color: '#e8472a' }
+                : { background: 'transparent', color: 'rgba(255,255,255,0.45)' }
             }
           >
             {f.label}
@@ -132,8 +132,8 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
           <div className="px-1.5 pb-2">
             {pinned.length > 0 && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-3 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
-                  📌 FIXADOS
+                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] px-3 pt-3 pb-1" style={{ color: 'rgba(255,255,255,0.3)' }}>
+                  Fixados
                 </p>
                 {pinned.map((c) => (
                   <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
@@ -146,8 +146,8 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
             {groups.length > 0 && filter !== 'direct' && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
-                  GRUPOS DE OBRA
+                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.3)' }}>
+                  Grupos
                 </p>
                 {groups.map((c) => (
                   <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
@@ -157,8 +157,8 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
             {directs.length > 0 && filter !== 'groups' && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
-                  DIRETO
+                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.3)' }}>
+                  Direto
                 </p>
                 {directs.map((c) => (
                   <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
