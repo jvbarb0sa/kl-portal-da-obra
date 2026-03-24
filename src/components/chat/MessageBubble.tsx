@@ -336,7 +336,6 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 ))}
               </div>
             )}
-          </div>
 
             {/* Hover toolbar — anchored to bubble edge */}
             {hovered && (
