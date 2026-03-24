@@ -103,7 +103,7 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
         </div>
         {lastMsg && (
           <div className="flex items-center justify-between mt-0.5">
-            <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.55)' }}>
               {preview}
             </p>
             {conversation.unreadCount > 0 && (
