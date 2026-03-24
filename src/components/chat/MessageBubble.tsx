@@ -364,14 +364,12 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             )}
 
             {/* Hover toolbar — anchored to bubble edge */}
-            {hovered && (
               <div
-                className={`absolute -top-3 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1 py-0.5 rounded-lg z-10`}
+                className={`absolute -top-3 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1 py-0.5 rounded-lg z-10 transition-all duration-150 ${hovered ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'}`}
                 style={{
                   background: '#ffffff',
                   border: '1px solid #e2e8f0',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
-                  animation: 'fade-in 100ms ease-out',
                 }}
               >
                 <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
