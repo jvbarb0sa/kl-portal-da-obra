@@ -1,35 +1,46 @@
 
 
-## Diagnóstico: Criação de Equipe e Etapas
+## Redesign: Alert Panel + Next Action Block
 
-### Problemas Identificados
+### Problema
+Os dois componentes no topo do dashboard — o painel de alertas amarelo e o bloco "Próxima Ação Recomendada" — têm cara de template genérico de IA:
+- Fundo amarelo translúcido com borda esquerda grossa = padrão de alerta bootstrap
+- Borda tracejada (dashed) no bloco de ação = visual de placeholder/wireframe
+- Labels uppercase gritantes ("ATENÇÃO NECESSÁRIA", "PRÓXIMA AÇÃO RECOMENDADA")
+- Ícone `Zap` decorativo sem função real
+- Dois blocos separados ocupando espaço vertical desnecessário
 
-**1. Membro da equipe desaparece após reload (0 membros)**
-O código anterior usava apenas store local. O código novo (mutation Supabase) foi aplicado, mas o `handleSubmit` fecha o dialog imediatamente sem esperar o resultado da mutation. Se falhar silenciosamente, o membro não persiste.
+### Nova Direção: "Command Strip"
 
-**2. "Erro ao criar etapa" — FK constraint**
-A tabela `stages` tem `leader_id TEXT NOT NULL REFERENCES public.team_members(id)`. Se o membro não foi salvo no banco (porque o insert falhou ou usou o código antigo), o `leader_id` não existe e o INSERT da etapa falha com erro de foreign key.
+Fundir os dois conceitos em uma única faixa de comando compacta e sofisticada, sem backgrounds coloridos chamativos.
 
-**3. Falta de feedback de erro detalhado**
-Ambas as mutations mostram toasts genéricos sem logar o erro real, dificultando o diagnóstico.
+**Painel de Alertas** — em vez de um bloco amarelo com borda, cada alerta vira uma linha horizontal discreta dentro de um container limpo (fundo card, borda sutil). Sem background colorido. A severidade é indicada por um pequeno dot de cor + tipografia bold. O header "Atenção necessária" some — os alertas falam por si.
 
-### Correções
+**Estado OK** — em vez do bloco verde, apenas uma linha sutil com um checkmark e texto em muted. Minimalismo total.
 
-#### 1. `src/pages/internal/InternalTeam.tsx` — Esperar resultado da mutation
-- Mover `setOpen(false)` e reset dos campos para o callback `onSuccess` da mutation, garantindo que o dialog só fecha se o insert realmente funcionou.
+**Next Action** — em vez de bloco separado com borda dashed, vira a **primeira linha** do painel de alertas, visualmente diferenciada por uma seta e peso tipográfico maior. Sem ícone Zap, sem label "PRÓXIMA AÇÃO RECOMENDADA". A ação é óbvia pelo contexto.
 
-#### 2. `src/pages/internal/InternalProjectDetail.tsx` — Melhorar StagesTab
-- No `handleSubmit` da `StagesTab`, adicionar callback `onError` que loga o erro real no console e mostra toast com a mensagem do banco.
-- Mover `setOpen(false)` para `onSuccess` da mutation.
+### Mudanças Técnicas
 
-#### 3. `src/hooks/useSupabaseMutations.ts` — Logar erros reais
-- No `useAddTeamMember` e `useAddStage`, adicionar `console.error` no `onError` para capturar o erro real do banco.
+#### `src/components/dashboard/SystemAlertPanel.tsx`
+- Remover fundo amarelo/verde, border-l grossa
+- Container: `panel` class (card branco com borda sutil)
+- Cada alerta: linha com `flex items-center`, dot colorido de 6px, texto em foreground (não amber)
+- Ação: botão-link discreto à direita, sem ArrowRight
+- Estado OK: linha única, super discreta, sem fundo verde
 
-#### 4. `src/pages/internal/InternalProjectDetail.tsx` — Fallback para dropdown vazio
-- Se `getTeamMembers()` retorna vazio, mostrar mensagem no Select indicando que é preciso adicionar membros na página de Equipe primeiro.
+#### `src/components/dashboard/NextActionBlock.tsx`
+- Remover borda dashed, bg-accent, ícone Zap
+- Transformar em linha dentro do mesmo container visual dos alertas
+- Usar apenas tipografia e um chevron sutil para indicar clicabilidade
+- Fundo: hover sutil no card, sem background permanente
+
+#### `src/pages/internal/InternalDashboard.tsx`
+- Combinar `SystemAlertPanel` e `NextActionBlock` em um único bloco visual
+- Ou manter componentes separados mas com visual unificado (sem gap entre eles)
 
 ### Arquivos modificados
-- `src/pages/internal/InternalTeam.tsx`
-- `src/pages/internal/InternalProjectDetail.tsx`
-- `src/hooks/useSupabaseMutations.ts`
+- `src/components/dashboard/SystemAlertPanel.tsx`
+- `src/components/dashboard/NextActionBlock.tsx`
+- `src/pages/internal/InternalDashboard.tsx` (ajuste de layout/spacing)
 
