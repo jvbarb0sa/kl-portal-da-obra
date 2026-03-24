@@ -98,6 +98,10 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     return <AudioRecorder onRecorded={handleAudioRecorded} onCancel={() => setRecording(false)} />;
   }
 
+  /* ── Button style constants ── */
+  const BTN = 'h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200';
+  const BTN_IDLE = `${BTN} bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground`;
+
   return (
     <div className="bg-card" style={{ borderTop: '1px solid hsl(var(--border))' }}>
       {/* Hidden file input */}
@@ -149,13 +153,12 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
         </div>
       )}
 
-      <div className="flex items-end gap-2 px-4 py-3">
-        {/* Attach button */}
+      {/* ── Main input row ── */}
+      <div className="flex items-end gap-2 px-3 py-2.5">
+        {/* Attach */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
-              className="h-[42px] w-[42px] rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-200 bg-muted/60 border border-border/60 text-muted-foreground hover:bg-muted hover:text-foreground hover:border-border"
-            >
+            <button className={BTN_IDLE} style={{ marginBottom: '1px' }}>
               <Paperclip className="h-[18px] w-[18px]" />
             </button>
           </DropdownMenuTrigger>
@@ -173,7 +176,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
         </DropdownMenu>
 
         {/* Textarea */}
-        <div className="flex-1 relative">
+        <div className="flex-1 relative min-w-0">
           <textarea
             ref={textareaRef}
             value={text}
@@ -182,49 +185,46 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             placeholder={pendingFiles.length > 0 ? 'Legenda (opcional)...' : 'Mensagem...'}
             rows={1}
             disabled={disabled}
-            className="w-full resize-none rounded-2xl px-4 py-2.5 pr-10 text-[14px] outline-none transition-all duration-200 bg-muted/40 border-[1.5px] border-border/70 text-foreground placeholder:text-muted-foreground/60 focus:border-navy-light focus:bg-card focus:shadow-[0_0_0_3px_hsl(var(--navy)/0.06)]"
+            className="w-full resize-none rounded-full px-5 py-2.5 text-[14px] leading-[20px] outline-none transition-all duration-200 bg-muted/40 border border-border/60 text-foreground placeholder:text-muted-foreground/50 focus:border-navy-light/40 focus:bg-card focus:shadow-[0_0_0_3px_hsl(var(--navy)/0.05)]"
             style={{
-              minHeight: '42px',
+              minHeight: '40px',
               maxHeight: '140px',
-              lineHeight: '1.5',
             }}
           />
           {showCounter && (
             <span
-              className={`absolute right-10 bottom-2 text-[11px] ${charCount >= 980 ? 'text-destructive' : 'text-muted-foreground/50'}`}
+              className={`absolute right-4 bottom-2.5 text-[11px] ${charCount >= 980 ? 'text-destructive' : 'text-muted-foreground/40'}`}
             >
               {charCount}/{MAX_CHARS}
             </span>
           )}
         </div>
 
-        {/* Action button — mic or send with crossfade */}
-        <div className="relative h-[42px] w-[42px] flex-shrink-0">
-          {/* Mic button */}
+        {/* Action button — mic ↔ send crossfade */}
+        <div className="relative h-10 w-10 flex-shrink-0" style={{ marginBottom: '1px' }}>
+          {/* Mic */}
           <button
             onClick={() => setRecording(true)}
-            className={`absolute inset-0 rounded-xl flex items-center justify-center transition-all duration-300 ease-out bg-muted/60 border border-border/60 text-muted-foreground hover:bg-muted hover:text-navy-light hover:border-border ${
+            className={`absolute inset-0 ${BTN} bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-all duration-300 ease-out ${
               isActive ? 'opacity-0 scale-75 pointer-events-none' : 'opacity-100 scale-100'
             }`}
           >
             <Mic className="h-[18px] w-[18px]" />
           </button>
 
-          {/* Send button */}
+          {/* Send */}
           <button
             onClick={handleSend}
             disabled={disabled || !isActive}
-            className={`absolute inset-0 rounded-xl flex items-center justify-center transition-all duration-300 ease-out text-primary-foreground ${
-              isActive
-                ? 'opacity-100 scale-100'
-                : 'opacity-0 scale-75 pointer-events-none'
+            className={`absolute inset-0 ${BTN} text-primary-foreground transition-all duration-300 ease-out ${
+              isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'
             }`}
             style={{
               background: isActive ? 'linear-gradient(135deg, hsl(var(--navy)), hsl(var(--navy-light)))' : undefined,
-              boxShadow: isActive ? '0 2px 8px hsl(var(--navy) / 0.3)' : undefined,
+              boxShadow: isActive ? '0 2px 10px hsl(var(--navy) / 0.3)' : undefined,
             }}
           >
-            <Send className="h-[18px] w-[18px]" />
+            <Send className="h-[17px] w-[17px]" style={{ marginLeft: '2px' }} />
           </button>
         </div>
       </div>
