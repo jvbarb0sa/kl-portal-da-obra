@@ -80,6 +80,28 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
                   </p>
                 </div>
 
+                {/* Pinned messages */}
+                {pinnedMessages.length > 0 && (
+                  <>
+                    <div>
+                      <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] mb-2" style={{ color: '#a0aec0' }}>
+                        📌 FIXADAS ({pinnedMessages.length})
+                      </p>
+                      <div className="space-y-1">
+                        {pinnedMessages.map((pm) => (
+                          <div key={pm.id} className="p-2 rounded-lg" style={{ background: '#fffbeb', border: '1px solid #fde68a' }}>
+                            <p className="text-[11px] font-bold" style={{ color: '#1a2b5e' }}>{pm.senderName}</p>
+                            <p className="text-[12px] truncate" style={{ color: '#4a5568' }}>
+                              {pm.type !== 'text' ? '📎 Arquivo' : pm.content}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div style={{ height: '1px', background: '#e2e8f0' }} />
+                  </>
+                )}
+
                 <div style={{ height: '1px', background: '#e2e8f0' }} />
 
                 {/* Members */}
