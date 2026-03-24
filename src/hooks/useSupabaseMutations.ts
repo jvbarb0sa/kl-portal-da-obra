@@ -317,9 +317,14 @@ export function useAddStage() {
       };
       return optimistic<Stage>(qc, ['stages'], (old) => [...old, newStage]);
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err: any, _vars: any, ctx: any) => {
       rollback(qc, ['stages'], ctx);
-      toast.error('Erro ao criar etapa');
+      console.error('useAddStage error:', err);
+      const msg = err?.message?.includes('foreign key')
+        ? 'Responsável não encontrado. Adicione o membro na página de Equipe primeiro.'
+        : (err?.message || 'Erro ao criar etapa');
+      toast.error(msg);
+    },
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['stages'] }),
     onSuccess: () => toast.success('Etapa criada'),
