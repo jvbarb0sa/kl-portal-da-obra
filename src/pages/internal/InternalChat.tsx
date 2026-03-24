@@ -189,6 +189,7 @@ export default function InternalChat() {
             onNewConversation={handleNewConversation}
             currentUserId={currentUserId}
             loading={convsLoading}
+            onlineUsers={onlineUsers}
           />
         </div>
         <NewConversationDialog open={newConvOpen} onClose={() => setNewConvOpen(false)} onCreated={handleConversationCreated} currentUserId={currentUserId} />
