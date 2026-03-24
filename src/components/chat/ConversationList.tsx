@@ -110,7 +110,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
             style={
               filter === f.key
                 ? { background: '#e8472a', color: '#ffffff', border: 'none' }
-                : { background: 'transparent', color: 'rgba(255,255,255,0.4)', border: '1px solid rgba(255,255,255,0.1)' }
+                : { background: 'transparent', color: 'rgba(255,255,255,0.55)', border: '1px solid rgba(255,255,255,0.15)' }
             }
           >
             {f.label}

@@ -34,7 +34,7 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
       <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-10 w-10 rounded-full" initialsClassName="text-xs" />
       <div
         className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 transition-colors duration-300"
-        style={{ background: isOnline ? '#22c55e' : '#6b7280', borderColor: '#0c1528' }}
+        style={{ background: isOnline ? '#22c55e' : '#6b7280', borderColor: '#060d1f' }}
       />
     </div>
   );

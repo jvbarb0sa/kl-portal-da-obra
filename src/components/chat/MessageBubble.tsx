@@ -369,7 +369,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 style={{
                   background: '#ffffff',
                   border: '1px solid #e2e8f0',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
                 }}
               >
                 <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
