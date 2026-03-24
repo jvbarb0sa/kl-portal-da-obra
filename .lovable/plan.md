@@ -1,50 +1,48 @@
 
 
-## Audio Recorder & Waveform — Upgrade Premium
+## Diagnóstico
 
-### Problema Atual
-O `AudioRecorder` usa barras estáticas geradas com `Math.random()` a cada re-render — sem conexão real com o áudio. Visualmente fraco, sem dinamismo, sem impacto.
+O fluxo atual de envio de mensagem é:
+
+1. `sendTextMessage` faz INSERT no banco
+2. Aguarda o Realtime detectar o INSERT
+3. Realtime dispara `fetchMessages()` que re-busca TODAS as mensagens + perfis + read receipts
+
+Isso causa 500ms-2s de delay entre clicar "enviar" e ver a mensagem na tela. Sem nenhum feedback imediato.
+
+## Solução: Optimistic Update
+
+Adicionar a mensagem localmente no estado ANTES da resposta do banco, com status visual de "enviando". Quando o Realtime confirma, a mensagem real substitui a otimista.
 
 ### Mudanças
 
-**1. Waveform Dinâmica Real com Web Audio API (`AudioRecorder.tsx`)**
-- Conectar o `MediaStream` a um `AnalyserNode` via `AudioContext`
-- Usar `requestAnimationFrame` para ler `getByteFrequencyData()` em tempo real
-- Renderizar ~40 barras que reagem ao volume/frequência do microfone em tempo real
-- Barras com altura proporcional ao espectro de frequência — efeito "equalizador vivo"
+**1. `useChatMessages` — Expor setter + optimistic append (`useChatData.ts`)**
+- Expor `setMessages` ou uma função `addOptimisticMessage(msg)` que insere a mensagem no array local imediatamente
+- A mensagem otimista terá um `id` temporário (prefixo `temp-`) para identificação
+- Quando o Realtime dispara `fetchMessages`, as mensagens reais do banco substituem as temporárias naturalmente
 
-**2. Visual Premium das Barras**
-- Barras mais finas (2.5px) e mais numerosas (~40) para efeito denso
-- Gradiente de cor nas barras: navy escuro na base → navy-light no topo, com opacidade proporcional à altura
-- Transição CSS suave (`transition: height 80ms ease-out`) para movimento fluido
-- Quando parado: barras colapsam para altura mínima (3px) com opacidade reduzida
+**2. `InternalChat.tsx` — Optimistic send no `handleSendMessage`**
+- Antes do `await sendTextMessage(...)`, chamar `addOptimisticMessage` com os dados locais (content, senderId, senderName, timestamp = agora)
+- Isso faz a mensagem aparecer instantaneamente na tela
+- Se o INSERT falhar, remover a mensagem otimista e mostrar o toast de erro
 
-**3. Indicador de Gravação Premium**
-- Dot pulsante vermelho: adicionar glow sutil (`box-shadow: 0 0 8px rgba(232,71,42,0.5)`)
-- Timer com peso visual maior (`font-semibold` → `font-bold`)
+**3. Mesmo padrão para `handleSendFile` e `handleSendAudio`**
+- Inserir placeholder otimista com tipo correto (image/file/audio) antes do upload
+- Substituir quando Realtime confirma
 
-**4. Botões Refinados**
-- Botão cancelar: hover com scale sutil
-- Botão confirmar: adicionar `active:scale-95` para feedback tátil
-- Ambos com `transition-all duration-150`
+### Fluxo Resultante
 
-**5. Container Geral**
-- Borda superior com gradiente sutil em vez de cor sólida
-- Background do container de waveform com `backdrop-blur` sutil
-
-### Arquivo
-- `src/components/chat/AudioRecorder.tsx` — reescrita completa da visualização
-
-### Implementação Chave
 ```text
-MediaStream → AudioContext → AnalyserNode
-                                  ↓
-                    requestAnimationFrame loop
-                                  ↓
-                    getByteFrequencyData(dataArray)
-                                  ↓
-                    setState(barHeights) → render bars
+Usuário clica enviar
+      ↓
+Mensagem aparece INSTANTANEAMENTE (id temp-, estado local)
+      ↓
+INSERT no banco (async, background)
+      ↓
+Realtime detecta → fetchMessages → substitui temp por real
 ```
 
-Nenhum pacote externo necessário — tudo com Web Audio API nativa.
+### Arquivos Alterados
+- `src/hooks/useChatData.ts` — adicionar `addOptimisticMessage` no hook `useChatMessages`
+- `src/pages/internal/InternalChat.tsx` — usar optimistic update nos handlers de envio
 
