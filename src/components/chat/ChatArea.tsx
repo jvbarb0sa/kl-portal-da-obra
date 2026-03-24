@@ -374,6 +374,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         onCancelReply={() => setReplyingTo(null)}
         conversationId={conversation.id}
         currentUserId={currentUserId}
+        currentUserName={currentUserName}
       />
     </div>
   );
