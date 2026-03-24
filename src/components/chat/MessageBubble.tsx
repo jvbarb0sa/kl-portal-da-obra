@@ -264,15 +264,12 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               {/* Image */}
               {message.type === 'image' && message.fileUrl && (
                 <div className="mb-1.5 -mx-1 -mt-0.5">
-                  <div className="relative rounded-[10px] overflow-hidden cursor-pointer group/img" onClick={() => setLightbox(true)}>
+                  <div className="rounded-[10px] overflow-hidden cursor-pointer" onClick={() => setLightbox(true)}>
                     <img
                       src={message.fileUrl}
                       alt={message.fileName || 'Imagem'}
-                      className="max-w-[280px] w-full transition-transform duration-200"
+                      className="max-w-[280px] w-full"
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/20 transition-all flex items-center justify-center">
-                      <SearchIcon className="h-6 w-6 text-white opacity-0 group-hover/img:opacity-100 transition-opacity" />
-                    </div>
                   </div>
                 </div>
               )}
