@@ -1,46 +1,49 @@
 
 
-## Redesign: Alert Panel + Next Action Block
+## Correção End-to-End do Chat
 
-### Problema
-Os dois componentes no topo do dashboard — o painel de alertas amarelo e o bloco "Próxima Ação Recomendada" — têm cara de template genérico de IA:
-- Fundo amarelo translúcido com borda esquerda grossa = padrão de alerta bootstrap
-- Borda tracejada (dashed) no bloco de ação = visual de placeholder/wireframe
-- Labels uppercase gritantes ("ATENÇÃO NECESSÁRIA", "PRÓXIMA AÇÃO RECOMENDADA")
-- Ícone `Zap` decorativo sem função real
-- Dois blocos separados ocupando espaço vertical desnecessário
+### Bugs Identificados
 
-### Nova Direção: "Command Strip"
+**1. Nenhum feedback de erro ao enviar mensagens**
+`sendTextMessage`, `sendFileMessage`, e `handleSendAudio` não tratam erros. Se o insert falha (RLS, rede), a mensagem simplesmente desaparece sem aviso.
 
-Fundir os dois conceitos em uma única faixa de comando compacta e sofisticada, sem backgrounds coloridos chamativos.
+**2. Casts `as any` em todas as operações de banco**
+Há ~8 usos de `as any` em inserts/updates (`type: 'text' as any`, `{ is_pinned: !msg.isPinned } as any`, `reply_to_id` spread com cast). O schema do banco JÁ suporta esses campos nativamente — os casts mascaram erros de tipo e podem causar falhas silenciosas.
 
-**Painel de Alertas** — em vez de um bloco amarelo com borda, cada alerta vira uma linha horizontal discreta dentro de um container limpo (fundo card, borda sutil). Sem background colorido. A severidade é indicada por um pequeno dot de cor + tipografia bold. O header "Atenção necessária" some — os alertas falam por si.
+**3. Canal realtime de reações recriado a cada render**
+Em `ChatArea.tsx`, o effect que escuta `message_reactions` depende de `messages` (que muda toda vez que mensagens são carregadas), causando subscribe/unsubscribe em loop infinito.
 
-**Estado OK** — em vez do bloco verde, apenas uma linha sutil com um checkmark e texto em muted. Minimalismo total.
+**4. Performance: N+1 queries no fetchConversations**
+Para cada conversa, o hook faz: 1 query de last message + 1 query de unread count + N queries de profile. Com 10 conversas e 3 membros cada, são ~40 queries sequenciais. Cada nova mensagem via realtime dispara tudo de novo.
 
-**Next Action** — em vez de bloco separado com borda dashed, vira a **primeira linha** do painel de alertas, visualmente diferenciada por uma seta e peso tipográfico maior. Sem ícone Zap, sem label "PRÓXIMA AÇÃO RECOMENDADA". A ação é óbvia pelo contexto.
+**5. RLS policy bugada em conversation_members INSERT**
+A policy usa `cm.conversation_id = cm.conversation_id` (auto-referência, sempre true) em vez de comparar com o novo registro. Isso é um bug de segurança mas não bloqueia funcionalidade para usuários `internal`.
 
-### Mudanças Técnicas
+**6. Envio de áudio não trata erros adequadamente**
+Em `InternalChat.tsx`, o upload de áudio faz upload + insert separados sem transação. Se o insert falha após upload, o arquivo fica órfão.
 
-#### `src/components/dashboard/SystemAlertPanel.tsx`
-- Remover fundo amarelo/verde, border-l grossa
-- Container: `panel` class (card branco com borda sutil)
-- Cada alerta: linha com `flex items-center`, dot colorido de 6px, texto em foreground (não amber)
-- Ação: botão-link discreto à direita, sem ArrowRight
-- Estado OK: linha única, super discreta, sem fundo verde
+### Correções
 
-#### `src/components/dashboard/NextActionBlock.tsx`
-- Remover borda dashed, bg-accent, ícone Zap
-- Transformar em linha dentro do mesmo container visual dos alertas
-- Usar apenas tipografia e um chevron sutil para indicar clicabilidade
-- Fundo: hover sutil no card, sem background permanente
+#### `src/hooks/useChatData.ts`
+- Remover todos os `as any` em inserts (messages, conversations, conversation_members). Usar tipagem correta do schema.
+- Adicionar `try/catch` e retorno de `{ error }` em `sendTextMessage` e `sendFileMessage` para que os chamadores possam mostrar toast.
+- Otimizar `fetchConversations`: buscar last messages e unread counts em batch em vez de N+1 queries individuais.
+- Memoizar melhor o `fetchProfile` para evitar chamadas duplicadas.
 
-#### `src/pages/internal/InternalDashboard.tsx`
-- Combinar `SystemAlertPanel` e `NextActionBlock` em um único bloco visual
-- Ou manter componentes separados mas com visual unificado (sem gap entre eles)
+#### `src/components/chat/ChatArea.tsx`
+- Extrair `message IDs` em um ref estável para o effect de realtime de reações, evitando recriação do canal a cada render.
+- Remover `as any` do `handlePin` — usar tipagem correta do `messages.update`.
+
+#### `src/pages/internal/InternalChat.tsx`
+- Adicionar toast de erro nos callbacks `handleSendMessage`, `handleSendFile`, `handleSendAudio`.
+- Remover `as any` do insert de áudio.
+
+#### Migration SQL
+- Corrigir a RLS policy de INSERT em `conversation_members` para usar `NEW.conversation_id` em vez da auto-referência.
 
 ### Arquivos modificados
-- `src/components/dashboard/SystemAlertPanel.tsx`
-- `src/components/dashboard/NextActionBlock.tsx`
-- `src/pages/internal/InternalDashboard.tsx` (ajuste de layout/spacing)
+- `src/hooks/useChatData.ts` — tipos, error handling, otimização de queries
+- `src/components/chat/ChatArea.tsx` — fix realtime reactions, remove `as any`
+- `src/pages/internal/InternalChat.tsx` — error handling no áudio, remove `as any`
+- Migration SQL — fix RLS policy de `conversation_members`
 
