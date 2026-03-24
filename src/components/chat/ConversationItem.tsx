@@ -1,4 +1,4 @@
-import { Hash, HardHat } from 'lucide-react';
+import { Hash, HardHat, Check } from 'lucide-react';
 import { ChatConversation, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
 
@@ -14,7 +14,7 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
   if (conversation.type === 'channel') {
     return (
       <div
-        className="h-10 w-10 rounded-[10px] flex items-center justify-center flex-shrink-0"
+        className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0"
         style={{ background: '#e8472a' }}
       >
         <Hash className="h-[18px] w-[18px] text-white" />
@@ -24,7 +24,7 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
   if (conversation.type === 'group') {
     return (
       <div
-        className="h-10 w-10 rounded-[10px] flex items-center justify-center flex-shrink-0"
+        className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0"
         style={{ background: '#1a2b5e' }}
       >
         <HardHat className="h-[18px] w-[18px] text-white/80" />
@@ -38,7 +38,7 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
       <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-10 w-10 rounded-full" initialsClassName="text-xs" />
       <div
         className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2"
-        style={{ background: isOnline ? '#22c55e' : '#475569', borderColor: '#060d1f' }}
+        style={{ background: isOnline ? '#22c55e' : '#d1d5db', borderColor: '#ffffff' }}
       />
     </div>
   );
@@ -62,50 +62,53 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   }
 
   const hasUnread = conversation.unreadCount > 0;
+  const isSentByMe = lastMsg?.senderId === currentUserId;
 
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center gap-3 text-left rounded-lg transition-colors duration-100 group ${
-        isActive ? 'conversation-item-active' : 'conversation-item-idle'
-      }`}
+      className="w-full flex items-center gap-3 text-left transition-colors duration-100"
       style={{
         padding: '10px 12px',
-        background: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
+        borderRadius: '12px',
+        background: isActive ? '#f0f4ff' : 'transparent',
       }}
     >
       <ConversationIcon conversation={conversation} currentUserId={currentUserId} onlineUsers={onlineUsers} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span
-            className="text-[13px] truncate"
-            style={{
-              color: hasUnread ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.8)',
-              fontWeight: hasUnread ? 700 : 500,
-            }}
-          >
-            {conversation.name}
-          </span>
-          <span className="text-[10px] flex-shrink-0 tabular-nums" style={{ color: 'rgba(255,255,255,0.35)' }}>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span
+              className="text-[13px] truncate"
+              style={{
+                color: '#1a1a1a',
+                fontWeight: hasUnread ? 700 : 500,
+              }}
+            >
+              {conversation.name}
+            </span>
+            {hasUnread && (
+              <div className="flex-shrink-0 h-2 w-2 rounded-full" style={{ background: '#3b82f6' }} />
+            )}
+          </div>
+          <span className="text-[10px] flex-shrink-0 tabular-nums" style={{ color: '#9ca3af' }}>
             {lastTime}
           </span>
         </div>
         {lastMsg && (
-          <div className="flex items-center justify-between gap-2 mt-0.5">
+          <div className="flex items-center gap-1 mt-0.5">
+            {isSentByMe && (
+              <span className="flex-shrink-0 flex items-center" style={{ color: '#3b82f6' }}>
+                <Check className="h-3 w-3" />
+                <Check className="h-3 w-3 -ml-1.5" />
+              </span>
+            )}
             <p
               className="text-[12px] truncate"
-              style={{ color: hasUnread ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.4)' }}
+              style={{ color: hasUnread ? '#4b5563' : '#9ca3af' }}
             >
               {preview}
             </p>
-            {hasUnread && (
-              <span
-                className="flex-shrink-0 text-[10px] font-bold rounded-full h-[18px] min-w-[18px] px-1 flex items-center justify-center"
-                style={{ background: '#e8472a', color: '#ffffff' }}
-              >
-                {conversation.unreadCount}
-              </span>
-            )}
           </div>
         )}
       </div>
