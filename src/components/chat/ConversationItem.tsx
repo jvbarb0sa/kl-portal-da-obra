@@ -48,11 +48,13 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   if (lastMsg) {
     const prefix = conversation.type !== 'direct' ? `${lastMsg.senderName}: ` : '';
     if (lastMsg.type === 'image') {
-      preview = `${prefix}📎 Imagem`;
+      preview = `${prefix}📷 Imagem`;
     } else if (lastMsg.type === 'pdf') {
       preview = `${prefix}📄 PDF`;
     } else if (lastMsg.type === 'file') {
       preview = `${prefix}📎 Arquivo`;
+    } else if (lastMsg.type === 'audio') {
+      preview = `${prefix}🎤 Áudio`;
     } else {
       preview = `${prefix}${lastMsg.content}`;
     }
