@@ -1,33 +1,37 @@
 
 
-## Refinamento Premium do MessageBubble
+## Redesign da Lista de Conversas — Estilo Referência (Light Theme)
 
-### O que ainda parece template
+### O que muda
 
-1. **Reply quote** na bolha recebida usa mesma cor do fundo (`#f0f2f5` sobre `#f0f2f5`) -- zero contraste
-2. **Hover de imagem** com overlay escurecendo + lupa centralizada -- padrao generico de galeria
-3. **Reaction pills** com `hover:scale-105` -- efeito "bounce" proibido pela disciplina anti-AI
-4. **Audio player** botao play com sombra pesada (`0 2px 8px`) -- ruido visual
-5. **File card** com icone em box quadrado colorido -- visual de file manager generico
-6. **System message** com `italic` e fundo `rgba(0,0,0,0.04)` -- quase invisivel e generico
-7. **Hover toolbar** com `scale-95 -> scale-100` transition -- animacao de "pop-in" desnecessaria
+A lista de conversas atual usa fundo navy escuro (`#0c1631` / `#060d1f`). A referência mostra um design completamente diferente: fundo branco/claro, tabs "Todas" / "Não lidas" com underline azul, search bar clean, seções "FIXADOS 📌" e "CONVERSAS", items com dot azul de unread ao lado do nome, checkmarks azuis de leitura, e background sutil no item ativo.
 
-### Correcoes
+### Mudanças visuais
 
-**Reply quote**: Recebida usa `#e8ecf1` (mais escuro que `#f0f2f5`), enviada mantém `rgba(255,255,255,0.1)`.
+**Container**: `background: #ffffff` (light) em vez de navy escuro. Borda direita `1px solid #e5e7eb`.
 
-**Imagem hover**: Remover overlay escuro e lupa. Manter apenas cursor pointer para abrir lightbox. Sem efeitos.
+**Filtros → Tabs**: Substituir pills por duas tabs "Todas" / "Não lidas (N)" com underline azul (`#3b82f6`) no ativo, texto preto/cinza. Remover filtros "Grupos", "Direto", "Fixados" — usar agrupamento por seção como na referência.
 
-**Reactions**: Remover `hover:scale-105`. Usar apenas mudanca de background no hover.
+**Search**: Fundo `#f3f4f6`, borda `1px solid #e5e7eb`, placeholder "Busque aqui", ícone cinza. Cantos arredondados `rounded-full`.
 
-**Audio play button**: Reduzir sombra para `0 1px 3px rgba(0,0,0,0.1)`. Tamanho de `h-11 w-11` para `h-9 w-9` (mais compacto).
+**Seções**: "FIXADOS" com ícone 📌 e "CONVERSAS" como headers uppercase cinza com separador sutil.
 
-**File card**: Icone direto sem box wrapper colorido. Remover o quadrado de fundo, manter apenas o icone com cor.
+**Item de conversa**:
+- Fundo branco, active: `#f0f4ff` com rounded-xl
+- Avatar redondo com online dot verde (borda branca, não navy)
+- Nome em preto bold, com dot azul (`#3b82f6`) ao lado quando tem unread
+- Horário cinza claro à direita
+- Preview em cinza médio, com checkmarks azuis duplos (`✓✓`) para mensagens lidas
+- Sem badge numérico vermelho — usar dot azul como na referência
+- Sem borda lateral laranja no ativo
 
-**System message**: Remover `italic`. Usar `font-medium` e fundo `#f0f2f5` solido com borda `1px solid #e2e8f0`.
+**Remover**: User status row no topo, botão "Nova conversa" (ou mover para outro lugar), toda a paleta dark/navy.
 
-**Hover toolbar**: Remover transicao de `scale-95 -> scale-100`. Usar apenas `opacity-0 -> opacity-100`.
+### Arquivos
+- `src/components/chat/ConversationList.tsx` — redesign completo light theme
+- `src/components/chat/ConversationItem.tsx` — redesign item com dot azul, checkmarks, fundo branco
+- `src/components/chat/ChatLayout.tsx` — atualizar `ConversationListMock` e `ConvItem` para seguir o mesmo padrão light
 
-### Arquivo
-- `src/components/chat/MessageBubble.tsx`
+### Nota
+O painel de conversas muda para light, mas o resto do chat (área de mensagens, input) permanece como está. A sidebar de navegação continua navy — apenas a lista de conversas fica branca como na referência.
 
