@@ -89,7 +89,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <Link
       to={`/client/projects/${project.id}`}
-      className="group block rounded-xl border border-border/90 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_14px_rgba(0,0,0,0.06)] transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.10),0_2px_8px_rgba(0,0,0,0.04)] hover:border-foreground/10 hover:-translate-y-px"
+      className="group block rounded-xl border border-border/90 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_14px_rgba(0,0,0,0.06)] transition-all duration-200 hover:shadow-[0_8px_30px_rgba(0,0,0,0.10),0_2px_8px_rgba(0,0,0,0.04)] hover:border-foreground/10"
     >
       <div className="px-7 pt-7 pb-6">
 
@@ -121,7 +121,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
           <div className="h-[6px] bg-foreground/[0.055] dark:bg-foreground/[0.10] rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full bg-gradient-to-r transition-all duration-[1.2s] ease-out ${progressFill[project.status] || 'from-primary to-primary'}`}
+              className={`h-full rounded-full bg-gradient-to-r transition-all duration-300 ease-out ${progressFill[project.status] || 'from-primary to-primary'}`}
               style={{ width: `${Math.max(progress, 2)}%` }}
             />
           </div>

@@ -15,9 +15,6 @@ type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
 type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | 'transient' | 'generic' | null;
 
-const stagger = (i: number) => ({
-  animation: `fade-in 0.5s ease-out ${i * 0.1}s both`,
-});
 
 const ERROR_MESSAGES: Record<string, { title: string; sub: string; type: ErrorType }> = {
   'Invalid login credentials': {
@@ -244,14 +241,12 @@ const Login = () => {
             Acompanhe cada etapa do seu projeto. Acesse documentos, prazos e atualizações em um só lugar.
           </p>
         </div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[hsl(6,100%,58%)] rounded-full opacity-[0.05] blur-3xl translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-[hsl(6,100%,58%)] rounded-full opacity-[0.03] blur-3xl -translate-x-1/2 translate-y-1/2" />
       </div>
 
       {/* Right — form */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
-          <div className="lg:hidden mb-8" style={stagger(0)}>
+          <div className="lg:hidden mb-8">
             <div className="flex items-center gap-2.5">
               <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
               <img src={logoWhite} alt="Logo" className="h-8 hidden dark:block" />
@@ -260,7 +255,7 @@ const Login = () => {
             </div>
           </div>
 
-          <div style={stagger(1)} className="mb-10">
+          <div className="mb-10">
             <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
@@ -269,7 +264,7 @@ const Login = () => {
             </p>
           </div>
 
-          <div style={stagger(2)} className="mb-8">
+          <div className="mb-8">
             <div className="relative flex rounded-xl bg-muted/50 p-1 gap-0.5">
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
@@ -305,7 +300,7 @@ const Login = () => {
             <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5" style={stagger(3)}>
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
@@ -383,7 +378,7 @@ const Login = () => {
             </div>
           </form>
 
-          <div className="mt-10 text-center" style={stagger(4)}>
+          <div className="mt-10 text-center">
             <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
               Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
             </button>

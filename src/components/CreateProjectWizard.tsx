@@ -29,9 +29,9 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
       {Array.from({ length: total }).map((_, i) => (
         <div
           key={i}
-          className={`h-1.5 rounded-full transition-all duration-500 ease-out ${
+          className={`h-1.5 rounded-full transition-all duration-300 ease-out ${
             i === current
-              ? 'w-8 bg-primary animate-pill-slide'
+              ? 'w-8 bg-primary'
               : i < current
               ? 'w-3 bg-primary/40'
               : 'w-3 bg-muted'
@@ -48,24 +48,6 @@ function ValidIcon({ show }: { show: boolean }) {
   return (
     <div className="absolute right-3 top-1/2 -translate-y-1/2">
       <Check className="h-4 w-4 text-primary" />
-    </div>
-  );
-}
-
-/* ── Success checkmark ── */
-function SuccessCheck() {
-  return (
-    <div className="animate-success-circle flex items-center justify-center h-20 w-20 rounded-full bg-primary/10">
-      <svg viewBox="0 0 24 24" fill="none" className="h-10 w-10">
-        <path
-          d="M5 13l4 4L19 7"
-          stroke="hsl(var(--primary))"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="animate-success-draw"
-        />
-      </svg>
     </div>
   );
 }
@@ -154,12 +136,6 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
       : 'opacity-100 translate-x-0'
   }`;
 
-  const stepIcons = [
-    <Building2 key={0} className="h-8 w-8 text-primary" />,
-    <CalendarDays key={1} className="h-8 w-8 text-primary" />,
-    <Check key={2} className="h-8 w-8 text-primary" />,
-  ];
-
   const stepTitles = ['Sobre a obra', 'Planejamento', 'Confirmação'];
   const stepDescs = [
     'Identifique o projeto com nome e localização.',
@@ -190,11 +166,8 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
 
           {/* Content */}
           <div className={`px-8 pb-4 ${contentClass}`}>
-            {/* Hero icon */}
-            <div className="flex flex-col items-center text-center mb-6">
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 animate-hero-scale-in" key={`icon-${step}`}>
-                {success ? <SuccessCheck /> : stepIcons[step]}
-              </div>
+            {/* Header */}
+            <div className="mb-6">
               <h2 className="font-display text-xl font-semibold text-foreground tracking-tight">
                 {success ? 'Obra Criada!' : stepTitles[step]}
               </h2>
@@ -311,8 +284,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
                 {summaryItems.map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30 animate-stagger-fade"
-                    style={{ animationDelay: `${i * 80}ms`, animationFillMode: 'both' }}
+                    className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30"
                   >
                     <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                       {item.icon}
