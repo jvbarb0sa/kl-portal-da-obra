@@ -15,6 +15,7 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
   const [elapsed, setElapsed] = useState(0);
   const [isRecording, setIsRecording] = useState(true);
   const [bars, setBars] = useState<number[]>(() => Array(BAR_COUNT).fill(MIN_BAR_H));
+  const [exiting, setExiting] = useState(false);
 
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
