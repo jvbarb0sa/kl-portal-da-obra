@@ -1,10 +1,11 @@
-import { useState, useRef, KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, useCallback, KeyboardEvent } from 'react';
 import { ArrowUp, Paperclip, X, FileText, Camera, Archive, Mic, Smile } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ReplyPreview } from './ReplyPreview';
 import { AudioRecorder } from './AudioRecorder';
 import { EmojiPicker } from './EmojiPicker';
 import { ChatMessage } from '@/hooks/useChatData';
+import { supabase } from '@/integrations/supabase/client';
 
 interface ChatInputProps {
   onSend: (content: string, replyToId?: string) => void;
@@ -13,13 +14,36 @@ interface ChatInputProps {
   disabled?: boolean;
   replyingTo?: ChatMessage | null;
   onCancelReply?: () => void;
+  conversationId?: string;
+  currentUserId?: string;
 }
 
 const MAX_CHARS = 1000;
 const ACCEPTED_IMAGE = 'image/jpeg,image/png,image/webp';
 const ACCEPTED_DOC = '.pdf,.dwg,.dxf,.xlsx,.docx,.png,.jpg,.zip';
 
-export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply }: ChatInputProps) {
+export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId }: ChatInputProps) {
+  const [text, setText] = useState('');
+  const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string | null }[]>([]);
+  const [recording, setRecording] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fileType, setFileType] = useState<'image' | 'doc'>('image');
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  // Broadcast typing indicator (debounced)
+  const broadcastTyping = useCallback(() => {
+    if (!conversationId || !currentUserId) return;
+    if (typingTimeoutRef.current) return; // Already sent recently
+    supabase.channel(`typing-${conversationId}`).send({
+      type: 'broadcast',
+      event: 'typing',
+      payload: { userId: currentUserId, name: 'Você' },
+    });
+    typingTimeoutRef.current = setTimeout(() => {
+      typingTimeoutRef.current = undefined;
+    }, 2000);
+  }, [conversationId, currentUserId]);
   const [text, setText] = useState('');
   const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string | null }[]>([]);
   const [recording, setRecording] = useState(false);
