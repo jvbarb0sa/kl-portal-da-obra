@@ -385,7 +385,7 @@ export function useChatMessages(conversationId: string | undefined) {
 export function useSendMessage() {
   const { user } = useAuth();
 
-  const sendTextMessage = useCallback(async (conversationId: string, content: string) => {
+  const sendTextMessage = useCallback(async (conversationId: string, content: string, replyToId?: string) => {
     if (!user?.id || !content.trim()) return;
 
     await supabase.from('messages').insert({
@@ -393,7 +393,8 @@ export function useSendMessage() {
       sender_id: user.id,
       type: 'text' as any,
       content: content.trim(),
-    });
+      ...(replyToId ? { reply_to_id: replyToId } : {}),
+    } as any);
   }, [user?.id]);
 
   const sendFileMessage = useCallback(async (
