@@ -116,8 +116,8 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
       {/* Play / Pause */}
       <button
         onClick={toggle}
-        className="h-11 w-11 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200 active:scale-95"
-        style={{ background: btnBg, color: btnIcon, boxShadow: isMine ? 'none' : '0 2px 8px rgba(0,0,0,0.15)' }}
+        className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
+        style={{ background: btnBg, color: btnIcon, boxShadow: isMine ? 'none' : '0 1px 3px rgba(0,0,0,0.1)' }}
       >
         {playing
           ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
