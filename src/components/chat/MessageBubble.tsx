@@ -231,15 +231,14 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               style={
                 isMine
                   ? {
-                      background: 'linear-gradient(145deg, #1a2b5e 0%, #243d7a 100%)',
-                      borderRadius: '16px 2px 16px 16px',
-                      boxShadow: '0 2px 8px rgba(26,43,94,0.28), 0 1px 2px rgba(26,43,94,0.15)',
+                      background: '#1a2b5e',
+                      borderRadius: '18px 18px 4px 18px',
+                      boxShadow: '0 1px 2px rgba(0,0,0,0.08)',
                       color: '#ffffff',
                     }
                   : {
-                      background: '#ffffff',
-                      borderRadius: '2px 16px 16px 16px',
-                      boxShadow: '0 1px 2px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04)',
+                      background: '#f0f2f5',
+                      borderRadius: '18px 18px 18px 4px',
                       color: '#1e2a3a',
                     }
               }
