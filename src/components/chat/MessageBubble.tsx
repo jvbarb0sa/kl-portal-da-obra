@@ -49,6 +49,7 @@ function generateWaveform(seed: string, count: number): number[] {
 
 function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
@@ -60,9 +61,18 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
 
   const toggle = () => {
     if (!audioRef.current) return;
-    if (playing) audioRef.current.pause();
-    else audioRef.current.play();
-    setPlaying(!playing);
+    if (playing) {
+      audioRef.current.pause();
+      setPlaying(false);
+    } else {
+      setLoading(true);
+      const playPromise = audioRef.current.play();
+      if (playPromise) {
+        playPromise
+          .then(() => { setPlaying(true); setLoading(false); })
+          .catch(() => { setLoading(false); });
+      }
+    }
   };
 
   const cycleSpeed = () => {
