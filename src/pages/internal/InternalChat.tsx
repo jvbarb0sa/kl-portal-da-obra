@@ -9,6 +9,7 @@ import { ChatArea } from '@/components/chat/ChatArea';
 import { ChatInfoPanel } from '@/components/chat/ChatInfoPanel';
 import { ChatEmptyState } from '@/components/chat/ChatEmptyState';
 import { ArrowLeft, Users, HardHat, Hash } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
 import { UserAvatar } from '@/components/UserAvatar';
 import { NewConversationDialog } from '@/components/chat/NewConversationDialog';
 
