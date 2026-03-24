@@ -1,48 +1,26 @@
 
 
-## Diagnóstico
+## Animação de Saída do AudioRecorder
 
-O fluxo atual de envio de mensagem é:
+### Problema
+O `AudioRecorder` é removido abruptamente quando `recording` muda para `false` — sem nenhuma transição de saída.
 
-1. `sendTextMessage` faz INSERT no banco
-2. Aguarda o Realtime detectar o INSERT
-3. Realtime dispara `fetchMessages()` que re-busca TODAS as mensagens + perfis + read receipts
-
-Isso causa 500ms-2s de delay entre clicar "enviar" e ver a mensagem na tela. Sem nenhum feedback imediato.
-
-## Solução: Optimistic Update
-
-Adicionar a mensagem localmente no estado ANTES da resposta do banco, com status visual de "enviando". Quando o Realtime confirma, a mensagem real substitui a otimista.
+### Solução
+Como o componente é desmontado condicionalmente (`if (recording) return <AudioRecorder />`), não é possível usar CSS puro para animar a saída. A solução é adicionar um estado de "saindo" dentro do componente que atrasa a desmontagem.
 
 ### Mudanças
 
-**1. `useChatMessages` — Expor setter + optimistic append (`useChatData.ts`)**
-- Expor `setMessages` ou uma função `addOptimisticMessage(msg)` que insere a mensagem no array local imediatamente
-- A mensagem otimista terá um `id` temporário (prefixo `temp-`) para identificação
-- Quando o Realtime dispara `fetchMessages`, as mensagens reais do banco substituem as temporárias naturalmente
+**1. `AudioRecorder.tsx` — Estado de exit animation**
+- Adicionar estado `exiting` (boolean, default false)
+- Quando `onCancel` ou `onRecorded` são chamados, setar `exiting = true` e aplicar classe `animate-fade-out-down`
+- Após a animação terminar (~200ms via `onAnimationEnd` ou `setTimeout`), chamar o callback real
 
-**2. `InternalChat.tsx` — Optimistic send no `handleSendMessage`**
-- Antes do `await sendTextMessage(...)`, chamar `addOptimisticMessage` com os dados locais (content, senderId, senderName, timestamp = agora)
-- Isso faz a mensagem aparecer instantaneamente na tela
-- Se o INSERT falhar, remover a mensagem otimista e mostrar o toast de erro
+**2. `tailwind.config.ts` + `src/index.css` — Novo keyframe**
+- Adicionar keyframe `fade-out-down`: opacity 1→0, translateY 0→10px
+- Adicionar animation `animate-fade-out-down: fade-out-down 0.2s ease-in forwards`
 
-**3. Mesmo padrão para `handleSendFile` e `handleSendAudio`**
-- Inserir placeholder otimista com tipo correto (image/file/audio) antes do upload
-- Substituir quando Realtime confirma
-
-### Fluxo Resultante
-
-```text
-Usuário clica enviar
-      ↓
-Mensagem aparece INSTANTANEAMENTE (id temp-, estado local)
-      ↓
-INSERT no banco (async, background)
-      ↓
-Realtime detecta → fetchMessages → substitui temp por real
-```
-
-### Arquivos Alterados
-- `src/hooks/useChatData.ts` — adicionar `addOptimisticMessage` no hook `useChatMessages`
-- `src/pages/internal/InternalChat.tsx` — usar optimistic update nos handlers de envio
+### Arquivos
+- `src/components/chat/AudioRecorder.tsx`
+- `tailwind.config.ts`
+- `src/index.css`
 
