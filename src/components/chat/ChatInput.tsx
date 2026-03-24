@@ -168,15 +168,8 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
           </div>
         )}
 
-        {/* Formatting toolbar */}
-        <div className="flex items-center gap-0.5 px-3 pt-3 pb-1">
-          <button className={TOOL_BTN} title="Negrito"><Bold className="h-4 w-4" /></button>
-          <button className={TOOL_BTN} title="Itálico"><Italic className="h-4 w-4" /></button>
-          <button className={TOOL_BTN} title="Sublinhado"><Underline className="h-4 w-4" /></button>
-        </div>
-
         {/* Textarea */}
-        <div className="relative px-3 pb-1">
+        <div className="relative px-3 pt-3 pb-1">
           <textarea
             ref={textareaRef}
             value={text}
