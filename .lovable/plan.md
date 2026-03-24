@@ -1,37 +1,50 @@
 
 
-## Melhoria de Contraste do Chat
+## Audio Recorder & Waveform — Upgrade Premium
 
-### Problema
-Vários elementos do chat têm contraste insuficiente: timestamps quase invisíveis (`rgba(255,255,255,0.5)`, `#a0aec0`), bolhas recebidas (`#f0f2f5`) sobre fundo de mesma cor (`#f0f2f5`), preview de mensagens em cinza muito claro (`#9ca3af`).
+### Problema Atual
+O `AudioRecorder` usa barras estáticas geradas com `Math.random()` a cada re-render — sem conexão real com o áudio. Visualmente fraco, sem dinamismo, sem impacto.
 
 ### Mudanças
 
-**1. Área de mensagens (`ChatArea.tsx` + `ChatLayout.tsx` mock)**
-- Fundo da área: `#f0f2f5` → `#ffffff` (branco, como na referência)
+**1. Waveform Dinâmica Real com Web Audio API (`AudioRecorder.tsx`)**
+- Conectar o `MediaStream` a um `AnalyserNode` via `AudioContext`
+- Usar `requestAnimationFrame` para ler `getByteFrequencyData()` em tempo real
+- Renderizar ~40 barras que reagem ao volume/frequência do microfone em tempo real
+- Barras com altura proporcional ao espectro de frequência — efeito "equalizador vivo"
 
-**2. Bolhas de mensagem (`MessageBubble.tsx` + `MockMessageBubble` no ChatLayout)**
-- Bolha recebida: `background: #f0f2f5` → `#ffffff` com `boxShadow: 0 1px 2px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04)` (destaca do fundo)
-- Timestamp enviada: `rgba(255,255,255,0.5)` → `rgba(255,255,255,0.65)` (mais legível)
-- Timestamp recebida: `#a0aec0` → `#9ca3af` (mantém mas com fundo branco fica mais legível)
-- Check não lido: `rgba(255,255,255,0.4)` → `rgba(255,255,255,0.55)`
-- Sender name: manter `#1a2b5e` (bom contraste)
+**2. Visual Premium das Barras**
+- Barras mais finas (2.5px) e mais numerosas (~40) para efeito denso
+- Gradiente de cor nas barras: navy escuro na base → navy-light no topo, com opacidade proporcional à altura
+- Transição CSS suave (`transition: height 80ms ease-out`) para movimento fluido
+- Quando parado: barras colapsam para altura mínima (3px) com opacidade reduzida
 
-**3. Lista de conversas (já light — ajustes menores no ChatLayout mock)**
-- Preview text unread: `#4b5563` OK
-- Preview text read: `#9ca3af` → `#6b7280` (mais legível)
-- Timestamp: `#9ca3af` → `#6b7280`
+**3. Indicador de Gravação Premium**
+- Dot pulsante vermelho: adicionar glow sutil (`box-shadow: 0 0 8px rgba(232,71,42,0.5)`)
+- Timer com peso visual maior (`font-semibold` → `font-bold`)
 
-**4. Input (`ChatInput.tsx`)**
-- Placeholder: `text-muted-foreground/50` → `text-muted-foreground/70` (mais visível)
+**4. Botões Refinados**
+- Botão cancelar: hover com scale sutil
+- Botão confirmar: adicionar `active:scale-95` para feedback tátil
+- Ambos com `transition-all duration-150`
 
-**5. DateSeparator**
-- Verificar contraste do label — se necessário subir para `#6b7280`
+**5. Container Geral**
+- Borda superior com gradiente sutil em vez de cor sólida
+- Background do container de waveform com `backdrop-blur` sutil
 
-### Arquivos
-- `src/components/chat/MessageBubble.tsx` — contraste de timestamps, bolha recebida
-- `src/components/chat/ChatArea.tsx` — fundo branco
-- `src/components/chat/ChatLayout.tsx` — mock bubble + mock area fundo branco + list preview colors
-- `src/components/chat/ChatInput.tsx` — placeholder opacity
-- `src/components/chat/DateSeparator.tsx` — verificar/ajustar cor do label
+### Arquivo
+- `src/components/chat/AudioRecorder.tsx` — reescrita completa da visualização
+
+### Implementação Chave
+```text
+MediaStream → AudioContext → AnalyserNode
+                                  ↓
+                    requestAnimationFrame loop
+                                  ↓
+                    getByteFrequencyData(dataArray)
+                                  ↓
+                    setState(barHeights) → render bars
+```
+
+Nenhum pacote externo necessário — tudo com Web Audio API nativa.
 
