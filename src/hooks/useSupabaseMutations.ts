@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import type { Client, Project, Call, Comment, Cost, Stage, ProjectDocument } from '@/types';
+import type { Client, Project, Call, Comment, Cost, Stage, ProjectDocument, TeamMember } from '@/types';
 import { toast } from 'sonner';
 
 // --- helpers ---
@@ -387,6 +387,26 @@ export function useUpdateStageStatus() {
       toast.error('Erro ao atualizar etapa');
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['stages'] }),
+  });
+}
+
+// ─── useAddTeamMember ───
+export function useAddTeamMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: Omit<TeamMember, 'id'>) => {
+      const id = crypto.randomUUID();
+      const { error } = await supabase.from('team_members').insert({
+        id, name: data.name, role: data.role, email: data.email, avatar: data.avatar || null,
+      });
+      if (error) throw error;
+      return { id, ...data };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['team_members'] });
+      toast.success('Membro adicionado');
+    },
+    onError: () => toast.error('Erro ao adicionar membro'),
   });
 }
 

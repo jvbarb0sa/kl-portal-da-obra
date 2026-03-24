@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { getStoreStages, useProjectStore } from '@/stores/projectStore';
-import { useTeamStore, addTeamMember } from '@/stores/teamStore';
+import { useTeamStore } from '@/stores/teamStore';
+import { useAddTeamMember } from '@/hooks/useSupabaseMutations';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -20,11 +21,11 @@ const InternalTeam = () => {
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [email, setEmail] = useState('');
+  const addMember = useAddTeamMember();
 
   const handleSubmit = () => {
     if (!name.trim() || !role.trim() || !email.trim()) return;
-    addTeamMember({ name: name.trim(), role: role.trim(), email: email.trim() });
-    toast({ title: 'Membro adicionado', description: `${name.trim()} foi adicionado à equipe.` });
+    addMember.mutate({ name: name.trim(), role: role.trim(), email: email.trim() });
     setName(''); setRole(''); setEmail(''); setOpen(false);
   };
 
