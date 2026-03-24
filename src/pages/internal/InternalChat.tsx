@@ -55,12 +55,31 @@ export default function InternalChat() {
   }, [isMobile, navigate]);
 
   const handleSendMessage = useCallback(async (content: string, replyToId?: string) => {
-    if (!activeId) return;
+    if (!activeId || !currentUserId) return;
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: tempId,
+      conversationId: activeId,
+      senderId: currentUserId,
+      senderName: profile?.full_name || 'Eu',
+      senderAvatar: profile?.avatar_url || null,
+      type: 'text',
+      content,
+      fileUrl: null,
+      fileName: null,
+      fileSize: null,
+      createdAt: new Date().toISOString(),
+      readBy: [currentUserId],
+      replyToId: replyToId || null,
+      isPinned: false,
+    };
+    addOptimisticMessage(optimistic);
     const { error } = await sendTextMessage(activeId, content, replyToId);
     if (error) {
+      removeOptimisticMessage(tempId);
       toast({ title: 'Erro ao enviar mensagem', description: error.message, variant: 'destructive' });
     }
-  }, [activeId, sendTextMessage]);
+  }, [activeId, currentUserId, profile, sendTextMessage, addOptimisticMessage, removeOptimisticMessage]);
 
   const handleSendFile = useCallback(async (file: File, caption?: string) => {
     if (!activeId) return;
