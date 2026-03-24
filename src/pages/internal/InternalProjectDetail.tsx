@@ -392,13 +392,22 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
 
 function ChecklistItemRow({ item, stage }: { item: import('@/types').ChecklistItem; stage: import('@/types').Stage }) {
   const checked = getChecklistItemState(item.id, item.completed);
+  const deleteChecklistItem = useDeleteChecklistItem();
   return (
-    <label key={item.id} className="flex items-center gap-2.5 cursor-pointer" onClick={(e) => { e.preventDefault(); toggleChecklistItem(item.id, item.completed, stage); }}>
-      <Checkbox checked={checked} className="h-3.5 w-3.5" />
-      <span className={`text-xs ${checked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
-        {item.label}
-      </span>
-    </label>
+    <div className="group flex items-center gap-2.5">
+      <label className="flex items-center gap-2.5 cursor-pointer flex-1" onClick={(e) => { e.preventDefault(); toggleChecklistItem(item.id, item.completed, stage); }}>
+        <Checkbox checked={checked} className="h-3.5 w-3.5" />
+        <span className={`text-xs ${checked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+          {item.label}
+        </span>
+      </label>
+      <button
+        className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-destructive/10"
+        onClick={() => deleteChecklistItem.mutate(item.id)}
+      >
+        <X className="h-3 w-3 text-destructive" />
+      </button>
+    </div>
   );
 }
 
