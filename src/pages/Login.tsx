@@ -15,9 +15,6 @@ type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
 type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | 'transient' | 'generic' | null;
 
-const stagger = (i: number) => ({
-  animation: `fade-in 0.5s ease-out ${i * 0.1}s both`,
-});
 
 const ERROR_MESSAGES: Record<string, { title: string; sub: string; type: ErrorType }> = {
   'Invalid login credentials': {
