@@ -327,9 +327,9 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   isReadByAll ? (
                     <CheckCheck className="h-3.5 w-3.5" style={{ color: '#93c5fd' }} />
                   ) : isRead ? (
-                    <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.4)' }} />
+                    <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
                   ) : (
-                    <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.4)' }} />
+                    <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
                   )
                 )}
               </div>
