@@ -319,7 +319,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
               {/* Footer */}
               <div className="flex items-center justify-end gap-1 mt-1">
-                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#a0aec0' }}>
+                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : '#6b7280' }}>
                   {time}
                 </span>
                 {isMine && (
