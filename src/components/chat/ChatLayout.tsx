@@ -181,6 +181,7 @@ export function ChatLayout() {
 
 // ── Conversation List (Mock) ──
 import { Search, SquarePen, Loader2, Pin } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 function ConversationListMock({
   conversations, activeId, onSelect, localMessages,
