@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import type { Client, Project, Call, Comment, Cost, Stage, ProjectDocument } from '@/types';
+import type { Client, Project, Call, Comment, Cost, Stage, ProjectDocument, TeamMember } from '@/types';
 import { toast } from 'sonner';
 
 // --- helpers ---
