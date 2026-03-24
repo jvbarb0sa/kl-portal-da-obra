@@ -237,8 +237,9 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                       color: '#ffffff',
                     }
                   : {
-                      background: '#f0f2f5',
+                      background: '#ffffff',
                       borderRadius: '18px 18px 18px 4px',
+                      boxShadow: '0 1px 2px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04)',
                       color: '#1e2a3a',
                     }
               }
@@ -319,16 +320,16 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
               {/* Footer */}
               <div className="flex items-center justify-end gap-1 mt-1">
-                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#a0aec0' }}>
+                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : '#6b7280' }}>
                   {time}
                 </span>
                 {isMine && (
                   isReadByAll ? (
                     <CheckCheck className="h-3.5 w-3.5" style={{ color: '#93c5fd' }} />
                   ) : isRead ? (
-                    <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.4)' }} />
+                    <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
                   ) : (
-                    <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.4)' }} />
+                    <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
                   )
                 )}
               </div>

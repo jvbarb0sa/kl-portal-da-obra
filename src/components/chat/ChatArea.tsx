@@ -295,7 +295,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       {/* Messages */}
       <div className="relative flex-1 min-h-0">
-        <ScrollArea ref={scrollContainerRef} className="h-full" style={{ background: '#f0f2f5' }}>
+        <ScrollArea ref={scrollContainerRef} className="h-full" style={{ background: '#ffffff' }}>
           <div className="px-5 py-4 min-h-full">
             {loading ? (
               <div className="flex items-center justify-center py-12">
@@ -353,7 +353,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       {/* Typing indicator */}
       {typingUsers.length > 0 && (
-        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: '#f0f2f5' }}>
+        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: '#ffffff' }}>
           <div className="flex gap-0.5">
             <span className="h-1.5 w-1.5 rounded-full animate-bounce" style={{ background: '#718096', animationDelay: '0ms' }} />
             <span className="h-1.5 w-1.5 rounded-full animate-bounce" style={{ background: '#718096', animationDelay: '150ms' }} />

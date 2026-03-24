@@ -370,10 +370,10 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
               <div className="flex-shrink-0 h-2 w-2 rounded-full" style={{ background: '#3b82f6' }} />
             )}
           </div>
-          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: '#9ca3af' }}>{time}</span>
+          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: '#6b7280' }}>{time}</span>
         </div>
         {preview && (
-          <p className="text-[12px] truncate mt-0.5" style={{ color: unread > 0 ? '#4b5563' : '#9ca3af' }}>{preview}</p>
+          <p className="text-[12px] truncate mt-0.5" style={{ color: unread > 0 ? '#4b5563' : '#6b7280' }}>{preview}</p>
         )}
       </div>
     </button>
@@ -488,7 +488,7 @@ function ChatAreaMock({
       )}
 
       {/* Messages */}
-      <ScrollArea className="flex-1" style={{ background: '#f0f2f5' }}>
+      <ScrollArea className="flex-1" style={{ background: '#ffffff' }}>
         <div className="px-5 py-4 min-h-full">
           {messages.length === 0 ? (
             <ChatEmptyState type="no-messages" />
@@ -628,11 +628,11 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
 
               {/* Footer */}
               <div className="flex items-center justify-end gap-1 mt-1">
-                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#a0aec0' }}>{time}</span>
+                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : '#6b7280' }}>{time}</span>
                 {isMine && (
                   isRead
                     ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#93c5fd' }} />
-                    : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.4)' }} />
+                    : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
                 )}
               </div>
             </div>

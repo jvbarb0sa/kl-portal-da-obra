@@ -200,7 +200,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             placeholder={pendingFiles.length > 0 ? 'Legenda (opcional)...' : 'Escreva uma mensagem...'}
             rows={1}
             disabled={disabled}
-            className="w-full resize-none bg-transparent px-1 py-1.5 text-[14px] leading-[22px] outline-none text-foreground placeholder:text-muted-foreground/50"
+            className="w-full resize-none bg-transparent px-1 py-1.5 text-[14px] leading-[22px] outline-none text-foreground placeholder:text-muted-foreground/70"
             style={{ minHeight: '36px', maxHeight: '140px' }}
           />
           {showCounter && (
