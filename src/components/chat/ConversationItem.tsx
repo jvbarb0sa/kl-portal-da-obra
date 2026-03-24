@@ -91,7 +91,7 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
         if (!isActive) e.currentTarget.style.background = isChannel ? 'rgba(232,71,42,0.06)' : 'transparent';
       }}
     >
-      <ConversationIcon conversation={conversation} currentUserId={currentUserId} />
+      <ConversationIcon conversation={conversation} currentUserId={currentUserId} onlineUsers={onlineUsers} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">
           <span className="text-[13px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.9)' }}>
