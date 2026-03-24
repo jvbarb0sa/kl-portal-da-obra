@@ -15,9 +15,10 @@ interface ConversationListProps {
   onNewConversation: () => void;
   currentUserId: string;
   loading?: boolean;
+  onlineUsers?: Set<string>;
 }
 
-export function ConversationList({ conversations, activeId, onSelect, onNewConversation, currentUserId, loading }: ConversationListProps) {
+export function ConversationList({ conversations, activeId, onSelect, onNewConversation, currentUserId, loading, onlineUsers }: ConversationListProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const { profile } = useAuth();
