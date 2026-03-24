@@ -62,7 +62,6 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   }
 
   const hasUnread = conversation.unreadCount > 0;
-  const isSentByMe = lastMsg?.senderId === currentUserId;
 
   return (
     <button
