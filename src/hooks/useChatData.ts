@@ -413,7 +413,15 @@ export function useChatMessages(conversationId: string | undefined) {
     };
   }, [conversationId, fetchMessages]);
 
-  return { messages, loading, refetch: fetchMessages };
+  const addOptimisticMessage = useCallback((msg: ChatMessage) => {
+    setMessages((prev) => [...prev, msg]);
+  }, []);
+
+  const removeOptimisticMessage = useCallback((tempId: string) => {
+    setMessages((prev) => prev.filter((m) => m.id !== tempId));
+  }, []);
+
+  return { messages, loading, refetch: fetchMessages, addOptimisticMessage, removeOptimisticMessage };
 }
 
 /* ────────── Send Message ────────── */

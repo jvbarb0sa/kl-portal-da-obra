@@ -46,7 +46,7 @@ export default function InternalChat() {
   }, [conversations, activeId, isMobile]);
 
   const activeConversation = conversations.find((c) => c.id === activeId) || null;
-  const { messages, loading: msgsLoading } = useChatMessages(activeId || undefined);
+  const { messages, loading: msgsLoading, addOptimisticMessage, removeOptimisticMessage } = useChatMessages(activeId || undefined);
 
   const handleSelect = useCallback((id: string) => {
     setActiveId(id);
