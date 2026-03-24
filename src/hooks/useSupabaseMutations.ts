@@ -411,7 +411,10 @@ export function useAddTeamMember() {
       qc.invalidateQueries({ queryKey: ['team_members'] });
       toast.success('Membro adicionado');
     },
-    onError: () => toast.error('Erro ao adicionar membro'),
+    onError: (err: any) => {
+      console.error('useAddTeamMember error:', err);
+      toast.error(err?.message || 'Erro ao adicionar membro');
+    },
   });
 }
 

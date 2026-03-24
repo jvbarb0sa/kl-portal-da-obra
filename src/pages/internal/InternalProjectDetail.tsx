@@ -288,9 +288,13 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
               <Select value={leaderId} onValueChange={setLeaderId}>
                 <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>
-                  {getTeamMembers().map((m) => (
-                    <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
-                  ))}
+                  {teamMembers.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-muted-foreground">Adicione membros na página de Equipe primeiro.</div>
+                  ) : (
+                    teamMembers.map((m) => (
+                      <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>
