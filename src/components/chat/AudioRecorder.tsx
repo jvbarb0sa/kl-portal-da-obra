@@ -109,38 +109,40 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
     audioCtxRef.current?.close();
   };
 
-  const handleConfirm = () => {
+  const exitThen = (cb: () => void) => {
+    setExiting(true);
     setIsRecording(false);
     setBars(Array(BAR_COUNT).fill(MIN_BAR_H));
+    setTimeout(cb, 200);
+  };
 
-    const recorder = mediaRecorder.current;
-    if (!recorder || recorder.state === 'inactive') {
-      if (chunks.current.length > 0) {
-        onRecorded(buildBlob());
-      } else {
-        onCancel();
+  const handleConfirm = () => {
+    const finish = () => {
+      const recorder = mediaRecorder.current;
+      if (!recorder || recorder.state === 'inactive') {
+        cleanup();
+        if (chunks.current.length > 0) onRecorded(buildBlob());
+        else onCancel();
+        return;
       }
-      cleanup();
-      return;
-    }
-
-    recorder.onstop = () => {
-      cleanup();
-      if (chunks.current.length > 0) {
-        onRecorded(buildBlob());
-      } else {
-        onCancel();
-      }
+      recorder.onstop = () => {
+        cleanup();
+        if (chunks.current.length > 0) onRecorded(buildBlob());
+        else onCancel();
+      };
+      recorder.stop();
     };
-    recorder.stop();
+    exitThen(finish);
   };
 
   const handleCancel = () => {
-    if (mediaRecorder.current && mediaRecorder.current.state !== 'inactive') {
-      mediaRecorder.current.stop();
-    }
-    cleanup();
-    onCancel();
+    exitThen(() => {
+      if (mediaRecorder.current && mediaRecorder.current.state !== 'inactive') {
+        mediaRecorder.current.stop();
+      }
+      cleanup();
+      onCancel();
+    });
   };
 
   const formatTime = (s: number) => {
