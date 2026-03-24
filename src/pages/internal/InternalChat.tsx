@@ -48,15 +48,36 @@ export default function InternalChat() {
     if (isMobile) setMobileView('chat');
   }, [isMobile, navigate]);
 
-  const handleSendMessage = useCallback((content: string) => {
+  const handleSendMessage = useCallback((content: string, replyToId?: string) => {
     if (!activeId) return;
-    sendTextMessage(activeId, content);
+    sendTextMessage(activeId, content, replyToId);
   }, [activeId, sendTextMessage]);
 
   const handleSendFile = useCallback((file: File, caption?: string) => {
     if (!activeId) return;
     sendFileMessage(activeId, file, caption);
   }, [activeId, sendFileMessage]);
+
+  const handleSendAudio = useCallback(async (blob: Blob) => {
+    if (!activeId || !user?.id) return;
+    const fileName = `audio-${Date.now()}.webm`;
+    const filePath = `${activeId}/${fileName}`;
+    const { error } = await supabase.storage.from('chat-files').upload(filePath, blob);
+    if (error) { console.error('Audio upload error:', error); return; }
+    const { data: urlData } = await supabase.storage.from('chat-files').createSignedUrl(filePath, 60 * 60 * 24 * 365);
+    const fileUrl = urlData?.signedUrl || '';
+    const sizeKb = blob.size / 1024;
+    const fileSize = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${Math.round(sizeKb)} KB`;
+    await supabase.from('messages').insert({
+      conversation_id: activeId,
+      sender_id: user.id,
+      type: 'audio' as any,
+      content: '',
+      file_url: fileUrl,
+      file_name: fileName,
+      file_size: fileSize,
+    });
+  }, [activeId, user?.id]);
 
   const handleNewConversation = useCallback(() => {
     // Placeholder for new conversation dialog

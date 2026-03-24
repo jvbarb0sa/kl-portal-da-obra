@@ -1,32 +1,131 @@
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, useCallback } from 'react';
 import { Search, MoreVertical, Users, Loader2, Pin, HardHat, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatConversation, ChatMessage, formatMessageDate } from '@/hooks/useChatData';
-import { MessageBubble } from './MessageBubble';
+import { MessageBubble, MessageReaction } from './MessageBubble';
 import { DateSeparator } from './DateSeparator';
 import { ChatInput } from './ChatInput';
 import { ChatEmptyState } from './ChatEmptyState';
 import { UserAvatar } from '@/components/UserAvatar';
+import { supabase } from '@/integrations/supabase/client';
 
 interface ChatAreaProps {
   conversation: ChatConversation;
   messages: ChatMessage[];
   onToggleInfo: () => void;
-  onSendMessage: (content: string) => void;
+  onSendMessage: (content: string, replyToId?: string) => void;
   onSendFile: (file: File, caption?: string) => void;
+  onSendAudio?: (blob: Blob) => void;
   currentUserId: string;
   loading?: boolean;
 }
 
-export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, currentUserId, loading }: ChatAreaProps) {
+export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, onSendAudio, currentUserId, loading }: ChatAreaProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const [reactions, setReactions] = useState<Record<string, MessageReaction[]>>({});
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length]);
+
+  // Fetch reactions for messages
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const msgIds = messages.map((m) => m.id);
+
+    (async () => {
+      const { data } = await supabase
+        .from('message_reactions')
+        .select('message_id, emoji, user_id')
+        .in('message_id', msgIds);
+
+      if (!data) return;
+
+      const map: Record<string, MessageReaction[]> = {};
+      for (const r of data) {
+        if (!map[r.message_id]) map[r.message_id] = [];
+        const existing = map[r.message_id].find((x) => x.emoji === r.emoji);
+        if (existing) {
+          existing.count++;
+          if (r.user_id === currentUserId) existing.reacted = true;
+        } else {
+          map[r.message_id].push({ emoji: r.emoji, count: 1, reacted: r.user_id === currentUserId });
+        }
+      }
+      setReactions(map);
+    })();
+  }, [messages, currentUserId]);
+
+  // Realtime reactions
+  useEffect(() => {
+    if (!conversation.id) return;
+    const channel = supabase
+      .channel(`reactions-${conversation.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => {
+        // Re-fetch reactions on change
+        const msgIds = messages.map((m) => m.id);
+        if (msgIds.length === 0) return;
+        supabase
+          .from('message_reactions')
+          .select('message_id, emoji, user_id')
+          .in('message_id', msgIds)
+          .then(({ data }) => {
+            if (!data) return;
+            const map: Record<string, MessageReaction[]> = {};
+            for (const r of data) {
+              if (!map[r.message_id]) map[r.message_id] = [];
+              const existing = map[r.message_id].find((x) => x.emoji === r.emoji);
+              if (existing) {
+                existing.count++;
+                if (r.user_id === currentUserId) existing.reacted = true;
+              } else {
+                map[r.message_id].push({ emoji: r.emoji, count: 1, reacted: r.user_id === currentUserId });
+              }
+            }
+            setReactions(map);
+          });
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [conversation.id, messages, currentUserId]);
+
+  const handleReact = useCallback(async (messageId: string, emoji: string) => {
+    // Check if already reacted
+    const { data: existing } = await supabase
+      .from('message_reactions')
+      .select('id')
+      .eq('message_id', messageId)
+      .eq('user_id', currentUserId)
+      .eq('emoji', emoji)
+      .maybeSingle();
+
+    if (existing) {
+      await supabase.from('message_reactions').delete().eq('id', existing.id);
+    } else {
+      await supabase.from('message_reactions').insert({
+        message_id: messageId,
+        user_id: currentUserId,
+        emoji,
+      });
+    }
+  }, [currentUserId]);
+
+  const handlePin = useCallback(async (messageId: string) => {
+    const msg = messages.find((m) => m.id === messageId);
+    if (!msg) return;
+    await supabase
+      .from('messages')
+      .update({ is_pinned: !msg.isPinned } as any)
+      .eq('id', messageId);
+  }, [messages]);
+
+  // Build reply lookup map
+  const messageMap = new Map(messages.map((m) => [m.id, m]));
 
   // Group messages by date
   const groupedMessages: { date: string; messages: ChatMessage[] }[] = [];
@@ -41,12 +140,11 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
     }
   }
 
+  const pinnedMessages = messages.filter((m) => m.isPinned);
+
   const isGroup = conversation.type !== 'direct';
   const otherMember = !isGroup ? conversation.members.find((m) => m.userId !== currentUserId) : null;
-
-  const subtitle = isGroup
-    ? `${conversation.members.length} membros`
-    : '';
+  const subtitle = isGroup ? `${conversation.members.length} membros` : '';
 
   return (
     <div className="flex-1 flex flex-col min-w-0 h-full">
@@ -87,18 +185,25 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
           </div>
         </div>
         <div className="flex items-center gap-1">
+          {/* Pinned messages button */}
+          {pinnedMessages.length > 0 && (
+            <button
+              onClick={() => setPinnedOpen(!pinnedOpen)}
+              className="h-[34px] px-2.5 rounded-lg flex items-center gap-1.5 transition-colors"
+              style={{ color: pinnedOpen ? '#f59e0b' : '#4a5568', background: pinnedOpen ? '#fffbeb' : 'transparent' }}
+              onMouseEnter={(e) => { if (!pinnedOpen) e.currentTarget.style.background = '#f0f2f5'; }}
+              onMouseLeave={(e) => { if (!pinnedOpen) e.currentTarget.style.background = 'transparent'; }}
+            >
+              <Pin className="h-[16px] w-[16px]" />
+              <span className="text-[12px] font-bold">{pinnedMessages.length}</span>
+            </button>
+          )}
           <button
             onClick={() => setSearchOpen(!searchOpen)}
             className="h-[34px] w-[34px] rounded-lg flex items-center justify-center transition-colors"
             style={{ color: '#4a5568' }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#f0f2f5';
-              e.currentTarget.style.color = '#1a2b5e';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#4a5568';
-            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = '#f0f2f5'; e.currentTarget.style.color = '#1a2b5e'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#4a5568'; }}
           >
             <Search className="h-[18px] w-[18px]" />
           </button>
@@ -106,14 +211,8 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
             onClick={onToggleInfo}
             className="h-[34px] w-[34px] rounded-lg flex items-center justify-center transition-colors"
             style={{ color: '#4a5568' }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#f0f2f5';
-              e.currentTarget.style.color = '#1a2b5e';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#4a5568';
-            }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = '#f0f2f5'; e.currentTarget.style.color = '#1a2b5e'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#4a5568'; }}
           >
             <Users className="h-[18px] w-[18px]" />
           </button>
@@ -142,6 +241,28 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         </div>
       )}
 
+      {/* Pinned messages panel */}
+      {pinnedOpen && pinnedMessages.length > 0 && (
+        <div className="px-4 py-2 space-y-1" style={{ background: '#fffbeb', borderBottom: '1px solid #fde68a' }}>
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#b45309' }}>
+              📌 Mensagens fixadas ({pinnedMessages.length})
+            </span>
+            <button onClick={() => setPinnedOpen(false)}>
+              <X className="h-3.5 w-3.5" style={{ color: '#b45309' }} />
+            </button>
+          </div>
+          {pinnedMessages.slice(0, 3).map((pm) => (
+            <div key={pm.id} className="flex items-center gap-2 p-2 rounded-lg bg-white/60">
+              <p className="text-[11px] font-bold" style={{ color: '#1a2b5e' }}>{pm.senderName}:</p>
+              <p className="text-[12px] truncate flex-1" style={{ color: '#4a5568' }}>
+                {pm.type !== 'text' ? (pm.type === 'image' ? '📷 Imagem' : '📎 Arquivo') : pm.content}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Messages */}
       <ScrollArea className="flex-1" style={{ background: '#f0f2f5' }}>
         <div className="px-5 py-4 min-h-full">
@@ -150,7 +271,10 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
               <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#718096' }} />
             </div>
           ) : messages.length === 0 ? (
-            <ChatEmptyState type="no-messages" />
+            <ChatEmptyState
+              type="no-messages"
+              conversationName={otherMember?.profileName || conversation.name || undefined}
+            />
           ) : (
             groupedMessages.map((group) => (
               <div key={group.date}>
@@ -158,6 +282,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
                 {group.messages.map((msg, idx) => {
                   const prev = idx > 0 ? group.messages[idx - 1] : null;
                   const isConsecutive = prev?.senderId === msg.senderId && prev?.type !== 'system' && msg.type !== 'system';
+                  const replyMsg = msg.replyToId ? messageMap.get(msg.replyToId) || null : null;
                   return (
                     <MessageBubble
                       key={msg.id}
@@ -165,6 +290,11 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
                       showSender={isGroup}
                       isConsecutive={isConsecutive}
                       currentUserId={currentUserId}
+                      replyMessage={replyMsg}
+                      reactions={reactions[msg.id]}
+                      onReply={setReplyingTo}
+                      onPin={handlePin}
+                      onReact={handleReact}
                     />
                   );
                 })}
@@ -176,7 +306,13 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       </ScrollArea>
 
       {/* Input */}
-      <ChatInput onSend={onSendMessage} onSendFile={onSendFile} />
+      <ChatInput
+        onSend={onSendMessage}
+        onSendFile={onSendFile}
+        onSendAudio={onSendAudio}
+        replyingTo={replyingTo}
+        onCancelReply={() => setReplyingTo(null)}
+      />
     </div>
   );
 }
