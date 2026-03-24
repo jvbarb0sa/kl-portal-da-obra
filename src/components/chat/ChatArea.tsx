@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState, useCallback } from 'react';
-import { Search, MoreVertical, Users, Loader2, Pin, HardHat, X } from 'lucide-react';
+import { Search, MoreVertical, Users, Loader2, Pin, HardHat, X, ChevronDown } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatConversation, ChatMessage, formatMessageDate } from '@/hooks/useChatData';
 import { MessageBubble, MessageReaction } from './MessageBubble';
@@ -22,11 +22,14 @@ interface ChatAreaProps {
 
 export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, onSendAudio, currentUserId, loading }: ChatAreaProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [reactions, setReactions] = useState<Record<string, MessageReaction[]>>({});
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
+  const [typingUsers, setTypingUsers] = useState<string[]>([]);
 
   // Stable ref for message IDs to avoid realtime subscription churn
   const messageIdsRef = useRef<string[]>([]);
