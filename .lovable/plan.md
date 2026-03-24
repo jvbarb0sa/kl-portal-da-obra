@@ -1,30 +1,33 @@
 
 
-## Redesign do AudioPlayer no Chat
+## Checklist nas Etapas — Persistência + CRUD
 
-### Referência
-A imagem mostra um player de áudio premium com: botão play/pause circular escuro, timer com contagem, waveform com barras que mudam de cor (azul) conforme o progresso, e um botão de velocidade "1x" à direita.
+### Problema Atual
+O checklist dentro das etapas existe visualmente, mas:
+1. **Toggle não persiste** — `toggleChecklistItem` só atualiza um store local em memória. Recarregar a página perde tudo.
+2. **Não há como adicionar itens** — nenhum input para criar novos itens de checklist em uma etapa.
+3. **Não há como remover itens** — sem botão de delete.
+4. **Stage status não persiste** — quando checklist completa 100%, o `updateStageStatus` só atualiza o store local, não o banco.
 
-### Mudanças em `src/components/chat/MessageBubble.tsx` — componente `AudioPlayer`
+### Correções
 
-**Visual atual**: Botão play + waveform com 32 barras finas + duração embaixo. Sem controle de velocidade.
+#### 1. `src/stores/checklistStore.ts` — Persistir toggle no banco
+- Dentro de `toggleChecklistItem`, além de atualizar o store local (otimista), fazer `supabase.from('checklist_items').update({ completed: !current }).eq('id', itemId)`.
+- Fazer o mesmo para `updateStageStatus` — chamar `supabase.from('stages').update({ status }).eq('id', stageId)`.
+- Invalidar React Query cache (`stages`) após mutação para manter tudo sincronizado.
 
-**Novo visual**:
-- Aumentar a área do player para `min-w-[260px]`
-- Botão play/pause: círculo 44px, fundo escuro sólido (`#1a1a1a`) para mensagens recebidas, branco semitransparente para enviadas — ícone preenchido centralizado
-- Timer: fonte mono bold `text-[14px]`, cor azul quando tocando, cinza quando parado — posicionado entre o botão e a waveform
-- Waveform: **48 barras** mais estreitas (2px), altura 4-24px, com gradiente de cor — barras preenchidas em azul vibrante (`#3b82f6`), barras futuras em cinza claro. A área preenchida usa highlight sutil de background para efeito de "faixa tocada"
-- Botão de velocidade `1x` / `1.5x` / `2x`: cápsula arredondada à direita, cicla entre velocidades ao clicar
-- Remover a duração embaixo — integrar no timer inline
+#### 2. `src/pages/internal/InternalProjectDetail.tsx` — Adicionar/remover itens
+- Na seção de checklist expandida de cada `StageRow`, adicionar um input inline no final da lista para criar novo item (Enter para confirmar).
+- Cada item ganha um botão `X` sutil ao hover para deletar.
+- Insert: `supabase.from('checklist_items').insert({ id: crypto.randomUUID(), stage_id, label, order, completed: false })`.
+- Delete: `supabase.from('checklist_items').delete().eq('id', itemId)`.
+- Invalidar cache `stages` após cada operação.
 
-### Implementação
-1. Adicionar state `playbackRate` (1, 1.5, 2) ao `AudioPlayer`
-2. Ao clicar no botão de velocidade, ciclar e aplicar `audioRef.current.playbackRate = rate`
-3. Aumentar `BAR_COUNT` para 48
-4. Redesenhar layout: `flex items-center gap-3` com botão → timer → waveform → speed
-5. Barras preenchidas: azul `#3b82f6`, barras futuras: `#d1d5db` (recebidas) ou `rgba(255,255,255,0.2)` (enviadas)
-6. Timer mostra tempo atual quando tocando, duração total quando parado
+#### 3. `src/hooks/useSupabaseMutations.ts` — Hooks dedicados
+- Criar `useToggleChecklistItem`, `useAddChecklistItem`, `useDeleteChecklistItem` com invalidação de `['stages']`.
 
-### Arquivo modificado
-- `src/components/chat/MessageBubble.tsx` (apenas o componente `AudioPlayer`, ~lines 50-141)
+### Arquivos modificados
+- `src/stores/checklistStore.ts` — persistência do toggle + status
+- `src/pages/internal/InternalProjectDetail.tsx` — UI de add/remove itens
+- `src/hooks/useSupabaseMutations.ts` — mutation hooks para checklist
 
