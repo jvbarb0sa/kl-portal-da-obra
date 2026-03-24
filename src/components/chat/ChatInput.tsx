@@ -16,6 +16,7 @@ interface ChatInputProps {
   onCancelReply?: () => void;
   conversationId?: string;
   currentUserId?: string;
+  currentUserName?: string;
 }
 
 const MAX_CHARS = 1000;
