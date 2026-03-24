@@ -177,42 +177,44 @@ export default function InternalChat() {
     );
   }
 
-  // ─── DESKTOP ───
   return (
-    <div className="flex h-full w-full overflow-hidden">
-      <div className="w-[288px] flex-shrink-0 h-full">
-        <ConversationList
-          conversations={conversations}
-          activeId={activeId}
-          onSelect={handleSelect}
-          onNewConversation={handleNewConversation}
-          currentUserId={currentUserId}
-          loading={convsLoading}
-        />
+    <>
+      <div className="flex h-full w-full overflow-hidden">
+        <div className="w-[288px] flex-shrink-0 h-full">
+          <ConversationList
+            conversations={conversations}
+            activeId={activeId}
+            onSelect={handleSelect}
+            onNewConversation={handleNewConversation}
+            currentUserId={currentUserId}
+            loading={convsLoading}
+          />
+        </div>
+
+        {activeConversation ? (
+          <ChatArea
+            conversation={activeConversation}
+            messages={messages}
+            onToggleInfo={() => setInfoPanelOpen(!infoPanelOpen)}
+            onSendMessage={handleSendMessage}
+            onSendFile={handleSendFile}
+            onSendAudio={handleSendAudio}
+            currentUserId={currentUserId}
+            loading={msgsLoading}
+          />
+        ) : (
+          <div className="flex-1 min-w-0">
+            <ChatEmptyState type="no-selection" onNewConversation={handleNewConversation} />
+          </div>
+        )}
+
+        {infoPanelOpen && activeConversation && (
+          <div className="w-[280px] flex-shrink-0 h-full">
+            <ChatInfoPanel conversation={activeConversation} onClose={() => setInfoPanelOpen(false)} currentUserId={currentUserId} />
+          </div>
+        )}
       </div>
-
-      {activeConversation ? (
-        <ChatArea
-          conversation={activeConversation}
-          messages={messages}
-          onToggleInfo={() => setInfoPanelOpen(!infoPanelOpen)}
-          onSendMessage={handleSendMessage}
-          onSendFile={handleSendFile}
-          onSendAudio={handleSendAudio}
-          currentUserId={currentUserId}
-          loading={msgsLoading}
-        />
-      ) : (
-        <div className="flex-1 min-w-0">
-          <ChatEmptyState type="no-selection" onNewConversation={handleNewConversation} />
-        </div>
-      )}
-
-      {infoPanelOpen && activeConversation && (
-        <div className="w-[280px] flex-shrink-0 h-full">
-          <ChatInfoPanel conversation={activeConversation} onClose={() => setInfoPanelOpen(false)} currentUserId={currentUserId} />
-        </div>
-      )}
-    </div>
+      <NewConversationDialog open={newConvOpen} onClose={() => setNewConvOpen(false)} onCreated={handleConversationCreated} currentUserId={currentUserId} />
+    </>
   );
 }
