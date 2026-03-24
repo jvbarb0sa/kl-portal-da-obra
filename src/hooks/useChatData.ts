@@ -425,17 +425,13 @@ export function useSendMessage() {
     if (!user?.id || !content.trim()) return { error: null };
 
     try {
-      const insertData: Record<string, unknown> = {
+      const { error } = await supabase.from('messages').insert({
         conversation_id: conversationId,
         sender_id: user.id,
         type: 'text',
         content: content.trim(),
-      };
-      if (replyToId) {
-        insertData.reply_to_id = replyToId;
-      }
-
-      const { error } = await supabase.from('messages').insert(insertData);
+        reply_to_id: replyToId || null,
+      });
 
       if (error) {
         console.error('Error sending text message:', error);
