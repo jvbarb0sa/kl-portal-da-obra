@@ -157,8 +157,8 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
             {directs.length > 0 && filter !== 'groups' && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
-                  DIRETO
+                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.3)' }}>
+                  Direto
                 </p>
                 {directs.map((c) => (
                   <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
