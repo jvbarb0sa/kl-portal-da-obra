@@ -110,7 +110,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
             style={
               filter === f.key
                 ? { background: '#e8472a', color: '#ffffff', border: 'none' }
-                : { background: 'transparent', color: 'rgba(255,255,255,0.4)', border: '1px solid rgba(255,255,255,0.1)' }
+                : { background: 'transparent', color: 'rgba(255,255,255,0.55)', border: '1px solid rgba(255,255,255,0.15)' }
             }
           >
             {f.label}
@@ -132,7 +132,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
           <div className="px-1.5 pb-2">
             {pinned.length > 0 && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-3 pb-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-3 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
                   📌 FIXADOS
                 </p>
                 {pinned.map((c) => (
@@ -146,7 +146,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
             {groups.length > 0 && filter !== 'direct' && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
                   GRUPOS DE OBRA
                 </p>
                 {groups.map((c) => (
@@ -157,7 +157,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
             {directs.length > 0 && filter !== 'groups' && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
                   DIRETO
                 </p>
                 {directs.map((c) => (

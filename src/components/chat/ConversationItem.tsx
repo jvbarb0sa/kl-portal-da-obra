@@ -34,7 +34,7 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
       <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-10 w-10 rounded-full" initialsClassName="text-xs" />
       <div
         className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 transition-colors duration-300"
-        style={{ background: isOnline ? '#22c55e' : '#6b7280', borderColor: '#0c1528' }}
+        style={{ background: isOnline ? '#22c55e' : '#6b7280', borderColor: '#060d1f' }}
       />
     </div>
   );
@@ -97,13 +97,13 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
           <span className="text-[13px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.9)' }}>
             {conversation.name}
           </span>
-          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: 'rgba(255,255,255,0.3)' }}>
+          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: 'rgba(255,255,255,0.45)' }}>
             {lastTime}
           </span>
         </div>
         {lastMsg && (
           <div className="flex items-center justify-between mt-0.5">
-            <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.55)' }}>
               {preview}
             </p>
             {conversation.unreadCount > 0 && (
