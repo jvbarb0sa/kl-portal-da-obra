@@ -101,70 +101,79 @@ export default function InternalChat() {
         ? activeConversation.members.find((m) => m.userId !== currentUserId)
         : null;
       return (
-        <div className="flex flex-col h-[calc(100dvh-8rem)]">
-          <div className="flex items-center gap-3 px-3 py-2 shrink-0 bg-white" style={{ borderBottom: '1px solid #e2e8f0' }}>
-            <button onClick={() => { setMobileView('list'); navigate('/internal/chat'); }} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#1a2b5e' }}>
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            {activeConversation.type === 'channel' ? (
-              <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #e8472a, #d03d22)' }}>
-                <Hash className="h-4 w-4 text-white" />
+        <>
+          <div className="flex flex-col h-[calc(100dvh-8rem)]">
+            <div className="flex items-center gap-3 px-3 py-2 shrink-0 bg-white" style={{ borderBottom: '1px solid #e2e8f0' }}>
+              <button onClick={() => { setMobileView('list'); navigate('/internal/chat'); }} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#1a2b5e' }}>
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              {activeConversation.type === 'channel' ? (
+                <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #e8472a, #d03d22)' }}>
+                  <Hash className="h-4 w-4 text-white" />
+                </div>
+              ) : isGroup ? (
+                <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: '#122044' }}>
+                  <HardHat className="h-4 w-4 text-white" />
+                </div>
+              ) : (
+                <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-8 w-8 rounded-full" initialsClassName="text-[10px]" />
+              )}
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[14px] font-bold truncate" style={{ color: '#0a0f1e' }}>
+                  {activeConversation.name}
+                </h3>
               </div>
-            ) : isGroup ? (
-              <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: '#122044' }}>
-                <HardHat className="h-4 w-4 text-white" />
-              </div>
-            ) : (
-              <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-8 w-8 rounded-full" initialsClassName="text-[10px]" />
-            )}
-            <div className="min-w-0 flex-1">
-              <h3 className="text-[14px] font-bold truncate" style={{ color: '#0a0f1e' }}>
-                {activeConversation.name}
-              </h3>
+              <button onClick={() => setMobileView('info')} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#4a5568' }}>
+                <Users className="h-4 w-4" />
+              </button>
             </div>
-            <button onClick={() => setMobileView('info')} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#4a5568' }}>
-              <Users className="h-4 w-4" />
-            </button>
+            <ChatArea
+              conversation={activeConversation}
+              messages={messages}
+              onToggleInfo={() => setMobileView('info')}
+              onSendMessage={handleSendMessage}
+              onSendFile={handleSendFile}
+              onSendAudio={handleSendAudio}
+              currentUserId={currentUserId}
+              loading={msgsLoading}
+            />
           </div>
-          <ChatArea
-            conversation={activeConversation}
-            messages={messages}
-            onToggleInfo={() => setMobileView('info')}
-            onSendMessage={handleSendMessage}
-            onSendFile={handleSendFile}
-            onSendAudio={handleSendAudio}
-            currentUserId={currentUserId}
-            loading={msgsLoading}
-          />
-        </div>
+          <NewConversationDialog open={newConvOpen} onClose={() => setNewConvOpen(false)} onCreated={handleConversationCreated} currentUserId={currentUserId} />
+        </>
       );
     }
 
     if (mobileView === 'info' && activeConversation) {
       return (
-        <div className="flex flex-col h-[calc(100dvh-8rem)]">
-          <div className="flex items-center gap-2 px-3 py-2 shrink-0 bg-white" style={{ borderBottom: '1px solid #e2e8f0' }}>
-            <button onClick={() => setMobileView('chat')} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#1a2b5e' }}>
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <h3 className="text-[14px] font-bold" style={{ color: '#0a0f1e' }}>Detalhes</h3>
+        <>
+          <div className="flex flex-col h-[calc(100dvh-8rem)]">
+            <div className="flex items-center gap-2 px-3 py-2 shrink-0 bg-white" style={{ borderBottom: '1px solid #e2e8f0' }}>
+              <button onClick={() => setMobileView('chat')} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#1a2b5e' }}>
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+              <h3 className="text-[14px] font-bold" style={{ color: '#0a0f1e' }}>Detalhes</h3>
+            </div>
+            <ChatInfoPanel conversation={activeConversation} onClose={() => setMobileView('chat')} currentUserId={currentUserId} />
           </div>
-          <ChatInfoPanel conversation={activeConversation} onClose={() => setMobileView('chat')} currentUserId={currentUserId} />
-        </div>
+          <NewConversationDialog open={newConvOpen} onClose={() => setNewConvOpen(false)} onCreated={handleConversationCreated} currentUserId={currentUserId} />
+        </>
       );
     }
 
     return (
-      <div className="h-[calc(100dvh-8rem)]">
-        <ConversationList
-          conversations={conversations}
-          activeId={activeId}
-          onSelect={handleSelect}
-          onNewConversation={handleNewConversation}
-          currentUserId={currentUserId}
-          loading={convsLoading}
-        />
-      </div>
+      <>
+        <div className="h-[calc(100dvh-8rem)]">
+          <ConversationList
+            conversations={conversations}
+            activeId={activeId}
+            onSelect={handleSelect}
+            onNewConversation={handleNewConversation}
+            currentUserId={currentUserId}
+            loading={convsLoading}
+          />
+        </div>
+        <NewConversationDialog open={newConvOpen} onClose={() => setNewConvOpen(false)} onCreated={handleConversationCreated} currentUserId={currentUserId} />
+      </>
     );
   }
 
