@@ -1,5 +1,5 @@
 import { useState, useRef, KeyboardEvent } from 'react';
-import { Send, Paperclip, X, FileText, Smile, Camera, Archive, Mic } from 'lucide-react';
+import { Send, Paperclip, X, FileText, Camera, Archive, Mic } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ReplyPreview } from './ReplyPreview';
 import { AudioRecorder } from './AudioRecorder';
@@ -99,7 +99,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
   }
 
   return (
-    <div className="bg-white" style={{ borderTop: '1px solid #e2e8f0' }}>
+    <div className="bg-card" style={{ borderTop: '1px solid hsl(var(--border))' }}>
       {/* Hidden file input */}
       <input
         ref={fileInputRef}
@@ -122,25 +122,25 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
         <div className="px-4 pt-2">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
             {pendingFiles.map((pf, idx) => (
-              <div key={idx} className="flex items-center gap-2 p-2 rounded-lg flex-shrink-0 min-w-[140px] max-w-[200px]" style={{ background: '#f0f2f5' }}>
+              <div key={idx} className="flex items-center gap-2 p-2 rounded-lg flex-shrink-0 min-w-[140px] max-w-[200px] bg-muted/50">
                 {pf.preview ? (
                   <img src={pf.preview} alt="" className="h-10 w-10 rounded-lg object-cover flex-shrink-0" />
                 ) : pf.file.type === 'application/pdf' ? (
-                  <div className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#fef2f2' }}>
-                    <FileText className="h-5 w-5" style={{ color: '#dc2626' }} />
+                  <div className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-destructive/10">
+                    <FileText className="h-5 w-5 text-destructive" />
                   </div>
                 ) : (
-                  <div className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#eff6ff' }}>
-                    <FileText className="h-5 w-5" style={{ color: '#3b82f6' }} />
+                  <div className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-status-info/10">
+                    <FileText className="h-5 w-5 text-status-info" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <span className="text-[12px] font-medium truncate block" style={{ color: '#0a0f1e' }}>{pf.file.name}</span>
-                  <span className="text-[10px]" style={{ color: '#718096' }}>
+                  <span className="text-[12px] font-medium truncate block text-foreground">{pf.file.name}</span>
+                  <span className="text-[10px] text-muted-foreground">
                     {(pf.file.size / 1024).toFixed(0)} KB
                   </span>
                 </div>
-                <button onClick={() => removeFile(idx)} className="p-0.5 rounded-full flex-shrink-0" style={{ color: '#718096' }}>
+                <button onClick={() => removeFile(idx)} className="p-0.5 rounded-full flex-shrink-0 text-muted-foreground hover:text-foreground transition-colors">
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -149,26 +149,25 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
         </div>
       )}
 
-      <div className="flex items-end gap-2.5 px-4 py-3">
+      <div className="flex items-end gap-2 px-4 py-3">
         {/* Attach button */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
-              className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors"
-              style={{ background: '#f0f2f5', border: '1px solid #e2e8f0', color: '#4a5568' }}
+              className="h-[42px] w-[42px] rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-200 bg-muted/60 border border-border/60 text-muted-foreground hover:bg-muted hover:text-foreground hover:border-border"
             >
               <Paperclip className="h-[18px] w-[18px]" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56 rounded-xl p-1.5" style={{ boxShadow: '0 8px 24px rgba(0,0,0,0.12)' }}>
+          <DropdownMenuContent align="start" className="w-56 rounded-xl p-1.5 shadow-lg">
             <DropdownMenuItem onClick={() => triggerFileInput('image')} className="rounded-lg py-2 px-3">
-              <Camera className="h-4 w-4 mr-3" style={{ color: '#8b5cf6' }} /> Imagem ou foto
+              <Camera className="h-4 w-4 mr-3 text-purple-500" /> Imagem ou foto
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => triggerFileInput('doc')} className="rounded-lg py-2 px-3">
-              <FileText className="h-4 w-4 mr-3" style={{ color: '#dc2626' }} /> PDF / Documento
+              <FileText className="h-4 w-4 mr-3 text-destructive" /> PDF / Documento
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => triggerFileInput('doc')} className="rounded-lg py-2 px-3">
-              <Archive className="h-4 w-4 mr-3" style={{ color: '#f59e0b' }} /> Arquivo compactado
+              <Archive className="h-4 w-4 mr-3 text-amber-500" /> Arquivo compactado
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -183,85 +182,51 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             placeholder={pendingFiles.length > 0 ? 'Legenda (opcional)...' : 'Mensagem...'}
             rows={1}
             disabled={disabled}
-            className="w-full resize-none rounded-xl px-3.5 py-2.5 pr-10 text-[14px] outline-none transition-all"
+            className="w-full resize-none rounded-2xl px-4 py-2.5 pr-10 text-[14px] outline-none transition-all duration-200 bg-muted/40 border-[1.5px] border-border/70 text-foreground placeholder:text-muted-foreground/60 focus:border-navy-light focus:bg-card focus:shadow-[0_0_0_3px_hsl(var(--navy)/0.06)]"
             style={{
-              background: '#f7f9fc',
-              border: '1.5px solid #e2e8f0',
-              color: '#1e2a3a',
               minHeight: '42px',
               maxHeight: '140px',
               lineHeight: '1.5',
             }}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = '#1a2b5e';
-              e.currentTarget.style.background = '#ffffff';
-              e.currentTarget.style.boxShadow = '0 0 0 3px rgba(26,43,94,0.08)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = '#e2e8f0';
-              e.currentTarget.style.background = '#f7f9fc';
-              e.currentTarget.style.boxShadow = 'none';
-            }}
           />
           {showCounter && (
             <span
-              className="absolute right-10 bottom-2 text-[11px]"
-              style={{ color: charCount >= 980 ? '#ef4444' : '#a0aec0' }}
+              className={`absolute right-10 bottom-2 text-[11px] ${charCount >= 980 ? 'text-destructive' : 'text-muted-foreground/50'}`}
             >
               {charCount}/{MAX_CHARS}
             </span>
           )}
         </div>
 
-        {/* Mic button */}
-        {!isActive && (
+        {/* Action button — mic or send with crossfade */}
+        <div className="relative h-[42px] w-[42px] flex-shrink-0">
+          {/* Mic button */}
           <button
             onClick={() => setRecording(true)}
-            className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all"
-            style={{ background: '#f0f2f5', color: '#4a5568' }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#e2e8f0';
-              e.currentTarget.style.color = '#1a2b5e';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = '#f0f2f5';
-              e.currentTarget.style.color = '#4a5568';
-            }}
+            className={`absolute inset-0 rounded-xl flex items-center justify-center transition-all duration-300 ease-out bg-muted/60 border border-border/60 text-muted-foreground hover:bg-muted hover:text-navy-light hover:border-border ${
+              isActive ? 'opacity-0 scale-75 pointer-events-none' : 'opacity-100 scale-100'
+            }`}
           >
             <Mic className="h-[18px] w-[18px]" />
           </button>
-        )}
 
-        {/* Send button */}
-        {isActive && (
+          {/* Send button */}
           <button
             onClick={handleSend}
             disabled={disabled || !isActive}
-            className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200"
+            className={`absolute inset-0 rounded-xl flex items-center justify-center transition-all duration-300 ease-out text-primary-foreground ${
+              isActive
+                ? 'opacity-100 scale-100'
+                : 'opacity-0 scale-75 pointer-events-none'
+            }`}
             style={{
-              background: 'linear-gradient(135deg, #1a2b5e, #2e5096)',
-              color: '#ffffff',
-              boxShadow: '0 4px 12px rgba(26,43,94,0.35)',
-              cursor: 'pointer',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 6px 16px rgba(26,43,94,0.4)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 12px rgba(26,43,94,0.35)';
-            }}
-            onMouseDown={(e) => {
-              e.currentTarget.style.transform = 'scale(0.94)';
-            }}
-            onMouseUp={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
+              background: isActive ? 'linear-gradient(135deg, hsl(var(--navy)), hsl(var(--navy-light)))' : undefined,
+              boxShadow: isActive ? '0 2px 8px hsl(var(--navy) / 0.3)' : undefined,
             }}
           >
             <Send className="h-[18px] w-[18px]" />
           </button>
-        )}
+        </div>
       </div>
     </div>
   );
