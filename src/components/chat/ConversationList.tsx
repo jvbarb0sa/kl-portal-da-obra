@@ -161,7 +161,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
                   DIRETO
                 </p>
                 {directs.map((c) => (
-                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
                 ))}
               </>
             )}
