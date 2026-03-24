@@ -132,7 +132,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
           <div className="px-1.5 pb-2">
             {pinned.length > 0 && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-3 pb-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-3 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
                   📌 FIXADOS
                 </p>
                 {pinned.map((c) => (
