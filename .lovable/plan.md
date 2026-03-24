@@ -1,37 +1,37 @@
 
 
-## Redesign da Lista de Conversas — Estilo Referência (Light Theme)
+## Melhoria de Contraste do Chat
 
-### O que muda
+### Problema
+Vários elementos do chat têm contraste insuficiente: timestamps quase invisíveis (`rgba(255,255,255,0.5)`, `#a0aec0`), bolhas recebidas (`#f0f2f5`) sobre fundo de mesma cor (`#f0f2f5`), preview de mensagens em cinza muito claro (`#9ca3af`).
 
-A lista de conversas atual usa fundo navy escuro (`#0c1631` / `#060d1f`). A referência mostra um design completamente diferente: fundo branco/claro, tabs "Todas" / "Não lidas" com underline azul, search bar clean, seções "FIXADOS 📌" e "CONVERSAS", items com dot azul de unread ao lado do nome, checkmarks azuis de leitura, e background sutil no item ativo.
+### Mudanças
 
-### Mudanças visuais
+**1. Área de mensagens (`ChatArea.tsx` + `ChatLayout.tsx` mock)**
+- Fundo da área: `#f0f2f5` → `#ffffff` (branco, como na referência)
 
-**Container**: `background: #ffffff` (light) em vez de navy escuro. Borda direita `1px solid #e5e7eb`.
+**2. Bolhas de mensagem (`MessageBubble.tsx` + `MockMessageBubble` no ChatLayout)**
+- Bolha recebida: `background: #f0f2f5` → `#ffffff` com `boxShadow: 0 1px 2px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04)` (destaca do fundo)
+- Timestamp enviada: `rgba(255,255,255,0.5)` → `rgba(255,255,255,0.65)` (mais legível)
+- Timestamp recebida: `#a0aec0` → `#9ca3af` (mantém mas com fundo branco fica mais legível)
+- Check não lido: `rgba(255,255,255,0.4)` → `rgba(255,255,255,0.55)`
+- Sender name: manter `#1a2b5e` (bom contraste)
 
-**Filtros → Tabs**: Substituir pills por duas tabs "Todas" / "Não lidas (N)" com underline azul (`#3b82f6`) no ativo, texto preto/cinza. Remover filtros "Grupos", "Direto", "Fixados" — usar agrupamento por seção como na referência.
+**3. Lista de conversas (já light — ajustes menores no ChatLayout mock)**
+- Preview text unread: `#4b5563` OK
+- Preview text read: `#9ca3af` → `#6b7280` (mais legível)
+- Timestamp: `#9ca3af` → `#6b7280`
 
-**Search**: Fundo `#f3f4f6`, borda `1px solid #e5e7eb`, placeholder "Busque aqui", ícone cinza. Cantos arredondados `rounded-full`.
+**4. Input (`ChatInput.tsx`)**
+- Placeholder: `text-muted-foreground/50` → `text-muted-foreground/70` (mais visível)
 
-**Seções**: "FIXADOS" com ícone 📌 e "CONVERSAS" como headers uppercase cinza com separador sutil.
-
-**Item de conversa**:
-- Fundo branco, active: `#f0f4ff` com rounded-xl
-- Avatar redondo com online dot verde (borda branca, não navy)
-- Nome em preto bold, com dot azul (`#3b82f6`) ao lado quando tem unread
-- Horário cinza claro à direita
-- Preview em cinza médio, com checkmarks azuis duplos (`✓✓`) para mensagens lidas
-- Sem badge numérico vermelho — usar dot azul como na referência
-- Sem borda lateral laranja no ativo
-
-**Remover**: User status row no topo, botão "Nova conversa" (ou mover para outro lugar), toda a paleta dark/navy.
+**5. DateSeparator**
+- Verificar contraste do label — se necessário subir para `#6b7280`
 
 ### Arquivos
-- `src/components/chat/ConversationList.tsx` — redesign completo light theme
-- `src/components/chat/ConversationItem.tsx` — redesign item com dot azul, checkmarks, fundo branco
-- `src/components/chat/ChatLayout.tsx` — atualizar `ConversationListMock` e `ConvItem` para seguir o mesmo padrão light
-
-### Nota
-O painel de conversas muda para light, mas o resto do chat (área de mensagens, input) permanece como está. A sidebar de navegação continua navy — apenas a lista de conversas fica branca como na referência.
+- `src/components/chat/MessageBubble.tsx` — contraste de timestamps, bolha recebida
+- `src/components/chat/ChatArea.tsx` — fundo branco
+- `src/components/chat/ChatLayout.tsx` — mock bubble + mock area fundo branco + list preview colors
+- `src/components/chat/ChatInput.tsx` — placeholder opacity
+- `src/components/chat/DateSeparator.tsx` — verificar/ajustar cor do label
 
