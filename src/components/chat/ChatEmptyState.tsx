@@ -34,7 +34,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
         {onNewConversation && (
           <button
             onClick={onNewConversation}
-            className="flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-[14px] font-bold text-white transition-all hover:translate-y-[-1px]"
+            className="flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-[14px] font-bold text-white transition-colors"
             style={{
               background: 'linear-gradient(135deg, #1a2b5e, #2e5096)',
               boxShadow: '0 6px 16px rgba(26,43,94,0.35)',

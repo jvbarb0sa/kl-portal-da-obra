@@ -30,6 +30,11 @@ function ConversationIcon({ conversation, currentUserId }: { conversation: ChatC
   return (
     <div className="relative">
       <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-10 w-10 rounded-full" initialsClassName="text-xs" />
+      {/* Online status dot */}
+      <div
+        className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2"
+        style={{ background: '#22c55e', borderColor: '#0c1528' }}
+      />
     </div>
   );
 }

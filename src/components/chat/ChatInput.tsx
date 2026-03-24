@@ -1,5 +1,5 @@
 import { useState, useRef, KeyboardEvent } from 'react';
-import { ArrowUp, Paperclip, X, FileText, Camera, Archive, Mic, Bold, Italic, Underline, Smile } from 'lucide-react';
+import { ArrowUp, Paperclip, X, FileText, Camera, Archive, Mic, Smile } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ReplyPreview } from './ReplyPreview';
 import { AudioRecorder } from './AudioRecorder';

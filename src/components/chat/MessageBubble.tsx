@@ -393,7 +393,6 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   <MoreHorizontal className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
                 </button>
               </div>
-            )}
           </div>
         </div>
       </div>
