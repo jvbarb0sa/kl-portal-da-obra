@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Sparkles, Camera, ArrowRight, ArrowLeft, CheckCircle2, Briefcase, Rocket } from 'lucide-react';
+import { Camera, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,8 +29,8 @@ function StepDots({ current, total }: { current: number; total: number }) {
       {Array.from({ length: total }).map((_, i) => (
         <div
           key={i}
-          className={`h-1.5 rounded-full transition-all duration-500 ease-out ${
-            i === current ? 'w-8 bg-primary animate-pill-slide' : i < current ? 'w-3 bg-primary/40' : 'w-3 bg-muted'
+          className={`h-1.5 rounded-full transition-all duration-300 ease-out ${
+            i === current ? 'w-8 bg-primary' : i < current ? 'w-3 bg-primary/40' : 'w-3 bg-muted'
           }`}
         />
       ))}
@@ -68,7 +68,6 @@ export default function ClientOnboarding() {
     }
   }, [user?.id, storageKey]);
 
-  // Pre-fill from profile
   useEffect(() => {
     if (profile) {
       if (profile.full_name) setName(profile.full_name);
@@ -133,32 +132,26 @@ export default function ClientOnboarding() {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className="relative w-full max-w-lg mx-4 bg-card rounded-2xl shadow-premium-lg border border-border overflow-hidden">
-        <div className={`px-10 pt-12 pb-6 flex flex-col items-center text-center ${contentClass}`}>
+        <div className={`px-10 pt-12 pb-6 ${contentClass}`}>
 
           {/* Step 0 — Welcome */}
           {step === 0 && (
-            <>
-              <div className="h-20 w-20 rounded-3xl bg-primary/10 flex items-center justify-center mb-6 animate-hero-scale-in">
-                <Sparkles className="h-10 w-10 text-primary" />
-              </div>
-              <p className="text-sm font-medium text-primary mb-2 tracking-wide animate-stagger-fade" style={{ animationDelay: '100ms', animationFillMode: 'both' }}>
+            <div>
+              <p className="text-sm font-medium text-primary mb-2 tracking-wide">
                 Olá, {firstName} 👋
               </p>
-              <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight mb-3 animate-stagger-fade" style={{ animationDelay: '200ms', animationFillMode: 'both' }}>
+              <h2 className="font-display text-2xl font-semibold text-foreground tracking-tight mb-3">
                 Bem-vindo ao Portal do Cliente
               </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm animate-stagger-fade" style={{ animationDelay: '300ms', animationFillMode: 'both' }}>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
                 Acompanhe o progresso dos seus projetos em tempo real, visualize documentos e mantenha contato com a equipe.
               </p>
-            </>
+            </div>
           )}
 
           {/* Step 1 — Profile */}
           {step === 1 && (
-            <>
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 animate-hero-scale-in">
-                <Briefcase className="h-8 w-8 text-primary" />
-              </div>
+            <div>
               <h2 className="font-display text-xl font-semibold text-foreground tracking-tight mb-1">
                 Complete seu Perfil
               </h2>
@@ -194,15 +187,12 @@ export default function ClientOnboarding() {
                   <Input id="onboard-role" value={role} onChange={e => setRole(e.target.value)} placeholder="Ex: Diretor, Gerente" />
                 </div>
               </div>
-            </>
+            </div>
           )}
 
           {/* Step 2 — Confirm links */}
           {step === 2 && (
-            <>
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 animate-hero-scale-in">
-                <Rocket className="h-8 w-8 text-primary" />
-              </div>
+            <div>
               <h2 className="font-display text-xl font-semibold text-foreground tracking-tight mb-1">
                 Seus Projetos
               </h2>
@@ -212,10 +202,7 @@ export default function ClientOnboarding() {
 
               <div className="w-full text-left space-y-3 max-h-[280px] overflow-y-auto pr-1">
                 {clientCompany && (
-                  <div
-                    className="rounded-xl border border-border p-4 bg-muted/20 animate-stagger-fade"
-                    style={{ animationDelay: '0ms', animationFillMode: 'both' }}
-                  >
+                  <div className="rounded-xl border border-border p-4 bg-muted/20">
                     <p className="text-xs text-muted-foreground mb-1">Empresa</p>
                     <p className="text-sm font-semibold text-foreground">{clientCompany.company}</p>
                     {clientCompany.cnpj && (
@@ -224,11 +211,10 @@ export default function ClientOnboarding() {
                   </div>
                 )}
 
-                {projects.map((p, i) => (
+                {projects.map((p) => (
                   <div
                     key={p.id}
-                    className="rounded-xl border border-border p-4 bg-muted/20 animate-stagger-fade"
-                    style={{ animationDelay: `${(i + 1) * 100}ms`, animationFillMode: 'both' }}
+                    className="rounded-xl border border-border p-4 bg-muted/20"
                   >
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-sm font-medium text-foreground">{p.name}</p>
@@ -243,7 +229,7 @@ export default function ClientOnboarding() {
                   </div>
                 ))}
               </div>
-            </>
+            </div>
           )}
         </div>
 
