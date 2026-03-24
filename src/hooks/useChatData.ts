@@ -330,6 +330,8 @@ export function useChatMessages(conversationId: string | undefined) {
         fileSize: m.file_size,
         createdAt: m.created_at,
         readBy: readMap[m.id] || (m.sender_id ? [m.sender_id] : []),
+        replyToId: (m as any).reply_to_id || null,
+        isPinned: (m as any).is_pinned || false,
       };
     });
 
