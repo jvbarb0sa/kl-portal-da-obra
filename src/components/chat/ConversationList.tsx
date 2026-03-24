@@ -150,7 +150,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
                   GRUPOS DE OBRA
                 </p>
                 {groups.map((c) => (
-                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+                  <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
                 ))}
               </>
             )}
