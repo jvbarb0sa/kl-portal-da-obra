@@ -1,4 +1,4 @@
-import { Hash, HardHat, Check } from 'lucide-react';
+import { Hash, HardHat } from 'lucide-react';
 import { ChatConversation, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
 
