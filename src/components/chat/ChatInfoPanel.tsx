@@ -15,7 +15,7 @@ interface ChatInfoPanelProps {
   pinnedMessages?: ChatMessage[];
 }
 
-export function ChatInfoPanel({ conversation, onClose, currentUserId }: ChatInfoPanelProps) {
+export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMessages = [] }: ChatInfoPanelProps) {
   const [activeTab, setActiveTab] = useState<Tab>('details');
   const isGroup = conversation.type !== 'direct';
   const otherMember = !isGroup ? conversation.members.find((m) => m.userId !== currentUserId) : null;
