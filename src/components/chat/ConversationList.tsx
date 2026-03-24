@@ -141,7 +141,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
               </>
             )}
             {channels.map((c) => (
-              <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} />
+              <ConversationItem key={c.id} conversation={c} isActive={activeId === c.id} onClick={() => onSelect(c.id)} currentUserId={currentUserId} onlineUsers={onlineUsers} />
             ))}
 
             {groups.length > 0 && filter !== 'direct' && (
