@@ -370,7 +370,7 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
               <div className="flex-shrink-0 h-2 w-2 rounded-full" style={{ background: '#3b82f6' }} />
             )}
           </div>
-          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: '#9ca3af' }}>{time}</span>
+          <span className="text-[10px] flex-shrink-0 ml-2" style={{ color: '#6b7280' }}>{time}</span>
         </div>
         {preview && (
           <p className="text-[12px] truncate mt-0.5" style={{ color: unread > 0 ? '#4b5563' : '#9ca3af' }}>{preview}</p>
