@@ -88,6 +88,43 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
     return () => { supabase.removeChannel(channel); };
   }, [conversation.id, fetchReactions]);
 
+  // Scroll detection for "scroll to bottom" button
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const viewport = container.querySelector('[data-radix-scroll-area-viewport]') as HTMLElement | null;
+    if (!viewport) return;
+
+    const onScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = viewport;
+      setShowScrollBtn(scrollHeight - scrollTop - clientHeight > 120);
+    };
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+    return () => viewport.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollToBottom = useCallback(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  // Typing indicator — realtime broadcast
+  useEffect(() => {
+    if (!conversation.id) return;
+    const channel = supabase.channel(`typing-${conversation.id}`);
+    channel.on('broadcast', { event: 'typing' }, ({ payload }) => {
+      if (payload.userId === currentUserId) return;
+      setTypingUsers((prev) => {
+        if (prev.includes(payload.name)) return prev;
+        return [...prev, payload.name];
+      });
+      // Auto-clear after 3s
+      setTimeout(() => {
+        setTypingUsers((prev) => prev.filter((n) => n !== payload.name));
+      }, 3000);
+    }).subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [conversation.id, currentUserId]);
+
   const handleReact = useCallback(async (messageId: string, emoji: string) => {
     const { data: existing } = await supabase
       .from('message_reactions')
