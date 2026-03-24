@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import { useQueryClient } from '@tanstack/react-query';
 
 /* ────────── Types ────────── */
 
@@ -39,13 +38,13 @@ export interface ChatMessage {
   senderAvatar: string | null;
   type: 'text' | 'image' | 'pdf' | 'file' | 'system' | 'audio';
   content: string;
-      fileUrl: string | null;
-      fileName: string | null;
-      fileSize: string | null;
-      createdAt: string;
-      readBy: string[];
-      replyToId: string | null;
-      isPinned: boolean;
+  fileUrl: string | null;
+  fileName: string | null;
+  fileSize: string | null;
+  createdAt: string;
+  readBy: string[];
+  replyToId: string | null;
+  isPinned: boolean;
 }
 
 /* ────────── Helpers ────────── */
@@ -97,129 +96,157 @@ export function useChatData() {
   const fetchConversations = useCallback(async () => {
     if (!userId) return;
 
-    // Get all conversation_members for this user
-    const { data: memberRows } = await supabase
-      .from('conversation_members')
-      .select('conversation_id, role, last_read_at')
-      .eq('user_id', userId);
+    try {
+      // Get all conversation_members for this user
+      const { data: memberRows, error: memberErr } = await supabase
+        .from('conversation_members')
+        .select('conversation_id, role, last_read_at')
+        .eq('user_id', userId);
 
-    if (!memberRows || memberRows.length === 0) {
-      setConversations([]);
-      setTotalUnread(0);
-      setLoading(false);
-      return;
-    }
-
-    const convIds = memberRows.map((r) => r.conversation_id);
-
-    // Fetch conversations
-    const { data: convRows } = await supabase
-      .from('conversations')
-      .select('*')
-      .in('id', convIds)
-      .order('created_at', { ascending: false });
-
-    if (!convRows) {
-      setConversations([]);
-      setLoading(false);
-      return;
-    }
-
-    // Fetch all members for these conversations
-    const { data: allMembers } = await supabase
-      .from('conversation_members')
-      .select('conversation_id, user_id, role')
-      .in('conversation_id', convIds);
-
-    // Fetch last message for each conversation
-    const convList: ChatConversation[] = [];
-    let unreadTotal = 0;
-
-    for (const conv of convRows) {
-      const myMembership = memberRows.find((r) => r.conversation_id === conv.id);
-      const members = (allMembers || []).filter((m) => m.conversation_id === conv.id);
-
-      // Fetch profiles for members
-      const memberProfiles: ChatMember[] = [];
-      for (const m of members) {
-        const p = await fetchProfile(m.user_id);
-        memberProfiles.push({
-          userId: m.user_id,
-          role: m.role as 'admin' | 'member',
-          profileName: p.name,
-          profileTitle: p.title,
-          avatarUrl: p.avatar,
-        });
+      if (memberErr) {
+        console.error('Error fetching conversation members:', memberErr);
+        setLoading(false);
+        return;
       }
 
-      // Last message
-      const { data: lastMsgArr } = await supabase
-        .from('messages')
+      if (!memberRows || memberRows.length === 0) {
+        setConversations([]);
+        setTotalUnread(0);
+        setLoading(false);
+        return;
+      }
+
+      const convIds = memberRows.map((r) => r.conversation_id);
+
+      // Fetch conversations
+      const { data: convRows } = await supabase
+        .from('conversations')
         .select('*')
-        .eq('conversation_id', conv.id)
+        .in('id', convIds)
+        .order('created_at', { ascending: false });
+
+      if (!convRows) {
+        setConversations([]);
+        setLoading(false);
+        return;
+      }
+
+      // Fetch all members for these conversations (batch)
+      const { data: allMembers } = await supabase
+        .from('conversation_members')
+        .select('conversation_id, user_id, role')
+        .in('conversation_id', convIds);
+
+      // Batch fetch all unique user profiles
+      const allUserIds = [...new Set((allMembers || []).map((m) => m.user_id))];
+      await Promise.all(allUserIds.map((uid) => fetchProfile(uid)));
+
+      // Batch fetch last messages for all conversations at once
+      // We fetch the latest messages and pick the last per conversation
+      const { data: recentMessages } = await supabase
+        .from('messages')
+        .select('id, conversation_id, sender_id, content, file_name, type, created_at')
+        .in('conversation_id', convIds)
         .is('deleted_at', null)
         .order('created_at', { ascending: false })
-        .limit(1);
+        .limit(convIds.length * 2);
 
-      const lastMsg = lastMsgArr?.[0];
-      let lastMessage: ChatConversation['lastMessage'];
-      if (lastMsg) {
-        const senderProfile = lastMsg.sender_id ? await fetchProfile(lastMsg.sender_id) : null;
-        lastMessage = {
-          content: lastMsg.content || (lastMsg.file_name ?? ''),
-          senderName: senderProfile?.name || 'Sistema',
-          timestamp: lastMsg.created_at,
-          type: lastMsg.type,
-        };
+      // Build last-message map (first occurrence per conversation_id)
+      const lastMessageMap: Record<string, typeof recentMessages extends (infer T)[] | null ? NonNullable<T> : never> = {};
+      for (const msg of recentMessages || []) {
+        if (!lastMessageMap[msg.conversation_id]) {
+          lastMessageMap[msg.conversation_id] = msg;
+        }
       }
 
-      // Unread count
-      let unreadCount = 0;
-      if (myMembership?.last_read_at && lastMsg) {
+      // Batch fetch unread counts using a single query per conversation with Promise.all
+      const membershipMap: Record<string, string | null> = {};
+      for (const r of memberRows) {
+        membershipMap[r.conversation_id] = r.last_read_at;
+      }
+
+      const unreadPromises = convIds.map(async (convId) => {
+        const lastReadAt = membershipMap[convId];
+        if (!lastReadAt || !lastMessageMap[convId]) return { convId, count: 0 };
         const { count } = await supabase
           .from('messages')
           .select('id', { count: 'exact', head: true })
-          .eq('conversation_id', conv.id)
+          .eq('conversation_id', convId)
           .is('deleted_at', null)
-          .gt('created_at', myMembership.last_read_at)
+          .gt('created_at', lastReadAt)
           .neq('sender_id', userId);
-        unreadCount = count || 0;
-      }
-
-      unreadTotal += unreadCount;
-
-      // Build display name for direct conversations
-      let displayName = conv.name;
-      if (conv.type === 'direct' && !conv.name) {
-        const otherMember = memberProfiles.find((m) => m.userId !== userId);
-        displayName = otherMember?.profileName || 'Conversa';
-      }
-
-      convList.push({
-        id: conv.id,
-        type: conv.type as 'channel' | 'group' | 'direct',
-        name: displayName,
-        icon: conv.icon,
-        isPinned: conv.is_pinned,
-        created_at: conv.created_at,
-        members: memberProfiles,
-        lastMessage,
-        unreadCount,
+        return { convId, count: count || 0 };
       });
+
+      const unreadResults = await Promise.all(unreadPromises);
+      const unreadMap: Record<string, number> = {};
+      let unreadTotal = 0;
+      for (const { convId, count } of unreadResults) {
+        unreadMap[convId] = count;
+        unreadTotal += count;
+      }
+
+      // Build conversation list
+      const convList: ChatConversation[] = convRows.map((conv) => {
+        const members = (allMembers || []).filter((m) => m.conversation_id === conv.id);
+        const memberProfiles: ChatMember[] = members.map((m) => {
+          const p = profileCache.current[m.user_id] || { name: 'Usuário', title: '', avatar: null };
+          return {
+            userId: m.user_id,
+            role: m.role,
+            profileName: p.name,
+            profileTitle: p.title,
+            avatarUrl: p.avatar,
+          };
+        });
+
+        const lastMsg = lastMessageMap[conv.id];
+        let lastMessage: ChatConversation['lastMessage'];
+        if (lastMsg) {
+          const senderProfile = lastMsg.sender_id ? profileCache.current[lastMsg.sender_id] : null;
+          lastMessage = {
+            content: lastMsg.content || (lastMsg.file_name ?? ''),
+            senderName: senderProfile?.name || 'Sistema',
+            timestamp: lastMsg.created_at,
+            type: lastMsg.type,
+          };
+        }
+
+        let displayName = conv.name;
+        if (conv.type === 'direct' && !conv.name) {
+          const otherMember = memberProfiles.find((m) => m.userId !== userId);
+          displayName = otherMember?.profileName || 'Conversa';
+        }
+
+        return {
+          id: conv.id,
+          type: conv.type,
+          name: displayName,
+          icon: conv.icon,
+          isPinned: conv.is_pinned,
+          created_at: conv.created_at,
+          members: memberProfiles,
+          lastMessage,
+          unreadCount: unreadMap[conv.id] || 0,
+        };
+      });
+
+      // Sort: pinned first, then by last message timestamp
+      convList.sort((a, b) => {
+        if (a.isPinned && !b.isPinned) return -1;
+        if (!a.isPinned && b.isPinned) return 1;
+        const aTime = a.lastMessage?.timestamp || a.created_at;
+        const bTime = b.lastMessage?.timestamp || b.created_at;
+        return new Date(bTime).getTime() - new Date(aTime).getTime();
+      });
+
+      setConversations(convList);
+      setTotalUnread(unreadTotal);
+      setLoading(false);
+    } catch (err) {
+      console.error('Error fetching conversations:', err);
+      setLoading(false);
     }
-
-    // Sort: pinned first, then by last message timestamp
-    convList.sort((a, b) => {
-      if (a.isPinned && !b.isPinned) return -1;
-      if (!a.isPinned && b.isPinned) return 1;
-      const aTime = a.lastMessage?.timestamp || a.created_at;
-      const bTime = b.lastMessage?.timestamp || b.created_at;
-      return new Date(bTime).getTime() - new Date(aTime).getTime();
-    });
-
-    setConversations(convList);
-    setTotalUnread(unreadTotal);
-    setLoading(false);
   }, [userId, fetchProfile]);
 
   // Initial fetch
@@ -274,12 +301,19 @@ export function useChatMessages(conversationId: string | undefined) {
       return;
     }
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('messages')
       .select('*')
       .eq('conversation_id', conversationId)
       .is('deleted_at', null)
       .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Error fetching messages:', error);
+      setMessages([]);
+      setLoading(false);
+      return;
+    }
 
     if (!data) {
       setMessages([]);
@@ -287,21 +321,23 @@ export function useChatMessages(conversationId: string | undefined) {
       return;
     }
 
-    // Fetch profiles for senders
-    const senderIds = [...new Set(data.map((m) => m.sender_id).filter(Boolean))];
-    for (const sid of senderIds) {
-      if (sid && !profileCache.current[sid]) {
-        const { data: p } = await supabase
-          .from('profiles')
-          .select('full_name, avatar_url')
-          .eq('id', sid)
-          .maybeSingle();
-        profileCache.current[sid] = {
-          name: p?.full_name || 'Usuário',
-          avatar: p?.avatar_url || null,
-        };
-      }
-    }
+    // Fetch profiles for senders (batch)
+    const senderIds = [...new Set(data.map((m) => m.sender_id).filter(Boolean))] as string[];
+    await Promise.all(
+      senderIds
+        .filter((sid) => !profileCache.current[sid])
+        .map(async (sid) => {
+          const { data: p } = await supabase
+            .from('profiles')
+            .select('full_name, avatar_url')
+            .eq('id', sid)
+            .maybeSingle();
+          profileCache.current[sid] = {
+            name: p?.full_name || 'Usuário',
+            avatar: p?.avatar_url || null,
+          };
+        })
+    );
 
     // Fetch read receipts
     const msgIds = data.map((m) => m.id);
@@ -323,15 +359,15 @@ export function useChatMessages(conversationId: string | undefined) {
         senderId: m.sender_id,
         senderName: profile?.name || 'Sistema',
         senderAvatar: profile?.avatar || null,
-        type: m.type as ChatMessage['type'],
+        type: m.type,
         content: m.content,
         fileUrl: m.file_url,
         fileName: m.file_name,
         fileSize: m.file_size,
         createdAt: m.created_at,
         readBy: readMap[m.id] || (m.sender_id ? [m.sender_id] : []),
-        replyToId: (m as any).reply_to_id || null,
-        isPinned: (m as any).is_pinned || false,
+        replyToId: m.reply_to_id || null,
+        isPinned: m.is_pinned || false,
       };
     });
 
@@ -385,63 +421,85 @@ export function useChatMessages(conversationId: string | undefined) {
 export function useSendMessage() {
   const { user } = useAuth();
 
-  const sendTextMessage = useCallback(async (conversationId: string, content: string, replyToId?: string) => {
-    if (!user?.id || !content.trim()) return;
+  const sendTextMessage = useCallback(async (conversationId: string, content: string, replyToId?: string): Promise<{ error: Error | null }> => {
+    if (!user?.id || !content.trim()) return { error: null };
 
-    await supabase.from('messages').insert({
-      conversation_id: conversationId,
-      sender_id: user.id,
-      type: 'text' as any,
-      content: content.trim(),
-      ...(replyToId ? { reply_to_id: replyToId } : {}),
-    } as any);
+    try {
+      const { error } = await supabase.from('messages').insert({
+        conversation_id: conversationId,
+        sender_id: user.id,
+        type: 'text',
+        content: content.trim(),
+        reply_to_id: replyToId || null,
+      });
+
+      if (error) {
+        console.error('Error sending text message:', error);
+        return { error: new Error(error.message) };
+      }
+      return { error: null };
+    } catch (err) {
+      console.error('Unexpected error sending message:', err);
+      return { error: err instanceof Error ? err : new Error('Erro desconhecido') };
+    }
   }, [user?.id]);
 
   const sendFileMessage = useCallback(async (
     conversationId: string,
     file: File,
     caption?: string,
-  ) => {
-    if (!user?.id) return;
+  ): Promise<{ error: Error | null }> => {
+    if (!user?.id) return { error: new Error('Usuário não autenticado') };
 
-    // Determine type
-    const isImage = file.type.startsWith('image/');
-    const isPdf = file.type === 'application/pdf';
-    const msgType = isImage ? 'image' : isPdf ? 'pdf' : 'file';
+    try {
+      // Determine type
+      const isImage = file.type.startsWith('image/');
+      const isPdf = file.type === 'application/pdf';
+      const msgType = isImage ? 'image' : isPdf ? 'pdf' : 'file';
 
-    // Upload to storage
-    const filePath = `${conversationId}/${Date.now()}-${file.name}`;
-    const { error: uploadError } = await supabase.storage
-      .from('chat-files')
-      .upload(filePath, file);
+      // Upload to storage
+      const filePath = `${conversationId}/${Date.now()}-${file.name}`;
+      const { error: uploadError } = await supabase.storage
+        .from('chat-files')
+        .upload(filePath, file);
 
-    if (uploadError) {
-      console.error('Upload error:', uploadError);
-      return;
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        return { error: new Error(uploadError.message) };
+      }
+
+      // Get signed URL (valid 1 year)
+      const { data: urlData } = await supabase.storage
+        .from('chat-files')
+        .createSignedUrl(filePath, 60 * 60 * 24 * 365);
+
+      const fileUrl = urlData?.signedUrl || '';
+
+      // Format file size
+      const sizeKb = file.size / 1024;
+      const fileSize = sizeKb > 1024
+        ? `${(sizeKb / 1024).toFixed(1)} MB`
+        : `${Math.round(sizeKb)} KB`;
+
+      const { error } = await supabase.from('messages').insert({
+        conversation_id: conversationId,
+        sender_id: user.id,
+        type: msgType,
+        content: caption || '',
+        file_url: fileUrl,
+        file_name: file.name,
+        file_size: fileSize,
+      });
+
+      if (error) {
+        console.error('Error inserting file message:', error);
+        return { error: new Error(error.message) };
+      }
+      return { error: null };
+    } catch (err) {
+      console.error('Unexpected error sending file:', err);
+      return { error: err instanceof Error ? err : new Error('Erro desconhecido') };
     }
-
-    // Get signed URL (valid 1 year)
-    const { data: urlData } = await supabase.storage
-      .from('chat-files')
-      .createSignedUrl(filePath, 60 * 60 * 24 * 365);
-
-    const fileUrl = urlData?.signedUrl || '';
-
-    // Format file size
-    const sizeKb = file.size / 1024;
-    const fileSize = sizeKb > 1024
-      ? `${(sizeKb / 1024).toFixed(1)} MB`
-      : `${Math.round(sizeKb)} KB`;
-
-    await supabase.from('messages').insert({
-      conversation_id: conversationId,
-      sender_id: user.id,
-      type: msgType as any,
-      content: caption || '',
-      file_url: fileUrl,
-      file_name: file.name,
-      file_size: fileSize,
-    });
   }, [user?.id]);
 
   return { sendTextMessage, sendFileMessage };
@@ -486,15 +544,15 @@ export function useCreateConversation() {
     // Create new
     const { data: newConv } = await supabase
       .from('conversations')
-      .insert({ type: 'direct' as any, created_by: user.id })
+      .insert({ type: 'direct', created_by: user.id })
       .select('id')
       .single();
 
     if (!newConv) return null;
 
     await supabase.from('conversation_members').insert([
-      { conversation_id: newConv.id, user_id: user.id, role: 'admin' as any },
-      { conversation_id: newConv.id, user_id: otherUserId, role: 'member' as any },
+      { conversation_id: newConv.id, user_id: user.id, role: 'admin' },
+      { conversation_id: newConv.id, user_id: otherUserId, role: 'member' },
     ]);
 
     return newConv.id;

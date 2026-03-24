@@ -28,74 +28,64 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [reactions, setReactions] = useState<Record<string, MessageReaction[]>>({});
 
+  // Stable ref for message IDs to avoid realtime subscription churn
+  const messageIdsRef = useRef<string[]>([]);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length]);
 
+  // Keep messageIdsRef in sync
+  useEffect(() => {
+    messageIdsRef.current = messages.map((m) => m.id);
+  }, [messages]);
+
   // Fetch reactions for messages
+  const fetchReactions = useCallback(async (msgIds: string[]) => {
+    if (msgIds.length === 0) return;
+
+    const { data } = await supabase
+      .from('message_reactions')
+      .select('message_id, emoji, user_id')
+      .in('message_id', msgIds);
+
+    if (!data) return;
+
+    const map: Record<string, MessageReaction[]> = {};
+    for (const r of data) {
+      if (!map[r.message_id]) map[r.message_id] = [];
+      const existing = map[r.message_id].find((x) => x.emoji === r.emoji);
+      if (existing) {
+        existing.count++;
+        if (r.user_id === currentUserId) existing.reacted = true;
+      } else {
+        map[r.message_id].push({ emoji: r.emoji, count: 1, reacted: r.user_id === currentUserId });
+      }
+    }
+    setReactions(map);
+  }, [currentUserId]);
+
+  // Initial reactions fetch when messages change
   useEffect(() => {
     if (messages.length === 0) return;
-    const msgIds = messages.map((m) => m.id);
+    fetchReactions(messages.map((m) => m.id));
+  }, [messages, fetchReactions]);
 
-    (async () => {
-      const { data } = await supabase
-        .from('message_reactions')
-        .select('message_id, emoji, user_id')
-        .in('message_id', msgIds);
-
-      if (!data) return;
-
-      const map: Record<string, MessageReaction[]> = {};
-      for (const r of data) {
-        if (!map[r.message_id]) map[r.message_id] = [];
-        const existing = map[r.message_id].find((x) => x.emoji === r.emoji);
-        if (existing) {
-          existing.count++;
-          if (r.user_id === currentUserId) existing.reacted = true;
-        } else {
-          map[r.message_id].push({ emoji: r.emoji, count: 1, reacted: r.user_id === currentUserId });
-        }
-      }
-      setReactions(map);
-    })();
-  }, [messages, currentUserId]);
-
-  // Realtime reactions
+  // Realtime reactions — depends only on conversation.id (stable)
   useEffect(() => {
     if (!conversation.id) return;
     const channel = supabase
       .channel(`reactions-${conversation.id}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => {
-        // Re-fetch reactions on change
-        const msgIds = messages.map((m) => m.id);
-        if (msgIds.length === 0) return;
-        supabase
-          .from('message_reactions')
-          .select('message_id, emoji, user_id')
-          .in('message_id', msgIds)
-          .then(({ data }) => {
-            if (!data) return;
-            const map: Record<string, MessageReaction[]> = {};
-            for (const r of data) {
-              if (!map[r.message_id]) map[r.message_id] = [];
-              const existing = map[r.message_id].find((x) => x.emoji === r.emoji);
-              if (existing) {
-                existing.count++;
-                if (r.user_id === currentUserId) existing.reacted = true;
-              } else {
-                map[r.message_id].push({ emoji: r.emoji, count: 1, reacted: r.user_id === currentUserId });
-              }
-            }
-            setReactions(map);
-          });
+        // Use ref for stable message IDs
+        fetchReactions(messageIdsRef.current);
       })
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [conversation.id, messages, currentUserId]);
+  }, [conversation.id, fetchReactions]);
 
   const handleReact = useCallback(async (messageId: string, emoji: string) => {
-    // Check if already reacted
     const { data: existing } = await supabase
       .from('message_reactions')
       .select('id')
@@ -120,7 +110,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
     if (!msg) return;
     await supabase
       .from('messages')
-      .update({ is_pinned: !msg.isPinned } as any)
+      .update({ is_pinned: !msg.isPinned })
       .eq('id', messageId);
   }, [messages]);
 
@@ -185,7 +175,6 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
           </div>
         </div>
         <div className="flex items-center gap-1">
-          {/* Pinned messages button */}
           {pinnedMessages.length > 0 && (
             <button
               onClick={() => setPinnedOpen(!pinnedOpen)}
