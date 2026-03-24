@@ -255,7 +255,7 @@ const Login = () => {
             </div>
           </div>
 
-          <div style={stagger(1)} className="mb-10">
+          <div className="mb-10">
             <h2 className="font-display text-[22px] font-bold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
