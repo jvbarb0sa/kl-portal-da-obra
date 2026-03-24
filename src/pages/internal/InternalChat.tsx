@@ -123,6 +123,7 @@ export default function InternalChat() {
             onToggleInfo={() => setMobileView('info')}
             onSendMessage={handleSendMessage}
             onSendFile={handleSendFile}
+            onSendAudio={handleSendAudio}
             currentUserId={currentUserId}
             loading={msgsLoading}
           />
