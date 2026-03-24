@@ -83,8 +83,15 @@ export default function InternalChat() {
   }, [activeId, user?.id]);
 
   const handleNewConversation = useCallback(() => {
-    // Placeholder for new conversation dialog
+    setNewConvOpen(true);
   }, []);
+
+  const handleConversationCreated = useCallback((convId: string) => {
+    setActiveId(convId);
+    navigate(`/internal/chat/${convId}`, { replace: true });
+    if (isMobile) setMobileView('chat');
+    refetchConvs();
+  }, [isMobile, navigate, refetchConvs]);
 
   // ─── MOBILE ───
   if (isMobile) {
