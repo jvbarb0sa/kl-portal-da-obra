@@ -17,7 +17,7 @@ import { NewConversationDialog } from '@/components/chat/NewConversationDialog';
 export default function InternalChat() {
   const { conversationId } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const isMobile = useIsMobile();
   const currentUserId = user?.id || '';
   const onlineUsers = usePresence(user?.id);
@@ -154,6 +154,7 @@ export default function InternalChat() {
               onSendFile={handleSendFile}
               onSendAudio={handleSendAudio}
               currentUserId={currentUserId}
+              currentUserName={profile?.full_name}
               loading={msgsLoading}
             />
           </div>
@@ -221,6 +222,7 @@ export default function InternalChat() {
             onSendFile={handleSendFile}
             onSendAudio={handleSendAudio}
             currentUserId={currentUserId}
+            currentUserName={profile?.full_name}
             loading={msgsLoading}
           />
         ) : (

@@ -17,10 +17,11 @@ interface ChatAreaProps {
   onSendFile: (file: File, caption?: string) => void;
   onSendAudio?: (blob: Blob) => void;
   currentUserId: string;
+  currentUserName?: string;
   loading?: boolean;
 }
 
-export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, onSendAudio, currentUserId, loading }: ChatAreaProps) {
+export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, onSendAudio, currentUserId, currentUserName, loading }: ChatAreaProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -373,6 +374,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         onCancelReply={() => setReplyingTo(null)}
         conversationId={conversation.id}
         currentUserId={currentUserId}
+        currentUserName={currentUserName}
       />
     </div>
   );

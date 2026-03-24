@@ -16,13 +16,14 @@ interface ChatInputProps {
   onCancelReply?: () => void;
   conversationId?: string;
   currentUserId?: string;
+  currentUserName?: string;
 }
 
 const MAX_CHARS = 1000;
 const ACCEPTED_IMAGE = 'image/jpeg,image/png,image/webp';
 const ACCEPTED_DOC = '.pdf,.dwg,.dxf,.xlsx,.docx,.png,.jpg,.zip';
 
-export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId }: ChatInputProps) {
+export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName }: ChatInputProps) {
   const [text, setText] = useState('');
   const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string | null }[]>([]);
   const [recording, setRecording] = useState(false);
@@ -38,7 +39,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     supabase.channel(`typing-${conversationId}`).send({
       type: 'broadcast',
       event: 'typing',
-      payload: { userId: currentUserId, name: 'Você' },
+      payload: { userId: currentUserId, name: currentUserName || 'Alguém' },
     });
     typingTimeoutRef.current = setTimeout(() => {
       typingTimeoutRef.current = undefined;
