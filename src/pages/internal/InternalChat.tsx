@@ -154,6 +154,7 @@ export default function InternalChat() {
               onSendFile={handleSendFile}
               onSendAudio={handleSendAudio}
               currentUserId={currentUserId}
+              currentUserName={profile?.full_name}
               loading={msgsLoading}
             />
           </div>
