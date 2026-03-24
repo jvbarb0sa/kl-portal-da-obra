@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState, useCallback } from 'react';
-import { Search, MoreVertical, Users, Loader2, Pin, HardHat, X } from 'lucide-react';
+import { Search, MoreVertical, Users, Loader2, Pin, HardHat, X, ChevronDown } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatConversation, ChatMessage, formatMessageDate } from '@/hooks/useChatData';
 import { MessageBubble, MessageReaction } from './MessageBubble';
@@ -22,11 +22,14 @@ interface ChatAreaProps {
 
 export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, onSendAudio, currentUserId, loading }: ChatAreaProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [reactions, setReactions] = useState<Record<string, MessageReaction[]>>({});
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
+  const [typingUsers, setTypingUsers] = useState<string[]>([]);
 
   // Stable ref for message IDs to avoid realtime subscription churn
   const messageIdsRef = useRef<string[]>([]);
@@ -84,6 +87,43 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
     return () => { supabase.removeChannel(channel); };
   }, [conversation.id, fetchReactions]);
+
+  // Scroll detection for "scroll to bottom" button
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const viewport = container.querySelector('[data-radix-scroll-area-viewport]') as HTMLElement | null;
+    if (!viewport) return;
+
+    const onScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = viewport;
+      setShowScrollBtn(scrollHeight - scrollTop - clientHeight > 120);
+    };
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+    return () => viewport.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollToBottom = useCallback(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  // Typing indicator — realtime broadcast
+  useEffect(() => {
+    if (!conversation.id) return;
+    const channel = supabase.channel(`typing-${conversation.id}`);
+    channel.on('broadcast', { event: 'typing' }, ({ payload }) => {
+      if (payload.userId === currentUserId) return;
+      setTypingUsers((prev) => {
+        if (prev.includes(payload.name)) return prev;
+        return [...prev, payload.name];
+      });
+      // Auto-clear after 3s
+      setTimeout(() => {
+        setTypingUsers((prev) => prev.filter((n) => n !== payload.name));
+      }, 3000);
+    }).subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [conversation.id, currentUserId]);
 
   const handleReact = useCallback(async (messageId: string, emoji: string) => {
     const { data: existing } = await supabase
@@ -253,46 +293,76 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       )}
 
       {/* Messages */}
-      <ScrollArea className="flex-1" style={{ background: '#f0f2f5' }}>
-        <div className="px-5 py-4 min-h-full">
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#718096' }} />
-            </div>
-          ) : messages.length === 0 ? (
-            <ChatEmptyState
-              type="no-messages"
-              conversationName={otherMember?.profileName || conversation.name || undefined}
-            />
-          ) : (
-            groupedMessages.map((group) => (
-              <div key={group.date}>
-                <DateSeparator label={formatMessageDate(group.date)} />
-                {group.messages.map((msg, idx) => {
-                  const prev = idx > 0 ? group.messages[idx - 1] : null;
-                  const isConsecutive = prev?.senderId === msg.senderId && prev?.type !== 'system' && msg.type !== 'system';
-                  const replyMsg = msg.replyToId ? messageMap.get(msg.replyToId) || null : null;
-                  return (
-                    <MessageBubble
-                      key={msg.id}
-                      message={msg}
-                      showSender={isGroup}
-                      isConsecutive={isConsecutive}
-                      currentUserId={currentUserId}
-                      replyMessage={replyMsg}
-                      reactions={reactions[msg.id]}
-                      onReply={setReplyingTo}
-                      onPin={handlePin}
-                      onReact={handleReact}
-                    />
-                  );
-                })}
+      <div className="relative flex-1">
+        <ScrollArea ref={scrollContainerRef} className="h-full" style={{ background: '#f0f2f5' }}>
+          <div className="px-5 py-4 min-h-full">
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#718096' }} />
               </div>
-            ))
-          )}
-          <div ref={bottomRef} />
+            ) : messages.length === 0 ? (
+              <ChatEmptyState
+                type="no-messages"
+                conversationName={otherMember?.profileName || conversation.name || undefined}
+              />
+            ) : (
+              groupedMessages.map((group) => (
+                <div key={group.date}>
+                  <DateSeparator label={formatMessageDate(group.date)} />
+                  {group.messages.map((msg, idx) => {
+                    const prev = idx > 0 ? group.messages[idx - 1] : null;
+                    const isConsecutive = prev?.senderId === msg.senderId && prev?.type !== 'system' && msg.type !== 'system';
+                    const replyMsg = msg.replyToId ? messageMap.get(msg.replyToId) || null : null;
+                    return (
+                      <MessageBubble
+                        key={msg.id}
+                        message={msg}
+                        showSender={isGroup}
+                        isConsecutive={isConsecutive}
+                        currentUserId={currentUserId}
+                        replyMessage={replyMsg}
+                        reactions={reactions[msg.id]}
+                        onReply={setReplyingTo}
+                        onPin={handlePin}
+                        onReact={handleReact}
+                      />
+                    );
+                  })}
+                </div>
+              ))
+            )}
+            <div ref={bottomRef} />
+          </div>
+        </ScrollArea>
+
+        {/* Scroll to bottom FAB */}
+        <button
+          onClick={scrollToBottom}
+          className={`absolute bottom-4 right-4 h-9 w-9 rounded-full flex items-center justify-center transition-all duration-200 ${showScrollBtn ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'}`}
+          style={{
+            background: '#ffffff',
+            border: '1px solid #e2e8f0',
+            boxShadow: '0 2px 12px rgba(0,0,0,0.12)',
+            color: '#4a5568',
+          }}
+        >
+          <ChevronDown className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Typing indicator */}
+      {typingUsers.length > 0 && (
+        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: '#f0f2f5' }}>
+          <div className="flex gap-0.5">
+            <span className="h-1.5 w-1.5 rounded-full animate-bounce" style={{ background: '#718096', animationDelay: '0ms' }} />
+            <span className="h-1.5 w-1.5 rounded-full animate-bounce" style={{ background: '#718096', animationDelay: '150ms' }} />
+            <span className="h-1.5 w-1.5 rounded-full animate-bounce" style={{ background: '#718096', animationDelay: '300ms' }} />
+          </div>
+          <span className="text-[12px] italic" style={{ color: '#718096' }}>
+            {typingUsers.length === 1 ? `${typingUsers[0]} está digitando...` : `${typingUsers.join(', ')} estão digitando...`}
+          </span>
         </div>
-      </ScrollArea>
+      )}
 
       {/* Input */}
       <ChatInput
@@ -301,6 +371,8 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         onSendAudio={onSendAudio}
         replyingTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}
+        conversationId={conversation.id}
+        currentUserId={currentUserId}
       />
     </div>
   );
