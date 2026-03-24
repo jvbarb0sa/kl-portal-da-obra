@@ -488,7 +488,7 @@ function ChatAreaMock({
       )}
 
       {/* Messages */}
-      <ScrollArea className="flex-1" style={{ background: '#f0f2f5' }}>
+      <ScrollArea className="flex-1" style={{ background: '#ffffff' }}>
         <div className="px-5 py-4 min-h-full">
           {messages.length === 0 ? (
             <ChatEmptyState type="no-messages" />
