@@ -287,12 +287,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     background: isMine ? 'rgba(255,255,255,0.1)' : '#f7f9fc',
                   }}
                 >
-                  <div
-                    className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: `${fileInfo.color}15` }}
-                  >
-                    <fileInfo.icon className="h-5 w-5" style={{ color: fileInfo.color }} />
-                  </div>
+                  <fileInfo.icon className="h-5 w-5 flex-shrink-0" style={{ color: fileInfo.color }} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0a0f1e' }}>
                       {message.fileName}
