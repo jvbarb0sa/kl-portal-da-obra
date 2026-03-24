@@ -111,7 +111,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
       <audio
         ref={audioRef}
         src={src}
-        preload="metadata"
+        preload="auto"
         onLoadedMetadata={() => {
           setDuration(audioRef.current?.duration || 0);
           if (audioRef.current) audioRef.current.playbackRate = playbackRate;
