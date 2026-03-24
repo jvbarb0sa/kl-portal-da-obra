@@ -410,6 +410,40 @@ export function useAddTeamMember() {
   });
 }
 
+// ─── useUpdateTeamMember ───
+export function useUpdateTeamMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: TeamMember) => {
+      const { error } = await supabase.from('team_members').update({
+        name: data.name, role: data.role, email: data.email, avatar: data.avatar || null,
+      }).eq('id', data.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['team_members'] });
+      toast.success('Membro atualizado');
+    },
+    onError: () => toast.error('Erro ao atualizar membro'),
+  });
+}
+
+// ─── useDeleteTeamMember ───
+export function useDeleteTeamMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('team_members').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['team_members'] });
+      toast.success('Membro removido');
+    },
+    onError: () => toast.error('Erro ao remover membro'),
+  });
+}
+
 // ─── useAddDocument ───
 export function useAddDocument() {
   const qc = useQueryClient();
