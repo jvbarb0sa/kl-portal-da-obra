@@ -10,6 +10,7 @@ import { ChatInfoPanel } from '@/components/chat/ChatInfoPanel';
 import { ChatEmptyState } from '@/components/chat/ChatEmptyState';
 import { ArrowLeft, Users, HardHat, Hash } from 'lucide-react';
 import { UserAvatar } from '@/components/UserAvatar';
+import { NewConversationDialog } from '@/components/chat/NewConversationDialog';
 
 export default function InternalChat() {
   const { conversationId } = useParams();
