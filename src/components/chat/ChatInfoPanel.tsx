@@ -12,6 +12,7 @@ interface ChatInfoPanelProps {
   conversation: ChatConversation;
   onClose: () => void;
   currentUserId: string;
+  pinnedMessages?: ChatMessage[];
 }
 
 export function ChatInfoPanel({ conversation, onClose, currentUserId }: ChatInfoPanelProps) {
