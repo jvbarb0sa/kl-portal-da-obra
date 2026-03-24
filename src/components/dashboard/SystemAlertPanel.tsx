@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface SystemAlert {
@@ -8,59 +8,87 @@ interface SystemAlert {
   href?: string;
 }
 
-interface SystemAlertPanelProps {
-  alerts: SystemAlert[];
+interface NextAction {
+  label: string;
+  description: string;
+  href: string;
 }
 
-export function SystemAlertPanel({ alerts }: SystemAlertPanelProps) {
-  if (alerts.length === 0) {
+interface SystemAlertPanelProps {
+  alerts: SystemAlert[];
+  nextAction?: NextAction;
+}
+
+export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) {
+  const hasContent = alerts.length > 0 || nextAction;
+
+  if (!hasContent) {
     return (
-      <div className="rounded-xl bg-emerald-50/80 dark:bg-emerald-500/5 border border-emerald-200/60 dark:border-emerald-500/15 px-5 py-4 mb-6 flex items-center gap-3">
-        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-        <div>
-          <p className="text-[13px] font-bold text-emerald-700 dark:text-emerald-400">
-            Sistema operacional — tudo dentro do planejado
-          </p>
-          <p className="text-[11px] text-emerald-600/70 dark:text-emerald-400/60 mt-0.5">
-            Nenhuma ação pendente neste momento
-          </p>
-        </div>
+      <div className="flex items-center gap-2.5 px-1 py-3 mb-5">
+        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+        <p className="text-[12.5px] text-muted-foreground/60">
+          Tudo dentro do planejado — nenhuma ação pendente
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl bg-amber-50/90 dark:bg-amber-500/5 border-l-[3px] border-l-amber-500 border border-amber-200/60 dark:border-amber-500/15 px-5 py-4 mb-6">
-      <div className="flex items-center gap-2 mb-3">
-        <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-        <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-amber-700 dark:text-amber-400">
-          Atenção necessária — {alerts.length} {alerts.length === 1 ? 'item' : 'itens'}
-        </p>
-      </div>
-      <div className="space-y-2.5">
-        {alerts.map((alert, i) => (
-          <div key={i} className="flex items-start gap-3 pl-1">
-            <div className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="text-[12.5px] font-semibold text-amber-900/90 dark:text-amber-300">
-                {alert.message}
-              </p>
-              <p className="text-[11px] text-amber-700/60 dark:text-amber-400/50 mt-0.5">
-                {alert.context}
-              </p>
-            </div>
-            {alert.href && alert.action && (
-              <Link
-                to={alert.href}
-                className="text-[10.5px] font-bold text-amber-700 dark:text-amber-400 hover:text-amber-900 whitespace-nowrap flex items-center gap-1 shrink-0 mt-0.5"
-              >
-                {alert.action}
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            )}
+    <div className="panel overflow-hidden mb-6">
+      {/* Next Action — first row, visually dominant */}
+      {nextAction && (
+        <Link
+          to={nextAction.href}
+          className="group flex items-center gap-3.5 px-5 py-3.5 hover:bg-accent/40 transition-colors border-b border-border/50"
+        >
+          <div className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-bold text-foreground truncate">
+              {nextAction.label}
+            </p>
+            <p className="text-[11px] text-muted-foreground/50 mt-0.5 truncate">
+              {nextAction.description}
+            </p>
           </div>
-        ))}
-      </div>
+          <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/25 group-hover:text-muted-foreground/50 transition-colors shrink-0" />
+        </Link>
+      )}
+
+      {/* Alert rows */}
+      {alerts.map((alert, i) => (
+        <div
+          key={i}
+          className={`flex items-center gap-3.5 px-5 py-3 ${i < alerts.length - 1 ? 'border-b border-border/30' : ''}`}
+        >
+          <div className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[12.5px] font-semibold text-foreground/80 truncate">
+              {alert.message}
+            </p>
+            <p className="text-[10.5px] text-muted-foreground/45 mt-0.5 truncate">
+              {alert.context}
+            </p>
+          </div>
+          {alert.href && alert.action && (
+            <Link
+              to={alert.href}
+              className="text-[11px] font-semibold text-muted-foreground/50 hover:text-foreground transition-colors shrink-0"
+            >
+              {alert.action}
+            </Link>
+          )}
+        </div>
+      ))}
+
+      {/* All-clear row when there are no alerts but there is a next action */}
+      {alerts.length === 0 && nextAction && (
+        <div className="flex items-center gap-3.5 px-5 py-3">
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+          <p className="text-[11.5px] text-muted-foreground/50">
+            Nenhum alerta ativo
+          </p>
+        </div>
+      )}
     </div>
   );
 }

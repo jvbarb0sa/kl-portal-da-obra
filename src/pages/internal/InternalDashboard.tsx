@@ -200,11 +200,8 @@ const InternalDashboard = () => {
       {/* Date */}
       <p className="text-[12px] text-muted-foreground/70 mb-4 capitalize">{dayOfWeek}</p>
 
-      {/* System Alert Panel */}
-      <SystemAlertPanel alerts={systemAlerts} />
-
-      {/* Global Next Action */}
-      <NextActionBlock action={nextAction} />
+      {/* Command Strip: alerts + next action unified */}
+      <SystemAlertPanel alerts={systemAlerts} nextAction={nextAction} />
 
       {/* Smart KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
