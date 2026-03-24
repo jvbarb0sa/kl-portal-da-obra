@@ -25,6 +25,7 @@ export default function InternalChat() {
   const [activeId, setActiveId] = useState<string | null>(conversationId || null);
   const [infoPanelOpen, setInfoPanelOpen] = useState(false);
   const [mobileView, setMobileView] = useState<'list' | 'chat' | 'info'>('list');
+  const [newConvOpen, setNewConvOpen] = useState(false);
 
   // Sync URL param
   useEffect(() => {
