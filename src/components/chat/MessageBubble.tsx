@@ -129,9 +129,11 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
         className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
         style={{ background: btnBg, color: btnIcon, boxShadow: isMine ? 'none' : '0 1px 3px rgba(0,0,0,0.1)' }}
       >
-        {playing
-          ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
-          : <Play className="h-[18px] w-[18px] ml-0.5" fill="currentColor" />}
+        {loading
+          ? <Loader2 className="h-[18px] w-[18px] animate-spin" />
+          : playing
+            ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
+            : <Play className="h-[18px] w-[18px] ml-0.5" fill="currentColor" />}
       </button>
 
       {/* Timer */}
