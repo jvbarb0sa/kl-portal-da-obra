@@ -82,12 +82,34 @@ export default function InternalChat() {
   }, [activeId, currentUserId, profile, sendTextMessage, addOptimisticMessage, removeOptimisticMessage]);
 
   const handleSendFile = useCallback(async (file: File, caption?: string) => {
-    if (!activeId) return;
+    if (!activeId || !currentUserId) return;
+    const isImage = file.type.startsWith('image/');
+    const isPdf = file.type === 'application/pdf';
+    const msgType = isImage ? 'image' : isPdf ? 'pdf' : 'file';
+    const tempId = `temp-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: tempId,
+      conversationId: activeId,
+      senderId: currentUserId,
+      senderName: profile?.full_name || 'Eu',
+      senderAvatar: profile?.avatar_url || null,
+      type: msgType,
+      content: caption || '',
+      fileUrl: isImage ? URL.createObjectURL(file) : null,
+      fileName: file.name,
+      fileSize: `${Math.round(file.size / 1024)} KB`,
+      createdAt: new Date().toISOString(),
+      readBy: [currentUserId],
+      replyToId: null,
+      isPinned: false,
+    };
+    addOptimisticMessage(optimistic);
     const { error } = await sendFileMessage(activeId, file, caption);
     if (error) {
+      removeOptimisticMessage(tempId);
       toast({ title: 'Erro ao enviar arquivo', description: error.message, variant: 'destructive' });
     }
-  }, [activeId, sendFileMessage]);
+  }, [activeId, currentUserId, profile, sendFileMessage, addOptimisticMessage, removeOptimisticMessage]);
 
   const handleSendAudio = useCallback(async (blob: Blob) => {
     if (!activeId || !user?.id) return;
