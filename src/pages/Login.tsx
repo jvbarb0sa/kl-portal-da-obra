@@ -241,8 +241,6 @@ const Login = () => {
             Acompanhe cada etapa do seu projeto. Acesse documentos, prazos e atualizações em um só lugar.
           </p>
         </div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[hsl(6,100%,58%)] rounded-full opacity-[0.05] blur-3xl translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-[hsl(6,100%,58%)] rounded-full opacity-[0.03] blur-3xl -translate-x-1/2 translate-y-1/2" />
       </div>
 
       {/* Right — form */}
