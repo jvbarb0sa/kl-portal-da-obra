@@ -182,7 +182,7 @@ export default function InternalChat() {
 
     return (
       <>
-        <div className="h-[calc(100dvh-8rem)]">
+        <div className="h-full min-h-0 overflow-hidden">
           <ConversationList
             conversations={conversations}
             activeId={activeId}
