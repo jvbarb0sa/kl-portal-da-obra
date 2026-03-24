@@ -21,11 +21,11 @@ const InternalTeam = () => {
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [email, setEmail] = useState('');
+  const addMember = useAddTeamMember();
 
   const handleSubmit = () => {
     if (!name.trim() || !role.trim() || !email.trim()) return;
-    addTeamMember({ name: name.trim(), role: role.trim(), email: email.trim() });
-    toast({ title: 'Membro adicionado', description: `${name.trim()} foi adicionado à equipe.` });
+    addMember.mutate({ name: name.trim(), role: role.trim(), email: email.trim() });
     setName(''); setRole(''); setEmail(''); setOpen(false);
   };
 
