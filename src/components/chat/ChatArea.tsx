@@ -295,7 +295,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       {/* Messages */}
       <div className="relative flex-1 min-h-0">
-        <ScrollArea ref={scrollContainerRef} className="h-full" style={{ background: '#ffffff' }}>
+        <ScrollArea ref={scrollContainerRef} className="h-full" style={{ background: '#fafbfc' }}>
           <div className="px-5 py-4 min-h-full">
             {loading ? (
               <div className="flex items-center justify-center py-12">
