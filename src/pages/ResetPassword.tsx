@@ -8,10 +8,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Lock, CheckCircle2, AlertTriangle } from 'lucide-react';
 import logoDark from '@/assets/logo-dark.svg';
 
-const stagger = (i: number) => ({
-  animation: `fade-in 0.5s ease-out ${i * 0.1}s both`,
-});
-
 const ResetPassword = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -22,14 +18,12 @@ const ResetPassword = () => {
   const [isRecovery, setIsRecovery] = useState(false);
 
   useEffect(() => {
-    // Listen for PASSWORD_RECOVERY event
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
         setIsRecovery(true);
       }
     });
 
-    // Also check URL hash for recovery token
     const hash = window.location.hash;
     if (hash.includes('type=recovery')) {
       setIsRecovery(true);
@@ -67,14 +61,13 @@ const ResetPassword = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm space-y-8">
-        {/* Logo */}
-        <div className="text-center" style={stagger(0)}>
+        <div className="text-center">
           <img src={logoDark} alt="KL Engenharia" className="h-8 mx-auto mb-2" />
           <p className="text-xs text-muted-foreground/60">Redefinir acesso</p>
         </div>
 
         {success ? (
-          <div className="text-center space-y-4" style={stagger(1)}>
+          <div className="text-center space-y-4">
             <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
               <CheckCircle2 className="h-8 w-8 text-primary" />
             </div>
@@ -84,7 +77,7 @@ const ResetPassword = () => {
             </div>
           </div>
         ) : !isRecovery ? (
-          <div className="text-center space-y-4" style={stagger(1)}>
+          <div className="text-center space-y-4">
             <div className="mx-auto h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertTriangle className="h-8 w-8 text-destructive" />
             </div>
@@ -100,7 +93,7 @@ const ResetPassword = () => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="text-center" style={stagger(1)}>
+            <div className="text-center">
               <div className="mx-auto h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
                 <Lock className="h-5 w-5 text-primary" />
               </div>
@@ -110,7 +103,7 @@ const ResetPassword = () => {
               </p>
             </div>
 
-            <div className="space-y-4" style={stagger(2)}>
+            <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="password">Nova senha</Label>
                 <Input
@@ -119,7 +112,7 @@ const ResetPassword = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Mínimo 6 caracteres"
-                  className="h-12 transition-all focus:scale-[1.01]"
+                  className="h-12"
                   autoFocus
                 />
               </div>
@@ -131,16 +124,15 @@ const ResetPassword = () => {
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   placeholder="Repita a nova senha"
-                  className="h-12 transition-all focus:scale-[1.01]"
+                  className="h-12"
                 />
               </div>
             </div>
 
             <Button
               type="submit"
-              className="w-full h-12 active:scale-[0.98] transition-transform"
+              className="w-full h-12"
               disabled={loading || !password || !confirm}
-              style={stagger(3)}
             >
               {loading ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
@@ -151,10 +143,7 @@ const ResetPassword = () => {
           </form>
         )}
 
-        <p
-          className="text-center text-[10px] text-muted-foreground/40"
-          style={stagger(4)}
-        >
+        <p className="text-center text-[10px] text-muted-foreground/40">
           Desenvolvido por FCS-STUDIO
         </p>
       </div>

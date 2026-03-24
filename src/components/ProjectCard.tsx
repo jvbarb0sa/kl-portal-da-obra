@@ -121,7 +121,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
           <div className="h-[6px] bg-foreground/[0.055] dark:bg-foreground/[0.10] rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full bg-gradient-to-r transition-all duration-[1.2s] ease-out ${progressFill[project.status] || 'from-primary to-primary'}`}
+              className={`h-full rounded-full bg-gradient-to-r transition-all duration-300 ease-out ${progressFill[project.status] || 'from-primary to-primary'}`}
               style={{ width: `${Math.max(progress, 2)}%` }}
             />
           </div>

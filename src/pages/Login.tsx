@@ -378,7 +378,7 @@ const Login = () => {
             </div>
           </form>
 
-          <div className="mt-10 text-center" style={stagger(4)}>
+          <div className="mt-10 text-center">
             <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
               Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
             </button>
