@@ -183,7 +183,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             <div className="w-8 flex-shrink-0" />
           ) : null}
 
-          <div className="min-w-[80px]">
+          <div className="min-w-[80px] relative">
             {/* Sender name */}
             {showSender && !isMine && !isConsecutive && (
               <p className="text-[12px] font-bold mb-1 ml-1" style={{ color: '#1a2b5e' }}>
@@ -336,43 +336,42 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 ))}
               </div>
             )}
+
+            {/* Hover toolbar — anchored to bubble edge */}
+            {hovered && (
+              <div
+                className={`absolute -top-3 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1 py-0.5 rounded-lg z-10`}
+                style={{
+                  background: '#ffffff',
+                  border: '1px solid #e2e8f0',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.10)',
+                  animation: 'fade-in 100ms ease-out',
+                }}
+              >
+                <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
+                  <button className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
+                    <Smile className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
+                  </button>
+                </EmojiPicker>
+                <button
+                  onClick={() => onReply?.(message)}
+                  className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors"
+                >
+                  <Reply className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
+                </button>
+                <button
+                  onClick={() => onPin?.(message.id)}
+                  className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors"
+                >
+                  <Pin className="h-3.5 w-3.5" style={{ color: isPinned ? '#f59e0b' : '#4a5568' }} />
+                </button>
+                <button className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
+                  <MoreHorizontal className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
+                </button>
+              </div>
+            )}
           </div>
         </div>
-
-        {/* Hover toolbar */}
-        {hovered && (
-          <div
-            className={`absolute ${isMine ? 'right-0' : 'left-0'} flex items-center gap-1 px-1.5 py-1 rounded-full z-10`}
-            style={{
-              top: '-36px',
-              background: '#ffffff',
-              border: '1px solid #e2e8f0',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
-              animation: 'fade-in 120ms ease-out',
-            }}
-          >
-            <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
-              <button className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
-                <Smile className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
-              </button>
-            </EmojiPicker>
-            <button
-              onClick={() => onReply?.(message)}
-              className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors"
-            >
-              <Reply className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
-            </button>
-            <button
-              onClick={() => onPin?.(message.id)}
-              className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors"
-            >
-              <Pin className="h-3.5 w-3.5" style={{ color: isPinned ? '#f59e0b' : '#4a5568' }} />
-            </button>
-            <button className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
-              <MoreHorizontal className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Lightbox */}
