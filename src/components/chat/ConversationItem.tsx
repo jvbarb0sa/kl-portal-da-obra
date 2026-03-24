@@ -7,9 +7,10 @@ interface ConversationItemProps {
   isActive: boolean;
   onClick: () => void;
   currentUserId: string;
+  onlineUsers?: Set<string>;
 }
 
-function ConversationIcon({ conversation, currentUserId }: { conversation: ChatConversation; currentUserId: string }) {
+function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conversation: ChatConversation; currentUserId: string; onlineUsers?: Set<string> }) {
   if (conversation.type === 'channel') {
     return (
       <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0"
@@ -27,13 +28,13 @@ function ConversationIcon({ conversation, currentUserId }: { conversation: ChatC
     );
   }
   const other = conversation.members.find((m) => m.userId !== currentUserId);
+  const isOnline = other ? onlineUsers?.has(other.userId) : false;
   return (
     <div className="relative">
       <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-10 w-10 rounded-full" initialsClassName="text-xs" />
-      {/* Online status dot */}
       <div
-        className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2"
-        style={{ background: '#22c55e', borderColor: '#0c1528' }}
+        className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 transition-colors duration-300"
+        style={{ background: isOnline ? '#22c55e' : '#6b7280', borderColor: '#0c1528' }}
       />
     </div>
   );
