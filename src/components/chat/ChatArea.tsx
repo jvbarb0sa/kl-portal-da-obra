@@ -17,6 +17,7 @@ interface ChatAreaProps {
   onSendFile: (file: File, caption?: string) => void;
   onSendAudio?: (blob: Blob) => void;
   currentUserId: string;
+  currentUserName?: string;
   loading?: boolean;
 }
 
