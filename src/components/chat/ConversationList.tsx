@@ -146,7 +146,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
             {groups.length > 0 && filter !== 'direct' && (
               <>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.2)' }}>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-3 pt-4 pb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>
                   GRUPOS DE OBRA
                 </p>
                 {groups.map((c) => (
