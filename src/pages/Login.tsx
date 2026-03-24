@@ -264,7 +264,7 @@ const Login = () => {
             </p>
           </div>
 
-          <div style={stagger(2)} className="mb-8">
+          <div className="mb-8">
             <div className="relative flex rounded-xl bg-muted/50 p-1 gap-0.5">
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
