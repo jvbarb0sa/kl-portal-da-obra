@@ -390,6 +390,26 @@ export function useUpdateStageStatus() {
   });
 }
 
+// ─── useAddTeamMember ───
+export function useAddTeamMember() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: Omit<TeamMember, 'id'>) => {
+      const id = crypto.randomUUID();
+      const { error } = await supabase.from('team_members').insert({
+        id, name: data.name, role: data.role, email: data.email, avatar: data.avatar || null,
+      });
+      if (error) throw error;
+      return { id, ...data };
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['team_members'] });
+      toast.success('Membro adicionado');
+    },
+    onError: () => toast.error('Erro ao adicionar membro'),
+  });
+}
+
 // ─── useAddDocument ───
 export function useAddDocument() {
   const qc = useQueryClient();

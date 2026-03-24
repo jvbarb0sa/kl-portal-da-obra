@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { getStoreStages, useProjectStore } from '@/stores/projectStore';
-import { useTeamStore, addTeamMember } from '@/stores/teamStore';
+import { useTeamStore } from '@/stores/teamStore';
+import { useAddTeamMember } from '@/hooks/useSupabaseMutations';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
