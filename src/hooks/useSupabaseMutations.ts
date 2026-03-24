@@ -325,7 +325,6 @@ export function useAddStage() {
         : (err?.message || 'Erro ao criar etapa');
       toast.error(msg);
     },
-    },
     onSettled: () => qc.invalidateQueries({ queryKey: ['stages'] }),
     onSuccess: () => toast.success('Etapa criada'),
   });
