@@ -1,40 +1,57 @@
 
+## Fix UX do chat “sem scroll para achar o input”
 
-## Refinamento: Sidebar Dark Mode + Bolhas de Mensagem
+### Diagnóstico
+O problema não é mais a área interna de mensagens. O gargalo agora é estrutural no mobile:
+- `src/pages/internal/InternalChat.tsx` usa `h-[calc(100dvh-8rem)]` em 3 pontos
+- isso cria uma altura artificial dentro de um layout que já tem:
+  - header sticky (`MobileHeader`)
+  - bottom nav fixa (`MobileBottomNav`)
+  - `main` controlado pelo `InternalLayout`
 
-### Problemas identificados
+Resultado: sobra/colisão de alturas, nasce um scroll externo da página, e o usuário precisa “caçar” o campo de mensagem.
 
-**Sidebar (dark mode)**
-- Texto de preview das conversas com opacidade 0.35 — praticamente invisivel
-- Timestamp com opacidade 0.3 — ilegivel
-- Labels de secao ("DIRETO", "GRUPOS DE OBRA") com opacidade 0.2 — somem no fundo
-- Status dot com `borderColor: '#0c1528'` hardcoded — nao segue a hierarquia de camadas do dark mode
-- Filtros inativos com opacidade 0.4 e borda 0.1 — quase invisiveis
+### O que vou ajustar
 
-**Bolhas de mensagem (cara de IA)**
-- Gradiente `linear-gradient(145deg, #1a2b5e, #243d7a)` nas bolhas enviadas — desnecessario, nenhum app serio faz gradiente em bolha
-- `boxShadow` pesado nas bolhas — apps reais (iMessage, Telegram, WhatsApp) usam sombra zero ou quase zero
-- `borderRadius: '16px 2px 16px 16px'` — o canto de 2px tentando imitar "cauda" e forçado
-- Bolha recebida branca com `boxShadow` e borda inset — ruido visual
+#### 1) Remover alturas mágicas do chat mobile
+Em `InternalChat.tsx`:
+- trocar os wrappers com `h-[calc(100dvh-8rem)]` por estrutura flex real
+- usar `flex`, `flex-col`, `h-full`, `min-h-0` e `overflow-hidden`
+- garantir que o chat ocupe exatamente a área disponível do `main`, sem inventar altura manual
 
-### Correcoes
+#### 2) Fazer o scroll existir só onde deve existir
+- página/chat container: `overflow-hidden`
+- lista de conversas: scroll próprio
+- área de mensagens: scroll próprio
+- input: sempre fixado no rodapé da área visível do chat
 
-**`ConversationItem.tsx`**
-- Preview text: opacidade 0.35 → 0.55
-- Timestamp: opacidade 0.3 → 0.45
-- Status dot border: usar `#060d1f` (cor do sidebar bg)
+Objetivo: a tela inteira não pode mais rolar para revelar o input.
 
-**`ConversationList.tsx`**
-- Labels de secao: opacidade 0.2 → 0.35
-- Filtros inativos: cor 0.4 → 0.55, borda 0.1 → 0.15
+#### 3) Fechar o ajuste no layout pai
+Em `src/layouts/InternalLayout.tsx`:
+- validar o `main` do chat para manter `flex-1 min-h-0 overflow-hidden`
+- se necessário, aplicar `pb-[env(safe-area-inset-bottom)]` / compensação do bottom nav no mobile para o conteúdo não ficar atrás da navegação fixa
 
-**`MessageBubble.tsx`**
-- Bolha enviada: cor solida `#1a2b5e` em vez de gradiente, shadow reduzido para `0 1px 2px rgba(0,0,0,0.08)`, border-radius uniforme `18px` com canto menor `4px` (mais natural)
-- Bolha recebida: background `#f0f2f5` em vez de branco puro, remover box-shadow e borda inset — flat como Telegram/iMessage
-- Hover toolbar: shadow mais sutil
+#### 4) Refinar o bloco do input no mobile
+Em `src/components/chat/ChatInput.tsx`:
+- reduzir risco de corte visual no rodapé
+- adicionar espaçamento/safe-area consistente no container inferior
+- garantir que o card do input nunca fique parcialmente fora da viewport
 
 ### Arquivos
-- `src/components/chat/ConversationItem.tsx`
-- `src/components/chat/ConversationList.tsx`
-- `src/components/chat/MessageBubble.tsx`
+- `src/pages/internal/InternalChat.tsx`
+- `src/layouts/InternalLayout.tsx`
+- `src/components/chat/ChatInput.tsx`
 
+### Resultado esperado
+- abrir conversa sem precisar scrollar a página
+- input sempre visível
+- só a lista de mensagens rola
+- comportamento estável em mobile com header sticky + bottom nav fixa
+
+### Nota técnica
+O erro vem de misturar:
+- layout flex com `main` já dimensionado
+- mais um `calc(100dvh - 8rem)` dentro da página
+
+Quando há header sticky e bottom nav fixa, esse tipo de altura “chutada” quase sempre quebra. A correção premium é deixar o pai controlar altura e usar `min-h-0`/`overflow-hidden` para o filho.
