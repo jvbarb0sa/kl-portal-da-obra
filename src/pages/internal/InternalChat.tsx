@@ -4,6 +4,7 @@ import { useChatData, useChatMessages, useSendMessage, ChatConversation } from '
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { usePresence } from '@/hooks/usePresence';
 import { ConversationList } from '@/components/chat/ConversationList';
 import { ChatArea } from '@/components/chat/ChatArea';
 import { ChatInfoPanel } from '@/components/chat/ChatInfoPanel';
