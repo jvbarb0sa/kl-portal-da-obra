@@ -37,13 +37,15 @@ export interface ChatMessage {
   senderId: string | null;
   senderName: string;
   senderAvatar: string | null;
-  type: 'text' | 'image' | 'pdf' | 'file' | 'system';
+  type: 'text' | 'image' | 'pdf' | 'file' | 'system' | 'audio';
   content: string;
-  fileUrl: string | null;
-  fileName: string | null;
-  fileSize: string | null;
-  createdAt: string;
-  readBy: string[];
+      fileUrl: string | null;
+      fileName: string | null;
+      fileSize: string | null;
+      createdAt: string;
+      readBy: string[];
+      replyToId: string | null;
+      isPinned: boolean;
 }
 
 /* ────────── Helpers ────────── */
@@ -328,6 +330,8 @@ export function useChatMessages(conversationId: string | undefined) {
         fileSize: m.file_size,
         createdAt: m.created_at,
         readBy: readMap[m.id] || (m.sender_id ? [m.sender_id] : []),
+        replyToId: (m as any).reply_to_id || null,
+        isPinned: (m as any).is_pinned || false,
       };
     });
 
@@ -381,7 +385,7 @@ export function useChatMessages(conversationId: string | undefined) {
 export function useSendMessage() {
   const { user } = useAuth();
 
-  const sendTextMessage = useCallback(async (conversationId: string, content: string) => {
+  const sendTextMessage = useCallback(async (conversationId: string, content: string, replyToId?: string) => {
     if (!user?.id || !content.trim()) return;
 
     await supabase.from('messages').insert({
@@ -389,7 +393,8 @@ export function useSendMessage() {
       sender_id: user.id,
       type: 'text' as any,
       content: content.trim(),
-    });
+      ...(replyToId ? { reply_to_id: replyToId } : {}),
+    } as any);
   }, [user?.id]);
 
   const sendFileMessage = useCallback(async (

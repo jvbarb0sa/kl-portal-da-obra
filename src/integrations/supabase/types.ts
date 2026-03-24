@@ -371,6 +371,38 @@ export type Database = {
           },
         ]
       }
+      message_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          id: string
+          message_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          id?: string
+          message_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          message_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reactions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_reads: {
         Row: {
           id: string
@@ -410,6 +442,8 @@ export type Database = {
           file_size: string | null
           file_url: string | null
           id: string
+          is_pinned: boolean
+          reply_to_id: string | null
           sender_id: string | null
           type: Database["public"]["Enums"]["message_type"]
           updated_at: string | null
@@ -423,6 +457,8 @@ export type Database = {
           file_size?: string | null
           file_url?: string | null
           id?: string
+          is_pinned?: boolean
+          reply_to_id?: string | null
           sender_id?: string | null
           type?: Database["public"]["Enums"]["message_type"]
           updated_at?: string | null
@@ -436,6 +472,8 @@ export type Database = {
           file_size?: string | null
           file_url?: string | null
           id?: string
+          is_pinned?: boolean
+          reply_to_id?: string | null
           sender_id?: string | null
           type?: Database["public"]["Enums"]["message_type"]
           updated_at?: string | null
@@ -446,6 +484,13 @@ export type Database = {
             columns: ["conversation_id"]
             isOneToOne: false
             referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_reply_to_id_fkey"
+            columns: ["reply_to_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
             referencedColumns: ["id"]
           },
         ]
@@ -709,7 +754,7 @@ export type Database = {
         | "other"
       cost_status: "pending" | "approved" | "paid"
       document_type: "contract" | "technical" | "report" | "photo" | "other"
-      message_type: "text" | "image" | "pdf" | "file" | "system"
+      message_type: "text" | "image" | "pdf" | "file" | "system" | "audio"
       project_status:
         | "active"
         | "cooling"
@@ -852,7 +897,7 @@ export const Constants = {
       cost_category: ["material", "labor", "equipment", "subcontract", "other"],
       cost_status: ["pending", "approved", "paid"],
       document_type: ["contract", "technical", "report", "photo", "other"],
-      message_type: ["text", "image", "pdf", "file", "system"],
+      message_type: ["text", "image", "pdf", "file", "system", "audio"],
       project_status: [
         "active",
         "cooling",

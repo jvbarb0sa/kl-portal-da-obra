@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { X, UserPlus, LogOut, FileText, Image as ImageIcon, CheckSquare, HardHat } from 'lucide-react';
+import { X, UserPlus, LogOut, FileText, Image as ImageIcon, CheckSquare, HardHat, Pin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/UserAvatar';
-import { ChatConversation } from '@/hooks/useChatData';
+import { ChatConversation, ChatMessage } from '@/hooks/useChatData';
 
 type Tab = 'details' | 'files' | 'tasks';
 
@@ -12,9 +12,10 @@ interface ChatInfoPanelProps {
   conversation: ChatConversation;
   onClose: () => void;
   currentUserId: string;
+  pinnedMessages?: ChatMessage[];
 }
 
-export function ChatInfoPanel({ conversation, onClose, currentUserId }: ChatInfoPanelProps) {
+export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMessages = [] }: ChatInfoPanelProps) {
   const [activeTab, setActiveTab] = useState<Tab>('details');
   const isGroup = conversation.type !== 'direct';
   const otherMember = !isGroup ? conversation.members.find((m) => m.userId !== currentUserId) : null;
@@ -78,6 +79,28 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId }: ChatInfo
                     {conversation.members.length} membros
                   </p>
                 </div>
+
+                {/* Pinned messages */}
+                {pinnedMessages.length > 0 && (
+                  <>
+                    <div>
+                      <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] mb-2" style={{ color: '#a0aec0' }}>
+                        📌 FIXADAS ({pinnedMessages.length})
+                      </p>
+                      <div className="space-y-1">
+                        {pinnedMessages.map((pm) => (
+                          <div key={pm.id} className="p-2 rounded-lg" style={{ background: '#fffbeb', border: '1px solid #fde68a' }}>
+                            <p className="text-[11px] font-bold" style={{ color: '#1a2b5e' }}>{pm.senderName}</p>
+                            <p className="text-[12px] truncate" style={{ color: '#4a5568' }}>
+                              {pm.type !== 'text' ? '📎 Arquivo' : pm.content}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div style={{ height: '1px', background: '#e2e8f0' }} />
+                  </>
+                )}
 
                 <div style={{ height: '1px', background: '#e2e8f0' }} />
 

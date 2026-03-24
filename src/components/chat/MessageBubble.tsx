@@ -1,13 +1,25 @@
-import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal } from 'lucide-react';
+import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal, Play, Pause } from 'lucide-react';
 import { ChatMessage, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
+import { EmojiPicker } from './EmojiPicker';
+
+export interface MessageReaction {
+  emoji: string;
+  count: number;
+  reacted: boolean;
+}
 
 interface MessageBubbleProps {
   message: ChatMessage;
   showSender: boolean;
   isConsecutive: boolean;
   currentUserId: string;
+  replyMessage?: ChatMessage | null;
+  reactions?: MessageReaction[];
+  onReply?: (message: ChatMessage) => void;
+  onPin?: (messageId: string) => void;
+  onReact?: (messageId: string, emoji: string) => void;
 }
 
 function getFileIcon(fileName: string | null) {
@@ -22,7 +34,76 @@ function getFileIcon(fileName: string | null) {
   }
 }
 
-export function MessageBubble({ message, showSender, isConsecutive, currentUserId }: MessageBubbleProps) {
+function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const toggle = () => {
+    if (!audioRef.current) return;
+    if (playing) {
+      audioRef.current.pause();
+    } else {
+      audioRef.current.play();
+    }
+    setPlaying(!playing);
+  };
+
+  const formatDur = (s: number) => {
+    if (!s || isNaN(s)) return '0:00';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m}:${sec.toString().padStart(2, '0')}`;
+  };
+
+  // Generate static waveform bars
+  const bars = Array.from({ length: 20 }, (_, i) => 6 + Math.sin(i * 0.7) * 8 + Math.random() * 4);
+
+  return (
+    <div className="flex items-center gap-2.5 py-1">
+      <audio
+        ref={audioRef}
+        src={src}
+        onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)}
+        onTimeUpdate={() => {
+          const a = audioRef.current;
+          if (a && a.duration) setProgress(a.currentTime / a.duration);
+        }}
+        onEnded={() => { setPlaying(false); setProgress(0); }}
+      />
+      <button
+        onClick={toggle}
+        className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0 transition-colors"
+        style={{
+          background: isMine ? 'rgba(255,255,255,0.15)' : 'hsl(220 45% 96%)',
+          color: isMine ? '#ffffff' : '#1a2b5e',
+        }}
+      >
+        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
+      </button>
+      <div className="flex-1 flex items-end gap-[2px] h-[24px]">
+        {bars.map((h, i) => (
+          <div
+            key={i}
+            className="w-[3px] rounded-full transition-all"
+            style={{
+              height: `${h}px`,
+              background: i / bars.length <= progress
+                ? (isMine ? 'rgba(255,255,255,0.8)' : '#1a2b5e')
+                : (isMine ? 'rgba(255,255,255,0.25)' : 'rgba(26,43,94,0.15)'),
+            }}
+          />
+        ))}
+      </div>
+      <span className="text-[11px] font-mono flex-shrink-0" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#718096' }}>
+        {formatDur(playing ? (audioRef.current?.currentTime || 0) : duration)}
+      </span>
+    </div>
+  );
+}
+
+export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, onReply, onPin, onReact }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
   const isMine = message.senderId === currentUserId;
@@ -30,6 +111,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
   const isRead = message.readBy.length > 1;
   const isReadByAll = message.readBy.length >= 2;
+  const isPinned = (message as any).isPinned;
 
   if (message.type === 'system') {
     return (
@@ -71,6 +153,14 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               </p>
             )}
 
+            {/* Pin indicator */}
+            {isPinned && (
+              <div className="flex items-center gap-1 mb-1 ml-1">
+                <Pin className="h-3 w-3" style={{ color: '#f59e0b' }} />
+                <span className="text-[10px] font-semibold" style={{ color: '#f59e0b' }}>Fixada</span>
+              </div>
+            )}
+
             {/* Bubble */}
             <div
               className="relative px-3 py-2"
@@ -90,6 +180,24 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     }
               }
             >
+              {/* Reply quote */}
+              {replyMessage && (
+                <div
+                  className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
+                  style={{
+                    background: isMine ? 'rgba(255,255,255,0.1)' : '#f0f2f5',
+                    borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.4)' : '#1a2b5e'}`,
+                  }}
+                >
+                  <p className="text-[11px] font-bold truncate" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : '#1a2b5e' }}>
+                    {replyMessage.senderName}
+                  </p>
+                  <p className="text-[12px] truncate" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#718096' }}>
+                    {replyMessage.type !== 'text' ? (replyMessage.type === 'image' ? '📷 Imagem' : replyMessage.type === 'audio' ? '🎤 Áudio' : '📎 ' + (replyMessage.fileName || 'Arquivo')) : replyMessage.content}
+                  </p>
+                </div>
+              )}
+
               {/* Image */}
               {message.type === 'image' && message.fileUrl && (
                 <div className="mb-1.5 -mx-1 -mt-0.5">
@@ -100,10 +208,15 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                       className="max-w-[280px] w-full transition-transform duration-200"
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/20 transition-all flex items-center justify-center">
-                      <Search className="h-6 w-6 text-white opacity-0 group-hover/img:opacity-100 transition-opacity" />
+                      <SearchIcon className="h-6 w-6 text-white opacity-0 group-hover/img:opacity-100 transition-opacity" />
                     </div>
                   </div>
                 </div>
+              )}
+
+              {/* Audio */}
+              {message.type === 'audio' && message.fileUrl && (
+                <AudioPlayer src={message.fileUrl} isMine={isMine} />
               )}
 
               {/* PDF / File */}
@@ -143,7 +256,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               )}
 
               {/* Text content */}
-              {message.content && (
+              {message.content && message.type !== 'audio' && (
                 <p className="text-[14px] whitespace-pre-wrap break-words" style={{ lineHeight: '1.55' }}>
                   {message.content}
                 </p>
@@ -165,6 +278,26 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 )}
               </div>
             </div>
+
+            {/* Reaction pills */}
+            {reactions && reactions.length > 0 && (
+              <div className={`flex items-center gap-1 mt-1 flex-wrap ${isMine ? 'justify-end' : 'justify-start'}`}>
+                {reactions.map((r) => (
+                  <button
+                    key={r.emoji}
+                    onClick={() => onReact?.(message.id, r.emoji)}
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] transition-all hover:scale-105"
+                    style={{
+                      background: r.reacted ? 'hsl(220 45% 96%)' : '#f0f2f5',
+                      border: r.reacted ? '1px solid rgba(26,43,94,0.2)' : '1px solid transparent',
+                    }}
+                  >
+                    <span>{r.emoji}</span>
+                    <span className="text-[11px] font-semibold" style={{ color: r.reacted ? '#1a2b5e' : '#718096' }}>{r.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -179,14 +312,22 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               animation: 'fade-in 120ms ease-out',
             }}
           >
-            <button className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
-              <Smile className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
-            </button>
-            <button className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
+            <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
+              <button className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
+                <Smile className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
+              </button>
+            </EmojiPicker>
+            <button
+              onClick={() => onReply?.(message)}
+              className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors"
+            >
               <Reply className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
             </button>
-            <button className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
-              <Pin className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
+            <button
+              onClick={() => onPin?.(message.id)}
+              className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors"
+            >
+              <Pin className="h-3.5 w-3.5" style={{ color: isPinned ? '#f59e0b' : '#4a5568' }} />
             </button>
             <button className="h-7 w-7 rounded-full flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
               <MoreHorizontal className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
@@ -215,7 +356,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   );
 }
 
-function Search({ className, style }: { className?: string; style?: React.CSSProperties }) {
+function SearchIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <svg className={className} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="11" cy="11" r="8" />
