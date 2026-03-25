@@ -182,6 +182,8 @@
 }
 
 @layer components {
+  /* ── Surface System ─────────────────────────────────────── */
+
   /* Panel — standard card surface */
   .panel {
     @apply bg-card border border-border;
@@ -190,6 +192,51 @@
   }
   .panel:hover {
     box-shadow: var(--shadow-card-hover);
+  }
+
+  /* Surface: Hero — strong identity block at top of page */
+  .surface-hero {
+    @apply bg-card border border-border/80;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.02);
+  }
+
+  /* Surface: Primary — dominant content block */
+  .surface-primary {
+    @apply bg-card border border-border/70;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+
+  /* Surface: Support — secondary/compact info block */
+  .surface-support {
+    @apply bg-card border border-border/50;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  /* Surface: Stream — list/timeline items */
+  .surface-stream {
+    @apply bg-card border border-border/40;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  /* Section label — consistent section headers */
+  .section-label {
+    @apply text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground/45;
+  }
+
+  /* Page hero title */
+  .page-title {
+    @apply text-[22px] font-bold text-foreground;
+    letter-spacing: -0.4px;
+    line-height: 1.2;
+  }
+
+  /* Page hero subtitle */
+  .page-subtitle {
+    @apply text-[13px] text-muted-foreground/70 mt-1;
   }
 
   /* Glass */
@@ -292,6 +339,13 @@
   }
   :is(.dark) .panel:hover {
     border-color: hsl(var(--border) / 0.8);
+  }
+
+  :is(.dark) .surface-hero {
+    box-shadow: 0 2px 12px hsla(228, 40%, 2%, 0.5), 0 0 0 1px hsla(226, 20%, 24%, 0.2);
+  }
+  :is(.dark) .surface-primary {
+    box-shadow: 0 1px 6px hsla(228, 40%, 2%, 0.4);
   }
 }
 
