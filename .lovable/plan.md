@@ -1,33 +1,19 @@
 
 
-## Ajustar contraste do chat no Light Mode para o padrão do sistema
+## Botões de Visualizar e Baixar sempre visíveis nos documentos
 
 ### Problema
-O chat inteiro usa `bg-card` (branco puro `#ffffff`) nas superfícies laterais (lista de conversas, painel de info), criando um visual "gritante" comparado ao resto do sistema que usa `bg-background` (off-white azulado `hsl(214 20% 97%)`).
-
-### Solução
-Alinhar as superfícies do chat com os design tokens do sistema: usar `bg-background` como base e reservar `bg-card` apenas para elementos elevados (cards, input container, bolhas recebidas).
+- O botão de download só aparece no hover, o usuário não sabe que pode baixar
+- Não existe opção de visualizar/pré-visualizar o documento
 
 ### Mudanças
 
-**1. `src/components/chat/ConversationList.tsx`**
-- Sidebar: trocar `bg-card` por `bg-background`
-- Input de busca já usa `bg-muted`, mantém
+**`src/components/DocumentList.tsx`**
+- Remover `opacity-0 group-hover:opacity-100` do botão de download para ficar sempre visível
+- Adicionar botão "Visualizar" com ícone `Eye` ao lado do botão de download
+- O botão Visualizar abre o arquivo em nova aba (`window.open(doc.url, '_blank')`)
+- Ambos os botões ficam sempre visíveis, com tooltip ou texto acessível
+- Layout: dois botões lado a lado no canto direito de cada linha, com ícones `Eye` e `Download`
 
-**2. `src/components/chat/ChatArea.tsx`**
-- Header: manter frosted glass mas referenciar `background` ao invés de `card`
-- Área de mensagens: já usa `bg-background`, ok
-- Search bar e typing indicator: ajustar de `card` para `background`
-
-**3. `src/components/chat/ChatInfoPanel.tsx`**
-- Painel lateral: trocar `bg-card` de `background`
-
-**4. `src/components/chat/ChatInput.tsx`**
-- Container do input: manter `bg-card` com borda (é um card elevado, está correto)
-
-**5. `src/pages/internal/InternalChat.tsx`**
-- Header mobile do chat: trocar `bg-white` hardcoded por `bg-background`
-
-### Resultado
-Todas as superfícies do chat seguem a mesma hierarquia visual do sistema (fundo off-white → cards brancos elevados), eliminando o contraste excessivo no light mode sem afetar o dark mode.
+**Resultado**: O usuário vê claramente as duas opções (Visualizar e Baixar) sem precisar passar o mouse por cima.
 
