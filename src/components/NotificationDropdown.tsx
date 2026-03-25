@@ -46,7 +46,6 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
   const navigate = useNavigate();
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
-  // Get current user id
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) setCurrentUserId(data.user.id);
@@ -57,127 +56,55 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
   useEffect(() => {
     const channel = supabase
       .channel('notifications-updates')
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'updates' },
-        (payload) => {
-          const row = payload.new as any;
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'updates' }, (payload) => {
+        const row = payload.new as any;
+        const project = projects.find((p) => p.id === row.project_id);
+        addNotification({ title: row.title || 'Nova atualização', description: project ? `em ${project.name}` : 'Nova atualização no projeto', projectId: row.project_id, type: 'update' });
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'documents' }, (payload) => {
+        const row = payload.new as any;
+        const project = projects.find((p) => p.id === row.project_id);
+        addNotification({ title: `Documento: ${row.name || 'Novo arquivo'}`, description: project ? `em ${project.name}` : 'Novo documento adicionado', projectId: row.project_id, type: 'document' });
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'calls' }, (payload) => {
+        const row = payload.new as any;
+        const attendees: string[] = row.attendees || [];
+        if (currentUserId && attendees.length > 0 && !attendees.includes(currentUserId)) return;
+        const project = projects.find((p) => p.id === row.project_id);
+        addNotification({ title: `Você foi adicionado à chamada: ${row.title || 'Nova chamada'}`, description: project ? `em ${project.name}` : 'Chamada agendada', projectId: row.project_id, type: 'call' });
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'costs' }, (payload) => {
+        const row = payload.new as any;
+        const project = projects.find((p) => p.id === row.project_id);
+        addNotification({ title: row.description || 'Novo custo', description: project ? `em ${project.name}` : 'Custo registrado', projectId: row.project_id, type: 'cost' });
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'checklist_items' }, (payload) => {
+        const oldRow = payload.old as any;
+        const newRow = payload.new as any;
+        if (newRow.completed && !oldRow.completed) {
+          const title = `Checklist: ${newRow.label || 'Item concluído'}`;
+          const recent = getNotifications().find((n) => n.type === 'checklist' && n.title === title && Date.now() - new Date(n.createdAt).getTime() < 2000);
+          if (recent) return;
+          const stages = getStoreStages();
+          const stage = stages.find((s) => s.id === newRow.stage_id);
+          const project = stage ? projects.find((p) => p.id === stage.projectId) : undefined;
+          addNotification({ title, description: stage ? `na etapa ${stage.name}` : 'Item de checklist concluído', projectId: project?.id, type: 'checklist' });
+        }
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'approvals' }, (payload) => {
+        const row = payload.new as any;
+        const project = projects.find((p) => p.id === row.project_id);
+        addNotification({ title: `Nova aprovação: ${row.title || 'Solicitação'}`, description: project ? `em ${project.name}` : 'Aprovação solicitada', projectId: row.project_id, type: 'approval' });
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'approvals' }, (payload) => {
+        const row = payload.new as any;
+        const oldRow = payload.old as any;
+        if (row.status !== oldRow.status && row.status !== 'pending') {
           const project = projects.find((p) => p.id === row.project_id);
-          addNotification({
-            title: row.title || 'Nova atualização',
-            description: project ? `em ${project.name}` : 'Nova atualização no projeto',
-            projectId: row.project_id,
-            type: 'update',
-          });
+          const statusLabel = row.status === 'approved' ? 'aprovada ✓' : 'rejeitada ✗';
+          addNotification({ title: `Aprovação ${statusLabel}: ${row.title || ''}`, description: project ? `em ${project.name}` : '', projectId: row.project_id, type: 'approval' });
         }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'documents' },
-        (payload) => {
-          const row = payload.new as any;
-          const project = projects.find((p) => p.id === row.project_id);
-          addNotification({
-            title: `Documento: ${row.name || 'Novo arquivo'}`,
-            description: project ? `em ${project.name}` : 'Novo documento adicionado',
-            projectId: row.project_id,
-            type: 'document',
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'calls' },
-        (payload) => {
-          const row = payload.new as any;
-          // Only notify if user is a participant
-          const attendees: string[] = row.attendees || [];
-          if (currentUserId && attendees.length > 0 && !attendees.includes(currentUserId)) {
-            return; // skip notification for non-participants
-          }
-          const project = projects.find((p) => p.id === row.project_id);
-          addNotification({
-            title: `Você foi adicionado à chamada: ${row.title || 'Nova chamada'}`,
-            description: project ? `em ${project.name}` : 'Chamada agendada',
-            projectId: row.project_id,
-            type: 'call',
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'costs' },
-        (payload) => {
-          const row = payload.new as any;
-          const project = projects.find((p) => p.id === row.project_id);
-          addNotification({
-            title: row.description || 'Novo custo',
-            description: project ? `em ${project.name}` : 'Custo registrado',
-            projectId: row.project_id,
-            type: 'cost',
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'checklist_items' },
-        (payload) => {
-          const oldRow = payload.old as any;
-          const newRow = payload.new as any;
-          // Only notify when item was just completed
-          if (newRow.completed && !oldRow.completed) {
-            // Deduplicate: skip if a checklist notification with same label exists within last 2s
-            const title = `Checklist: ${newRow.label || 'Item concluído'}`;
-            const recent = getNotifications().find(
-              (n) => n.type === 'checklist' && n.title === title &&
-                Date.now() - new Date(n.createdAt).getTime() < 2000
-            );
-            if (recent) return;
-
-            const stages = getStoreStages();
-            const stage = stages.find((s) => s.id === newRow.stage_id);
-            const project = stage ? projects.find((p) => p.id === stage.projectId) : undefined;
-            addNotification({
-              title,
-              description: stage ? `na etapa ${stage.name}` : 'Item de checklist concluído',
-              projectId: project?.id,
-              type: 'checklist',
-            });
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'approvals' },
-        (payload) => {
-          const row = payload.new as any;
-          const project = projects.find((p) => p.id === row.project_id);
-          addNotification({
-            title: `Nova aprovação: ${row.title || 'Solicitação'}`,
-            description: project ? `em ${project.name}` : 'Aprovação solicitada',
-            projectId: row.project_id,
-            type: 'approval',
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'approvals' },
-        (payload) => {
-          const row = payload.new as any;
-          const oldRow = payload.old as any;
-          if (row.status !== oldRow.status && row.status !== 'pending') {
-            const project = projects.find((p) => p.id === row.project_id);
-            const statusLabel = row.status === 'approved' ? 'aprovada ✓' : 'rejeitada ✗';
-            addNotification({
-              title: `Aprovação ${statusLabel}: ${row.title || ''}`,
-              description: project ? `em ${project.name}` : '',
-              projectId: row.project_id,
-              type: 'approval',
-            });
-          }
-        }
-      )
+      })
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
@@ -186,7 +113,9 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
   function handleClick(notif: typeof notifications[0]) {
     markAsRead(notif.id);
     if (notif.projectId) {
-      navigate(`${basePath}/projects/${notif.projectId}`);
+      // Deep link: approval notifications go directly to approvals tab
+      const tabSuffix = notif.type === 'approval' ? '?tab=approvals' : '';
+      navigate(`${basePath}/projects/${notif.projectId}${tabSuffix}`);
     }
   }
 
@@ -206,10 +135,7 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <h3 className="text-sm font-semibold text-foreground">Notificações</h3>
           {unreadCount > 0 && (
-            <button
-              onClick={markAllAsRead}
-              className="text-xs text-primary hover:underline"
-            >
+            <button onClick={markAllAsRead} className="text-xs text-primary hover:underline">
               Marcar todas como lidas
             </button>
           )}
@@ -218,12 +144,8 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 px-4">
               <Bell className="h-8 w-8 text-muted-foreground/30 mb-2" />
-              <p className="text-sm text-muted-foreground text-center">
-                Nenhuma notificação ainda
-              </p>
-              <p className="text-xs text-muted-foreground/70 text-center mt-1">
-                Atualizações em tempo real aparecerão aqui
-              </p>
+              <p className="text-sm text-muted-foreground text-center">Nenhuma notificação ainda</p>
+              <p className="text-xs text-muted-foreground/70 text-center mt-1">Atualizações em tempo real aparecerão aqui</p>
             </div>
           ) : (
             <div className="divide-y divide-border">
@@ -246,9 +168,7 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
                         <p className={cn('text-sm truncate', !notif.read ? 'font-semibold text-foreground' : 'text-foreground/80')}>
                           {notif.title}
                         </p>
-                        {!notif.read && (
-                          <span className="h-2 w-2 rounded-full bg-primary shrink-0 mt-1.5" />
-                        )}
+                        {!notif.read && <span className="h-2 w-2 rounded-full bg-primary shrink-0 mt-1.5" />}
                       </div>
                       <p className="text-xs text-muted-foreground truncate">{notif.description}</p>
                       <p className="text-[10px] text-muted-foreground/70 mt-1 font-mono-data">

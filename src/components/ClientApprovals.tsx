@@ -8,6 +8,7 @@ import { CheckCircle2, XCircle, Clock, ShieldCheck } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 interface ClientApprovalsProps {
   projectId: string;
@@ -23,22 +24,35 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
   const { data: approvals, isLoading } = useApprovals(projectId);
   const respondMutation = useRespondApproval();
   const stages = getProjectStages(projectId);
+  const { toast } = useToast();
 
   const [respondingTo, setRespondingTo] = useState<Approval | null>(null);
   const [responseNote, setResponseNote] = useState('');
   const [responseAction, setResponseAction] = useState<'approved' | 'rejected'>('approved');
+  const [justResolved, setJustResolved] = useState<string | null>(null);
 
   const pending = approvals?.filter(a => a.status === 'pending') || [];
   const resolved = approvals?.filter(a => a.status !== 'pending') || [];
 
   function handleRespond() {
     if (!respondingTo) return;
+    const id = respondingTo.id;
+    const action = responseAction;
     respondMutation.mutate({
-      approvalId: respondingTo.id,
+      approvalId: id,
       projectId,
-      status: responseAction,
+      status: action,
       responseNote: responseNote.trim() || undefined,
     });
+
+    // Visual feedback
+    setJustResolved(id);
+    toast({
+      title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
+      description: respondingTo.title,
+    });
+    setTimeout(() => setJustResolved(null), 2000);
+
     setRespondingTo(null);
     setResponseNote('');
   }
@@ -73,38 +87,45 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
             </p>
             {pending.map(a => {
               const stageName = a.stageId ? stages.find(s => s.id === a.stageId)?.name : null;
+              const isJustResolved = justResolved === a.id;
               return (
-                <div key={a.id} className="panel p-4 border-l-4 border-l-status-warning">
-                  <p className="text-[14px] font-semibold text-foreground mb-1">{a.title}</p>
-                  {a.description && <p className="text-xs text-muted-foreground mb-3">{a.description}</p>}
-                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-3">
-                    {stageName && <span>{stageName} ·</span>}
-                    <span>{format(new Date(a.createdAt), "dd MMM yyyy 'às' HH:mm", { locale: ptBR })}</span>
-                  </div>
-                  {a.photoUrls.length > 0 && (
-                    <div className="flex gap-2 mb-3">
-                      {a.photoUrls.map((url, i) => (
-                        <img key={i} src={url} alt="" className="h-16 w-16 rounded-md object-cover" />
-                      ))}
-                    </div>
+                <div
+                  key={a.id}
+                  className={cn(
+                    'panel p-4 border-l-4 border-l-status-warning transition-all duration-500',
+                    isJustResolved && 'opacity-40 scale-[0.98]'
                   )}
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => { setRespondingTo(a); setResponseAction('approved'); }}
-                      className="gap-1.5"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Aprovar
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => { setRespondingTo(a); setResponseAction('rejected'); }}
-                      className="gap-1.5 text-destructive hover:text-destructive"
-                    >
-                      <XCircle className="h-3.5 w-3.5" /> Rejeitar
-                    </Button>
-                  </div>
+                >
+                  {isJustResolved ? (
+                    <div className="flex items-center justify-center py-4 gap-2">
+                      <CheckCircle2 className="h-5 w-5 text-status-success" />
+                      <span className="text-sm font-medium text-status-success">Resposta registrada</span>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-[14px] font-semibold text-foreground mb-1">{a.title}</p>
+                      {a.description && <p className="text-xs text-muted-foreground mb-3">{a.description}</p>}
+                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-3">
+                        {stageName && <span>{stageName} ·</span>}
+                        <span>{format(new Date(a.createdAt), "dd MMM yyyy 'às' HH:mm", { locale: ptBR })}</span>
+                      </div>
+                      {a.photoUrls.length > 0 && (
+                        <div className="flex gap-2 mb-3">
+                          {a.photoUrls.map((url, i) => (
+                            <img key={i} src={url} alt="" className="h-16 w-16 rounded-md object-cover" />
+                          ))}
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <Button size="sm" onClick={() => { setRespondingTo(a); setResponseAction('approved'); }} className="gap-1.5">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Aprovar
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => { setRespondingTo(a); setResponseAction('rejected'); }} className="gap-1.5 text-destructive hover:text-destructive">
+                          <XCircle className="h-3.5 w-3.5" /> Rejeitar
+                        </Button>
+                      </div>
+                    </>
+                  )}
                 </div>
               );
             })}
