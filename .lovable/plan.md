@@ -1,23 +1,27 @@
 
 
-## Plano: Notificação ao concluir item de checklist
+## Plano: Notificações em tempo real para checklist concluído por outro membro
 
 ### O que muda
-Quando um item de checklist for marcado como concluído, uma notificação in-app será gerada automaticamente no dropdown de notificações.
+Quando outro membro da equipe marcar um item de checklist como concluído, uma notificação aparecerá automaticamente no dropdown — sem precisar recarregar a página.
 
 ### Abordagem
-Duas alterações simples — uma no store que faz o toggle, outra no tipo de notificação:
 
-**1. `src/stores/notificationStore.ts`**
-- Adicionar `'checklist'` ao union type de `Notification.type`
+**1. Habilitar Realtime na tabela `checklist_items` (migração)**
+```sql
+ALTER PUBLICATION supabase_realtime ADD TABLE public.checklist_items;
+```
 
-**2. `src/stores/checklistStore.ts`**
-- Importar `addNotification` do notificationStore
-- Após marcar um item como concluído (`newValue === true`), chamar `addNotification` com tipo `'checklist'`, título do item e nome da etapa
+**2. `src/components/NotificationDropdown.tsx`**
+- Adicionar listener `.on('postgres_changes', { event: 'UPDATE', table: 'checklist_items' })` ao channel existente
+- Quando `completed` mudar de `false` para `true` (comparando `payload.old` vs `payload.new`):
+  - Buscar o `stage` correspondente via `stage_id` para obter o nome da etapa e `project_id`
+  - Ignorar se o usuário atual foi quem fez a alteração (comparar via store local ou flag)
+  - Gerar notificação tipo `'checklist'` com label do item e nome da etapa
 
-**3. `src/components/NotificationDropdown.tsx`**
-- Adicionar ícone `CheckSquare` e cor para o tipo `'checklist'` nos mapas `typeIcon` e `typeColor`
+**Filtro "outro membro"**: Como `checklist_items` não tem `user_id`, a notificação local já é criada pelo `toggleChecklistItem`. Para evitar duplicata, verificar se já existe uma notificação recente (últimos 2s) com o mesmo título antes de adicionar.
 
 ### Escopo
-- 3 arquivos editados, nenhuma migração
+- 1 migração (habilitar realtime)
+- 1 arquivo editado (`NotificationDropdown.tsx`)
 
