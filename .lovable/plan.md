@@ -1,37 +1,57 @@
 
 
-## Padronizar todos os valores monetários com máscara R$ X.XXX.XXX,XX
+## Redesign completo da página "Custos e Compras"
 
-### Problema
-Os campos de entrada de valor (Valor R$) nos formulários de custo usam `type="number"` e exibem o número bruto (ex: `1600000`) em vez do formato brasileiro `R$ 1.600.000,00`. Isso quebra a consistência visual do sistema.
+Transformar a página atual de uma listagem simples em um **painel financeiro operacional premium**, com visão global consolidada, filtros refinados e experiência mobile de alto nível.
 
-### O que já funciona
-- `formatCurrency()` em `src/lib/utils.ts` já formata corretamente para exibição
-- `CreateProjectWizard` e `InternalProjects` (campo orçamento) já usam máscara de moeda com `type="text"` + `inputMode="numeric"` + `formatCurrency`
+---
 
 ### Mudanças
 
-**1. `src/components/EditCostDialog.tsx` — Campo "Valor (R$)"**
-- Trocar `type="number"` por `type="text"` + `inputMode="numeric"`
-- Exibir valor formatado via `formatCurrency` no campo
-- No `onChange`, extrair apenas dígitos (`replace(/\D/g, '')`) e armazenar o valor bruto em centavos ou inteiro
-- No `handleSave`, converter de volta para número (`parseFloat(amount) / 100` ou direto)
+**1. Hero Block — Painel financeiro global (novo)**
+- Adicionar no topo um bloco com 4 KPIs consolidados: **Total Geral**, **Pendente**, **Aprovado**, **Pago** — somando todos os projetos
+- Barra de progresso visual mostrando a proporção Pago / Aprovado / Pendente (stacked bar horizontal com cores semânticas)
+- Contador de custos total e projetos com custos
 
-**2. `src/pages/internal/InternalProjectDetail.tsx` — Formulário "Novo Custo"**
-- Mesma mudança: trocar `type="number"` por `type="text"` + `inputMode="numeric"` com máscara `formatCurrency`
-- Extrair dígitos no onChange, formatar na exibição
+**2. Barra de ações e filtros redesenhada**
+- Consolidar filtros em uma única linha horizontal com chips toggle (status + categoria juntos)
+- Adicionar campo de busca por texto (descrição ou fornecedor) com ícone Search
+- Botão "Exportar CSV" alinhado à direita no header
+- Contador de resultados dinâmico ("12 custos em 3 projetos")
+- Botão "Limpar filtros" aparece inline quando há filtros ativos
 
-**3. Padrão aplicado** (seguindo exatamente o que `CreateProjectWizard` já faz):
-```
-value={amount ? formatCurrency(Number(amount)) : ''}
-onChange={(e) => {
-  const raw = e.target.value.replace(/\D/g, '');
-  setAmount(raw);
-}}
-```
-E no submit: `amount: Number(amount) / 100` (centavos) ou `Number(amount)` dependendo da granularidade.
+**3. Cards de projeto com visual premium**
+- Header do projeto com badge de status colorido e barra de consumo orçamentário (progress bar: gasto/orçamento)
+- Percentual de consumo com cor semântica (verde <50%, amarelo 50-80%, vermelho >80%)
+- Mini-resumo Pendente/Aprovado/Pago com indicadores visuais (dot colorido + valor)
+- Link para o detalhe do projeto
 
-### Arquivos
-- `src/components/EditCostDialog.tsx`
-- `src/pages/internal/InternalProjectDetail.tsx`
+**4. Tabela desktop refinada**
+- Linhas com hover elevado (shadow sutil)
+- Badge colorido para categoria (cores distintas por tipo)
+- Badge colorido para status (amarelo pendente, azul aprovado, verde pago) em vez de dropdown nu
+- Coluna de valor com alinhamento right e peso visual forte
+- Ações rápidas visíveis no hover (editar, excluir)
+
+**5. Mobile — cards operacionais**
+- Card com layout vertical mais respirado
+- Badge de status colorido visível
+- Badge de categoria como chip
+- Swipe hint visual ou área de toque clara para editar
+- Separação visual mais forte entre cards
+
+**6. Empty state aprimorado**
+- Ilustração/ícone maior e mais expressivo
+- Texto contextual baseado nos filtros ativos
+
+### Arquivos modificados
+- `src/pages/internal/InternalCosts.tsx` — redesign completo da página
+- `src/components/CostStatusSelect.tsx` — possível ajuste visual nos badges
+
+### Padrões seguidos
+- Design tokens existentes (status-active, status-cooling, status-error, primary)
+- `formatCurrency` para todos os valores
+- `font-display` para títulos, `font-mono-data` para valores numéricos
+- Animações staggered fade-in consistentes com o resto do sistema
+- Responsividade mobile-first com `useIsMobile()`
 
