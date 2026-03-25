@@ -208,6 +208,7 @@ export default function ClientLayout() {
       </div>
       <MobileBottomNav portal="client" />
       <ClientOnboarding />
+      <ClientTour />
     </SidebarProvider>
   );
 }
