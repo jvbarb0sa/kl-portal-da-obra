@@ -395,7 +395,60 @@ export function useUpdateCostStatus() {
   });
 }
 
-// ─── useUpdateStageStatus ───
+// ─── useUpdateCost ───
+export function useUpdateCost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...data }: {
+      id: string; description?: string; amount?: number; category?: Cost['category'];
+      date?: string; status?: Cost['status']; vendor?: string;
+    }) => {
+      const mapped: Record<string, any> = {};
+      if (data.description !== undefined) mapped.description = data.description;
+      if (data.amount !== undefined) mapped.amount = data.amount;
+      if (data.category !== undefined) mapped.category = data.category;
+      if (data.date !== undefined) mapped.date = data.date;
+      if (data.status !== undefined) mapped.status = data.status;
+      if (data.vendor !== undefined) mapped.vendor = data.vendor || null;
+      const { error } = await supabase.from('costs').update(mapped).eq('id', id);
+      if (error) throw error;
+    },
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['costs'] });
+      return optimistic<Cost>(qc, ['costs'], (old) =>
+        old.map((c) => c.id === vars.id ? { ...c, ...vars } : c)
+      );
+    },
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['costs'], ctx);
+      toast.error('Erro ao atualizar custo');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['costs'] }),
+    onSuccess: () => toast.success('Custo atualizado'),
+  });
+}
+
+// ─── useDeleteCost ───
+export function useDeleteCost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('costs').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: ['costs'] });
+      return optimistic<Cost>(qc, ['costs'], (old) => old.filter((c) => c.id !== id));
+    },
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['costs'], ctx);
+      toast.error('Erro ao excluir custo');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['costs'] }),
+    onSuccess: () => toast.success('Custo excluído'),
+  });
+}
+
 export function useUpdateStageStatus() {
   const qc = useQueryClient();
   return useMutation({
