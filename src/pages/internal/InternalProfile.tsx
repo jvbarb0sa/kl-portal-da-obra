@@ -269,7 +269,7 @@ export default function InternalProfile() {
               </div>
             </div>
           </Section>
-        </div>
+        </motion.div>
       </div>
 
       <ProfileEditDrawer open={editOpen} onOpenChange={setEditOpen} storageBucket="avatars" />
