@@ -118,6 +118,8 @@
     --input: 226 12% 18%;
     --ring: 8 81% 58%;
 
+    --navy-bubble-border: rgba(100, 130, 200, 0.25);
+
     --status-active: 160 60% 55%;
     --status-cooling: 40 65% 58%;
     --status-risk: 20 80% 58%;
