@@ -37,10 +37,14 @@ describe('teamStore', () => {
     expect(getTeamMembers()).toHaveLength(0);
   });
 
-  it('handles rapid add/delete cycles', () => {
-    for (let i = 0; i < 50; i++) {
-      const m = addTeamMember({ name: `M${i}`, role: 'Dev', email: `m${i}@kl.com` });
-      if (i % 2 === 0) deleteTeamMember(m.id);
+  it('handles bulk hydration and selective delete', () => {
+    const members = Array.from({ length: 50 }, (_, i) => ({
+      ...mockMember, id: `tm${i}`, name: `M${i}`,
+    }));
+    hydrateTeamMembers(members);
+    // Delete even-indexed members
+    for (let i = 0; i < 50; i += 2) {
+      deleteTeamMember(`tm${i}`);
     }
     expect(getTeamMembers()).toHaveLength(25);
   });
