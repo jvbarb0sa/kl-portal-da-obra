@@ -28,6 +28,16 @@ export function toggleChecklistItem(itemId: string, defaultValue: boolean, stage
   checklistOverrides = { ...checklistOverrides, [itemId]: newValue };
   emitChange();
 
+  // Notify when item is completed
+  if (newValue && stage) {
+    const item = stage.checklist?.find((i) => i.id === itemId);
+    addNotification({
+      title: `Checklist: ${item?.label || 'Item concluído'}`,
+      description: `na etapa ${stage.name}`,
+      type: 'checklist',
+    });
+  }
+
   // Persist to database
   supabase.from('checklist_items').update({
     completed: newValue,
