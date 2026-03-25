@@ -2,7 +2,7 @@ import type { ProjectStatus, StageStatus, CallStatus, CostStatus, DocumentType, 
 import { cn } from '@/lib/utils';
 
 const statusConfig: Record<string, { label: string; className: string }> = {
-  // Project statuses — human language
+  // Project statuses, human language
   active: { label: 'Em andamento', className: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20' },
   cooling: { label: 'Aguardando', className: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20' },
   risk: { label: 'Atenção necessária', className: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20' },
@@ -25,7 +25,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   report: { label: 'Relatório', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
   photo: { label: 'Foto', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
   other: { label: 'Outro', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
-  // User statuses — "active" already covered, "suspended" RED, "invited" GREY
+  // User statuses, "active" already covered, "suspended" RED, "invited" GREY
   invited: { label: 'Convidado', className: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },
   suspended: { label: 'Suspenso', className: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20' },
   revoked: { label: 'Revogado', className: 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20' },

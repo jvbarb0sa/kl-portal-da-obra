@@ -88,7 +88,7 @@ export function MobileTimelineFeed({ projects, basePath, title, subtitle, header
                 </div>
               </div>
 
-              {/* Stages — compact vertical list */}
+              {/* Stages, compact vertical list */}
               <div className="px-4 pb-3 pt-2">
                 <div className="space-y-2">
                   {stages.map((stage) => {

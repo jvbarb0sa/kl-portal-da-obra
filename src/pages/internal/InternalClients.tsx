@@ -202,10 +202,10 @@ export default function InternalClients() {
                       <span className="font-medium">{c.company}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono-data text-xs">{c.cnpj || '—'}</TableCell>
+                  <TableCell className="font-mono-data text-xs">{c.cnpj || '-'}</TableCell>
                   <TableCell>{c.name}</TableCell>
                   <TableCell className="font-mono-data text-xs">{c.email}</TableCell>
-                  <TableCell className="font-mono-data text-xs">{c.phone || '—'}</TableCell>
+                  <TableCell className="font-mono-data text-xs">{c.phone || '-'}</TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
                       <FolderKanban className="h-3 w-3" />

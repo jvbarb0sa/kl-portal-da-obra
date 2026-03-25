@@ -2,7 +2,7 @@ let audio: HTMLAudioElement | null = null;
 
 /**
  * Plays a subtle notification chime.
- * Respects user interaction requirement — silently fails if blocked.
+ * Respects user interaction requirement, silently fails if blocked.
  */
 export function playNotificationSound() {
   try {
@@ -12,9 +12,9 @@ export function playNotificationSound() {
     }
     audio.currentTime = 0;
     audio.play().catch(() => {
-      // Browser blocked autoplay — ignore silently
+      // Browser blocked autoplay, ignore silently
     });
   } catch {
-    // No audio support — ignore
+    // No audio support, ignore
   }
 }

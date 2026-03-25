@@ -66,7 +66,7 @@ export function CreateProjectDialog({ open, onOpenChange, clientId, onCreated }:
           </div>
           <div className="space-y-2">
             <Label>Endereço</Label>
-            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número — bairro, cidade" />
+            <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número, bairro, cidade" />
           </div>
           <div className="space-y-2">
             <Label>Descrição</Label>

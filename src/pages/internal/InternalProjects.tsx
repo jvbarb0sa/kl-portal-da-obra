@@ -230,7 +230,7 @@ const InternalProjects = () => {
                           {currentStage?.name ? (
                             <span>{currentStage.name}</span>
                           ) : (
-                            <span className="text-muted-foreground/50">—</span>
+                            <span className="text-muted-foreground/50">-</span>
                           )}
                         </td>
                         <td className="px-4 py-3">
@@ -295,7 +295,7 @@ const InternalProjects = () => {
                 <SelectTrigger><SelectValue placeholder="Selecione o cliente" /></SelectTrigger>
                 <SelectContent>
                   {clients.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
+                    <SelectItem key={c.id} value={c.id}>{c.name}, {c.company}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -306,7 +306,7 @@ const InternalProjects = () => {
             </div>
             <div className="space-y-2">
               <Label>Endereço</Label>
-              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número — bairro, cidade" />
+              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número, bairro, cidade" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">

@@ -134,7 +134,7 @@ export default function ClientOnboarding() {
       <div className="relative w-full max-w-lg mx-4 bg-card rounded-2xl shadow-premium-lg border border-border overflow-hidden">
         <div className={`px-10 pt-12 pb-6 ${contentClass}`}>
 
-          {/* Step 0 — Welcome */}
+          {/* Step 0: Welcome */}
           {step === 0 && (
             <div>
               <p className="text-sm font-medium text-primary mb-2 tracking-wide">
@@ -149,7 +149,7 @@ export default function ClientOnboarding() {
             </div>
           )}
 
-          {/* Step 1 — Profile */}
+          {/* Step 1: Profile */}
           {step === 1 && (
             <div>
               <h2 className="font-display text-xl font-semibold text-foreground tracking-tight mb-1">
@@ -190,7 +190,7 @@ export default function ClientOnboarding() {
             </div>
           )}
 
-          {/* Step 2 — Confirm links */}
+          {/* Step 2: Confirm links */}
           {step === 2 && (
             <div>
               <h2 className="font-display text-xl font-semibold text-foreground tracking-tight mb-1">

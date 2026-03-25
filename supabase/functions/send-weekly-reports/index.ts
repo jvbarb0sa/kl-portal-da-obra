@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
           <div style="padding:8px 0;border-bottom:1px solid #f3f4f6;">
             <p style="font-size:13px;font-weight:600;color:#1f2937;margin:0;">${u.title}</p>
             <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">
-              ${formatDate(u.created_at)}${u.content ? ' — ' + u.content.substring(0, 100) + (u.content.length > 100 ? '...' : '') : ''}
+              ${formatDate(u.created_at)}${u.content ? ', ' + u.content.substring(0, 100) + (u.content.length > 100 ? '...' : '') : ''}
             </p>
           </div>
         `).join('');
@@ -200,7 +200,7 @@ Deno.serve(async (req) => {
               body: JSON.stringify({
                 from: 'KL Control <relatorios@klcontrol.com.br>',
                 to: [email],
-                subject: `📊 Relatório Semanal — ${project.name}`,
+                subject: `📊 Relatório Semanal: ${project.name}`,
                 html: emailHtml,
               }),
             });
@@ -210,7 +210,7 @@ Deno.serve(async (req) => {
             }
           } else {
             // Fallback: use Supabase's built-in email
-            // Send via auth magic link as a workaround — but better to use Resend
+            // Send via auth magic link as a workaround, but better to use Resend
             console.log(`[DRY RUN] Would send weekly report for "${project.name}" to ${email}`);
           }
         }

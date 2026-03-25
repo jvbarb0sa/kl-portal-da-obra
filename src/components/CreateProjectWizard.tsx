@@ -67,12 +67,12 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
   const [success, setSuccess] = useState(false);
   const [createClientOpen, setCreateClientOpen] = useState(false);
 
-  // Step 0 — Identity
+  // Step 0: Identity
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [address, setAddress] = useState('');
 
-  // Step 1 — Configuration
+  // Step 1: Configuration
   const [clientId, setClientId] = useState('');
   const [startDate, setStartDate] = useState('');
   const [deadline, setDeadline] = useState('');
@@ -146,8 +146,8 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
   const summaryItems = [
     { icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Obra', value: name },
     ...(address ? [{ icon: <MapPin className="h-4 w-4 text-muted-foreground" />, label: 'Endereço', value: address }] : []),
-    ...(selectedClient ? [{ icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Cliente', value: `${selectedClient.name} — ${selectedClient.company}` }] : []),
-    { icon: <CalendarDays className="h-4 w-4 text-primary" />, label: 'Prazo', value: deadline ? new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '—' },
+    ...(selectedClient ? [{ icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Cliente', value: `${selectedClient.name}, ${selectedClient.company}` }] : []),
+    { icon: <CalendarDays className="h-4 w-4 text-primary" />, label: 'Prazo', value: deadline ? new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '-' },
     ...(Number(budget) > 0 ? [{ icon: <DollarSign className="h-4 w-4 text-muted-foreground" />, label: 'Orçamento', value: formatCurrency(Number(budget)) }] : []),
     { icon: <Activity className="h-4 w-4 text-primary" />, label: 'Status', value: STATUS_LABELS[status] || status },
   ];
@@ -176,7 +176,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
               </p>
             </div>
 
-            {/* Step 0 — Identity */}
+            {/* Step 0: Identity */}
             {!success && step === 0 && (
               <div className="space-y-4">
                 <div className="space-y-2">
@@ -197,7 +197,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
                     <Input
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Rua, número — bairro, cidade"
+                      placeholder="Rua, número, bairro, cidade"
                     />
                     <ValidIcon show={address.trim().length >= 5} />
                   </div>
@@ -214,7 +214,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
               </div>
             )}
 
-            {/* Step 1 — Configuration */}
+            {/* Step 1: Configuration */}
             {!success && step === 1 && (
               <div className="space-y-4">
                 <div className="space-y-2">
@@ -226,7 +226,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
                       </SelectTrigger>
                       <SelectContent>
                         {clients.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.name} — {c.company}</SelectItem>
+                          <SelectItem key={c.id} value={c.id}>{c.name}, {c.company}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -278,7 +278,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
               </div>
             )}
 
-            {/* Step 2 — Confirmation */}
+            {/* Step 2: Confirmation */}
             {!success && step === 2 && (
               <div className="space-y-3">
                 {summaryItems.map((item, i) => (

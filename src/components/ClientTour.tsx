@@ -30,7 +30,7 @@ const tourSteps: TourStep[] = [
   {
     icon: FolderKanban,
     title: 'Minhas Obras',
-    description: 'Cada projeto em detalhe — progresso por etapa, checklist e status em tempo real.',
+    description: 'Cada projeto em detalhe, progresso por etapa, checklist e status em tempo real.',
     route: '/client/projects',
   },
   {
@@ -57,7 +57,7 @@ const tourSteps: TourStep[] = [
   {
     icon: FileText,
     title: 'Documentos',
-    description: 'Contratos, plantas, relatórios — todos os arquivos organizados em um só lugar.',
+    description: 'Contratos, plantas, relatórios, todos os arquivos organizados em um só lugar.',
     route: '/client/documents',
   },
   {

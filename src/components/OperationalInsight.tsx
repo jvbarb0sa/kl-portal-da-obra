@@ -11,7 +11,7 @@ export interface InsightResult {
 
 /**
  * Derives the operational insight for a project based on stages, progress, and deadlines.
- * This is the core logic — use OperationalInsight component to render it.
+ * This is the core logic, use OperationalInsight component to render it.
  */
 export function getOperationalInsight(
   stages: Stage[],
@@ -31,11 +31,11 @@ export function getOperationalInsight(
   }
 
   if (daysLeft < 0) {
-    return { text: `Prazo ultrapassado — ${Math.abs(daysLeft)} dias de atraso`, tone: 'warning' };
+    return { text: `Prazo ultrapassado, ${Math.abs(daysLeft)} dias de atraso`, tone: 'warning' };
   }
 
   if (daysLeft < 30 && progress < 70) {
-    return { text: 'Prazo próximo — progresso abaixo do esperado', tone: 'warning' };
+    return { text: 'Prazo próximo, progresso abaixo do esperado', tone: 'warning' };
   }
 
   if (project.status === 'risk') {
@@ -79,7 +79,7 @@ interface OperationalInsightProps {
 }
 
 /**
- * Renders the operational insight line — the "situation signal" of a project.
+ * Renders the operational insight line, the "situation signal" of a project.
  * Can receive a pre-computed insight or derive it from project data.
  */
 export function OperationalInsight({ insight: insightProp, stages, progress, project, className }: OperationalInsightProps) {

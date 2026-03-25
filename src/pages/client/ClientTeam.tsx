@@ -139,7 +139,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
           <p className="text-xs text-muted-foreground">{member.role}</p>
           {isActive && activeStage && (
             <p className="text-[11px] text-status-success font-medium mt-0.5">
-              {activeProject?.name} — {activeStage.name}
+              {activeProject?.name}, {activeStage.name}
             </p>
           )}
         </div>

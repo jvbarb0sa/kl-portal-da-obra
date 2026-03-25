@@ -72,7 +72,7 @@ function getGlobalNextAction(
   if (overdue) {
     return {
       label: `Revisar prazo: ${overdue.name}`,
-      description: 'Prazo ultrapassado — necessita replanejar',
+      description: 'Prazo ultrapassado, necessita replanejar',
       href: `/internal/projects/${overdue.id}`,
     };
   }
@@ -82,7 +82,7 @@ function getGlobalNextAction(
   if (scheduledCalls.length === 0 && activeProjects.length > 0) {
     return {
       label: 'Agendar reunião de acompanhamento',
-      description: 'Nenhuma reunião agendada — mantenha a comunicação ativa',
+      description: 'Nenhuma reunião agendada, mantenha a comunicação ativa',
       href: '/internal/projects',
     };
   }
@@ -90,7 +90,7 @@ function getGlobalNextAction(
   // Default
   return {
     label: 'Revisar projetos ativos',
-    description: 'Tudo dentro do planejado — acompanhe o progresso',
+    description: 'Tudo dentro do planejado, acompanhe o progresso',
     href: '/internal/projects',
   };
 }
@@ -140,7 +140,7 @@ const InternalDashboard = () => {
   if (totalSpent === 0 && totalBudget > 0) {
     systemAlerts.push({
       message: 'Nenhum faturamento registrado',
-      context: 'Operação financeira não iniciada — registre o primeiro custo',
+      context: 'Operação financeira não iniciada, registre o primeiro custo',
       action: 'Registrar',
       href: '/internal/costs',
     });
@@ -156,7 +156,7 @@ const InternalDashboard = () => {
   if (lateProjects.length > 0) {
     systemAlerts.push({
       message: `${lateProjects.length} ${lateProjects.length === 1 ? 'prazo ultrapassado' : 'prazos ultrapassados'}`,
-      context: 'Cronograma comprometido — replanejar ou notificar cliente',
+      context: 'Cronograma comprometido, replanejar ou notificar cliente',
     });
   }
   if (pendingCosts.length > 0) {
@@ -170,7 +170,7 @@ const InternalDashboard = () => {
   if (allZeroProgress && projects.length > 0) {
     systemAlerts.push({
       message: 'Nenhuma atividade iniciada',
-      context: 'Obras ativas sem progresso — verifique cronograma e equipe',
+      context: 'Obras ativas sem progresso, verifique cronograma e equipe',
       action: 'Ver projetos',
       href: '/internal/projects',
     });
@@ -178,9 +178,9 @@ const InternalDashboard = () => {
 
   // ── Smart KPI interpretations ──
   const budgetInterpretation = totalSpent === 0
-    ? 'Sem faturamento — operação financeira não iniciada'
+    ? 'Sem faturamento, operação financeira não iniciada'
     : totalSpent > totalBudget
-      ? `Excedido em ${formatCurrency(totalSpent - totalBudget)} — revisar custos`
+      ? `Excedido em ${formatCurrency(totalSpent - totalBudget)}, revisar custos`
       : `${Math.round((totalSpent / totalBudget) * 100)}% utilizado do orçamento total`;
 
   const budgetTone: 'neutral' | 'warning' | 'positive' = totalSpent === 0
@@ -188,7 +188,7 @@ const InternalDashboard = () => {
     : totalSpent > totalBudget ? 'warning' : 'positive';
 
   const spentInterpretation = totalSpent === 0
-    ? 'Nenhum custo registrado — projeto ainda não movimentou'
+    ? 'Nenhum custo registrado, projeto ainda não movimentou'
     : `De ${formatCurrency(totalBudget)} orçado`;
 
   const pendingInterpretation = pendingCosts.length === 0

@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────
-   Chat Mock Data — KL Engenharia
+   Chat Mock Data, KL Engenharia
    ────────────────────────────────────────── */
 
 export interface MockUser {
@@ -61,7 +61,7 @@ export const mockConversations: MockConversation[] = [
   {
     id: 'c-geral',
     type: 'channel',
-    name: '# Geral — KL Engenharia',
+    name: '# Geral, KL Engenharia',
     memberIds: ['u1', 'u2', 'u3', 'u4', 'u5'],
     isPinned: true,
     description: 'Canal geral para comunicação de toda a equipe KL Engenharia Elétrica.',
@@ -72,7 +72,7 @@ export const mockConversations: MockConversation[] = [
     name: 'Ed. Lotus Tower',
     memberIds: ['u1', 'u2', 'u3', 'u5'],
     isPinned: false,
-    description: 'Grupo da obra Ed. Lotus Tower — instalações elétricas prediais.',
+    description: 'Grupo da obra Ed. Lotus Tower, instalações elétricas prediais.',
     pinnedMessage: '⚠️ Entrega: sexta-feira 28/03 até 17h',
   },
   {
@@ -81,7 +81,7 @@ export const mockConversations: MockConversation[] = [
     name: 'QDG Prefeitura Municipal',
     memberIds: ['u1', 'u2', 'u3', 'u4'],
     isPinned: false,
-    description: 'Quadro de distribuição geral — Prefeitura Municipal.',
+    description: 'Quadro de distribuição geral, Prefeitura Municipal.',
   },
   {
     id: 'c-jv-ms',

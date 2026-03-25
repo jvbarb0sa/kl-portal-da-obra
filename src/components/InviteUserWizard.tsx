@@ -276,7 +276,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                 </div>
                 <div className="flex justify-between px-4 py-2.5">
                   <span className="text-muted-foreground">Cargo</span>
-                  <span className="font-medium">{form.role || '—'}</span>
+                  <span className="font-medium">{form.role || '-'}</span>
                 </div>
                 <div className="flex justify-between px-4 py-2.5">
                   <span className="text-muted-foreground">Papel no portal</span>

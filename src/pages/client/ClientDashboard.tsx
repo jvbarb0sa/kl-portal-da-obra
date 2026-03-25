@@ -227,7 +227,7 @@ const ClientDashboard = () => {
             {recentUpdates.length === 0 ? (
               <div className="flex items-center gap-2 py-2">
                 <CheckCircle2 className="h-4 w-4 text-status-success" />
-                <p className="text-xs text-muted-foreground">Nenhuma novidade — tudo conforme o planejado.</p>
+                <p className="text-xs text-muted-foreground">Nenhuma novidade, tudo conforme o planejado.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -259,7 +259,7 @@ const ClientDashboard = () => {
             {upcomingCalls.length === 0 ? (
               <div className="flex items-center gap-2 py-2">
                 <CheckCircle2 className="h-4 w-4 text-status-success" />
-                <p className="text-xs text-muted-foreground">Agenda livre — nenhum compromisso próximo.</p>
+                <p className="text-xs text-muted-foreground">Agenda livre, nenhum compromisso próximo.</p>
               </div>
             ) : (
               <div className="space-y-3">

@@ -62,7 +62,7 @@ export function StageProgress({ stages, currentStageId, className, compact }: St
           })}
         </div>
       </TooltipProvider>
-      {/* Labels — hidden in compact mode */}
+      {/* Labels, hidden in compact mode */}
       {!compact && (
         <div className="flex gap-[3px]">
           {stages.map((stage) => (

@@ -141,7 +141,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const progress = progressRef.current;
   const currentTime = audioRef.current?.currentTime || 0;
 
-  // Colors — inside bubbles which keep brand colors
+  // Colors: inside bubbles which keep brand colors
   const filledColor = '#ffffff';
   const unfilledColor = isMine ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.3)';
   const btnBg = isMine ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)';
@@ -290,7 +290,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 </div>
               </div>
             ) : (
-              /* Regular Bubble — brand colors preserved */
+              /* Regular Bubble, brand colors preserved */
               <div
                 className="relative px-3.5 py-2.5"
                 style={isMine
