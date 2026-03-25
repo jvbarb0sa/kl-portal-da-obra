@@ -30,6 +30,7 @@ import InternalSettings from "./pages/internal/InternalSettings";
 import InternalClients from "./pages/internal/InternalClients";
 import InternalChat from "./pages/internal/InternalChat";
 import InternalAnalytics from "./pages/internal/InternalAnalytics";
+import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientProjects from "./pages/client/ClientProjects";
 import ClientProjectDetail from "./pages/client/ClientProjectDetail";
 import ClientDocuments from "./pages/client/ClientDocuments";
@@ -96,7 +97,8 @@ const App = () => (
                     </DataProvider>
                   </ProtectedRoute>
                 }>
-                  <Route index element={<Navigate to="/client/projects" replace />} />
+                  <Route index element={<Navigate to="/client/dashboard" replace />} />
+                  <Route path="dashboard" element={<ClientDashboard />} />
                   <Route path="projects" element={<ClientProjects />} />
                   <Route path="projects/:id" element={<ClientProjectDetail />} />
                   <Route path="documents" element={<ClientDocuments />} />

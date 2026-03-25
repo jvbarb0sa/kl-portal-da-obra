@@ -8,7 +8,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
-import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings } from 'lucide-react';
+import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Home } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import { useAuth } from '@/components/AuthProvider';
@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/sidebar';
 
 const navItems = [
+  { title: 'Início', url: '/client/dashboard', icon: Home },
   { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban },
   { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
   { title: 'Documentos', url: '/client/documents', icon: FileText },

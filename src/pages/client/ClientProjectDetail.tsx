@@ -11,7 +11,8 @@ import { OperationalInsight } from '@/components/OperationalInsight';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Camera } from 'lucide-react';
+import { ProjectGallery } from '@/components/ProjectGallery';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -224,9 +225,16 @@ const ClientProjectDetail = () => {
       {/* Secondary tabs */}
       <Tabs defaultValue="documents">
         <TabsList className="mb-4 md:mb-6 w-full md:w-auto">
+          <TabsTrigger value="gallery" className="flex-1 md:flex-initial gap-1.5"><Camera className="h-3.5 w-3.5" />Galeria</TabsTrigger>
           <TabsTrigger value="documents" className="flex-1 md:flex-initial">Documentos ({documents.length})</TabsTrigger>
           <TabsTrigger value="calls" className="flex-1 md:flex-initial">Chamadas ({projectCalls.length})</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="gallery">
+          <div className="panel p-4 md:p-5">
+            <ProjectGallery projectId={project.id} />
+          </div>
+        </TabsContent>
 
         <TabsContent value="documents">
           <div className="panel">
