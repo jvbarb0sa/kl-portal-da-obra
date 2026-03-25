@@ -274,10 +274,10 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               {replyMessage && (
                 <div
                   className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
-                  style={{ background: isMine ? 'rgba(255,255,255,0.1)' : '#e8ecf1', borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.4)' : '#1a2b5e'}` }}
+                  style={{ background: isMine ? 'rgba(255,255,255,0.15)' : '#e8ecf1', borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.6)' : '#1a2b5e'}` }}
                 >
-                  <p className="text-[11px] font-bold truncate" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : '#1a2b5e' }}>{replyMessage.senderName}</p>
-                  <p className="text-[12px] truncate" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#718096' }}>
+                  <p className="text-[11px] font-bold truncate" style={{ color: isMine ? 'rgba(255,255,255,0.85)' : '#1a2b5e' }}>{replyMessage.senderName}</p>
+                  <p className="text-[12px] truncate" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : '#718096' }}>
                     {replyMessage.type !== 'text' ? (replyMessage.type === 'image' ? '📷 Imagem' : replyMessage.type === 'audio' ? '🎤 Áudio' : '📎 ' + (replyMessage.fileName || 'Arquivo')) : replyMessage.content}
                   </p>
                 </div>
@@ -296,14 +296,14 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               )}
 
               {(message.type === 'pdf' || message.type === 'file') && (
-                <div className="flex items-center gap-3 p-2.5 rounded-[10px] mb-1.5" style={{ background: isMine ? 'rgba(255,255,255,0.1)' : '#f7f9fc' }}>
+                <div className="flex items-center gap-3 p-2.5 rounded-[10px] mb-1.5" style={{ background: isMine ? 'rgba(255,255,255,0.15)' : '#f7f9fc' }}>
                   <fileInfo.icon className="h-5 w-5 flex-shrink-0" style={{ color: fileInfo.color }} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0a0f1e' }}>{message.fileName}</p>
-                    <p className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#718096' }}>{message.fileSize}</p>
+                    <p className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.75)' : '#718096' }}>{message.fileSize}</p>
                   </div>
                   {message.fileUrl && (
-                    <a href={message.fileUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md transition-colors" style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#718096' }}>
+                    <a href={message.fileUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md transition-colors" style={{ color: isMine ? 'rgba(255,255,255,0.8)' : '#718096' }}>
                       <Download className="h-4 w-4" />
                     </a>
                   )}
@@ -322,11 +322,11 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                       if (e.key === 'Escape') cancelEdit();
                     }}
                     className="w-full bg-transparent border rounded-lg px-2 py-1.5 text-[14px] outline-none resize-none"
-                    style={{ borderColor: isMine ? 'rgba(255,255,255,0.3)' : '#e2e8f0', color: isMine ? '#ffffff' : '#1e2a3a' }}
+                    style={{ borderColor: isMine ? 'rgba(255,255,255,0.5)' : '#e2e8f0', color: isMine ? '#ffffff' : '#1e2a3a' }}
                     rows={2}
                   />
                   <div className="flex items-center gap-1.5 justify-end">
-                    <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md transition-colors" style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#718096' }}>
+                    <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md transition-colors" style={{ color: isMine ? 'rgba(255,255,255,0.8)' : '#718096' }}>
                       Cancelar
                     </button>
                     <button onClick={saveEdit} className="text-[11px] font-bold px-2.5 py-1 rounded-md transition-colors" style={{ background: '#3b82f6', color: '#ffffff' }}>
@@ -343,15 +343,15 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               {/* Footer */}
               <div className="flex items-center justify-end gap-1 mt-1">
                 {isEdited && (
-                  <span className="text-[10px] italic" style={{ color: isMine ? 'rgba(255,255,255,0.45)' : '#9ca3af' }}>
+                  <span className="text-[10px] italic" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : '#9ca3af' }}>
                     editado
                   </span>
                 )}
-                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : '#6b7280' }}>{time}</span>
+                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.85)' : '#6b7280' }}>{time}</span>
                 {isMine && (
                   isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#93c5fd' }} />
-                  : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
-                  : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
+                  : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.75)' }} />
+                  : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.75)' }} />
                 )}
               </div>
             </div>
