@@ -65,7 +65,7 @@ export function EditCostDialog({ cost, open, onOpenChange }: EditCostDialogProps
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Descrição</Label>
-            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex: Blocos cerâmicos — lote 4" />
+            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex: Blocos cerâmicos, lote 4" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">

@@ -115,9 +115,9 @@ const InternalProjectDetail = () => {
 
       {/* Meta cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-        <MetaCard icon={User} label="Cliente" value={client?.company || '—'} subtitle={client?.cnpj} />
-        <MetaCard icon={MapPin} label="Local" value={project.address || '—'} />
-        <MetaCard icon={Target} label="Etapa Atual" value={currentStage?.name || '—'} />
+        <MetaCard icon={User} label="Cliente" value={client?.company || '-'} subtitle={client?.cnpj} />
+        <MetaCard icon={MapPin} label="Local" value={project.address || '-'} />
+        <MetaCard icon={Target} label="Etapa Atual" value={currentStage?.name || '-'} />
         <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
         <BudgetCard spent={getProjectSpent(project.id)} budget={project.budget} />
       </div>
@@ -138,7 +138,7 @@ const InternalProjectDetail = () => {
         <StageProgress stages={stages} currentStageId={project.currentStageId} />
       </div>
 
-      {/* Timeline — PRIMARY BLOCK */}
+      {/* Timeline, PRIMARY BLOCK */}
       <div className="panel p-5 mb-8">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-5">Timeline do Projeto</h2>
         <UpdateTimeline entries={timeline} showVisibility />
@@ -401,7 +401,7 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground">{stage.name}</p>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {leader?.name || '—'} · {format(new Date(stage.startDate), 'dd/MM')} → {format(new Date(stage.endDate), 'dd/MM/yy')}
+          {leader?.name || '-'} · {format(new Date(stage.startDate), 'dd/MM')} → {format(new Date(stage.endDate), 'dd/MM/yy')}
         </p>
       </div>
       {hasChecklist && (
@@ -515,7 +515,7 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
                 <tr key={cost.id} className="hover:bg-muted/40 transition-colors cursor-pointer" onClick={() => setEditCost(cost)}>
                   <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
                   <td className="px-5 py-3"><StatusBadge status={cost.category as any} /></td>
-                  <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
+                  <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '-'}</td>
                   <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
                     <CostStatusSelect costId={cost.id} currentStatus={cost.status} />
                   </td>
@@ -540,7 +540,7 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Descrição</Label>
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex: Blocos cerâmicos — lote 4" />
+              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex: Blocos cerâmicos, lote 4" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">

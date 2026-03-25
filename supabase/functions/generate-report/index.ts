@@ -67,7 +67,7 @@ serve(async (req) => {
       <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
         <p style="font-size:13px;font-weight:600;color:#1f2937;margin:0;">${u.title}</p>
         <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">
-          ${formatDate(u.created_at)}${u.content ? ' — ' + u.content.substring(0, 120) + (u.content.length > 120 ? '...' : '') : ''}
+          ${formatDate(u.created_at)}${u.content ? ', ' + u.content.substring(0, 120) + (u.content.length > 120 ? '...' : '') : ''}
         </p>
       </div>
     `).join('');
@@ -98,7 +98,7 @@ serve(async (req) => {
     const html = `
     <!DOCTYPE html>
     <html>
-    <head><meta charset="utf-8"><title>Relatório — ${project.name}</title></head>
+    <head><meta charset="utf-8"><title>Relatório: ${project.name}</title></head>
     <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:800px;margin:0 auto;padding:40px 24px;color:#1f2937;background:#fff;">
       
       <!-- Header -->

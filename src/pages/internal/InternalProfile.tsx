@@ -25,8 +25,8 @@ const companyData = {
 };
 
 const sessions = [
-  { id: 's1', device: 'Desktop — Chrome', location: 'São Paulo, SP', lastActive: 'Agora', icon: Monitor, current: true },
-  { id: 's2', device: 'iPhone 15 — Safari', location: 'São Paulo, SP', lastActive: 'Há 2 horas', icon: Smartphone, current: false },
+  { id: 's1', device: 'Desktop, Chrome', location: 'São Paulo, SP', lastActive: 'Agora', icon: Monitor, current: true },
+  { id: 's2', device: 'iPhone 15, Safari', location: 'São Paulo, SP', lastActive: 'Há 2 horas', icon: Smartphone, current: false },
 ];
 
 const activityLog = [
@@ -173,7 +173,7 @@ export default function InternalProfile() {
     const totalProgress = projectStages.length > 0
       ? Math.round(projectStages.reduce((sum, s) => sum + s.progress, 0) / projectStages.length)
       : 0;
-    return { ...p, currentStageName: currentStage?.name ?? '—', totalProgress };
+    return { ...p, currentStageName: currentStage?.name ?? '-', totalProgress };
   });
 
   return (

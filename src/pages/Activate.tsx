@@ -184,7 +184,7 @@ const Activate = () => {
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Left — branding */}
+      {/* Left: branding */}
       <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border items-center justify-center p-16">
         <div className="max-w-md">
           <div className="flex items-center gap-3 mb-8">
@@ -201,7 +201,7 @@ const Activate = () => {
         </div>
       </div>
 
-      {/* Right — form */}
+      {/* Right: form */}
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-3 mb-10">

@@ -85,7 +85,7 @@ const InternalAnalytics = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h1 className="text-[20px] font-bold text-foreground">Análises Avançadas</h1>
-            <p className="text-[12px] text-muted-foreground/70 mt-0.5">Painel analítico operacional — Curva S, ABC e indicadores de performance</p>
+            <p className="text-[12px] text-muted-foreground/70 mt-0.5">Painel analítico operacional, Curva S, ABC e indicadores de performance</p>
           </div>
           <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
             <SelectTrigger className="w-[220px] h-9 text-[13px]">

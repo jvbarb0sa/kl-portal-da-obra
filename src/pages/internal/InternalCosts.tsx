@@ -360,7 +360,7 @@ const InternalCosts = () => {
                               {costCategoryLabel[cost.category]}
                             </span>
                           </td>
-                          <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
+                          <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '-'}</td>
                           <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
                             <CostStatusSelect costId={cost.id} currentStatus={cost.status} />
                           </td>

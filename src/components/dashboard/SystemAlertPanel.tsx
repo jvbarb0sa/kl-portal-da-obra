@@ -27,7 +27,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
       <div className="flex items-center gap-2.5 px-1 py-3 mb-5">
         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
         <p className="text-[12.5px] text-muted-foreground/60">
-          Tudo dentro do planejado — nenhuma ação pendente
+          Tudo dentro do planejado, nenhuma ação pendente
         </p>
       </div>
     );
@@ -35,7 +35,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
 
   return (
     <div className="panel overflow-hidden mb-6">
-      {/* Next Action — first row, visually dominant */}
+      {/* Next Action, first row, visually dominant */}
       {nextAction && (
         <Link
           to={nextAction.href}

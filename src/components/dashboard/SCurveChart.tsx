@@ -98,10 +98,10 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <TrendingUp className="h-3.5 w-3.5 text-foreground/40" />
-          <h2 className="text-[14px] font-bold text-foreground">Curva S — Avanço Físico-Financeiro</h2>
+          <h2 className="text-[14px] font-bold text-foreground">Curva S, Avanço Físico-Financeiro</h2>
         </div>
         <div className="flex items-center gap-4">
-          <ChartExportButton chartRef={chartRef} filename="curva-s" title="Curva S — Avanço Físico-Financeiro" />
+          <ChartExportButton chartRef={chartRef} filename="curva-s" title="Curva S, Avanço Físico-Financeiro" />
           <div className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-[hsl(var(--primary))]" />
             <span className="text-[10px] text-muted-foreground/70 font-medium">Realizado</span>

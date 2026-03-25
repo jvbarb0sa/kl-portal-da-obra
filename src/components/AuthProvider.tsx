@@ -137,7 +137,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const active = saved && roles.includes(saved) ? saved : roles[0] ?? null;
         setActivePortalState(active);
       } catch {
-        // Network-level failure — retry once, then give up gracefully
+        // Network-level failure, retry once, then give up gracefully
         if (!cancelled && attempt < 2) {
           await new Promise((res) => setTimeout(res, 800));
           if (!cancelled) return fetchRolesAndProfile(attempt + 1);
@@ -162,7 +162,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut();
   };
 
-  // Always render children — individual routes handle their own loading states
+  // Always render children, individual routes handle their own loading states
   return (
     <AuthContext.Provider value={{
       user,

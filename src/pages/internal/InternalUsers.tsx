@@ -127,7 +127,7 @@ export default function InternalUsers() {
         </Button>
       </div>
 
-      {/* Tabs — scrollable on mobile */}
+      {/* Tabs, scrollable on mobile */}
       <Tabs value={tab} onValueChange={setTab}>
         <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
           <TabsList className="w-max">
@@ -215,7 +215,7 @@ export default function InternalUsers() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Building2 className="h-3 w-3" />
-                  <span>{clientMap[u.companyId]?.company || '—'}</span>
+                  <span>{clientMap[u.companyId]?.company || '-'}</span>
                 </div>
                 <div className="flex items-center justify-between mt-2">
                   <span className="text-[10px]">{portalRoleLabels[u.portalRole] || u.portalRole}</span>
@@ -258,7 +258,7 @@ export default function InternalUsers() {
                   <TableCell className="font-medium">{u.name}</TableCell>
                   <TableCell className="font-mono-data text-xs">{u.email}</TableCell>
                   <TableCell>{u.role}</TableCell>
-                  <TableCell>{clientMap[u.companyId]?.company || '—'}</TableCell>
+                  <TableCell>{clientMap[u.companyId]?.company || '-'}</TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
                       <FolderKanban className="h-3 w-3" />
@@ -270,7 +270,7 @@ export default function InternalUsers() {
                   </TableCell>
                   <TableCell><StatusBadge status={u.status} /></TableCell>
                   <TableCell className="font-mono-data text-xs">
-                    {u.lastAccessAt ? format(new Date(u.lastAccessAt), 'dd/MM/yyyy') : '—'}
+                    {u.lastAccessAt ? format(new Date(u.lastAccessAt), 'dd/MM/yyyy') : '-'}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

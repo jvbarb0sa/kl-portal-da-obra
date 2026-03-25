@@ -226,7 +226,7 @@ const Login = () => {
 
   return (
     <div className="min-h-screen bg-background flex">
-      {/* Left — branding (desktop) */}
+      {/* Left: branding (desktop) */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[hsl(226,93%,23%)] to-[hsl(226,80%,16%)] items-center justify-center p-16 relative overflow-hidden">
         <div className="max-w-md relative z-10">
           <div className="flex items-center gap-3 mb-8">
@@ -243,7 +243,7 @@ const Login = () => {
         </div>
       </div>
 
-      {/* Right — form */}
+      {/* Right: form */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
         <div className="w-full max-w-[400px]">
           <div className="lg:hidden mb-8">

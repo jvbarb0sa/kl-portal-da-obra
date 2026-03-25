@@ -20,25 +20,25 @@ export const projects: Project[] = [
     id: 'p1', name: 'Ed. Aurora Tower', clientId: 'c1', status: 'active',
     currentStageId: 's3', startDate: '2025-03-01', deadline: '2026-09-30',
     budget: 840000, spent: 412000, description: 'Edifício residencial de 12 andares com 48 unidades no bairro Vila Madalena.',
-    address: 'Rua Harmonia, 450 — Vila Madalena, SP',
+    address: 'Rua Harmonia, 450, Vila Madalena, SP',
   },
   {
     id: 'p2', name: 'Res. Parque Verde', clientId: 'c2', status: 'cooling',
     currentStageId: 's6', startDate: '2025-06-15', deadline: '2027-01-31',
     budget: 620000, spent: 178000, description: 'Condomínio horizontal com 24 casas e área de lazer completa.',
-    address: 'Av. das Nações, 1200 — Alphaville, SP',
+    address: 'Av. das Nações, 1200, Alphaville, SP',
   },
   {
     id: 'p3', name: 'Galpão Industrial SP', clientId: 'c3', status: 'risk',
     currentStageId: 's9', startDate: '2025-01-10', deadline: '2026-04-30',
     budget: 1200000, spent: 890000, description: 'Galpão logístico de 5.000m² com docas e escritórios.',
-    address: 'Rod. Anhanguera, km 42 — Cajamar, SP',
+    address: 'Rod. Anhanguera, km 42, Cajamar, SP',
   },
   {
     id: 'p4', name: 'Retrofit Cj. Comercial', clientId: 'c1', status: 'active',
     currentStageId: 's12', startDate: '2025-08-01', deadline: '2026-02-28',
     budget: 380000, spent: 340000, description: 'Reforma e modernização de conjunto comercial de 8 salas.',
-    address: 'Rua Augusta, 2200 — Jardins, SP',
+    address: 'Rua Augusta, 2200, Jardins, SP',
   },
 ];
 
@@ -81,7 +81,7 @@ export const updates: Update[] = [
   { id: 'u1', projectId: 'p1', stageId: 's3', title: 'Alvenaria 6º andar concluída', content: 'Concluímos a alvenaria do 6º andar. Equipe segue para o 7º andar na próxima semana.', createdAt: '2026-03-15T10:30:00', authorId: 't4', isClientVisible: true },
   { id: 'u2', projectId: 'p1', stageId: 's3', title: 'Atraso na entrega de blocos', content: 'Fornecedor comunicou atraso de 5 dias na entrega de blocos cerâmicos. Impacto sendo avaliado.', createdAt: '2026-03-12T14:00:00', authorId: 't2', isClientVisible: false },
   { id: 'u3', projectId: 'p1', stageId: 's3', title: 'Inspeção estrutural aprovada', content: 'Laudo de inspeção estrutural aprovado sem ressalvas. Documentação anexada.', createdAt: '2026-03-08T09:00:00', authorId: 't2', isClientVisible: true },
-  { id: 'u4', projectId: 'p3', stageId: 's9', title: 'Montagem atrasada — risco de prazo', content: 'A montagem da estrutura metálica está 15 dias atrasada devido a problemas com a fundação. Risco de impactar o prazo final.', createdAt: '2026-03-14T16:00:00', authorId: 't2', isClientVisible: true },
+  { id: 'u4', projectId: 'p3', stageId: 's9', title: 'Montagem atrasada, risco de prazo', content: 'A montagem da estrutura metálica está 15 dias atrasada devido a problemas com a fundação. Risco de impactar o prazo final.', createdAt: '2026-03-14T16:00:00', authorId: 't2', isClientVisible: true },
   { id: 'u5', projectId: 'p3', stageId: 's9', title: 'Nota interna: renegociação com fornecedor', content: 'Estamos renegociando valores com a metalúrgica para compensar custos extras.', createdAt: '2026-03-13T11:00:00', authorId: 't6', isClientVisible: false },
   { id: 'u6', projectId: 'p4', stageId: 's14', title: 'Pintura finalizada', content: 'Pintura de todas as 8 salas foi concluída. Iniciando instalação dos pisos.', createdAt: '2026-03-16T08:30:00', authorId: 't3', isClientVisible: true },
   { id: 'u7', projectId: 'p2', stageId: 's6', title: 'Terraplanagem lote 12-18 iniciada', content: 'Máquinas pesadas mobilizadas para terraplanagem dos lotes 12 a 18.', createdAt: '2026-03-10T07:00:00', authorId: 't4', isClientVisible: true },
@@ -112,13 +112,13 @@ export const calls: Call[] = [
 ];
 
 export const costs: Cost[] = [
-  { id: 'cost1', projectId: 'p1', stageId: 's3', description: 'Blocos cerâmicos — lote 3', amount: 45000, category: 'material', date: '2026-03-01', status: 'paid', vendor: 'Cerâmica São Paulo' },
-  { id: 'cost2', projectId: 'p1', stageId: 's3', description: 'Mão de obra alvenaria — Mar/26', amount: 68000, category: 'labor', date: '2026-03-05', status: 'approved', vendor: 'Equipe Pedro H.' },
+  { id: 'cost1', projectId: 'p1', stageId: 's3', description: 'Blocos cerâmicos, lote 3', amount: 45000, category: 'material', date: '2026-03-01', status: 'paid', vendor: 'Cerâmica São Paulo' },
+  { id: 'cost2', projectId: 'p1', stageId: 's3', description: 'Mão de obra alvenaria, Mar/26', amount: 68000, category: 'labor', date: '2026-03-05', status: 'approved', vendor: 'Equipe Pedro H.' },
   { id: 'cost3', projectId: 'p1', stageId: 's3', description: 'Argamassa e cimento', amount: 12500, category: 'material', date: '2026-03-10', status: 'pending', vendor: 'Votorantim' },
-  { id: 'cost4', projectId: 'p3', stageId: 's9', description: 'Estrutura metálica — parcela 4', amount: 180000, category: 'material', date: '2026-02-28', status: 'paid', vendor: 'MetalSP Ind.' },
-  { id: 'cost5', projectId: 'p3', stageId: 's9', description: 'Guindaste — aluguel mensal', amount: 35000, category: 'equipment', date: '2026-03-01', status: 'approved', vendor: 'Locagrua' },
+  { id: 'cost4', projectId: 'p3', stageId: 's9', description: 'Estrutura metálica, parcela 4', amount: 180000, category: 'material', date: '2026-02-28', status: 'paid', vendor: 'MetalSP Ind.' },
+  { id: 'cost5', projectId: 'p3', stageId: 's9', description: 'Guindaste, aluguel mensal', amount: 35000, category: 'equipment', date: '2026-03-01', status: 'approved', vendor: 'Locagrua' },
   { id: 'cost6', projectId: 'p4', stageId: 's14', description: 'Piso vinílico', amount: 28000, category: 'material', date: '2026-03-12', status: 'pending', vendor: 'Durafloor' },
-  { id: 'cost7', projectId: 'p2', stageId: 's6', description: 'Terraplanagem — máquinas', amount: 95000, category: 'equipment', date: '2025-07-01', status: 'paid', vendor: 'TerraMovel' },
+  { id: 'cost7', projectId: 'p2', stageId: 's6', description: 'Terraplanagem, máquinas', amount: 95000, category: 'equipment', date: '2025-07-01', status: 'paid', vendor: 'TerraMovel' },
 ];
 
 // Helper functions

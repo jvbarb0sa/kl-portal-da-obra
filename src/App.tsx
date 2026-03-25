@@ -17,7 +17,7 @@ const Activate = lazy(() => import("./pages/Activate"));
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
 const ClientLayout = lazy(() => import("./layouts/ClientLayout"));
 
-// Direct imports — no Suspense flicker on sub-route navigation
+// Direct imports: no Suspense flicker on sub-route navigation
 import InternalDashboard from "./pages/internal/InternalDashboard";
 import InternalProjects from "./pages/internal/InternalProjects";
 import InternalProjectDetail from "./pages/internal/InternalProjectDetail";

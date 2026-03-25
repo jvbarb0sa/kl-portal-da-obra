@@ -175,7 +175,7 @@ const ClientProjectDetail = () => {
           <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-[12px]">
             <div>
               <span className="text-muted-foreground/60">Etapa atual</span>
-              <p className="text-foreground font-medium mt-0.5">{currentStage?.name || '—'}</p>
+              <p className="text-foreground font-medium mt-0.5">{currentStage?.name || '-'}</p>
             </div>
             <div>
               <span className="text-muted-foreground/60">Prazo restante</span>
@@ -228,7 +228,7 @@ const ClientProjectDetail = () => {
         <div className="grid grid-cols-4 gap-6 text-[12px]">
           <div>
             <span className="text-muted-foreground/60">Etapa atual</span>
-            <p className="text-[13px] font-medium text-foreground mt-0.5">{currentStage?.name || '—'}</p>
+            <p className="text-[13px] font-medium text-foreground mt-0.5">{currentStage?.name || '-'}</p>
           </div>
           <div>
             <span className="text-muted-foreground/60">Entrega prevista</span>

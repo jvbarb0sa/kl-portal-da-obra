@@ -41,7 +41,7 @@ export function Breadcrumbs() {
       const path = `/${segments.slice(0, i + 1).join('/')}`;
       crumbs.push({ label, path });
     } else {
-      // Dynamic segment — try to resolve name
+      // Dynamic segment, try to resolve name
       const prev = segments[i - 1];
       if (prev === 'projects') {
         const project = projects.find(p => p.id === seg);

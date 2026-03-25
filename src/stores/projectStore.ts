@@ -35,7 +35,7 @@ export function hydrateDocuments(data: ProjectDocument[]) { documents = [...data
 export function hydrateUpdates(data: Update[]) { updates = [...data]; emit(); }
 export function hydrateCosts(data: Cost[]) { costs = [...data]; emit(); }
 
-// Hook — call to subscribe to changes
+// Hook: call to subscribe to changes
 export function useProjectStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return { projects, calls, comments, documents, updates, costs };
@@ -57,7 +57,7 @@ export {
   getUpdateComments, getProjectTimeline, getProjectSpent,
 } from './projectSelectors';
 
-// Legacy local mutations — kept for backward compat but prefer useSupabaseMutations hooks
+// Legacy local mutations, kept for backward compat but prefer useSupabaseMutations hooks
 export function updateStageStatus(stageId: string, status: Stage['status']) {
   stages = stages.map((s) => (s.id === stageId ? { ...s, status } : s));
   emit();
