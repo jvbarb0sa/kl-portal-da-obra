@@ -1,0 +1,1 @@
+ALTER TABLE public.checklist_items ADD COLUMN completed_at timestamptz DEFAULT NULL;

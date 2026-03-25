@@ -91,6 +91,7 @@ export type Database = {
       checklist_items: {
         Row: {
           completed: boolean
+          completed_at: string | null
           id: string
           label: string
           order: number
@@ -98,6 +99,7 @@ export type Database = {
         }
         Insert: {
           completed?: boolean
+          completed_at?: string | null
           id: string
           label: string
           order?: number
@@ -105,6 +107,7 @@ export type Database = {
         }
         Update: {
           completed?: boolean
+          completed_at?: string | null
           id?: string
           label?: string
           order?: number
