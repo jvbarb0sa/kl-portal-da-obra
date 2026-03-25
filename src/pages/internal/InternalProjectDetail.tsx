@@ -239,6 +239,38 @@ function MetaCard({ icon: Icon, label, value, subtitle, mono }: { icon: typeof U
   );
 }
 
+function BudgetCard({ spent, budget }: { spent: number; budget: number }) {
+  const pct = budget > 0 ? Math.min((spent / budget) * 100, 100) : 0;
+  const overBudget = spent > budget;
+  const tone = overBudget ? 'text-destructive' : pct > 80 ? 'text-amber-600 dark:text-amber-400' : pct > 50 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400';
+  const barColor = overBudget ? 'bg-destructive' : pct > 80 ? 'bg-amber-500' : pct > 50 ? 'bg-amber-400' : 'bg-emerald-500';
+
+  return (
+    <div className="panel p-4 flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <DollarSign className="h-4 w-4 text-muted-foreground shrink-0" />
+        <p className="text-xs text-muted-foreground">Orçamento</p>
+      </div>
+      <p className="font-mono-data text-sm font-medium text-foreground">
+        {formatCurrency(spent)} <span className="text-muted-foreground/60 font-normal">/ {formatCurrency(budget)}</span>
+      </p>
+      <div className="w-full h-[7px] rounded-full bg-muted/60 overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <p className={`text-[11px] font-mono-data font-semibold ${tone}`}>
+        {overBudget
+          ? `Excedido em ${formatCurrency(spent - budget)}`
+          : spent === 0
+            ? 'Sem custos registrados'
+            : `${Math.round(pct)}% consumido`}
+      </p>
+    </div>
+  );
+}
+
 function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; projectId: string }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
