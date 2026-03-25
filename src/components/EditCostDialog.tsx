@@ -41,7 +41,7 @@ export function EditCostDialog({ cost, open, onOpenChange }: EditCostDialogProps
     updateCost.mutate({
       id: cost.id,
       description,
-      amount: parseFloat(amount),
+      amount: Number(amount) / 100,
       category,
       date,
       status,
