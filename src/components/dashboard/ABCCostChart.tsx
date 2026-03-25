@@ -6,6 +6,7 @@ import {
   Line, ComposedChart, Cell, ReferenceLine,
 } from 'recharts';
 import type { Cost } from '@/types';
+import { ChartExportButton } from './ChartExportButton';
 
 interface ABCCostChartProps {
   costs: Cost[];
