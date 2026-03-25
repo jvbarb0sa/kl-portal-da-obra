@@ -47,7 +47,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
   const daysLeft = differenceInCalendarDays(new Date(project.deadline), now);
 
   return (
-    <Link to={`/client/projects/${project.id}`} className="group panel p-5 md:p-6 block">
+    <Link to={`/client/projects/${project.id}`} className="group panel p-5 md:p-6 block hover:border-primary/20 transition-[border-color,box-shadow] duration-200">
       <div className="flex items-start justify-between mb-4">
         <div className="min-w-0 flex-1 mr-3">
           <h3 className="text-[16px] font-bold text-foreground tracking-tight group-hover:text-primary transition-colors truncate">
