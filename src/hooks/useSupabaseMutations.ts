@@ -215,11 +215,11 @@ export function useDeleteProject() {
 export function useAddCall() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (data: { projectId: string; title: string; date: string; notes?: string }) => {
+    mutationFn: async (data: { projectId: string; title: string; date: string; notes?: string; attendees?: string[] }) => {
       const id = crypto.randomUUID();
       const { error } = await supabase.from('calls').insert({
         id, project_id: data.projectId, title: data.title,
-        date: data.date, status: 'scheduled', attendees: [], notes: data.notes || null,
+        date: data.date, status: 'scheduled', attendees: data.attendees ?? [], notes: data.notes || null,
       });
       if (error) throw error;
       return { id, ...data };
@@ -232,7 +232,7 @@ export function useAddCall() {
         title: vars.title,
         date: vars.date,
         status: 'scheduled',
-        attendees: [],
+        attendees: vars.attendees ?? [],
         notes: vars.notes,
       };
       return optimistic<Call>(qc, ['calls'], (old) => [...old, newCall]);
