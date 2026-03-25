@@ -16,10 +16,8 @@ function KpiItem({ label, value, tone = 'neutral' }: { label: string; value: str
   }[tone];
 
   return (
-    <div className="panel px-4 py-3.5 min-w-0">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/50 mb-1">
-        {label}
-      </p>
+    <div className="surface-support px-4 py-3.5 min-w-0">
+      <p className="section-label mb-1">{label}</p>
       <p className={cn('text-xl font-bold font-mono-data tracking-tight leading-none truncate', valueColor)} title={value}>
         {value}
       </p>
@@ -35,18 +33,14 @@ export function DashboardKpiStrip({ activeCount, avgProgress, nearestDeadline, p
     : '—';
 
   const deadlineTone = nearestDeadline
-    ? nearestDeadline.daysLeft < 0
-      ? 'destructive' as const
-      : nearestDeadline.daysLeft < 30
-        ? 'warning' as const
-        : 'neutral' as const
+    ? nearestDeadline.daysLeft < 0 ? 'destructive' as const
+      : nearestDeadline.daysLeft < 30 ? 'warning' as const
+      : 'neutral' as const
     : 'neutral' as const;
 
-  const progressTone = avgProgress >= 70
-    ? 'positive' as const
-    : avgProgress >= 30
-      ? 'neutral' as const
-      : 'warning' as const;
+  const progressTone = avgProgress >= 70 ? 'positive' as const
+    : avgProgress >= 30 ? 'neutral' as const
+    : 'warning' as const;
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

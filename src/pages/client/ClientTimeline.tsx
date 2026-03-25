@@ -5,7 +5,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 
 const ClientTimeline = () => {
   const { projects } = useProjectStore();
-  // RLS already scopes projects to accessible ones
   const clientProjects = projects;
   const isMobile = useIsMobile();
 
@@ -21,12 +20,14 @@ const ClientTimeline = () => {
   }
 
   return (
-    <GanttChart
-      projects={clientProjects}
-      basePath="/client/projects"
-      title="Cronograma"
-      subtitle="Acompanhe o andamento das suas obras"
-    />
+    <div className="p-5 md:p-8 max-w-[1200px]">
+      <GanttChart
+        projects={clientProjects}
+        basePath="/client/projects"
+        title="Cronograma"
+        subtitle="Timeline de execução das suas obras"
+      />
+    </div>
   );
 };
 
