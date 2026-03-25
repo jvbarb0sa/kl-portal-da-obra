@@ -1,31 +1,37 @@
 
 
-## Alterar Status de Custos
+## Padronizar todos os valores monetários com máscara R$ X.XXX.XXX,XX
 
 ### Problema
-Após lançar um custo, não há como mudar seu status (Pendente → Aprovado → Pago). A tabela de custos exibe o status mas ele é somente leitura.
+Os campos de entrada de valor (Valor R$) nos formulários de custo usam `type="number"` e exibem o número bruto (ex: `1600000`) em vez do formato brasileiro `R$ 1.600.000,00`. Isso quebra a consistência visual do sistema.
 
-### Solução
-Tornar o `StatusBadge` na coluna de status clicável, abrindo um dropdown (Select) inline para alterar entre `pending`, `approved` e `paid`. A mudança persiste no banco via uma nova mutation `useUpdateCostStatus`.
+### O que já funciona
+- `formatCurrency()` em `src/lib/utils.ts` já formata corretamente para exibição
+- `CreateProjectWizard` e `InternalProjects` (campo orçamento) já usam máscara de moeda com `type="text"` + `inputMode="numeric"` + `formatCurrency`
 
 ### Mudanças
 
-**1. `src/hooks/useSupabaseMutations.ts` — Nova mutation `useUpdateCostStatus`**
-- Mutation que faz `UPDATE costs SET status = $newStatus WHERE id = $costId`
-- Optimistic update no cache `['costs']`
-- Invalidação de queries após sucesso
+**1. `src/components/EditCostDialog.tsx` — Campo "Valor (R$)"**
+- Trocar `type="number"` por `type="text"` + `inputMode="numeric"`
+- Exibir valor formatado via `formatCurrency` no campo
+- No `onChange`, extrair apenas dígitos (`replace(/\D/g, '')`) e armazenar o valor bruto em centavos ou inteiro
+- No `handleSave`, converter de volta para número (`parseFloat(amount) / 100` ou direto)
 
-**2. `src/pages/internal/InternalCosts.tsx` — Dropdown de status inline**
-- Importar `Select` + `useUpdateCostStatus`
-- Substituir o `<StatusBadge>` estático por um `<Select>` estilizado com as 3 opções: Pendente, Aprovado, Pago
-- Ao trocar, chamar `mutate({ costId, status })`
-- Aplicar tanto na versão desktop (tabela) quanto mobile (cards)
+**2. `src/pages/internal/InternalProjectDetail.tsx` — Formulário "Novo Custo"**
+- Mesma mudança: trocar `type="number"` por `type="text"` + `inputMode="numeric"` com máscara `formatCurrency`
+- Extrair dígitos no onChange, formatar na exibição
 
-**3. `src/pages/internal/InternalProjectDetail.tsx` — Mesmo padrão na aba de custos do detalhe do projeto**
-- Verificar se a aba de custos do detalhe do projeto também exibe status — se sim, aplicar o mesmo dropdown
+**3. Padrão aplicado** (seguindo exatamente o que `CreateProjectWizard` já faz):
+```
+value={amount ? formatCurrency(Number(amount)) : ''}
+onChange={(e) => {
+  const raw = e.target.value.replace(/\D/g, '');
+  setAmount(raw);
+}}
+```
+E no submit: `amount: Number(amount) / 100` (centavos) ou `Number(amount)` dependendo da granularidade.
 
 ### Arquivos
-- `src/hooks/useSupabaseMutations.ts`
-- `src/pages/internal/InternalCosts.tsx`
+- `src/components/EditCostDialog.tsx`
 - `src/pages/internal/InternalProjectDetail.tsx`
 
