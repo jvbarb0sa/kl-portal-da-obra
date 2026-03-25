@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
-import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls } from '@/stores/projectStore';
+import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
+import { useProjectPhotos } from '@/hooks/useProjectPhotos';
 import { OperationalInsight } from '@/components/OperationalInsight';
 import { StageProgress } from '@/components/StageProgress';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Bell, Calendar, Clock, ArrowRight, CheckCircle2, ShieldCheck, Users } from 'lucide-react';
-import { differenceInCalendarDays, isAfter, addDays } from 'date-fns';
+import { Bell, Calendar, Clock, ArrowRight, CheckCircle2, ShieldCheck, Users, Phone, Camera, Trophy } from 'lucide-react';
+import { differenceInCalendarDays, isAfter, addDays, differenceInCalendarWeeks } from 'date-fns';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { relativeTime } from '@/lib/relativeTime';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +30,44 @@ function deadlineBorderClass(daysLeft: number): string {
   return '';
 }
 
+/* ── Contextual greeting subtitle ── */
+function getContextualSubtitle(
+  activeProjects: { name: string; id: string }[],
+  allStages: ReturnType<typeof getStoreStages>,
+  recentUpdatesCount: number,
+  totalPendingApprovals: number,
+): string {
+  const now = new Date();
+  const oneWeekAgo = addDays(now, -7);
+
+  // Recently completed stages (last 7 days)
+  const recentCompletions = allStages.filter(
+    s => s.status === 'completed' && s.endDate && new Date(s.endDate) >= oneWeekAgo
+  );
+
+  if (totalPendingApprovals > 0) {
+    return `Você tem ${totalPendingApprovals} ${totalPendingApprovals === 1 ? 'aprovação pendente' : 'aprovações pendentes'} para revisar.`;
+  }
+
+  if (recentCompletions.length > 0) {
+    const latest = recentCompletions[0];
+    const project = activeProjects.find(p => {
+      const stages = getProjectStages(p.id);
+      return stages.some(s => s.id === latest.id);
+    });
+    if (project) {
+      return `A etapa "${latest.name}" de ${project.name} foi concluída recentemente.`;
+    }
+  }
+
+  if (recentUpdatesCount > 0) {
+    return `${recentUpdatesCount} ${recentUpdatesCount === 1 ? 'atualização recente' : 'atualizações recentes'} nas suas obras.`;
+  }
+
+  if (activeProjects.length === 0) return 'Nenhuma obra ativa no momento.';
+  return `Você tem ${activeProjects.length} ${activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}.`;
+}
+
 const ClientDashboard = () => {
   useProjectStore();
   useChecklistStore();
@@ -35,6 +76,7 @@ const ClientDashboard = () => {
 
   const projects = getStoreProjects();
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
+  const allStages = getStoreStages();
 
   // Recent updates across all projects (client-visible)
   const allUpdates = projects.flatMap(p => {
@@ -59,16 +101,30 @@ const ClientDashboard = () => {
     .map(p => ({ name: p.name, id: p.id, deadline: p.deadline, daysLeft: differenceInCalendarDays(new Date(p.deadline), now) }))
     .sort((a, b) => a.daysLeft - b.daysLeft);
 
-  // Pending approvals across all projects
+  // Pending approvals
   const totalPendingApprovals = usePendingApprovalsCount();
+
+  // Last completed stage
+  const completedStages = allStages
+    .filter(s => s.status === 'completed' && activeProjects.some(p => {
+      const pStages = getProjectStages(p.id);
+      return pStages.some(ps => ps.id === s.id);
+    }))
+    .sort((a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime());
+
+  const lastCompletedStage = completedStages[0];
+  const lastCompletedProject = lastCompletedStage
+    ? activeProjects.find(p => getProjectStages(p.id).some(s => s.id === lastCompletedStage.id))
+    : null;
 
   // Check if everything is calm
   const isAllCalm = recentUpdates.length === 0 && upcomingCalls.length === 0 && deadlines.every(d => d.daysLeft > 30) && totalPendingApprovals === 0;
 
   const firstName = profile?.full_name?.split(' ')[0] || 'Usuário';
-
-  // Online team count
   const onlineCount = onlineUsers.size > 0 ? onlineUsers.size - 1 : 0;
+
+  // Contextual subtitle
+  const subtitle = getContextualSubtitle(activeProjects, allStages, recentUpdates.length, totalPendingApprovals);
 
   return (
     <div className="p-4 md:p-8 space-y-6 md:space-y-8">
@@ -77,16 +133,15 @@ const ClientDashboard = () => {
         <h1 className="text-xl md:text-2xl font-bold text-foreground tracking-tight">
           {getGreeting()}, {firstName} 👋
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {activeProjects.length === 0
-            ? 'Nenhuma obra ativa no momento.'
-            : `Você tem ${activeProjects.length} ${activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}.`}
-        </p>
+        <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
       </div>
 
       {/* Action-required: pending approvals banner */}
       {totalPendingApprovals > 0 && (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-status-warning/8 border border-status-warning/20">
+        <Link
+          to={activeProjects.length === 1 ? `/client/projects/${activeProjects[0].id}?tab=approvals` : '/client/projects'}
+          className="flex items-center gap-3 px-4 py-3 rounded-lg bg-status-warning/8 border border-status-warning/20 hover:bg-status-warning/12 transition-colors"
+        >
           <div className="h-8 w-8 rounded-lg bg-status-warning/15 flex items-center justify-center shrink-0">
             <ShieldCheck className="h-4 w-4 text-status-warning" />
           </div>
@@ -94,10 +149,10 @@ const ClientDashboard = () => {
             <p className="text-[13px] font-medium text-foreground">
               {totalPendingApprovals} {totalPendingApprovals === 1 ? 'aprovação aguardando' : 'aprovações aguardando'} sua decisão
             </p>
-            <p className="text-[11px] text-muted-foreground">Acesse os projetos para revisar e responder.</p>
+            <p className="text-[11px] text-muted-foreground">Toque para revisar e responder.</p>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
-        </div>
+        </Link>
       )}
 
       {/* "All calm" positive state */}
@@ -111,7 +166,7 @@ const ClientDashboard = () => {
         </div>
       )}
 
-      {/* Online team presence indicator */}
+      {/* Online team presence */}
       {onlineCount > 0 && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10">
           <div className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
@@ -119,6 +174,42 @@ const ClientDashboard = () => {
           <p className="text-[12px] text-foreground">
             <span className="font-medium">{onlineCount}</span> {onlineCount === 1 ? 'profissional' : 'profissionais'} da equipe {onlineCount === 1 ? 'está' : 'estão'} online agora
           </p>
+        </div>
+      )}
+
+      {/* Quick actions */}
+      {activeProjects.length > 0 && (
+        <div className="flex items-center gap-2 flex-wrap">
+          {totalPendingApprovals > 0 && (
+            <Link
+              to={activeProjects.length === 1 ? `/client/projects/${activeProjects[0].id}?tab=approvals` : '/client/projects'}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-[12px] font-medium text-foreground hover:border-primary/30 hover:bg-primary/5 transition-colors"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-status-warning" />
+              Aprovações ({totalPendingApprovals})
+            </Link>
+          )}
+          <Link
+            to={activeProjects.length === 1 ? `/client/projects/${activeProjects[0].id}?tab=gallery` : '/client/projects'}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-[12px] font-medium text-foreground hover:border-primary/30 hover:bg-primary/5 transition-colors"
+          >
+            <Camera className="h-3.5 w-3.5 text-muted-foreground" />
+            Galeria
+          </Link>
+          <Link
+            to="/client/calls"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-[12px] font-medium text-foreground hover:border-primary/30 hover:bg-primary/5 transition-colors"
+          >
+            <Phone className="h-3.5 w-3.5 text-muted-foreground" />
+            Chamadas
+          </Link>
+          <Link
+            to="/client/timeline"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-[12px] font-medium text-foreground hover:border-primary/30 hover:bg-primary/5 transition-colors"
+          >
+            <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+            Cronograma
+          </Link>
         </div>
       )}
 
@@ -191,7 +282,7 @@ const ClientDashboard = () => {
           </CardContent>
         </Card>
 
-        {/* Deadlines */}
+        {/* Deadlines / Last completion */}
         <Card className="col-span-1">
           <CardContent className="p-4 md:p-5">
             <div className="flex items-center gap-2 mb-4">
@@ -223,6 +314,27 @@ const ClientDashboard = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Last completed stage celebration */}
+      {lastCompletedStage && lastCompletedProject && (
+        <Link
+          to={`/client/projects/${lastCompletedProject.id}`}
+          className="flex items-center gap-3 px-4 py-3 rounded-lg bg-status-success/5 border border-status-success/15 hover:bg-status-success/8 transition-colors group"
+        >
+          <div className="h-9 w-9 rounded-lg bg-status-success/15 flex items-center justify-center shrink-0">
+            <Trophy className="h-4.5 w-4.5 text-status-success" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-medium text-foreground group-hover:text-status-success transition-colors">
+              Etapa concluída: {lastCompletedStage.name}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              {lastCompletedProject.name} · {format(new Date(lastCompletedStage.endDate), "dd MMM", { locale: ptBR })}
+            </p>
+          </div>
+          <ArrowRight className="h-4 w-4 text-muted-foreground/40 shrink-0" />
+        </Link>
+      )}
 
       {/* Active projects grid */}
       {activeProjects.length > 0 && (
