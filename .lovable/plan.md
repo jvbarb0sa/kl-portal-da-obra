@@ -1,38 +1,41 @@
 
-## Corrigir o balão cortado na lista de conversas
 
-### Causa raiz
-O problema mais provável está em `ConversationItem.tsx`:
-- o item usa `w-full`
-- e ao mesmo tempo recebe `margin: '1px 8px'`
+## Remover em dashes (—) do projeto inteiro
 
-Isso faz o card ocupar `100% + 16px`, gerando overflow horizontal dentro da sidebar/ScrollArea. O resultado visual é exatamente esse “balão quebrado/cortado” na direita.
+### Escopo
+464 ocorrências em 37 arquivos dentro de `src/` + 25 em 2 arquivos em `supabase/functions/`. Total: ~40 arquivos.
 
-### Ajuste que vou aplicar
-**1. `src/components/chat/ConversationItem.tsx`**
-- Remover a combinação problemática de `w-full + margin horizontal`
-- Trocar por uma largura real que caiba no container, por exemplo:
-  - `className="flex ..."`
-  - `style={{ width: 'calc(100% - 16px)', margin: '1px 8px' }}`
-  - ou preferencialmente mover o espaçamento para `mx-2` e deixar o item sem extrapolar
-- Garantir `box-sizing` implícito correto e manter `borderRadius`
+### Categorias de substituição
 
-**2. `src/components/chat/ConversationList.tsx`**
-- Garantir que a coluna da lista não empurre conteúdo lateralmente
-- Se necessário, adicionar contenção horizontal no wrapper da lista (`overflow-x-hidden`)
-- Manter a estrutura atual de busca/filtros, só corrigindo o container dos cards
+**1. Fallback de dados vazios** (`|| '—'` e `>'—'<`)
+- Ex: `client?.company || '—'`, `cost.vendor || '—'`
+- Substituir por: `'-'` (hífen simples)
+- ~55 ocorrências em 6 arquivos
 
-**3. `src/pages/internal/InternalChat.tsx`**
-- Manter a sidebar consistente, sem mexer mais na largura se não for necessário
-- Só revisar o container pai para garantir que a lista ocupa o espaço sem clipping
+**2. Texto descritivo / UI visível** (separador entre frases)
+- Ex: `"Cronograma comprometido — replanejar"`, `"Agenda livre — nenhum compromisso"`
+- Substituir por: `, ` (vírgula + espaço) ou `. ` conforme contexto
+- ~80 ocorrências em ~20 arquivos
 
-### Resultado esperado
-- o card da conversa para de ultrapassar a largura da sidebar
-- bordas arredondadas aparecem completas
-- horário e preview deixam de ficar “espremidos/cortados”
-- a lista continua alinhada no light e no dark mode
+**3. Placeholders de input**
+- Ex: `placeholder="Rua, número — bairro, cidade"` → `"Rua, número, bairro, cidade"`
+- Ex: `placeholder="Blocos cerâmicos — lote 4"` → `"Blocos cerâmicos, lote 4"`
 
-### Arquivos
-- `src/components/chat/ConversationItem.tsx`
-- `src/components/chat/ConversationList.tsx`
-- `src/pages/internal/InternalChat.tsx` (apenas revisão mínima, se necessário)
+**4. Comentários de código** (`// Hook — call to...`)
+- Substituir `—` por `:` ou `,` conforme clareza
+- Sem impacto visual
+
+**5. Títulos/nomes em mock data e relatórios**
+- Ex: `'# Geral — KL Engenharia'` → `'# Geral, KL Engenharia'`
+- Ex: `Relatório — ${project.name}` → `Relatório: ${project.name}` (ou vírgula)
+- Ex: `' — ' + u.content` → `', ' + u.content`
+
+**6. Títulos de gráficos/seções**
+- Ex: `"Curva S — Avanço Físico-Financeiro"` → `"Curva S, Avanço Físico-Financeiro"`
+
+### Arquivos afetados (~40)
+Todos os arquivos em `src/` e `supabase/functions/` que contenham `—`. Cada um será editado com as substituições adequadas ao contexto.
+
+### Resultado
+Zero ocorrências de `—` em todo o projeto.
+
