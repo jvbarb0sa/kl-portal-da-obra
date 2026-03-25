@@ -21,6 +21,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export function ABCCostChart({ costs }: ABCCostChartProps) {
+  const chartRef = useRef<HTMLDivElement>(null);
   const chartData = useMemo(() => {
     if (costs.length === 0) return [];
 
