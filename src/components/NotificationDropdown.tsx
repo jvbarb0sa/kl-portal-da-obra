@@ -22,6 +22,7 @@ const typeIcon: Record<string, typeof Bell> = {
   cost: DollarSign,
   system: Settings2,
   checklist: CheckSquare,
+  approval: ShieldCheck,
 };
 
 const typeColor: Record<string, string> = {
