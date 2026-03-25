@@ -8,13 +8,15 @@ import { EmptyState } from '@/components/EmptyState';
 import { Link, useNavigate } from 'react-router-dom';
 import { FolderKanban, Activity, Clock, AlertTriangle, ArrowRight, Video, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { lazy, Suspense } from 'react';
 
 import { SystemAlertPanel } from '@/components/dashboard/SystemAlertPanel';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { NextActionBlock } from '@/components/dashboard/NextActionBlock';
 import { ProjectDecisionCard } from '@/components/dashboard/ProjectDecisionCard';
 import { DeadlineRow } from '@/components/dashboard/DeadlineRow';
-import { FinancialChart } from '@/components/dashboard/FinancialChart';
+
+const FinancialChart = lazy(() => import('@/components/dashboard/FinancialChart').then(m => ({ default: m.FinancialChart })));
 
 /* ── Determine the single most important next action ── */
 function getGlobalNextAction(
