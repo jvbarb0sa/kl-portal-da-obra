@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
