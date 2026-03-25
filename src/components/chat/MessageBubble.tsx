@@ -326,18 +326,18 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
                 {/* File */}
                 {(message.type === 'pdf' || message.type === 'file') && (
-                  <div className="flex items-center gap-3 p-3 rounded-[10px] mb-1.5" style={{ background: isMine ? 'rgba(255,255,255,0.12)' : '#f5f5f7' }}>
-                    <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isMine ? 'rgba(255,255,255,0.12)' : `${fileInfo.color}12` }}>
-                      <fileInfo.icon className="h-[18px] w-[18px]" style={{ color: isMine ? '#ffffff' : fileInfo.color }} />
+                  <div className="flex items-center gap-3 p-3 rounded-[10px] mb-1.5" style={{ background: 'rgba(255,255,255,0.15)' }}>
+                    <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.15)' }}>
+                      <fileInfo.icon className="h-[18px] w-[18px]" style={{ color: '#ffffff' }} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[14px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0d0d0f' }}>{message.fileName}</p>
-                      <p className="text-[12px]" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#aeaeb2' }}>{message.fileSize}</p>
+                      <p className="text-[14px] font-semibold truncate" style={{ color: '#ffffff' }}>{message.fileName}</p>
+                      <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{message.fileSize}</p>
                     </div>
                     {message.fileUrl && (
                       <a href={message.fileUrl} target="_blank" rel="noopener noreferrer"
                         className="h-7 w-7 rounded-full flex items-center justify-center transition-colors"
-                        style={{ background: isMine ? 'rgba(255,255,255,0.12)' : 'transparent', color: isMine ? '#ffffff' : '#6e6e73' }}>
+                        style={{ background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}>
                         <Download className="h-[14px] w-[14px]" />
                       </a>
                     )}
