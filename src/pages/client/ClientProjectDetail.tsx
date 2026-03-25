@@ -11,7 +11,7 @@ import { OperationalInsight } from '@/components/OperationalInsight';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Camera, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Camera, ShieldCheck, FileDown, Loader2 } from 'lucide-react';
 import { ProjectGallery } from '@/components/ProjectGallery';
 import { ClientApprovals } from '@/components/ClientApprovals';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
