@@ -3,7 +3,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useNavigate } from 'react-router-dom';
 import {
   Home, FolderKanban, CalendarDays, FileText, Users, Phone,
-  Bell, ShieldCheck, Camera, CheckSquare, ArrowRight, X, Sparkles,
+  Bell, ShieldCheck, Camera, CheckSquare, ArrowRight, ArrowLeft, X, Sparkles, CheckCircle2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -79,6 +79,53 @@ const tourSteps: TourStep[] = [
   },
 ];
 
+/* ── Step Dots ── */
+function StepDots({ current, total, onGo }: { current: number; total: number; onGo: (i: number) => void }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      {Array.from({ length: total }).map((_, i) => (
+        <button
+          key={i}
+          onClick={() => onGo(i)}
+          className={cn(
+            'h-2 rounded-full transition-all duration-300',
+            i === current ? 'w-6 bg-primary' :
+            i < current ? 'w-2 bg-primary/30' : 'w-2 bg-muted'
+          )}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ── Icon Container ── */
+function StepIcon({ icon: Icon, isFirst, isLast }: { icon: typeof Home; isFirst: boolean; isLast: boolean }) {
+  return (
+    <div className="relative">
+      {/* Halo ring */}
+      {(isFirst || isLast) && (
+        <div className={cn(
+          'absolute -inset-2 rounded-2xl opacity-20 animate-pulse',
+          isFirst ? 'bg-primary' : 'bg-status-success'
+        )} />
+      )}
+      <div className={cn(
+        'relative h-14 w-14 rounded-2xl flex items-center justify-center border transition-all duration-300',
+        isFirst
+          ? 'bg-primary/10 border-primary/20'
+          : isLast
+            ? 'bg-status-success/10 border-status-success/20'
+            : 'bg-muted border-border'
+      )}>
+        <Icon className={cn(
+          'h-6 w-6',
+          isFirst ? 'text-primary' : isLast ? 'text-status-success' : 'text-foreground'
+        )} />
+      </div>
+    </div>
+  );
+}
+
 export default function ClientTour() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -113,13 +160,12 @@ export default function ClientTour() {
       const s = tourSteps[newStep];
       if (s.route) navigate(s.route);
       requestAnimationFrame(() => setAnimating(false));
-    }, 150);
+    }, 200);
   }, [animating, navigate]);
 
   if (!visible) return null;
 
   const current = tourSteps[step];
-  const Icon = current.icon;
   const isLast = step === tourSteps.length - 1;
   const isFirst = step === 0;
   const progress = ((step + 1) / tourSteps.length) * 100;
@@ -127,14 +173,14 @@ export default function ClientTour() {
   return (
     <div className="fixed inset-0 z-[200] flex items-end md:items-center justify-center">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" onClick={dismiss} />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={dismiss} />
 
       {/* Card */}
-      <div className="relative w-full max-w-[420px] mx-4 mb-4 md:mb-0 bg-card rounded-2xl shadow-xl border border-border overflow-hidden">
+      <div className="relative w-full max-w-[480px] mx-4 mb-4 md:mb-0 bg-card rounded-2xl shadow-premium-lg border border-border overflow-hidden">
         {/* Progress bar */}
-        <div className="h-[2px] bg-muted">
+        <div className="h-1 bg-muted rounded-t-2xl overflow-hidden">
           <div
-            className="h-full bg-primary transition-all duration-500 ease-out"
+            className="h-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500 ease-out rounded-full"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -142,67 +188,59 @@ export default function ClientTour() {
         {/* Close */}
         <button
           onClick={dismiss}
-          className="absolute top-3 right-3 h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors z-10"
+          className="absolute top-4 right-4 h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors z-10"
         >
           <X className="h-4 w-4" />
         </button>
 
         {/* Content */}
         <div className={cn(
-          'px-7 pt-7 pb-3 transition-all duration-200 ease-out',
-          animating ? 'opacity-0 translate-y-1' : 'opacity-100 translate-y-0'
+          'px-10 pt-10 pb-4 transition-all duration-300 ease-out',
+          animating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
         )}>
           {/* Icon */}
-          <div className={cn(
-            'h-11 w-11 rounded-xl flex items-center justify-center mb-4',
-            isFirst ? 'bg-primary/10' : isLast ? 'bg-status-success/10' : 'bg-muted'
-          )}>
-            <Icon className={cn(
-              'h-5 w-5',
-              isFirst ? 'text-primary' : isLast ? 'text-status-success' : 'text-foreground'
-            )} />
-          </div>
+          <StepIcon icon={current.icon} isFirst={isFirst} isLast={isLast} />
 
           {/* Step counter */}
-          <p className="text-[11px] font-mono tabular-nums text-muted-foreground/60 mb-1.5">
-            {step + 1} / {tourSteps.length}
+          <p className="text-xs tracking-widest uppercase text-muted-foreground/60 mt-5 mb-2 font-mono tabular-nums">
+            Passo {step + 1} de {tourSteps.length}
           </p>
 
-          <h3 className="text-[17px] font-semibold text-foreground tracking-tight mb-1.5">
+          <h3 className="text-xl font-semibold text-foreground tracking-tight mb-2">
             {current.title}
           </h3>
-          <p className="text-[13px] text-muted-foreground leading-relaxed">
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
             {current.description}
           </p>
         </div>
 
         {/* Navigation */}
-        <div className="px-7 pb-6 pt-3 flex items-center justify-between">
+        <div className="px-10 pb-8 pt-4 flex items-center justify-between">
           {/* Dots */}
-          <div className="flex items-center gap-1">
-            {tourSteps.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => goStep(i)}
-                className={cn(
-                  'h-1.5 rounded-full transition-all duration-300',
-                  i === step ? 'w-5 bg-primary' :
-                  i < step ? 'w-1.5 bg-primary/30' : 'w-1.5 bg-muted'
-                )}
-              />
-            ))}
-          </div>
+          <StepDots current={step} total={tourSteps.length} onGo={goStep} />
 
           {/* Buttons */}
           <div className="flex items-center gap-2">
-            {step > 0 && (
+            {!isFirst && !isLast && (
               <Button
                 variant="ghost"
                 size="sm"
+                onClick={dismiss}
+                disabled={animating}
+                className="text-xs h-8 px-3 text-muted-foreground"
+              >
+                Pular
+              </Button>
+            )}
+            {step > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => goStep(step - 1)}
                 disabled={animating}
-                className="text-xs h-8 px-3"
+                className="gap-1.5 h-9 px-3"
               >
+                <ArrowLeft className="h-3.5 w-3.5" />
                 Anterior
               </Button>
             )}
@@ -211,7 +249,7 @@ export default function ClientTour() {
                 size="sm"
                 onClick={() => goStep(1)}
                 disabled={animating}
-                className="gap-1 h-8"
+                className="gap-1.5 h-9 px-5"
               >
                 Iniciar tour
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -220,8 +258,9 @@ export default function ClientTour() {
               <Button
                 size="sm"
                 onClick={dismiss}
-                className="h-8"
+                className="gap-1.5 h-9 px-5"
               >
+                <CheckCircle2 className="h-4 w-4" />
                 Começar a usar
               </Button>
             ) : (
@@ -229,7 +268,7 @@ export default function ClientTour() {
                 size="sm"
                 onClick={() => goStep(step + 1)}
                 disabled={animating}
-                className="gap-1 h-8"
+                className="gap-1.5 h-9 px-5"
               >
                 Próximo
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -237,15 +276,6 @@ export default function ClientTour() {
             )}
           </div>
         </div>
-
-        {/* Skip link */}
-        {!isLast && step > 0 && (
-          <div className="px-7 pb-4 -mt-1">
-            <button onClick={dismiss} className="text-[11px] text-muted-foreground/50 hover:text-muted-foreground transition-colors">
-              Pular tour
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
