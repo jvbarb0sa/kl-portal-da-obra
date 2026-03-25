@@ -1,6 +1,6 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, FolderKanban, CalendarDays, Users, User, FileText } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, CalendarDays, Users, User, FileText, Home } from 'lucide-react';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
 
 interface NavItem {
