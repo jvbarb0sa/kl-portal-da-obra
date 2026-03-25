@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { X, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
+import { playPop, playPopBack, playWelcome, playComplete } from '@/lib/tourSounds';
 
 interface TourStep {
   id: string;
@@ -111,6 +112,7 @@ export default function ClientTour() {
 
   const [visible, setVisible] = useState(false);
   const [step, setStep] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
   const [cardStyle, setCardStyle] = useState<React.CSSProperties>({});
   const cardRef = useRef<HTMLDivElement>(null);
@@ -212,22 +214,28 @@ export default function ClientTour() {
 
   const goNext = useCallback(() => {
     if (step >= STEPS.length - 1) {
+      if (soundEnabled) playComplete();
       dismiss();
       return;
     }
     const nextStep = step + 1;
     const next = STEPS[nextStep];
     if (next.route) navigate(next.route);
+    if (soundEnabled) {
+      if (step === 0) playWelcome();
+      else playPop();
+    }
     setStep(nextStep);
-  }, [step, dismiss, navigate]);
+  }, [step, dismiss, navigate, soundEnabled]);
 
   const goBack = useCallback(() => {
     if (step <= 0) return;
     const prevStep = step - 1;
     const prev = STEPS[prevStep];
     if (prev.route) navigate(prev.route);
+    if (soundEnabled) playPopBack();
     setStep(prevStep);
-  }, [step, navigate]);
+  }, [step, navigate, soundEnabled]);
 
   if (!visible) return null;
 
@@ -305,13 +313,22 @@ export default function ClientTour() {
           exit={{ opacity: 0, y: -6, scale: 0.96 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         >
-          {/* Close button */}
-          <button
-            onClick={dismiss}
-            className="absolute top-3 right-3 h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          {/* Sound toggle + Close button */}
+          <div className="absolute top-3 right-3 flex items-center gap-1">
+            <button
+              onClick={() => setSoundEnabled(s => !s)}
+              className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              title={soundEnabled ? 'Desativar som' : 'Ativar som'}
+            >
+              {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            </button>
+            <button
+              onClick={dismiss}
+              className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
 
           <div className="px-6 pt-6 pb-2">
             {/* Step counter */}
