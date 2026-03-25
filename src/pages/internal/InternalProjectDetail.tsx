@@ -110,12 +110,12 @@ const InternalProjectDetail = () => {
       </div>
 
       {/* Meta cards */}
-      <div className="grid grid-cols-5 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
         <MetaCard icon={User} label="Cliente" value={client?.company || '—'} subtitle={client?.cnpj} />
         <MetaCard icon={MapPin} label="Local" value={project.address || '—'} />
         <MetaCard icon={Target} label="Etapa Atual" value={currentStage?.name || '—'} />
         <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
-        <MetaCard icon={DollarSign} label="Orçamento" value={`${formatCurrency(getProjectSpent(project.id))} / ${formatCurrency(project.budget)}`} mono />
+        <BudgetCard spent={getProjectSpent(project.id)} budget={project.budget} />
       </div>
 
       {/* Stage progress */}
