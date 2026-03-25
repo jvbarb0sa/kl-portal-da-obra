@@ -268,9 +268,9 @@ export default function ClientProfile() {
                   Acesso de leitura aos projetos vinculados, documentos, cronograma e atualizações.
                 </p>
               </div>
-        </motion.div>
+            </div>
           </Section>
-        </div>
+        </motion.div>
       </div>
 
       <ProfileEditDrawer open={editOpen} onOpenChange={setEditOpen} />
