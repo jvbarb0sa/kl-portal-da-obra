@@ -68,13 +68,12 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center gap-[10px] text-left transition-colors duration-75 ${
+      className={`flex items-center gap-[10px] text-left transition-colors duration-75 mx-2 rounded-xl ${
         isActive ? 'bg-muted' : 'hover:bg-muted/60'
       }`}
       style={{
         padding: '10px 14px',
-        borderRadius: '12px',
-        margin: '1px 8px',
+        width: 'calc(100% - 16px)',
       }}
     >
       <ConversationIcon conversation={conversation} currentUserId={currentUserId} onlineUsers={onlineUsers} />
