@@ -292,9 +292,9 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             ) : (
               /* Regular Bubble — brand colors preserved */
               <div
-                className="relative px-3.5 py-2.5"
+                className="relative px-3.5 py-2.5 dark:border dark:border-transparent"
                 style={isMine
-                  ? { background: '#122044', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(18,32,68,0.25)', color: '#ffffff' }
+                  ? { background: '#122044', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(18,32,68,0.25)', color: '#ffffff', borderColor: 'var(--navy-bubble-border, transparent)' }
                   : { background: '#e8472a', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(232,71,42,0.2)', color: '#ffffff' }
                 }
               >
