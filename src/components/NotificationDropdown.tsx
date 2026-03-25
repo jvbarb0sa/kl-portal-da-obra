@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -39,6 +39,14 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
   const { notifications, unreadCount } = useNotificationStore();
   const { projects } = useProjectStore();
   const navigate = useNavigate();
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Get current user id
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) setCurrentUserId(data.user.id);
+    });
+  }, []);
 
   // Subscribe to realtime updates
   useEffect(() => {
@@ -77,9 +85,14 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
         { event: 'INSERT', schema: 'public', table: 'calls' },
         (payload) => {
           const row = payload.new as any;
+          // Only notify if user is a participant
+          const attendees: string[] = row.attendees || [];
+          if (currentUserId && attendees.length > 0 && !attendees.includes(currentUserId)) {
+            return; // skip notification for non-participants
+          }
           const project = projects.find((p) => p.id === row.project_id);
           addNotification({
-            title: row.title || 'Nova chamada',
+            title: `Você foi adicionado à chamada: ${row.title || 'Nova chamada'}`,
             description: project ? `em ${project.name}` : 'Chamada agendada',
             projectId: row.project_id,
             type: 'call',
@@ -103,7 +116,7 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [projects]);
+  }, [projects, currentUserId]);
 
   function handleClick(notif: typeof notifications[0]) {
     markAsRead(notif.id);

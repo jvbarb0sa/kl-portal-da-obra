@@ -1,6 +1,7 @@
 import { useProjectStore } from '@/stores/projectStore';
 import { useAddCall } from '@/hooks/useSupabaseMutations';
 import { StatusBadge } from '@/components/StatusBadge';
+import { AttendeeSelector } from '@/components/AttendeeSelector';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,6 +23,7 @@ const ClientCalls = () => {
   const [date, setDate] = useState('');
   const [time, setTime] = useState('10:00');
   const [notes, setNotes] = useState('');
+  const [selectedAttendees, setSelectedAttendees] = useState<string[]>([]);
 
   // RLS already scopes projects to accessible ones
   const clientProjects = projects;
@@ -30,7 +32,7 @@ const ClientCalls = () => {
   const scheduled = clientCalls.filter(c => c.status === 'scheduled');
   const past = clientCalls.filter(c => c.status !== 'scheduled');
 
-  const resetForm = () => { setTitle(''); setProjectId(''); setDate(''); setTime('10:00'); setNotes(''); };
+  const resetForm = () => { setTitle(''); setProjectId(''); setDate(''); setTime('10:00'); setNotes(''); setSelectedAttendees([]); };
 
   const addCallMutation = useAddCall();
 
@@ -39,7 +41,7 @@ const ClientCalls = () => {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Título, projeto e data são obrigatórios.', variant: 'destructive' });
       return;
     }
-    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined }, {
+    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined, attendees: selectedAttendees }, {
       onSuccess: () => {
         toast({ title: 'Chamada solicitada', description: `"${title}" agendada com sucesso.` });
         resetForm(); setDialogOpen(false);
@@ -194,6 +196,10 @@ const ClientCalls = () => {
             <div className="space-y-2">
               <Label>Pauta / Notas</Label>
               <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Tópicos a discutir..." rows={2} />
+            </div>
+            <div className="space-y-2">
+              <Label>Participantes</Label>
+              <AttendeeSelector selected={selectedAttendees} onChange={setSelectedAttendees} />
             </div>
           </div>
           <DialogFooter>

@@ -15,6 +15,7 @@ import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X } from 'lucide-react';
+import { AttendeeSelector } from '@/components/AttendeeSelector';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
@@ -591,14 +592,15 @@ function CallsTab({ calls, projectId }: { calls: import('@/types').Call[]; proje
   const [date, setDate] = useState('');
   const [time, setTime] = useState('10:00');
   const [notes, setNotes] = useState('');
+  const [selectedAttendees, setSelectedAttendees] = useState<string[]>([]);
   const { toast } = useToast();
   const addCallMutation = useAddCall();
 
   function handleSubmit() {
     if (!title || !date) return;
-    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined });
+    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined, attendees: selectedAttendees });
     toast({ title: 'Chamada agendada', description: title });
-    setTitle(''); setDate(''); setTime('10:00'); setNotes('');
+    setTitle(''); setDate(''); setTime('10:00'); setNotes(''); setSelectedAttendees([]);
     setOpen(false);
   }
 
@@ -667,6 +669,10 @@ function CallsTab({ calls, projectId }: { calls: import('@/types').Call[]; proje
             <div className="space-y-2">
               <Label>Notas (opcional)</Label>
               <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Pauta ou observações..." rows={3} />
+            </div>
+            <div className="space-y-2">
+              <Label>Participantes</Label>
+              <AttendeeSelector selected={selectedAttendees} onChange={setSelectedAttendees} />
             </div>
           </div>
           <DialogFooter>

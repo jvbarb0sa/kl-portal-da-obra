@@ -12,6 +12,7 @@ import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft } from 'lucide-react';
+import { AttendeeSelector } from '@/components/AttendeeSelector';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -36,6 +37,7 @@ const ClientProjectDetail = () => {
   const [callDate, setCallDate] = useState('');
   const [callTime, setCallTime] = useState('10:00');
   const [callNotes, setCallNotes] = useState('');
+  const [callAttendees, setCallAttendees] = useState<string[]>([]);
 
   if (!project) {
     return (
@@ -81,9 +83,10 @@ const ClientProjectDetail = () => {
       title: callTitle,
       date: `${callDate}T${callTime}:00`,
       notes: callNotes || undefined,
+      attendees: callAttendees,
     });
     toast({ title: 'Chamada solicitada', description: `"${callTitle}" agendada com sucesso.` });
-    setCallTitle(''); setCallDate(''); setCallTime('10:00'); setCallNotes('');
+    setCallTitle(''); setCallDate(''); setCallTime('10:00'); setCallNotes(''); setCallAttendees([]);
     setCallDialogOpen(false);
   };
 
@@ -294,6 +297,10 @@ const ClientProjectDetail = () => {
             <div className="space-y-2">
               <Label>Pauta / Notas</Label>
               <Textarea value={callNotes} onChange={(e) => setCallNotes(e.target.value)} placeholder="Tópicos a discutir..." rows={2} />
+            </div>
+            <div className="space-y-2">
+              <Label>Participantes</Label>
+              <AttendeeSelector selected={callAttendees} onChange={setCallAttendees} />
             </div>
           </div>
           <DialogFooter>
