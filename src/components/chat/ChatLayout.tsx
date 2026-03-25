@@ -594,7 +594,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
 
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
-                  <span className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.45)' : '#aeaeb2' }}>{time}</span>
+                  <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.5)' }}>{time}</span>
                   {isMine && (isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} /> : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.45)' }} />)}
                 </div>
               </div>
