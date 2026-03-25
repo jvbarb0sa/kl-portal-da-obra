@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatCurrency } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useUpdateCost, useDeleteCost } from '@/hooks/useSupabaseMutations';
@@ -27,7 +28,7 @@ export function EditCostDialog({ cost, open, onOpenChange }: EditCostDialogProps
   useEffect(() => {
     if (cost) {
       setDescription(cost.description);
-      setAmount(String(cost.amount));
+      setAmount(String(Math.round(cost.amount * 100)));
       setCategory(cost.category);
       setVendor(cost.vendor || '');
       setDate(cost.date);
@@ -40,7 +41,7 @@ export function EditCostDialog({ cost, open, onOpenChange }: EditCostDialogProps
     updateCost.mutate({
       id: cost.id,
       description,
-      amount: parseFloat(amount),
+      amount: Number(amount) / 100,
       category,
       date,
       status,
@@ -69,7 +70,16 @@ export function EditCostDialog({ cost, open, onOpenChange }: EditCostDialogProps
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Valor (R$)</Label>
-              <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" min="0" step="0.01" />
+              <Input
+                type="text"
+                inputMode="numeric"
+                value={amount ? formatCurrency(Number(amount) / 100) : ''}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/\D/g, '');
+                  setAmount(raw);
+                }}
+                placeholder="R$ 0,00"
+              />
             </div>
             <div className="space-y-2">
               <Label>Categoria</Label>

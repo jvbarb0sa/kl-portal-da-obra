@@ -428,7 +428,7 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
 
   function handleSubmit() {
     if (!description || !amount || !date) return;
-    addCostMutation.mutate({ projectId, description, amount: parseFloat(amount), category, date, status, vendor: vendor || undefined });
+    addCostMutation.mutate({ projectId, description, amount: Number(amount) / 100, category, date, status, vendor: vendor || undefined });
     toast({ title: 'Custo registrado', description });
     setDescription(''); setAmount(''); setCategory('material'); setVendor(''); setDate(''); setStatus('pending');
     setOpen(false);
@@ -495,7 +495,16 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Valor (R$)</Label>
-                <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" min="0" step="0.01" />
+                <Input
+                  type="text"
+                  inputMode="numeric"
+                  value={amount ? formatCurrency(Number(amount) / 100) : ''}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/\D/g, '');
+                    setAmount(raw);
+                  }}
+                  placeholder="R$ 0,00"
+                />
               </div>
               <div className="space-y-2">
                 <Label>Categoria</Label>
