@@ -141,7 +141,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const progress = progressRef.current;
   const currentTime = audioRef.current?.currentTime || 0;
 
-  // Colors per spec — navy sent, orange received
+  // Colors — inside bubbles which keep brand colors
   const filledColor = '#ffffff';
   const unfilledColor = isMine ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.3)';
   const btnBg = isMine ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)';
@@ -228,7 +228,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   if (message.type === 'system') {
     return (
       <div className="flex justify-center my-3">
-        <span className="text-[12px] font-medium px-4 py-1.5 rounded-full" style={{ color: '#6e6e73', background: 'rgba(0,0,0,0.07)' }}>
+        <span className="text-[12px] font-medium px-4 py-1.5 rounded-full text-muted-foreground" style={{ background: 'hsl(var(--foreground) / 0.07)' }}>
           {message.content}
         </span>
       </div>
@@ -240,7 +240,6 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   const canDelete = isMine;
   const emojiOnly = message.type === 'text' && isEmojiOnly(message.content);
 
-  // Bubble border-radius for clustering
   const getBorderRadius = () => {
     if (isMine) return isConsecutive ? '18px 4px 4px 18px' : '18px 18px 4px 18px';
     return isConsecutive ? '4px 18px 18px 4px' : '18px 18px 18px 4px';
@@ -267,7 +266,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
           <div className="min-w-[80px] relative">
             {showSender && !isMine && !isConsecutive && (
-              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#4a4a4e' }}>{message.senderName}</p>
+              <p className="text-[12px] font-semibold mb-1 ml-1 text-muted-foreground">{message.senderName}</p>
             )}
 
             {/* Pinned banner */}
@@ -283,15 +282,15 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               <div>
                 <span className="text-[36px] leading-none">{message.content}</span>
                 <div className="flex items-center justify-end gap-1 mt-1">
-                  <span className="text-[11px]" style={{ color: '#aeaeb2' }}>{time}</span>
+                  <span className="text-[11px] text-muted-foreground">{time}</span>
                   {isMine && (
                     isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#007aff' }} />
-                    : <Check className="h-3.5 w-3.5" style={{ color: '#aeaeb2' }} />
+                    : <Check className="h-3.5 w-3.5 text-muted-foreground" />
                   )}
                 </div>
               </div>
             ) : (
-              /* Regular Bubble */
+              /* Regular Bubble — brand colors preserved */
               <div
                 className="relative px-3.5 py-2.5"
                 style={isMine
@@ -385,18 +384,15 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   <button
                     key={r.emoji}
                     onClick={() => onReact?.(message.id, r.emoji)}
-                    className="flex items-center gap-1 px-2 py-[3px] text-[13px] transition-colors"
+                    className="flex items-center gap-1 px-2 py-[3px] text-[13px] transition-colors bg-card border border-border hover:bg-muted"
                     style={{
-                      background: '#ffffff',
-                      border: `1px solid ${r.reacted ? '#007aff' : '#e8e8ec'}`,
+                      borderColor: r.reacted ? '#007aff' : undefined,
                       borderRadius: '12px',
-                      boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
+                      boxShadow: '0 1px 4px hsl(var(--foreground) / 0.08)',
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = '#f9f9f9'; e.currentTarget.style.borderColor = '#d1d1d6'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = '#ffffff'; e.currentTarget.style.borderColor = r.reacted ? '#007aff' : '#e8e8ec'; }}
                   >
                     <span>{r.emoji}</span>
-                    <span className="text-[12px] font-semibold" style={{ color: r.reacted ? '#007aff' : '#3a3a3c' }}>{r.count}</span>
+                    <span className="text-[12px] font-semibold" style={{ color: r.reacted ? '#007aff' : 'hsl(var(--foreground))' }}>{r.count}</span>
                   </button>
                 ))}
               </div>
@@ -408,33 +404,25 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 variants={toolbarVariants}
                 initial="hidden"
                 animate="visible"
-                className={`absolute -top-3.5 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1.5 py-1 rounded-full z-10`}
-                style={{ background: '#ffffff', border: '1px solid #e8e8ec', boxShadow: '0 4px 16px rgba(0,0,0,0.1)' }}
+                className={`absolute -top-3.5 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1.5 py-1 rounded-full z-10 bg-card border border-border`}
+                style={{ boxShadow: '0 4px 16px hsl(var(--foreground) / 0.1)' }}
               >
                 <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
-                  <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors" style={{ color: '#6e6e73' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = '#f5f5f7'; e.currentTarget.style.color = '#0d0d0f'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#6e6e73'; }}>
+                  <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
                     <Smile className="h-3.5 w-3.5" />
                   </button>
                 </EmojiPicker>
-                <button onClick={() => onReply?.(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors" style={{ color: '#6e6e73' }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = '#f5f5f7'; e.currentTarget.style.color = '#0d0d0f'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#6e6e73'; }}>
+                <button onClick={() => onReply?.(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
                   <Reply className="h-3.5 w-3.5" />
                 </button>
-                <button onClick={() => onPin?.(message.id)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors"
-                  style={{ color: isPinned ? '#ff9f0a' : '#6e6e73' }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = '#f5f5f7'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+                <button onClick={() => onPin?.(message.id)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors hover:bg-muted"
+                  style={{ color: isPinned ? '#ff9f0a' : 'hsl(var(--muted-foreground))' }}>
                   <Pin className="h-3.5 w-3.5" />
                 </button>
                 {(canEdit || canDelete) && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors" style={{ color: '#6e6e73' }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = '#f5f5f7'; e.currentTarget.style.color = '#0d0d0f'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#6e6e73'; }}>
+                      <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
                         <MoreHorizontal className="h-3.5 w-3.5" />
                       </button>
                     </DropdownMenuTrigger>

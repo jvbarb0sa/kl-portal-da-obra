@@ -10,15 +10,14 @@ interface ChatEmptyStateProps {
 export function ChatEmptyState({ type, searchTerm, conversationName, onNewConversation }: ChatEmptyStateProps) {
   if (type === 'no-selection') {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center p-8" style={{ background: '#f0f0f2' }}>
-        <p className="text-[14px] font-normal" style={{ color: '#a0aec0' }}>
+      <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-background">
+        <p className="text-[14px] font-normal text-muted-foreground">
           Selecione uma conversa para começar
         </p>
         {onNewConversation && (
           <button
             onClick={onNewConversation}
-            className="mt-4 flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-medium transition-colors"
-            style={{ color: '#4a5568', border: '1px solid #cbd5e0' }}
+            className="mt-4 flex items-center gap-2 px-4 py-2 rounded-lg text-[13px] font-medium transition-colors text-muted-foreground border border-border hover:bg-muted"
           >
             <Plus className="h-3.5 w-3.5" /> Nova mensagem
           </button>
@@ -30,7 +29,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
   if (type === 'no-conversations') {
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-center p-6">
-        <p className="text-[14px] font-normal mb-3" style={{ color: 'rgba(255,255,255,0.35)' }}>
+        <p className="text-[14px] font-normal mb-3 text-muted-foreground">
           Nenhuma conversa ainda
         </p>
         {onNewConversation && (
@@ -49,7 +48,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
   if (type === 'no-messages') {
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-        <p className="text-[14px] font-normal" style={{ color: '#a0aec0' }}>
+        <p className="text-[14px] font-normal text-muted-foreground">
           {conversationName ? `Envie a primeira mensagem para ${conversationName}` : 'Envie a primeira mensagem'}
         </p>
       </div>
@@ -58,7 +57,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
-      <p className="text-[14px] font-normal" style={{ color: '#a0aec0' }}>
+      <p className="text-[14px] font-normal text-muted-foreground">
         Nenhum resultado para "{searchTerm}"
       </p>
     </div>

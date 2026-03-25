@@ -38,17 +38,14 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   ];
 
   return (
-    <div className="w-full flex flex-col h-full" style={{ background: '#ffffff', borderRight: '1px solid #e8e8ec' }}>
+    <div className="w-full flex flex-col h-full bg-card" style={{ borderRight: '1px solid hsl(var(--border))' }}>
       {/* Header */}
       <div style={{ padding: '16px 16px 12px' }}>
         <div className="flex items-center justify-between">
-          <h2 className="text-[18px] font-bold" style={{ color: '#0d0d0f' }}>Mensagens</h2>
+          <h2 className="text-[18px] font-bold text-foreground">Mensagens</h2>
           <button
             onClick={onNewConversation}
-            className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors"
-            style={{ color: '#aeaeb2' }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = '#0d0d0f'; e.currentTarget.style.background = '#f5f5f7'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = '#aeaeb2'; e.currentTarget.style.background = 'transparent'; }}
+            className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa"
           >
             <SquarePen className="h-4 w-4" />
@@ -62,13 +59,15 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
-            className="text-[13px] font-medium transition-colors"
+            className={`text-[13px] font-medium transition-colors ${
+              filter === f.key
+                ? 'bg-foreground text-card'
+                : 'bg-muted text-muted-foreground'
+            }`}
             style={{
               height: '28px',
               borderRadius: '14px',
               padding: '0 12px',
-              background: filter === f.key ? '#0d0d0f' : '#f5f5f7',
-              color: filter === f.key ? '#ffffff' : '#6e6e73',
             }}
           >
             {f.label}
@@ -78,18 +77,16 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
       {/* Search */}
       <div style={{ margin: '0 12px 10px', position: 'relative' }}>
-        <Search className="absolute h-4 w-4" style={{ left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#aeaeb2' }} />
+        <Search className="absolute h-4 w-4 text-muted-foreground" style={{ left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
         <input
           type="text"
           placeholder="Buscar"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full outline-none text-[14px]"
+          className="w-full outline-none text-[14px] bg-muted text-foreground placeholder:text-muted-foreground"
           style={{
-            background: '#f5f5f7',
             borderRadius: '10px',
             padding: '8px 12px 8px 34px',
-            color: '#0d0d0f',
             border: 'none',
           }}
         />
@@ -99,18 +96,18 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
       <ScrollArea className="flex-1">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#aeaeb2' }} />
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-4 py-8 text-center">
-            <p className="text-sm" style={{ color: '#aeaeb2' }}>Nenhuma conversa encontrada</p>
+            <p className="text-sm text-muted-foreground">Nenhuma conversa encontrada</p>
           </div>
         ) : (
           <div className="pb-2">
             {pinned.length > 0 && (
               <>
                 <div className="flex items-center gap-1.5 px-5 pt-3 pb-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: '#aeaeb2' }}>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     Fixados
                   </span>
                 </div>
@@ -124,7 +121,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
               <>
                 {pinned.length > 0 && (
                   <div className="flex items-center gap-1.5 px-5 pt-4 pb-1">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: '#aeaeb2' }}>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                       Conversas
                     </span>
                   </div>
