@@ -72,6 +72,7 @@ export default function InternalChat() {
       readBy: [currentUserId],
       replyToId: replyToId || null,
       isPinned: false,
+      updatedAt: null,
     };
     addOptimisticMessage(optimistic);
     const { error } = await sendTextMessage(activeId, content, replyToId);
