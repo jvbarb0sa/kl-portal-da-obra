@@ -17,6 +17,7 @@ interface SCurveChartProps {
 }
 
 export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
+  const chartRef = useRef<HTMLDivElement>(null);
   const chartData = useMemo(() => {
     const start = startOfMonth(parseISO(project.startDate));
     const end = startOfMonth(parseISO(project.deadline));
