@@ -98,6 +98,8 @@ const STEPS: TourStep[] = [
 
 const SPOTLIGHT_PADDING = 8;
 const CARD_GAP = 16;
+const CARD_WIDTH = 340;
+const EDGE_MARGIN = 16;
 
 export default function ClientTour() {
   const { user } = useAuth();
