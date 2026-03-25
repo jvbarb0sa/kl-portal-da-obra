@@ -350,7 +350,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     <textarea ref={editRef} value={editText} onChange={(e) => setEditText(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); } if (e.key === 'Escape') cancelEdit(); }}
                       className="w-full bg-transparent border rounded-lg px-2 py-1.5 text-[15px] outline-none resize-none"
-                      style={{ borderColor: isMine ? 'rgba(255,255,255,0.3)' : '#e8e8ec', color: isMine ? '#ffffff' : '#0d0d0f' }}
+                      style={{ borderColor: 'rgba(255,255,255,0.3)', color: '#ffffff' }}
                       rows={2} />
                     <div className="flex items-center gap-1.5 justify-end">
                       <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md" style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#6e6e73' }}>Cancelar</button>
