@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/sidebar';
 
 const navItems = [
+  { title: 'Início', url: '/client/dashboard', icon: Home },
   { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban },
   { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
   { title: 'Documentos', url: '/client/documents', icon: FileText },

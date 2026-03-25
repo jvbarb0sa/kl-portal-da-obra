@@ -97,7 +97,8 @@ const App = () => (
                     </DataProvider>
                   </ProtectedRoute>
                 }>
-                  <Route index element={<Navigate to="/client/projects" replace />} />
+                  <Route index element={<Navigate to="/client/dashboard" replace />} />
+                  <Route path="dashboard" element={<ClientDashboard />} />
                   <Route path="projects" element={<ClientProjects />} />
                   <Route path="projects/:id" element={<ClientProjectDetail />} />
                   <Route path="documents" element={<ClientDocuments />} />

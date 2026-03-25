@@ -18,10 +18,10 @@ const internalItems: NavItem[] = [
 ];
 
 const clientItems: NavItem[] = [
+  { label: 'Início', icon: Home, path: '/client/dashboard' },
   { label: 'Obras', icon: FolderKanban, path: '/client/projects' },
   { label: 'Cronograma', icon: CalendarDays, path: '/client/timeline' },
   { label: 'Documentos', icon: FileText, path: '/client/documents' },
-  { label: 'Equipe', icon: Users, path: '/client/team' },
   { label: 'Perfil', icon: User, path: '/client/profile' },
 ];
 

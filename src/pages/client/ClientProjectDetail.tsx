@@ -230,6 +230,12 @@ const ClientProjectDetail = () => {
           <TabsTrigger value="calls" className="flex-1 md:flex-initial">Chamadas ({projectCalls.length})</TabsTrigger>
         </TabsList>
 
+        <TabsContent value="gallery">
+          <div className="panel p-4 md:p-5">
+            <ProjectGallery projectId={project.id} />
+          </div>
+        </TabsContent>
+
         <TabsContent value="documents">
           <div className="panel">
             <DocumentList documents={documents} />

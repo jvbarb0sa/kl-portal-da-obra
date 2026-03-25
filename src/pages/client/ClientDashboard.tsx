@@ -1,0 +1,206 @@
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/components/AuthProvider';
+import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls } from '@/stores/projectStore';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
+import { OperationalInsight, getOperationalInsight } from '@/components/OperationalInsight';
+import { StageProgress } from '@/components/StageProgress';
+import { StatusBadge } from '@/components/StatusBadge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Bell, Calendar, Clock, ArrowRight, FolderKanban } from 'lucide-react';
+import { format, differenceInCalendarDays, isAfter, addDays } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
+
+function getGreeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return 'Bom dia';
+  if (h < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
+const ClientDashboard = () => {
+  useProjectStore();
+  useChecklistStore();
+  const { profile } = useAuth();
+
+  const projects = getStoreProjects();
+  const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
+
+  // Recent updates across all projects (client-visible)
+  const allUpdates = projects.flatMap(p => {
+    const updates = getProjectUpdates(p.id).filter(u => u.isClientVisible);
+    return updates.map(u => ({ ...u, projectName: p.name }));
+  });
+  const recentUpdates = allUpdates
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5);
+
+  // Upcoming calls (next 14 days)
+  const now = new Date();
+  const twoWeeksLater = addDays(now, 14);
+  const allCalls = getStoreCalls();
+  const upcomingCalls = allCalls
+    .filter(c => c.status === 'scheduled' && isAfter(new Date(c.date), now) && !isAfter(new Date(c.date), twoWeeksLater))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0, 5);
+
+  // Deadlines
+  const deadlines = activeProjects
+    .map(p => ({ name: p.name, id: p.id, deadline: p.deadline, daysLeft: differenceInCalendarDays(new Date(p.deadline), now) }))
+    .sort((a, b) => a.daysLeft - b.daysLeft);
+
+  const firstName = profile?.full_name?.split(' ')[0] || 'Usuário';
+
+  return (
+    <div className="p-4 md:p-8 space-y-6 md:space-y-8">
+      {/* Greeting */}
+      <div>
+        <h1 className="text-xl md:text-2xl font-bold text-foreground tracking-tight">
+          {getGreeting()}, {firstName} 👋
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          {activeProjects.length === 0
+            ? 'Nenhuma obra ativa no momento.'
+            : `Você tem ${activeProjects.length} ${activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}.`}
+        </p>
+      </div>
+
+      {/* Info cards row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Recent updates */}
+        <Card className="col-span-1">
+          <CardContent className="p-4 md:p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Bell className="h-4 w-4 text-primary" />
+              </div>
+              <h2 className="text-[13px] font-semibold text-foreground">O que mudou</h2>
+            </div>
+            {recentUpdates.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Nenhuma atualização recente.</p>
+            ) : (
+              <div className="space-y-3">
+                {recentUpdates.map(u => (
+                  <div key={u.id} className="flex gap-3 items-start">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[13px] text-foreground font-medium truncate">{u.title}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {u.projectName} · {format(new Date(u.createdAt), "dd MMM", { locale: ptBR })}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Upcoming calls */}
+        <Card className="col-span-1">
+          <CardContent className="p-4 md:p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="h-8 w-8 rounded-lg bg-accent flex items-center justify-center">
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <h2 className="text-[13px] font-semibold text-foreground">Próximos compromissos</h2>
+            </div>
+            {upcomingCalls.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Nenhuma chamada agendada.</p>
+            ) : (
+              <div className="space-y-3">
+                {upcomingCalls.map(c => (
+                  <div key={c.id} className="flex items-center justify-between gap-2">
+                    <p className="text-[13px] text-foreground font-medium truncate">{c.title}</p>
+                    <span className="text-[11px] text-muted-foreground font-mono shrink-0">
+                      {format(new Date(c.date), "dd MMM · HH:mm", { locale: ptBR })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Deadlines */}
+        <Card className="col-span-1">
+          <CardContent className="p-4 md:p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="h-8 w-8 rounded-lg bg-accent flex items-center justify-center">
+                <Clock className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <h2 className="text-[13px] font-semibold text-foreground">Prazos importantes</h2>
+            </div>
+            {deadlines.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Nenhum prazo ativo.</p>
+            ) : (
+              <div className="space-y-3">
+                {deadlines.map(d => (
+                  <div key={d.id} className="flex items-center justify-between gap-2">
+                    <p className="text-[13px] text-foreground font-medium truncate">{d.name}</p>
+                    <span className={cn(
+                      'text-[12px] font-mono font-medium shrink-0',
+                      d.daysLeft < 0 ? 'text-destructive' : d.daysLeft < 30 ? 'text-status-warning' : 'text-status-success'
+                    )}>
+                      {d.daysLeft < 0 ? `${Math.abs(d.daysLeft)}d atrasado` : `${d.daysLeft}d`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Active projects grid */}
+      {activeProjects.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[15px] font-semibold text-foreground">Suas obras</h2>
+            <Link to="/client/projects" className="text-xs text-primary hover:underline flex items-center gap-1">
+              Ver todas <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {activeProjects.map(project => {
+              const stages = getProjectStages(project.id);
+              const progress = getProjectProgressWithChecklist(project.id);
+              const currentStage = stages.find(s => s.id === project.currentStageId);
+
+              return (
+                <Link key={project.id} to={`/client/projects/${project.id}`} className="group">
+                  <Card className="transition-all group-hover:shadow-md group-hover:border-primary/20">
+                    <CardContent className="p-4 md:p-5">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="min-w-0 flex-1 mr-3">
+                          <h3 className="text-[14px] font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+                            {project.name}
+                          </h3>
+                          {currentStage && (
+                            <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                              Etapa atual: {currentStage.name}
+                            </p>
+                          )}
+                        </div>
+                        <StatusBadge status={project.status} />
+                      </div>
+
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[11px] text-muted-foreground">Progresso</span>
+                        <span className="text-[12px] font-mono font-semibold text-foreground">{progress}%</span>
+                      </div>
+                      <StageProgress stages={stages} currentStageId={project.currentStageId} className="mb-3" />
+                      <OperationalInsight stages={stages} progress={progress} project={project} />
+                    </CardContent>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ClientDashboard;
