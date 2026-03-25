@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,15 +45,25 @@ const statusMap: Record<string, { label: string; className: string }> = {
 };
 
 /* ── Section wrapper — no card chrome ─────────────────────────── */
+const staggerContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07 } },
+};
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+};
+
 function Section({ title, icon: Icon, children }: { title: string; icon: React.ElementType; children: React.ReactNode }) {
   return (
-    <section>
+    <motion.section variants={fadeUp}>
       <div className="flex items-center gap-2 mb-4">
         <Icon className="h-4 w-4 text-muted-foreground" />
         <h2 className="text-sm font-semibold text-foreground tracking-tight">{title}</h2>
       </div>
       {children}
-    </section>
+    </motion.section>
   );
 }
 
@@ -96,7 +107,12 @@ export default function ClientProfile() {
     <>
       <div className="p-6 md:p-10 max-w-5xl mx-auto space-y-10">
         {/* ── Profile Header ─────────────────────────────────────── */}
-        <div className="flex items-center gap-5">
+        <motion.div
+          className="flex items-center gap-5"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="h-16 w-16 rounded-2xl bg-sidebar flex items-center justify-center shrink-0 overflow-hidden">
             {profileAvatar ? (
               <img src={profileAvatar} alt={profileName} className="h-full w-full object-cover" />
@@ -114,10 +130,15 @@ export default function ClientProfile() {
             <Pencil className="h-3.5 w-3.5 mr-1.5" />
             Editar perfil
           </Button>
-        </div>
+        </motion.div>
 
         {/* ── Grid sections ──────────────────────────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10"
+          variants={staggerContainer}
+          initial="hidden"
+          animate="show"
+        >
           {/* Row 1 */}
           <Section title="Empresa" icon={Building2}>
             <div className="space-y-3">
@@ -249,7 +270,7 @@ export default function ClientProfile() {
               </div>
             </div>
           </Section>
-        </div>
+        </motion.div>
       </div>
 
       <ProfileEditDrawer open={editOpen} onOpenChange={setEditOpen} />
