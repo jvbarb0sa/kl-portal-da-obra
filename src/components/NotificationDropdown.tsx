@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2, CheckSquare } from 'lucide-react';
+import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2, CheckSquare, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNotificationStore, markAsRead, markAllAsRead, addNotification, getNotifications } from '@/stores/notificationStore';
 import { getStoreStages } from '@/stores/projectStore';
@@ -22,6 +22,7 @@ const typeIcon: Record<string, typeof Bell> = {
   cost: DollarSign,
   system: Settings2,
   checklist: CheckSquare,
+  approval: ShieldCheck,
 };
 
 const typeColor: Record<string, string> = {
@@ -32,6 +33,7 @@ const typeColor: Record<string, string> = {
   cost: 'bg-status-risk/10 text-status-risk',
   system: 'bg-muted text-muted-foreground',
   checklist: 'bg-chart-2/10 text-chart-2',
+  approval: 'bg-status-warning/10 text-status-warning',
 };
 
 interface NotificationDropdownProps {
@@ -140,6 +142,38 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
               description: stage ? `na etapa ${stage.name}` : 'Item de checklist concluído',
               projectId: project?.id,
               type: 'checklist',
+            });
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'approvals' },
+        (payload) => {
+          const row = payload.new as any;
+          const project = projects.find((p) => p.id === row.project_id);
+          addNotification({
+            title: `Nova aprovação: ${row.title || 'Solicitação'}`,
+            description: project ? `em ${project.name}` : 'Aprovação solicitada',
+            projectId: row.project_id,
+            type: 'approval',
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'approvals' },
+        (payload) => {
+          const row = payload.new as any;
+          const oldRow = payload.old as any;
+          if (row.status !== oldRow.status && row.status !== 'pending') {
+            const project = projects.find((p) => p.id === row.project_id);
+            const statusLabel = row.status === 'approved' ? 'aprovada ✓' : 'rejeitada ✗';
+            addNotification({
+              title: `Aprovação ${statusLabel}: ${row.title || ''}`,
+              description: project ? `em ${project.name}` : '',
+              projectId: row.project_id,
+              type: 'approval',
             });
           }
         }

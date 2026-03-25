@@ -11,7 +11,7 @@ import { OperationalInsight } from '@/components/OperationalInsight';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Camera, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Camera, ShieldCheck, FileDown, Loader2 } from 'lucide-react';
 import { ProjectGallery } from '@/components/ProjectGallery';
 import { ClientApprovals } from '@/components/ClientApprovals';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
@@ -26,6 +26,7 @@ import { ptBR } from 'date-fns/locale';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -40,6 +41,28 @@ const ClientProjectDetail = () => {
   const [callTime, setCallTime] = useState('10:00');
   const [callNotes, setCallNotes] = useState('');
   const [callAttendees, setCallAttendees] = useState<string[]>([]);
+  const [generatingReport, setGeneratingReport] = useState(false);
+
+  async function handleGenerateReport() {
+    if (!project) return;
+    setGeneratingReport(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-report', {
+        body: { projectId: project.id },
+      });
+      if (error) throw error;
+      // Open HTML report in new tab
+      const blob = new Blob([data.html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      toast({ title: 'Relatório gerado', description: 'O relatório foi aberto em uma nova aba.' });
+    } catch (err) {
+      console.error(err);
+      toast({ title: 'Erro ao gerar relatório', variant: 'destructive' });
+    } finally {
+      setGeneratingReport(false);
+    }
+  }
 
   if (!project) {
     return (
@@ -94,10 +117,15 @@ const ClientProjectDetail = () => {
 
   return (
     <div className="p-4 md:p-8">
-      {/* Breadcrumb */}
-      <Link to="/client/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-4 md:mb-6">
-        <ArrowLeft className="h-4 w-4" /> Minhas Obras
-      </Link>
+      <div className="flex items-center justify-between mb-4 md:mb-6">
+        <Link to="/client/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
+          <ArrowLeft className="h-4 w-4" /> Minhas Obras
+        </Link>
+        <Button variant="outline" size="sm" onClick={handleGenerateReport} disabled={generatingReport} className="gap-1.5">
+          {generatingReport ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+          Relatório
+        </Button>
+      </div>
 
       {/* === MOBILE HERO === */}
       <div className="md:hidden space-y-4 mb-6">
