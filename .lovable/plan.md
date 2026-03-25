@@ -1,16 +1,28 @@
 
 
-## Fix: Coachmark card overflow on header elements
+## Fix: Welcome card not centered
 
-The card (340px wide) is positioned centered below the anchor element. For notifications and profile icons near the right edge of the screen, this causes the card to overflow and get clipped.
+### Problem
+The welcome card uses `transform: translate(-50%, -50%)` for centering, but framer-motion's `initial/animate` props (with `y` and `scale`) **override** the CSS `transform`, removing the centering translate entirely.
 
-### Change
+### Solution
+For the welcome step (no anchor), calculate absolute pixel positions instead of relying on CSS transform centering. This way framer-motion's animation transforms won't conflict.
 
-**`src/components/ClientTour.tsx`** — Update the positioning logic (lines 178-196) to clamp the card within the viewport:
+### Change — `src/components/ClientTour.tsx`
 
-- For `placement: 'bottom'`: calculate the ideal centered `left`, then clamp it so the card stays at least 16px from both edges. Use `Math.min` / `Math.max` with `window.innerWidth - CARD_WIDTH - 16` and `16`.
-- For `placement: 'right'`: if the card would overflow the right edge, flip to `left` of the anchor instead. Also clamp vertically.
-- Remove the `transform` CSS offset since we'll compute absolute pixel positions directly (avoids the transform causing the overflow).
+Update the positioning logic (lines 170-177) for the no-anchor case:
 
-This ensures the card never clips on any screen size while staying visually close to its anchor.
+```typescript
+if (!current.anchor || !anchorRect) {
+  const cardHeight = cardRef.current?.offsetHeight ?? 220;
+  setCardStyle({
+    position: 'fixed',
+    top: `${Math.max(EDGE_MARGIN, (window.innerHeight - cardHeight) / 2)}px`,
+    left: `${Math.max(EDGE_MARGIN, (window.innerWidth - CARD_WIDTH) / 2)}px`,
+  });
+  return;
+}
+```
+
+This computes the centered position with absolute pixels, so framer-motion's `y`/`scale` animation applies on top without destroying the centering.
 
