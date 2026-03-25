@@ -23,6 +23,7 @@ const ClientCalls = () => {
   const [date, setDate] = useState('');
   const [time, setTime] = useState('10:00');
   const [notes, setNotes] = useState('');
+  const [selectedAttendees, setSelectedAttendees] = useState<string[]>([]);
 
   // RLS already scopes projects to accessible ones
   const clientProjects = projects;
