@@ -129,10 +129,15 @@ export default function InternalProfile() {
             <Pencil className="h-3.5 w-3.5 mr-1.5" />
             Editar perfil
           </Button>
-        </div>
+        </motion.div>
 
         {/* ── Grid sections ──────────────────────────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10"
+          variants={staggerContainer}
+          initial="hidden"
+          animate="show"
+        >
           {/* Row 1 */}
           <Section title="Empresa" icon={Building2}>
             <div className="space-y-3">
