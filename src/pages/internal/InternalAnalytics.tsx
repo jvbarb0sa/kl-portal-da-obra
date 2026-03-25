@@ -20,18 +20,6 @@ const InternalAnalytics = () => {
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
 
-  if (projects.length === 0) {
-    return (
-      <div className="p-7 max-w-[1200px]">
-        <EmptyState
-          icon={BarChart3}
-          title="Sem dados para análise"
-          description="Crie projetos e registre custos para visualizar os dashboards analíticos."
-        />
-      </div>
-    );
-  }
-
   const selectedProject = selectedProjectId !== 'all'
     ? projects.find(p => p.id === selectedProjectId)
     : null;
@@ -49,6 +37,18 @@ const InternalAnalytics = () => {
       return true;
     });
   }, [projectCosts, dateFrom, dateTo]);
+
+  if (projects.length === 0) {
+    return (
+      <div className="p-7 max-w-[1200px]">
+        <EmptyState
+          icon={BarChart3}
+          title="Sem dados para análise"
+          description="Crie projetos e registre custos para visualizar os dashboards analíticos."
+        />
+      </div>
+    );
+  }
 
   const filteredStages = selectedProject
     ? getProjectStages(selectedProject.id)
