@@ -294,7 +294,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               <div
                 className="relative px-3.5 py-2.5"
                 style={isMine
-                  ? { background: '#122044', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(18,32,68,0.25)', color: '#ffffff' }
+                  ? { background: '#122044', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(18,32,68,0.25)', color: '#ffffff', border: '1px solid var(--navy-bubble-border, transparent)' }
                   : { background: '#e8472a', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(232,71,42,0.2)', color: '#ffffff' }
                 }
               >
