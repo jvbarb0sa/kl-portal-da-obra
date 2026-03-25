@@ -33,6 +33,7 @@ const typeColor: Record<string, string> = {
   cost: 'bg-status-risk/10 text-status-risk',
   system: 'bg-muted text-muted-foreground',
   checklist: 'bg-chart-2/10 text-chart-2',
+  approval: 'bg-status-warning/10 text-status-warning',
 };
 
 interface NotificationDropdownProps {
