@@ -1,48 +1,52 @@
 
 
-## Redesign Premium do ClientTour
+## Redesign Premium do Dashboard do Cliente
 
 ### Visão
-Elevar o tour guiado do cliente ao nível do InternalOnboarding — uma experiência imersiva, sofisticada e com hierarquia visual clara. Sair do "card flutuante genérico" para um modal de alta fidelidade com elementos visuais ricos.
+Transformar a tela "Início" do cliente de uma lista informativa simples para um **centro de comando experiencial** com hierarquia visual rica, hero block dominante e micro-interações premium.
 
-### Mudanças em `src/components/ClientTour.tsx`
+### Mudanças em `src/pages/client/ClientDashboard.tsx`
 
-**1. Layout do card — mais generoso e refinado**
-- Aumentar `max-w` de `420px` para `480px`
-- Padding interno mais generoso (`px-10 pt-10 pb-8`)
-- Barra de progresso mais espessa (`h-1`) com gradiente primário e cantos arredondados
-- Backdrop mais profundo (`bg-black/60 backdrop-blur-md`)
+**1. Hero Block — Saudação imersiva com contexto visual**
+- Substituir a saudação simples por um hero block com fundo gradiente sutil (primary/5 → transparent)
+- Nome do usuário em `text-2xl md:text-3xl font-bold tracking-tight`
+- Subtítulo contextual mais elegante com ícone inline
+- Indicador de presença da equipe integrado ao hero (pulsing dot + label)
+- Data atual formatada como label secundária premium (`text-xs uppercase tracking-widest`)
 
-**2. Ícone do step — hero visual com halo**
-- Ícone maior (`h-14 w-14`) com container arredondado e gradiente sutil
-- Ring/halo animado no ícone ativo para dar destaque
-- Cores semânticas: primeiro step usa primary, último usa success, demais usam muted com borda
+**2. Status Strip — Métricas instantâneas**
+- Grid de 3-4 mini-KPIs abaixo do hero: Obras Ativas, Progresso Médio, Próximo Prazo, Aprovações Pendentes
+- Cada KPI com valor grande (`text-xl font-bold font-mono`), label pequena e cor semântica
+- Estilo: cards com borda sutil, sem sombra pesada — visual de "painel de instrumentos"
 
-**3. Step counter refinado**
-- Substituir `7 / 11` por uma label contextual: `Passo 7 de 11`
-- Tipografia com `text-xs tracking-widest uppercase` para um look mais premium
+**3. Ação Prioritária — Command Strip**
+- Banner de aprovações pendentes redesenhado como command strip dominante (inspirado no SystemAlertPanel interno)
+- Quando tudo está calmo: celebração visual mais rica com ícone animado e gradiente success sutil
 
-**4. Tipografia do conteúdo**
-- Título maior (`text-xl font-semibold`)
-- Descrição com `text-sm leading-relaxed` e max-width para leitura confortável
+**4. Obra em Destaque — Project Spotlight**
+- Se há apenas 1 projeto ativo: card hero grande com progresso visual dominante, barra de 8px com gradiente, timeline miniatura, etapa atual e insight operacional
+- Se há múltiplos: o projeto com prazo mais urgente ou menor progresso ganha destaque, demais aparecem em grid compacto abaixo
 
-**5. Navegação — dots + botões com mais presença**
-- Dots com gap maior e tamanho mais generoso (`h-2 w-2`, ativo `w-6`)
-- Botão "Anterior" com ícone `ArrowLeft` para simetria
-- Botão primário com mais padding e presença visual
-- Remover "Pular tour" como texto solto — integrar como botão ghost discreto na linha dos botões
+**5. Feed de Atividade — Timeline Visual**
+- Substituir o card "O que mudou" por uma mini-timeline vertical com dots coloridos, timestamps e links
+- Integrar atualizações + conclusões de etapas + próximas chamadas em um único feed cronológico
+- Max 5 items, com link "Ver tudo" para timeline completa
 
-**6. Step de boas-vindas (primeiro) — hero diferenciado**
-- Ícone `Sparkles` com animação de pulse sutil via CSS
-- Subtítulo de boas-vindas menor e mais elegante
+**6. Quick Access Cards — Atalhos redesenhados**
+- Substituir botões pill por cards de ação com ícone grande (h-10 w-10), label bold e descrição curta
+- Grid de 2x2 no mobile, 4 colunas no desktop
+- Hover com scale sutil e border-primary
 
-**7. Step final — celebração**
-- Ícone `Bell` com cor success
-- Botão "Começar a usar" com ícone `CheckCircle2` para dar sensação de conclusão
+**7. Celebração de Etapa Concluída**
+- Card de conquista mais visual com gradiente success, ícone Trophy animado (pulse) e confetti sutil via CSS
 
-**8. Transição entre steps**
-- Manter transição rápida mas com `scale-95 → scale-100` além do fade, como no InternalOnboarding
+**8. Animações**
+- Staggered fade-in + translateY nos blocos principais (hero → KPIs → command strip → spotlight → feed)
+- Transição suave nos progress bars
+
+### Arquivos
+- `src/pages/client/ClientDashboard.tsx` — rewrite completo do componente
 
 ### Resultado
-O tour passa de um tooltip glorificado para uma experiência guiada premium, alinhada com a identidade KL Control System e no mesmo nível de sofisticação do onboarding interno.
+Dashboard que transmite controle, sofisticação e transparência — o cliente sente que está no comando da obra.
 
