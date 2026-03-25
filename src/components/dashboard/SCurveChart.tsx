@@ -101,6 +101,7 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
           <h2 className="text-[14px] font-bold text-foreground">Curva S — Avanço Físico-Financeiro</h2>
         </div>
         <div className="flex items-center gap-4">
+          <ChartExportButton chartRef={chartRef} filename="curva-s" title="Curva S — Avanço Físico-Financeiro" />
           <div className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-[hsl(var(--primary))]" />
             <span className="text-[10px] text-muted-foreground/70 font-medium">Realizado</span>
