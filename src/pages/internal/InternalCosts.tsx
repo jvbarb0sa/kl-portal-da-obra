@@ -113,16 +113,7 @@ const InternalCosts = () => {
                             {format(new Date(cost.date), 'dd/MM/yy')}
                           </span>
                           <div onClick={(e) => e.stopPropagation()}>
-                            <Select value={cost.status} onValueChange={(v) => updateStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
-                              <SelectTrigger className="h-7 w-[110px] text-[10px] px-2 border-0 bg-transparent hover:bg-accent/40">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {costStatusOptions.map((o) => (
-                                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <CostStatusSelect costId={cost.id} currentStatus={cost.status} triggerClassName="h-7 w-[110px] text-[10px] px-2 border-0 bg-transparent hover:bg-accent/40" />
                           </div>
                         </div>
                       </div>
