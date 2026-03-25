@@ -1,9 +1,14 @@
-import { useState } from 'react';
-import { BarChart3, TrendingUp } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { BarChart3, TrendingUp, CalendarIcon, X } from 'lucide-react';
+import { format, parseISO, isAfter, isBefore, startOfDay } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { useProjectStore, getProjectStages, getProjectCosts, getProjectSpent } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SCurveChart } from '@/components/dashboard/SCurveChart';
 import { ABCCostChart } from '@/components/dashboard/ABCCostChart';
 import { EmptyState } from '@/components/EmptyState';
@@ -12,6 +17,26 @@ const InternalAnalytics = () => {
   useChecklistStore();
   const { projects, costs } = useProjectStore();
   const [selectedProjectId, setSelectedProjectId] = useState<string>('all');
+  const [dateFrom, setDateFrom] = useState<Date | undefined>();
+  const [dateTo, setDateTo] = useState<Date | undefined>();
+
+  const selectedProject = selectedProjectId !== 'all'
+    ? projects.find(p => p.id === selectedProjectId)
+    : null;
+
+  const projectCosts = selectedProjectId === 'all'
+    ? costs
+    : costs.filter(c => c.projectId === selectedProjectId);
+
+  // Apply date filter
+  const filteredCosts = useMemo(() => {
+    return projectCosts.filter(c => {
+      const costDate = startOfDay(parseISO(c.date));
+      if (dateFrom && isBefore(costDate, startOfDay(dateFrom))) return false;
+      if (dateTo && isAfter(costDate, startOfDay(dateTo))) return false;
+      return true;
+    });
+  }, [projectCosts, dateFrom, dateTo]);
 
   if (projects.length === 0) {
     return (
@@ -25,24 +50,18 @@ const InternalAnalytics = () => {
     );
   }
 
-  const selectedProject = selectedProjectId !== 'all'
-    ? projects.find(p => p.id === selectedProjectId)
-    : null;
-
-  const filteredCosts = selectedProjectId === 'all'
-    ? costs
-    : costs.filter(c => c.projectId === selectedProjectId);
-
   const filteredStages = selectedProject
     ? getProjectStages(selectedProject.id)
     : [];
 
   // Summary KPIs
   const totalBudget = selectedProject ? selectedProject.budget : projects.reduce((s, p) => s + p.budget, 0);
-  const totalSpent = selectedProject ? getProjectSpent(selectedProject.id) : projects.reduce((s, p) => s + getProjectSpent(p.id), 0);
+  const totalSpent = filteredCosts.reduce((s, c) => s + c.amount, 0);
   const progress = selectedProject ? getProjectProgressWithChecklist(selectedProject.id) : 
     Math.round(projects.reduce((s, p) => s + getProjectProgressWithChecklist(p.id), 0) / projects.length);
   const budgetUsed = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+
+  const hasDateFilter = dateFrom || dateTo;
 
   return (
     <div className="p-4 md:p-7 max-w-[1200px] space-y-6">
@@ -63,6 +82,59 @@ const InternalAnalytics = () => {
             ))}
           </SelectContent>
         </Select>
+      </div>
+
+      {/* Date filters */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[12px] font-medium text-muted-foreground/70">Período:</span>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className={cn("h-8 text-[12px] gap-1.5", !dateFrom && "text-muted-foreground")}>
+              <CalendarIcon className="h-3.5 w-3.5" />
+              {dateFrom ? format(dateFrom, "dd/MM/yyyy") : "Data início"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              mode="single"
+              selected={dateFrom}
+              onSelect={setDateFrom}
+              initialFocus
+              className={cn("p-3 pointer-events-auto")}
+              locale={ptBR}
+            />
+          </PopoverContent>
+        </Popover>
+        <span className="text-[11px] text-muted-foreground/50">até</span>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className={cn("h-8 text-[12px] gap-1.5", !dateTo && "text-muted-foreground")}>
+              <CalendarIcon className="h-3.5 w-3.5" />
+              {dateTo ? format(dateTo, "dd/MM/yyyy") : "Data fim"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              mode="single"
+              selected={dateTo}
+              onSelect={setDateTo}
+              initialFocus
+              className={cn("p-3 pointer-events-auto")}
+              locale={ptBR}
+            />
+          </PopoverContent>
+        </Popover>
+        {hasDateFilter && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 text-[11px] text-muted-foreground gap-1"
+            onClick={() => { setDateFrom(undefined); setDateTo(undefined); }}
+          >
+            <X className="h-3 w-3" />
+            Limpar
+          </Button>
+        )}
       </div>
 
       {/* KPI strip */}
