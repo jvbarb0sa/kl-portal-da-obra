@@ -3,7 +3,7 @@ import type { TimelineEntry, TimelineEntryType } from '@/types';
 import { getUpdateComments } from '@/stores/projectStore';
 import { getTeamMember } from '@/stores/teamStore';
 import { getStoreClients } from '@/stores/clientStore';
-import { MessageSquare, Eye, EyeOff, Layers, FileText, Phone, AlertCircle } from 'lucide-react';
+import { MessageSquare, Eye, EyeOff, Layers, FileText, Phone, CheckSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
