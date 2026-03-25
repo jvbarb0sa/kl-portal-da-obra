@@ -296,7 +296,7 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
   return (
     <button onClick={onClick}
       className="w-full flex items-center text-left transition-colors duration-75"
-      style={{ padding: '10px 14px', borderRadius: '12px', gap: '10px', margin: '0 6px 2px', background: isActive ? '#f0f0f2' : 'transparent' }}
+      style={{ padding: '10px 14px', borderRadius: '12px', gap: '10px', margin: '2px 6px', background: isActive ? '#f0f0f2' : 'transparent' }}
       onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = '#f5f5f7'; }}
       onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
     >
