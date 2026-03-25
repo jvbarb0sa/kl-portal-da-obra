@@ -4,6 +4,13 @@ import {
   getStoreCalls, getStoreCosts, getStoreComments,
 } from './projectStore';
 
+/** Normalize a date-only string (YYYY-MM-DD) to an ISO timestamp with a fixed hour to avoid timezone quirks */
+function normalizeDateToISO(dateStr: string, hour: number = 9): string {
+  // If it already looks like an ISO timestamp, return as-is
+  if (dateStr.includes('T')) return dateStr;
+  return `${dateStr}T${String(hour).padStart(2, '0')}:00:00`;
+}
+
 export function getProjectStages(projectId: string) {
   return getStoreStages().filter(s => s.projectId === projectId).sort((a, b) => a.order - b.order);
 }
