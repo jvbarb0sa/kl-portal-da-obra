@@ -65,7 +65,7 @@ const ClientProjectDetail = () => {
   const photosData = photosQuery.data;
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  const newPhotosCount = photosData?.filter(p => new Date(p.created_at) > sevenDaysAgo).length || 0;
+  const newPhotosCount = photosData?.filter(p => new Date(p.createdAt) > sevenDaysAgo).length || 0;
 
   async function handleGenerateReport() {
     if (!project) return;
