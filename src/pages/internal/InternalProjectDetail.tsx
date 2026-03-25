@@ -547,6 +547,7 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <EditCostDialog cost={editCost} open={!!editCost} onOpenChange={(o) => !o && setEditCost(null)} />
     </>
   );
 }
