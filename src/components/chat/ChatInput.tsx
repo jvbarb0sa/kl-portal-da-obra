@@ -21,7 +21,7 @@ interface ChatInputProps {
 
 const MAX_CHARS = 1000;
 const ACCEPTED_IMAGE = 'image/jpeg,image/png,image/webp';
-const ACCEPTED_DOC = '.pdf,.dwg,.dxf,.xlsx,.docx,.png,.jpg,.zip';
+const ACCEPTED_DOC = '.pdf,.dwg,.dxf,.xlsx,.xls,.docx,.pptx,.png,.jpg,.zip,.rar,.7z,.md,.txt,.csv,.json,.xml,.html,.svg';
 
 export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName }: ChatInputProps) {
   const [text, setText] = useState('');
