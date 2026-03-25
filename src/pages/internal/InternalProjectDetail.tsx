@@ -151,6 +151,8 @@ const InternalProjectDetail = () => {
           <TabsTrigger value="costs">Custos ({projectCosts.length})</TabsTrigger>
           <TabsTrigger value="documents">Documentos ({documents.length})</TabsTrigger>
           <TabsTrigger value="calls">Chamadas ({projectCalls.length})</TabsTrigger>
+          <TabsTrigger value="photos" className="gap-1.5"><Camera className="h-3.5 w-3.5" />Fotos</TabsTrigger>
+          <TabsTrigger value="approvals" className="gap-1.5"><ShieldCheck className="h-3.5 w-3.5" />Aprovações</TabsTrigger>
         </TabsList>
 
         <TabsContent value="stages">
