@@ -296,7 +296,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               )}
 
               {(message.type === 'pdf' || message.type === 'file') && (
-                <div className="flex items-center gap-3 p-2.5 rounded-[10px] mb-1.5" style={{ background: isMine ? 'rgba(255,255,255,0.1)' : '#f7f9fc' }}>
+                <div className="flex items-center gap-3 p-2.5 rounded-[10px] mb-1.5" style={{ background: isMine ? 'rgba(255,255,255,0.15)' : '#f7f9fc' }}>
                   <fileInfo.icon className="h-5 w-5 flex-shrink-0" style={{ color: fileInfo.color }} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0a0f1e' }}>{message.fileName}</p>
