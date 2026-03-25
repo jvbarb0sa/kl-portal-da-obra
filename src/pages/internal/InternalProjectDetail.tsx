@@ -178,6 +178,18 @@ const InternalProjectDetail = () => {
         <TabsContent value="calls">
           <CallsTab calls={projectCalls} projectId={project.id} />
         </TabsContent>
+
+        <TabsContent value="photos">
+          <div className="panel p-5">
+            <PhotoUploadSection projectId={project.id} />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="approvals">
+          <div className="panel p-5">
+            <ApprovalRequestSection projectId={project.id} />
+          </div>
+        </TabsContent>
       </Tabs>
 
       {/* Upload Dialog */}
