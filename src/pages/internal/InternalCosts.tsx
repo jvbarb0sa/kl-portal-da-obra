@@ -4,11 +4,13 @@ import { formatCurrency } from '@/lib/utils';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, Filter, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { EditCostDialog } from '@/components/EditCostDialog';
 import { CostStatusSelect } from '@/components/CostStatusSelect';
-import type { Cost } from '@/types';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import type { Cost, CostCategory, CostStatus } from '@/types';
 
 const costCategoryLabel: Record<string, string> = {
   material: 'Material',
@@ -18,15 +20,39 @@ const costCategoryLabel: Record<string, string> = {
   other: 'Outro',
 };
 
+const statusOptions: { value: CostStatus; label: string }[] = [
+  { value: 'pending', label: 'Pendente' },
+  { value: 'approved', label: 'Aprovado' },
+  { value: 'paid', label: 'Pago' },
+];
+
+const categoryOptions: { value: CostCategory; label: string }[] = [
+  { value: 'material', label: 'Material' },
+  { value: 'labor', label: 'Mão de Obra' },
+  { value: 'equipment', label: 'Equipamento' },
+  { value: 'subcontract', label: 'Subcontrato' },
+  { value: 'other', label: 'Outro' },
+];
+
 const InternalCosts = () => {
   const { projects, costs } = useProjectStore();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [editingCost, setEditingCost] = useState<Cost | null>(null);
+  const [statusFilter, setStatusFilter] = useState<CostStatus | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<CostCategory | null>(null);
+
+  const hasFilters = statusFilter !== null || categoryFilter !== null;
+
+  const filteredCosts = costs.filter((c) => {
+    if (statusFilter && c.status !== statusFilter) return false;
+    if (categoryFilter && c.category !== categoryFilter) return false;
+    return true;
+  });
 
   const projectsWithCosts = projects
     .map((project) => {
-      const projectCosts = costs.filter((c) => c.projectId === project.id);
+      const projectCosts = filteredCosts.filter((c) => c.projectId === project.id);
       if (projectCosts.length === 0) return null;
       const pending = projectCosts.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
       const approved = projectCosts.filter((c) => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
@@ -42,6 +68,14 @@ const InternalCosts = () => {
       total: number;
     }>;
 
+  function toggleStatus(value: CostStatus) {
+    setStatusFilter((prev) => (prev === value ? null : value));
+  }
+
+  function toggleCategory(value: CostCategory) {
+    setCategoryFilter((prev) => (prev === value ? null : value));
+  }
+
   return (
     <div className="p-4 md:p-8">
       <div className="mb-6 md:mb-8">
@@ -49,13 +83,55 @@ const InternalCosts = () => {
         <p className="text-sm text-muted-foreground mt-1">Controle financeiro por obra</p>
       </div>
 
+      {/* Filters */}
+      <div className="mb-5 space-y-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider mr-1">Status:</span>
+          {statusOptions.map((opt) => (
+            <Badge
+              key={opt.value}
+              variant={statusFilter === opt.value ? 'default' : 'outline'}
+              className="cursor-pointer select-none transition-colors text-xs"
+              onClick={() => toggleStatus(opt.value)}
+            >
+              {opt.label}
+            </Badge>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider mr-1">Categoria:</span>
+          {categoryOptions.map((opt) => (
+            <Badge
+              key={opt.value}
+              variant={categoryFilter === opt.value ? 'default' : 'outline'}
+              className="cursor-pointer select-none transition-colors text-xs"
+              onClick={() => toggleCategory(opt.value)}
+            >
+              {opt.label}
+            </Badge>
+          ))}
+        </div>
+        {hasFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-xs text-muted-foreground gap-1.5"
+            onClick={() => { setStatusFilter(null); setCategoryFilter(null); }}
+          >
+            <X className="h-3 w-3" /> Limpar filtros
+          </Button>
+        )}
+      </div>
+
       {projectsWithCosts.length === 0 ? (
         <EmptyState
           icon={DollarSign}
-          title="Nenhum custo registrado"
-          description="Os custos aparecerão aqui quando forem adicionados aos projetos."
-          actionLabel="Ver projetos"
-          onAction={() => navigate('/internal/projects')}
+          title={hasFilters ? 'Nenhum custo encontrado' : 'Nenhum custo registrado'}
+          description={hasFilters ? 'Tente alterar os filtros selecionados.' : 'Os custos aparecerão aqui quando forem adicionados aos projetos.'}
+          actionLabel={hasFilters ? 'Limpar filtros' : 'Ver projetos'}
+          onAction={hasFilters ? () => { setStatusFilter(null); setCategoryFilter(null); } : () => navigate('/internal/projects')}
         />
       ) : (
         <div className="space-y-6 md:space-y-8">
