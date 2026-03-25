@@ -322,7 +322,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                       if (e.key === 'Escape') cancelEdit();
                     }}
                     className="w-full bg-transparent border rounded-lg px-2 py-1.5 text-[14px] outline-none resize-none"
-                    style={{ borderColor: isMine ? 'rgba(255,255,255,0.3)' : '#e2e8f0', color: isMine ? '#ffffff' : '#1e2a3a' }}
+                    style={{ borderColor: isMine ? 'rgba(255,255,255,0.5)' : '#e2e8f0', color: isMine ? '#ffffff' : '#1e2a3a' }}
                     rows={2}
                   />
                   <div className="flex items-center gap-1.5 justify-end">
