@@ -28,7 +28,10 @@ export function toggleChecklistItem(itemId: string, defaultValue: boolean, stage
   emitChange();
 
   // Persist to database
-  supabase.from('checklist_items').update({ completed: newValue }).eq('id', itemId).then();
+  supabase.from('checklist_items').update({
+    completed: newValue,
+    completed_at: newValue ? new Date().toISOString() : null,
+  }).eq('id', itemId).then();
 
   // Auto-update stage status based on checklist progress
   if (stage) {

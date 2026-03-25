@@ -4,7 +4,7 @@ export type DocumentType = 'contract' | 'technical' | 'report' | 'photo' | 'othe
 export type CallStatus = 'scheduled' | 'completed' | 'cancelled';
 export type CostStatus = 'pending' | 'approved' | 'paid';
 export type CostCategory = 'material' | 'labor' | 'equipment' | 'subcontract' | 'other';
-export type TimelineEntryType = 'update' | 'stage_change' | 'document' | 'call';
+export type TimelineEntryType = 'update' | 'stage_change' | 'document' | 'call' | 'checklist';
 export type UserStatus = 'invited' | 'active' | 'suspended' | 'revoked';
 export type PortalRole = 'contato_principal' | 'acompanhante' | 'aprovador' | 'observador';
 export type AccountType = 'client' | 'internal';
@@ -43,6 +43,8 @@ export interface TimelineEntry {
     callDuration?: number;
     attendees?: string[];
     fileSize?: string;
+    checklistLabel?: string;
+    stageName?: string;
   };
 }
 
@@ -81,6 +83,7 @@ export interface ChecklistItem {
   id: string;
   label: string;
   completed: boolean;
+  completedAt?: string;
 }
 
 export interface Stage {

@@ -4,6 +4,13 @@ import {
   getStoreCalls, getStoreCosts, getStoreComments,
 } from './projectStore';
 
+/** Normalize a date-only string (YYYY-MM-DD) to an ISO timestamp with a fixed hour to avoid timezone quirks */
+function normalizeDateToISO(dateStr: string, hour: number = 9): string {
+  // If it already looks like an ISO timestamp, return as-is
+  if (dateStr.includes('T')) return dateStr;
+  return `${dateStr}T${String(hour).padStart(2, '0')}:00:00`;
+}
+
 export function getProjectStages(projectId: string) {
   return getStoreStages().filter(s => s.projectId === projectId).sort((a, b) => a.order - b.order);
 }
@@ -53,7 +60,7 @@ export function getProjectTimeline(projectId: string): TimelineEntry[] {
   for (const d of getProjectDocuments(projectId)) {
     entries.push({
       id: `tl-d-${d.id}`, projectId, type: 'document', title: `Documento enviado: ${d.name}`,
-      content: `Arquivo ${d.type} adicionado ao projeto.`, createdAt: new Date(d.uploadedAt).toISOString(),
+      content: `Arquivo ${d.type} adicionado ao projeto.`, createdAt: normalizeDateToISO(d.uploadedAt, 10),
       authorId: d.uploadedBy, isClientVisible: true,
       metadata: { documentType: d.type, fileSize: d.size },
     });
@@ -69,13 +76,40 @@ export function getProjectTimeline(projectId: string): TimelineEntry[] {
   }
 
   for (const s of getProjectStages(projectId)) {
+    // Stage started entry
+    if (s.status === 'in_progress' || s.status === 'completed') {
+      entries.push({
+        id: `tl-ss-${s.id}`, projectId, type: 'stage_change', title: `Etapa iniciada: ${s.name}`,
+        content: `Etapa "${s.name}" foi iniciada.`, createdAt: normalizeDateToISO(s.startDate, 9),
+        authorId: s.leaderId, isClientVisible: true,
+        metadata: { stageId: s.id, stageName: s.name },
+      });
+    }
+
+    // Stage completed entry
     if (s.status === 'completed') {
       entries.push({
         id: `tl-s-${s.id}`, projectId, type: 'stage_change', title: `Etapa concluída: ${s.name}`,
-        content: `Etapa "${s.name}" finalizada com 100% de progresso.`, createdAt: new Date(s.endDate).toISOString(),
+        content: `Etapa "${s.name}" finalizada com 100% de progresso.`, createdAt: normalizeDateToISO(s.endDate, 18),
         authorId: s.leaderId, isClientVisible: true,
-        metadata: { stageId: s.id },
+        metadata: { stageId: s.id, stageName: s.name },
       });
+    }
+
+    // Checklist item entries
+    if (s.checklist) {
+      for (const item of s.checklist) {
+        if (item.completed) {
+          entries.push({
+            id: `tl-cl-${item.id}`, projectId, type: 'checklist',
+            title: `Checklist concluído: ${item.label}`,
+            content: `Item "${item.label}" da etapa "${s.name}" foi marcado como concluído.`,
+            createdAt: item.completedAt || normalizeDateToISO(s.startDate, 12),
+            authorId: s.leaderId, isClientVisible: true,
+            metadata: { stageId: s.id, checklistLabel: item.label, stageName: s.name },
+          });
+        }
+      }
     }
   }
 

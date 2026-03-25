@@ -3,7 +3,7 @@ import type { TimelineEntry, TimelineEntryType } from '@/types';
 import { getUpdateComments } from '@/stores/projectStore';
 import { getTeamMember } from '@/stores/teamStore';
 import { getStoreClients } from '@/stores/clientStore';
-import { MessageSquare, Eye, EyeOff, Layers, FileText, Phone, AlertCircle } from 'lucide-react';
+import { MessageSquare, Eye, EyeOff, Layers, FileText, Phone, CheckSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -19,6 +19,7 @@ const typeConfig: Record<TimelineEntryType, { icon: typeof MessageSquare; label:
   stage_change: { icon: Layers, label: 'Etapas' },
   document: { icon: FileText, label: 'Documentos' },
   call: { icon: Phone, label: 'Chamadas' },
+  checklist: { icon: CheckSquare, label: 'Checklist' },
 };
 
 const typeLabelsShort: Record<TimelineEntryType, string> = {
@@ -26,6 +27,7 @@ const typeLabelsShort: Record<TimelineEntryType, string> = {
   stage_change: 'Etapa',
   document: 'Documento',
   call: 'Chamada',
+  checklist: 'Checklist',
 };
 
 function resolvePersonName(id: string): string {
@@ -111,11 +113,13 @@ export function UpdateTimeline({ entries, showVisibility = false, className }: U
               <div className="flex flex-col items-center">
                 <div className={cn(
                   'w-7 h-7 rounded-full flex items-center justify-center mt-0.5 shrink-0',
-                  entry.type === 'stage_change' ? 'bg-primary/15' : 'bg-muted'
+                  entry.type === 'stage_change' ? 'bg-primary/15' :
+                  entry.type === 'checklist' ? 'bg-status-active/15' : 'bg-muted'
                 )}>
                   <Icon className={cn(
                     'h-3.5 w-3.5',
-                    entry.type === 'stage_change' ? 'text-primary' : 'text-muted-foreground'
+                    entry.type === 'stage_change' ? 'text-primary' :
+                    entry.type === 'checklist' ? 'text-status-active' : 'text-muted-foreground'
                   )} />
                 </div>
                 {!isLast && <div className="w-px flex-1 bg-border" />}
