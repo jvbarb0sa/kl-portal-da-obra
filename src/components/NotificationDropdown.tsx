@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2 } from 'lucide-react';
+import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2, CheckSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNotificationStore, markAsRead, markAllAsRead, addNotification } from '@/stores/notificationStore';
 import { useProjectStore } from '@/stores/projectStore';
@@ -20,6 +20,7 @@ const typeIcon: Record<string, typeof Bell> = {
   call: Phone,
   cost: DollarSign,
   system: Settings2,
+  checklist: CheckSquare,
 };
 
 const typeColor: Record<string, string> = {
@@ -29,6 +30,7 @@ const typeColor: Record<string, string> = {
   call: 'bg-chart-4/10 text-chart-4',
   cost: 'bg-status-risk/10 text-status-risk',
   system: 'bg-muted text-muted-foreground',
+  checklist: 'bg-chart-2/10 text-chart-2',
 };
 
 interface NotificationDropdownProps {

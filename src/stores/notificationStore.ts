@@ -5,7 +5,7 @@ export interface Notification {
   title: string;
   description: string;
   projectId?: string;
-  type: 'update' | 'stage' | 'document' | 'call' | 'cost' | 'system';
+  type: 'update' | 'stage' | 'document' | 'call' | 'cost' | 'system' | 'checklist';
   read: boolean;
   createdAt: string;
 }
