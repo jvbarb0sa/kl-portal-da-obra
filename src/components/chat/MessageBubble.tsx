@@ -274,7 +274,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               {replyMessage && (
                 <div
                   className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
-                  style={{ background: isMine ? 'rgba(255,255,255,0.1)' : '#e8ecf1', borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.4)' : '#1a2b5e'}` }}
+                  style={{ background: isMine ? 'rgba(255,255,255,0.15)' : '#e8ecf1', borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.6)' : '#1a2b5e'}` }}
                 >
                   <p className="text-[11px] font-bold truncate" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : '#1a2b5e' }}>{replyMessage.senderName}</p>
                   <p className="text-[12px] truncate" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#718096' }}>
