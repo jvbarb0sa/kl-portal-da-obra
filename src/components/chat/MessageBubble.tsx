@@ -2,6 +2,7 @@ import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizonta
 import { ChatMessage, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { EmojiPicker } from './EmojiPicker';
 import {
   DropdownMenu,
