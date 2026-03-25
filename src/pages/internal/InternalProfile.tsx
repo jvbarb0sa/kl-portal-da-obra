@@ -202,11 +202,11 @@ export default function InternalProfile() {
                 )}
 
                 {/* Line 4 — Stats */}
-                <div className="flex items-center gap-5" style={{ marginTop: 14 }}>
+                <div className="flex flex-wrap items-center gap-3 sm:gap-5" style={{ marginTop: 14 }}>
                   <StatPill icon={Briefcase} value={linkedProjects.length} label={linkedProjects.length === 1 ? 'projeto' : 'projetos'} />
-                  <div style={{ width: 1, height: 14, background: '#e2e8f0' }} />
+                  <div className="hidden sm:block" style={{ width: 1, height: 14, background: '#e2e8f0' }} />
                   <StatPill icon={Bell} value={activeNotifications} label="notificações" />
-                  <div style={{ width: 1, height: 14, background: '#e2e8f0' }} />
+                  <div className="hidden sm:block" style={{ width: 1, height: 14, background: '#e2e8f0' }} />
                   <div className="flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
                     <span style={{ fontSize: 13, color: '#718096' }}>Último acesso: </span>
