@@ -60,7 +60,7 @@ export function DocumentList({ documents, className }: DocumentListProps) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
-                    onClick={() => window.open(doc.url, '_blank')}
+                    onClick={() => setPreviewDoc(doc)}
                     className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   >
                     <Eye className="h-4 w-4" />
