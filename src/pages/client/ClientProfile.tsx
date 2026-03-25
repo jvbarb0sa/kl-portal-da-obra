@@ -314,7 +314,7 @@ export default function ClientProfile() {
                               </span>
                             </div>
                             <div className="flex items-center gap-2" style={{ marginTop: 7 }}>
-                              <div style={{ width: 200, height: 4, background: '#f1f5f9', borderRadius: 2, overflow: 'hidden' }}>
+                              <div className="flex-1 max-w-[200px]" style={{ height: 4, background: '#f1f5f9', borderRadius: 2, overflow: 'hidden' }}>
                                 <div style={{ width: `${p.totalProgress}%`, height: '100%', background: '#0f1f3d', borderRadius: 2 }} />
                               </div>
                               <span style={{ fontSize: 11, color: '#a0aec0' }}>
