@@ -102,7 +102,7 @@ export default function InternalProfile() {
   return (
     <>
       <div style={{ background: '#f4f6f9', minHeight: '100%' }}>
-        <div className="p-8 max-w-[1100px] mx-auto" style={{ padding: '32px 36px' }}>
+        <div className="px-4 py-6 md:px-9 md:py-8 max-w-[1100px] mx-auto">
 
           {/* ════════════ HERO CARD ════════════ */}
           <div
@@ -111,7 +111,6 @@ export default function InternalProfile() {
               background: '#ffffff',
               border: '1px solid #e2e8f0',
               borderRadius: 16,
-              padding: '28px 32px',
             }}
           >
             {/* Gradient stripe */}
@@ -124,7 +123,7 @@ export default function InternalProfile() {
               }}
             />
 
-            <div className="flex items-center gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 p-5 sm:p-7 pt-7 sm:pt-8">
               {/* Avatar */}
               <TooltipProvider>
                 <Tooltip>
