@@ -237,7 +237,9 @@ const InternalDashboard = () => {
 
       {/* Financial Chart */}
       {costs.length > 0 && (
-        <FinancialChart costs={costs} totalBudget={totalBudget} projects={projects} />
+        <Suspense fallback={<div className="h-[300px] rounded-lg bg-muted/30 animate-pulse" />}>
+          <FinancialChart costs={costs} totalBudget={totalBudget} projects={projects} />
+        </Suspense>
       )}
 
       {/* Projects + Deadlines */}
