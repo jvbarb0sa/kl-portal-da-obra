@@ -424,7 +424,7 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
   const [status, setStatus] = useState<CostStatus>('pending');
   const { toast } = useToast();
   const addCostMutation = useAddCost();
-  const updateCostStatus = useUpdateCostStatus();
+  
 
   function handleSubmit() {
     if (!description || !amount || !date) return;
