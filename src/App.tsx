@@ -29,6 +29,7 @@ import InternalUsers from "./pages/internal/InternalUsers";
 import InternalSettings from "./pages/internal/InternalSettings";
 import InternalClients from "./pages/internal/InternalClients";
 import InternalChat from "./pages/internal/InternalChat";
+import InternalAnalytics from "./pages/internal/InternalAnalytics";
 import ClientProjects from "./pages/client/ClientProjects";
 import ClientProjectDetail from "./pages/client/ClientProjectDetail";
 import ClientDocuments from "./pages/client/ClientDocuments";
@@ -85,6 +86,7 @@ const App = () => (
                   <Route path="profile" element={<InternalProfile />} />
                   <Route path="chat" element={<InternalChat />} />
                   <Route path="chat/:conversationId" element={<InternalChat />} />
+                  <Route path="analytics" element={<InternalAnalytics />} />
                 </Route>
 
                 <Route path="/client" element={
