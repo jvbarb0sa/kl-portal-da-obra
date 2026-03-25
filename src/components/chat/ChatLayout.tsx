@@ -563,8 +563,8 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
                   <div className="mb-1.5 -mx-1 -mt-0.5">
                     {message.fileUrl ? (
                       <div className="relative rounded-[10px] overflow-hidden cursor-pointer" onClick={() => setLightbox(true)}>
-                        <div className="w-[280px] h-[200px] flex items-center justify-center rounded-[10px]" style={{ background: isMine ? 'rgba(255,255,255,0.08)' : '#f5f5f7' }}>
-                          <ImageIcon className="h-10 w-10" style={{ color: isMine ? 'rgba(255,255,255,0.3)' : '#aeaeb2' }} />
+                       <div className="w-[280px] h-[200px] flex items-center justify-center rounded-[10px]" style={{ background: 'rgba(255,255,255,0.1)' }}>
+                          <ImageIcon className="h-10 w-10" style={{ color: 'rgba(255,255,255,0.3)' }} />
                         </div>
                       </div>
                     ) : null}
