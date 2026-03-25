@@ -117,10 +117,15 @@ const ClientProjectDetail = () => {
 
   return (
     <div className="p-4 md:p-8">
-      {/* Breadcrumb */}
-      <Link to="/client/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-4 md:mb-6">
-        <ArrowLeft className="h-4 w-4" /> Minhas Obras
-      </Link>
+      <div className="flex items-center justify-between mb-4 md:mb-6">
+        <Link to="/client/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
+          <ArrowLeft className="h-4 w-4" /> Minhas Obras
+        </Link>
+        <Button variant="outline" size="sm" onClick={handleGenerateReport} disabled={generatingReport} className="gap-1.5">
+          {generatingReport ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+          Relatório
+        </Button>
+      </div>
 
       {/* === MOBILE HERO === */}
       <div className="md:hidden space-y-4 mb-6">
