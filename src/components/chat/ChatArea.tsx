@@ -154,7 +154,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       {/* Header, frosted glass */}
       <div
         className="flex items-center justify-between px-[18px] shrink-0 sticky top-0 z-10 border-b border-border"
-        style={{ height: '56px', background: 'hsl(var(--card) / 0.85)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+        style={{ height: '56px', background: 'hsl(var(--background) / 0.85)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
       >
         <div className="flex items-center gap-3 min-w-0">
           {isGroup ? (
@@ -195,7 +195,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       {/* Search bar */}
       {searchOpen && (
-        <div className="flex items-center gap-2 px-4 py-2 border-b border-border" style={{ background: 'hsl(var(--card) / 0.9)', backdropFilter: 'blur(8px)' }}>
+        <div className="flex items-center gap-2 px-4 py-2 border-b border-border" style={{ background: 'hsl(var(--background) / 0.9)', backdropFilter: 'blur(8px)' }}>
           <Search className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
           <input type="text" placeholder="Buscar nesta conversa..." value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setSearchIndex(0); }}
@@ -276,7 +276,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       {/* Typing indicator */}
       {typingUsers.length > 0 && (
-        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: 'hsl(var(--card) / 0.9)' }}>
+        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: 'hsl(var(--background) / 0.9)' }}>
           <div className="flex gap-0.5">
             <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '0ms' }} />
             <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '150ms' }} />
