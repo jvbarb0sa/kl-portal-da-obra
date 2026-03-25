@@ -1,6 +1,6 @@
 import { differenceInDays, format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { getProjectStages } from '@/stores/projectStore';
+import { getProjectStages, getProjectSpent } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
