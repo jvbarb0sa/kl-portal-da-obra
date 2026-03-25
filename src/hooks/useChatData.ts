@@ -45,6 +45,7 @@ export interface ChatMessage {
   readBy: string[];
   replyToId: string | null;
   isPinned: boolean;
+  updatedAt: string | null;
 }
 
 /* ────────── Helpers ────────── */
