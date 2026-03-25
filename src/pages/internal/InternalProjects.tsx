@@ -1,4 +1,4 @@
-import { getProjectStages } from '@/stores/projectStore';
+import { getProjectStages, getProjectSpent } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { formatCurrency } from '@/lib/utils';
 import { useClientStore } from '@/stores/clientStore';
