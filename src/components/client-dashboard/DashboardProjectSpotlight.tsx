@@ -104,7 +104,7 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
   const daysLeft = differenceInCalendarDays(new Date(project.deadline), now);
 
   return (
-    <Link to={`/client/projects/${project.id}`} className="group panel p-4 block">
+    <Link to={`/client/projects/${project.id}`} className="group panel p-4 block hover:border-primary/20 transition-[border-color,box-shadow] duration-200">
       <div className="flex items-center justify-between mb-2">
         <h4 className="text-[13px] font-semibold text-foreground truncate group-hover:text-primary transition-colors">
           {project.name}
