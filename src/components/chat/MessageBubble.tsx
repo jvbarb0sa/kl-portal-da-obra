@@ -141,14 +141,14 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const progress = progressRef.current;
   const currentTime = audioRef.current?.currentTime || 0;
 
-  // Colors per spec
-  const filledColor = isMine ? '#ffffff' : '#1c1c1e';
-  const unfilledColor = isMine ? 'rgba(255,255,255,0.25)' : '#d1d1d6';
-  const btnBg = isMine ? 'rgba(255,255,255,0.15)' : '#1c1c1e';
+  // Colors per spec — navy sent, orange received
+  const filledColor = '#ffffff';
+  const unfilledColor = isMine ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.3)';
+  const btnBg = isMine ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)';
   const btnIcon = '#ffffff';
-  const timerColor = isMine ? 'rgba(255,255,255,0.7)' : '#3a3a3c';
-  const speedBg = isMine ? 'rgba(255,255,255,0.12)' : '#f5f5f7';
-  const speedColor = isMine ? 'rgba(255,255,255,0.8)' : '#3a3a3c';
+  const timerColor = 'rgba(255,255,255,0.7)';
+  const speedBg = isMine ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.15)';
+  const speedColor = 'rgba(255,255,255,0.8)';
 
   const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06, delayChildren: 0.05 } } };
   const itemVariants = { hidden: { opacity: 0, scale: 0.85, y: 4 }, visible: { opacity: 1, scale: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 22 } } };
