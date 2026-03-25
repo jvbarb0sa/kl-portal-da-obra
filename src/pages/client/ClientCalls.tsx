@@ -32,7 +32,7 @@ const ClientCalls = () => {
   const scheduled = clientCalls.filter(c => c.status === 'scheduled');
   const past = clientCalls.filter(c => c.status !== 'scheduled');
 
-  const resetForm = () => { setTitle(''); setProjectId(''); setDate(''); setTime('10:00'); setNotes(''); };
+  const resetForm = () => { setTitle(''); setProjectId(''); setDate(''); setTime('10:00'); setNotes(''); setSelectedAttendees([]); };
 
   const addCallMutation = useAddCall();
 
