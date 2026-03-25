@@ -414,6 +414,7 @@ function ChecklistItemRow({ item, stage }: { item: import('@/types').ChecklistIt
 
 function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; projectId: string }) {
   const [open, setOpen] = useState(false);
+  const [editCost, setEditCost] = useState<import('@/types').Cost | null>(null);
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<CostCategory>('material');
