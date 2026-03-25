@@ -1,18 +1,21 @@
 import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 import { useTeamStore } from '@/stores/teamStore';
+import { usePresence } from '@/hooks/usePresence';
+import { useAuth } from '@/components/AuthProvider';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Mail, Phone, MessageCircle, UserCheck, Briefcase } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ClientTeam = () => {
   const { members } = useTeamStore();
+  const { user } = useAuth();
+  const onlineUsers = usePresence(user?.id);
   const projects = getStoreProjects();
   const stages = getStoreStages();
 
   const clientProjectIds = projects.map(p => p.id);
   const clientStages = stages.filter(s => clientProjectIds.includes(s.projectId));
 
-  // Find active stages (in_progress)
   const activeStages = clientStages.filter(s => s.status === 'in_progress');
   const activeLeaderIds = new Set(activeStages.map(s => s.leaderId));
 
@@ -24,7 +27,6 @@ const ClientTeam = () => {
 
   const clientTeam = members.filter(m => involvedMemberIds.has(m.id));
 
-  // Split into active and others
   const activeMembers = clientTeam.filter(m => activeLeaderIds.has(m.id));
   const otherMembers = clientTeam.filter(m => !activeLeaderIds.has(m.id));
 
@@ -52,6 +54,7 @@ const ClientTeam = () => {
                 stages={clientStages}
                 projects={projects}
                 isActive
+                isOnline={onlineUsers.has(member.id)}
               />
             ))}
           </div>
@@ -74,6 +77,7 @@ const ClientTeam = () => {
                 stages={clientStages}
                 projects={projects}
                 isActive={false}
+                isOnline={onlineUsers.has(member.id)}
               />
             ))}
           </div>
@@ -93,11 +97,12 @@ const ClientTeam = () => {
   );
 };
 
-function TeamCard({ member, stages, projects, isActive }: {
+function TeamCard({ member, stages, projects, isActive, isOnline }: {
   member: any;
   stages: any[];
   projects: any[];
   isActive: boolean;
+  isOnline: boolean;
 }) {
   const memberStages = stages.filter(s => s.leaderId === member.id || s.memberIds.includes(member.id));
   const activeStage = memberStages.find(s => s.status === 'in_progress');
@@ -119,12 +124,18 @@ function TeamCard({ member, stages, projects, isActive }: {
           )}>
             {member.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
           </span>
-          {isActive && (
+          {/* Online presence dot */}
+          {isOnline && (
             <div className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-status-success border-2 border-card" />
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-foreground">{member.name}</p>
+          <div className="flex items-center gap-1.5">
+            <p className="text-sm font-semibold text-foreground">{member.name}</p>
+            {isOnline && (
+              <span className="text-[10px] text-status-success font-medium">online</span>
+            )}
+          </div>
           <p className="text-xs text-muted-foreground">{member.role}</p>
           {isActive && activeStage && (
             <p className="text-[11px] text-status-success font-medium mt-0.5">

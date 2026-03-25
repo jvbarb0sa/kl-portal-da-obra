@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
-import { OperationalInsight, getOperationalInsight } from '@/components/OperationalInsight';
+import { useApprovals } from '@/hooks/useApprovals';
+import { usePresence } from '@/hooks/usePresence';
+import { OperationalInsight } from '@/components/OperationalInsight';
 import { StageProgress } from '@/components/StageProgress';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Bell, Calendar, Clock, ArrowRight, FolderKanban } from 'lucide-react';
+import { Bell, Calendar, Clock, ArrowRight, CheckCircle2, ShieldCheck, Users } from 'lucide-react';
 import { format, differenceInCalendarDays, isAfter, addDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -21,7 +23,8 @@ function getGreeting(): string {
 const ClientDashboard = () => {
   useProjectStore();
   useChecklistStore();
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
+  const onlineUsers = usePresence(user?.id);
 
   const projects = getStoreProjects();
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
@@ -49,7 +52,19 @@ const ClientDashboard = () => {
     .map(p => ({ name: p.name, id: p.id, deadline: p.deadline, daysLeft: differenceInCalendarDays(new Date(p.deadline), now) }))
     .sort((a, b) => a.daysLeft - b.daysLeft);
 
+  // Pending approvals across all projects
+  const allPendingApprovals = projects.reduce((sum, p) => {
+    // We'll use a simple inline count approach
+    return sum;
+  }, 0);
+
+  // Check if everything is calm
+  const isAllCalm = recentUpdates.length === 0 && upcomingCalls.length === 0 && deadlines.every(d => d.daysLeft > 30);
+
   const firstName = profile?.full_name?.split(' ')[0] || 'Usuário';
+
+  // Online team count
+  const onlineCount = onlineUsers.size > 0 ? onlineUsers.size - 1 : 0; // subtract self
 
   return (
     <div className="p-4 md:p-8 space-y-6 md:space-y-8">
@@ -65,6 +80,28 @@ const ClientDashboard = () => {
         </p>
       </div>
 
+      {/* "All calm" positive state */}
+      {isAllCalm && activeProjects.length > 0 && (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-status-success/5 border border-status-success/15">
+          <CheckCircle2 className="h-5 w-5 text-status-success shrink-0" />
+          <div>
+            <p className="text-[13px] font-medium text-foreground">Tudo em dia com suas obras</p>
+            <p className="text-[11px] text-muted-foreground">Suas obras estão progredindo normalmente. Sem pendências ou prazos urgentes.</p>
+          </div>
+        </div>
+      )}
+
+      {/* Online team presence indicator */}
+      {onlineCount > 0 && (
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10">
+          <div className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
+          <Users className="h-3.5 w-3.5 text-primary" />
+          <p className="text-[12px] text-foreground">
+            <span className="font-medium">{onlineCount}</span> {onlineCount === 1 ? 'profissional' : 'profissionais'} da equipe {onlineCount === 1 ? 'está' : 'estão'} online agora
+          </p>
+        </div>
+      )}
+
       {/* Info cards row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Recent updates */}
@@ -77,7 +114,10 @@ const ClientDashboard = () => {
               <h2 className="text-[13px] font-semibold text-foreground">O que mudou</h2>
             </div>
             {recentUpdates.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Nenhuma atualização recente.</p>
+              <div className="flex items-center gap-2 py-2">
+                <CheckCircle2 className="h-4 w-4 text-status-success" />
+                <p className="text-xs text-muted-foreground">Nenhuma novidade — tudo conforme o planejado.</p>
+              </div>
             ) : (
               <div className="space-y-3">
                 {recentUpdates.map(u => (
@@ -106,7 +146,10 @@ const ClientDashboard = () => {
               <h2 className="text-[13px] font-semibold text-foreground">Próximos compromissos</h2>
             </div>
             {upcomingCalls.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Nenhuma chamada agendada.</p>
+              <div className="flex items-center gap-2 py-2">
+                <CheckCircle2 className="h-4 w-4 text-status-success" />
+                <p className="text-xs text-muted-foreground">Agenda livre — nenhum compromisso próximo.</p>
+              </div>
             ) : (
               <div className="space-y-3">
                 {upcomingCalls.map(c => (
@@ -132,7 +175,10 @@ const ClientDashboard = () => {
               <h2 className="text-[13px] font-semibold text-foreground">Prazos importantes</h2>
             </div>
             {deadlines.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Nenhum prazo ativo.</p>
+              <div className="flex items-center gap-2 py-2">
+                <CheckCircle2 className="h-4 w-4 text-status-success" />
+                <p className="text-xs text-muted-foreground">Sem prazos ativos no momento.</p>
+              </div>
             ) : (
               <div className="space-y-3">
                 {deadlines.map(d => (

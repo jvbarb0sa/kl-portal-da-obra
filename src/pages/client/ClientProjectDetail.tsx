@@ -1,17 +1,20 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { getProjectDocuments, getProjectCalls, getProjectTimeline, getProjectUpdates, getProjectStages, getStoreProjects } from '@/stores/projectStore';
 import { getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { useAddCall, useAddComment } from '@/hooks/useSupabaseMutations';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
+import { useApprovals } from '@/hooks/useApprovals';
+import { useProjectPhotos } from '@/hooks/useProjectPhotos';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgress } from '@/components/StageProgress';
 import { OperationalInsight } from '@/components/OperationalInsight';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
+import { ClientStageChecklist } from '@/components/ClientStageChecklist';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Camera, ShieldCheck, FileDown, Loader2 } from 'lucide-react';
+import { ArrowLeft, Camera, ShieldCheck, FileDown, Loader2, ImagePlus } from 'lucide-react';
 import { ProjectGallery } from '@/components/ProjectGallery';
 import { ClientApprovals } from '@/components/ClientApprovals';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
@@ -21,19 +24,29 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { MentionTextarea } from '@/components/MentionTextarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { format, differenceInDays } from 'date-fns';
+import { format, differenceInDays, differenceInCalendarDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
   const [comment, setComment] = useState('');
   const { toast } = useToast();
   useProjectStore();
   const project = getStoreProjects().find(p => p.id === id);
+
+  // Deep link: read ?tab= param for initial tab
+  const tabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(tabParam || 'documents');
+
+  // Sync tab if param changes
+  useEffect(() => {
+    if (tabParam) setActiveTab(tabParam);
+  }, [tabParam]);
 
   const [callDialogOpen, setCallDialogOpen] = useState(false);
   const [callTitle, setCallTitle] = useState('');
@@ -43,6 +56,17 @@ const ClientProjectDetail = () => {
   const [callAttendees, setCallAttendees] = useState<string[]>([]);
   const [generatingReport, setGeneratingReport] = useState(false);
 
+  // Approval badge count
+  const { data: approvals } = useApprovals(id || '');
+  const pendingApprovals = approvals?.filter(a => a.status === 'pending').length || 0;
+
+  // New photos badge (last 7 days)
+  const photosQuery = useProjectPhotos(id || '');
+  const photosData = photosQuery.data;
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const newPhotosCount = photosData?.filter(p => new Date(p.createdAt) > sevenDaysAgo).length || 0;
+
   async function handleGenerateReport() {
     if (!project) return;
     setGeneratingReport(true);
@@ -51,7 +75,6 @@ const ClientProjectDetail = () => {
         body: { projectId: project.id },
       });
       if (error) throw error;
-      // Open HTML report in new tab
       const blob = new Blob([data.html], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
@@ -138,7 +161,6 @@ const ClientProjectDetail = () => {
           </div>
           <p className="text-xs text-muted-foreground mb-4 line-clamp-2">{project.description}</p>
 
-          {/* Progress with context */}
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-[12px] text-muted-foreground">
               {stages.filter(s => s.status === 'completed').length} de {stages.length} etapas concluídas
@@ -146,11 +168,8 @@ const ClientProjectDetail = () => {
             <span className="font-mono-data text-[13px] font-semibold text-foreground">{progress}%</span>
           </div>
           <StageProgress stages={stages} currentStageId={project.currentStageId} className="mb-4" />
-
-          {/* Operational insight */}
           <OperationalInsight stages={stages} progress={progress} project={project} className="mb-4" />
 
-          {/* Info grid */}
           <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-[12px]">
             <div>
               <span className="text-muted-foreground/60">Etapa atual</span>
@@ -202,11 +221,8 @@ const ClientProjectDetail = () => {
         </div>
 
         <StageProgress stages={stages} currentStageId={project.currentStageId} className="mb-5" />
-
-        {/* Operational insight */}
         <OperationalInsight stages={stages} progress={progress} project={project} className="mb-5" />
 
-        {/* Info grid — no icons, no separators */}
         <div className="grid grid-cols-4 gap-6 text-[12px]">
           <div>
             <span className="text-muted-foreground/60">Etapa atual</span>
@@ -233,6 +249,14 @@ const ClientProjectDetail = () => {
         </div>
       </div>
 
+      {/* Checklist read-only */}
+      {stages.some(s => s.checklist && s.checklist.length > 0) && (
+        <div className="panel p-4 md:p-5 mb-4 md:mb-8">
+          <h2 className="text-[13px] font-semibold text-foreground mb-3">Checklist das Etapas</h2>
+          <ClientStageChecklist stages={stages} />
+        </div>
+      )}
+
       {/* Timeline */}
       <div className="panel p-4 md:p-5 mb-4 md:mb-8">
         <h2 className="text-[13px] font-semibold text-foreground mb-4 md:mb-5">Atualizações</h2>
@@ -252,12 +276,26 @@ const ClientProjectDetail = () => {
       </div>
 
       {/* Secondary tabs */}
-      <Tabs defaultValue="documents">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="mb-4 md:mb-6 w-full md:w-auto">
-          <TabsTrigger value="gallery" className="flex-1 md:flex-initial gap-1.5"><Camera className="h-3.5 w-3.5" />Galeria</TabsTrigger>
+          <TabsTrigger value="gallery" className="flex-1 md:flex-initial gap-1.5 relative">
+            <Camera className="h-3.5 w-3.5" />Galeria
+            {newPhotosCount > 0 && (
+              <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                {newPhotosCount}
+              </span>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="documents" className="flex-1 md:flex-initial">Documentos ({documents.length})</TabsTrigger>
           <TabsTrigger value="calls" className="flex-1 md:flex-initial">Chamadas ({projectCalls.length})</TabsTrigger>
-          <TabsTrigger value="approvals" className="flex-1 md:flex-initial gap-1.5"><ShieldCheck className="h-3.5 w-3.5" />Aprovações</TabsTrigger>
+          <TabsTrigger value="approvals" className="flex-1 md:flex-initial gap-1.5 relative">
+            <ShieldCheck className="h-3.5 w-3.5" />Aprovações
+            {pendingApprovals > 0 && (
+              <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+                {pendingApprovals}
+              </span>
+            )}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="gallery">
