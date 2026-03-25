@@ -281,6 +281,12 @@ const ClientProjectDetail = () => {
             </div>
           </div>
         </TabsContent>
+
+        <TabsContent value="approvals">
+          <div className="panel p-4 md:p-5">
+            <ClientApprovals projectId={project.id} />
+          </div>
+        </TabsContent>
       </Tabs>
 
       {/* Dialog Solicitar Chamada */}
