@@ -267,7 +267,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
           <div className="min-w-[80px] relative">
             {showSender && !isMine && !isConsecutive && (
-              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#0d0d0f' }}>{message.senderName}</p>
+              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#6e6e73' }}>{message.senderName}</p>
             )}
 
             {/* Pinned banner */}
