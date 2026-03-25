@@ -25,14 +25,14 @@ export function SmartKpiCard({
 
   const content = (
     <div
-      className={`panel p-5 transition-all duration-200 ${
+      className={`panel p-5 min-w-0 transition-all duration-200 ${
         href ? 'hover:border-foreground/20 cursor-pointer' : ''
       } ${alert ? 'border-l-[3px] border-l-amber-400 dark:border-l-amber-500/60' : ''}`}
     >
       <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/60 mb-2">
         {label}
       </p>
-      <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data leading-none">
+      <p className="text-[18px] font-bold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
         {value}
       </p>
       <p className={`text-[11px] mt-2 font-medium leading-snug ${toneColor}`}>
