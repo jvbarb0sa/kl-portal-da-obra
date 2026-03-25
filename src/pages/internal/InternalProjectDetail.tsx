@@ -4,7 +4,7 @@ import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline 
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
-import { useAddDocument, useAddStage, useAddCall, useAddCost } from '@/hooks/useSupabaseMutations';
+import { useAddDocument, useAddStage, useAddCall, useAddCost, useUpdateCostStatus } from '@/hooks/useSupabaseMutations';
 import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -36,6 +36,7 @@ const InternalProjectDetail = () => {
   const addStageMutation = useAddStage();
   const addCallMutation = useAddCall();
   const addCostMutation = useAddCost();
+  const updateCostStatus = useUpdateCostStatus();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadPreview, setUploadPreview] = useState<string | null>(null);
@@ -421,6 +422,7 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
   const [status, setStatus] = useState<CostStatus>('pending');
   const { toast } = useToast();
   const addCostMutation = useAddCost();
+  const updateCostStatus = useUpdateCostStatus();
 
   function handleSubmit() {
     if (!description || !amount || !date) return;
@@ -462,7 +464,18 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
                   <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
                   <td className="px-5 py-3"><StatusBadge status={cost.category as any} /></td>
                   <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
-                  <td className="px-5 py-3"><StatusBadge status={cost.status} /></td>
+                  <td className="px-5 py-3">
+                    <Select value={cost.status} onValueChange={(v) => updateCostStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
+                      <SelectTrigger className="h-8 w-[120px] text-xs border-0 bg-transparent hover:bg-accent/40">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">Pendente</SelectItem>
+                        <SelectItem value="approved">Aprovado</SelectItem>
+                        <SelectItem value="paid">Pago</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </td>
                   <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
                     {formatCurrency(cost.amount)}
                   </td>

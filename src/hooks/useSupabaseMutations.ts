@@ -372,6 +372,29 @@ export function useAddCost() {
   });
 }
 
+// ─── useUpdateCostStatus ───
+export function useUpdateCostStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ costId, status }: { costId: string; status: Cost['status'] }) => {
+      const { error } = await supabase.from('costs').update({ status }).eq('id', costId);
+      if (error) throw error;
+    },
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['costs'] });
+      return optimistic<Cost>(qc, ['costs'], (old) =>
+        old.map((c) => c.id === vars.costId ? { ...c, status: vars.status } : c)
+      );
+    },
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['costs'], ctx);
+      toast.error('Erro ao atualizar status do custo');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['costs'] }),
+    onSuccess: () => toast.success('Status atualizado'),
+  });
+}
+
 // ─── useUpdateStageStatus ───
 export function useUpdateStageStatus() {
   const qc = useQueryClient();
