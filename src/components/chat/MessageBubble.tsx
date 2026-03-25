@@ -2,6 +2,7 @@ import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizonta
 import { ChatMessage, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { EmojiPicker } from './EmojiPicker';
 import {
   DropdownMenu,
@@ -154,8 +155,35 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const speedBg = isMine ? 'rgba(255,255,255,0.12)' : '#f1f5f9';
   const speedColor = isMine ? 'rgba(255,255,255,0.8)' : '#475569';
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.06, delayChildren: 0.05 },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, scale: 0.85, y: 4 },
+    visible: { opacity: 1, scale: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 22 } },
+  };
+
+  const barVariants = {
+    hidden: { scaleY: 0, opacity: 0 },
+    visible: (i: number) => ({
+      scaleY: 1,
+      opacity: 1,
+      transition: { delay: 0.1 + i * 0.008, type: 'spring', stiffness: 500, damping: 25 },
+    }),
+  };
+
   return (
-    <div className="flex items-center gap-3 py-1.5 min-w-[260px]">
+    <motion.div
+      className="flex items-center gap-3 py-1.5 min-w-[260px]"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <audio
         ref={audioRef}
         src={src}
@@ -166,7 +194,8 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
         }}
         onEnded={() => { setPlaying(false); progressRef.current = 0; }}
       />
-      <button
+      <motion.button
+        variants={itemVariants}
         onClick={toggle}
         className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
         style={{ background: btnBg, color: btnIcon, boxShadow: isMine ? 'none' : '0 1px 3px rgba(0,0,0,0.1)' }}
@@ -176,37 +205,39 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
           : playing
             ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
             : <Play className="h-[18px] w-[18px] ml-0.5" fill="currentColor" />}
-      </button>
-      <span className="text-[14px] font-bold font-mono tabular-nums min-w-[36px] select-none" style={{ color: timerColor }}>
+      </motion.button>
+      <motion.span variants={itemVariants} className="text-[14px] font-bold font-mono tabular-nums min-w-[36px] select-none" style={{ color: timerColor }}>
         {formatDur(playing ? currentTime : duration)}
-      </span>
-      <div ref={waveRef} onClick={seek} className="flex-1 flex items-end gap-[1.5px] h-[28px] cursor-pointer relative">
+      </motion.span>
+      <div ref={waveRef} onClick={seek} className="flex-1 flex items-end gap-[1.5px] h-[28px] cursor-pointer relative origin-bottom">
         {bars.map((h, i) => {
           const barStart = i / BAR_COUNT;
           const barEnd = (i + 1) / BAR_COUNT;
-          // Smooth sub-bar fill: fully filled, partially filled, or empty
           const fill = progress >= barEnd ? 1 : progress <= barStart ? 0 : (progress - barStart) / (barEnd - barStart);
           const r = fill * 59 + (1 - fill) * (isMine ? 255 : 209);
           const g = fill * 130 + (1 - fill) * (isMine ? 255 : 213);
           const b = fill * 246 + (1 - fill) * (isMine ? 255 : 219);
           const a = fill * 1 + (1 - fill) * (isMine ? 0.2 : 1);
           return (
-            <div
+            <motion.div
               key={i}
-              className="flex-1 rounded-full"
+              custom={i}
+              variants={barVariants}
+              className="flex-1 rounded-full origin-bottom"
               style={{ height: `${h}px`, minWidth: '2px', maxWidth: '3.5px', background: `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a.toFixed(2)})` }}
             />
           );
         })}
       </div>
-      <button
+      <motion.button
+        variants={itemVariants}
         onClick={cycleSpeed}
         className="flex-shrink-0 px-2 py-1 rounded-full text-[11px] font-bold transition-all active:scale-95 select-none"
         style={{ background: speedBg, color: speedColor }}
       >
         {playbackRate}x
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   );
 }
 
