@@ -131,6 +131,7 @@ export default function InternalChat() {
       readBy: [currentUserId],
       replyToId: null,
       isPinned: false,
+      updatedAt: null,
     };
     addOptimisticMessage(optimistic);
     try {
