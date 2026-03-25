@@ -80,14 +80,31 @@ function HighlightedText({ text, query }: { text: string; query?: string }) {
 function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef(0);
+  const [, forceRender] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const audioRef = useRef<HTMLAudioElement>(null);
   const waveRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
 
   const BAR_COUNT = 48;
   const bars = useRef(generateWaveform(src, BAR_COUNT)).current;
+
+  // RAF loop for smooth progress
+  useEffect(() => {
+    if (!playing) return;
+    const tick = () => {
+      const a = audioRef.current;
+      if (a && a.duration) {
+        progressRef.current = a.currentTime / a.duration;
+        forceRender(n => n + 1);
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [playing]);
 
   const toggle = () => {
     if (!audioRef.current) return;
@@ -117,7 +134,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
     const rect = waveRef.current.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     audioRef.current.currentTime = ratio * audioRef.current.duration;
-    setProgress(ratio);
+    progressRef.current = ratio;
   };
 
   const formatDur = (s: number) => {
@@ -127,6 +144,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
     return `${m}:${sec.toString().padStart(2, '0')}`;
   };
 
+  const progress = progressRef.current;
   const currentTime = audioRef.current?.currentTime || 0;
   const filledColor = '#3b82f6';
   const unfilledColor = isMine ? 'rgba(255,255,255,0.2)' : '#d1d5db';
@@ -146,11 +164,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
           setDuration(audioRef.current?.duration || 0);
           if (audioRef.current) audioRef.current.playbackRate = playbackRate;
         }}
-        onTimeUpdate={() => {
-          const a = audioRef.current;
-          if (a && a.duration) setProgress(a.currentTime / a.duration);
-        }}
-        onEnded={() => { setPlaying(false); setProgress(0); }}
+        onEnded={() => { setPlaying(false); progressRef.current = 0; }}
       />
       <button
         onClick={toggle}
@@ -168,12 +182,19 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
       </span>
       <div ref={waveRef} onClick={seek} className="flex-1 flex items-end gap-[1.5px] h-[28px] cursor-pointer relative">
         {bars.map((h, i) => {
-          const filled = i / BAR_COUNT <= progress;
+          const barStart = i / BAR_COUNT;
+          const barEnd = (i + 1) / BAR_COUNT;
+          // Smooth sub-bar fill: fully filled, partially filled, or empty
+          const fill = progress >= barEnd ? 1 : progress <= barStart ? 0 : (progress - barStart) / (barEnd - barStart);
+          const r = fill * 59 + (1 - fill) * (isMine ? 255 : 209);
+          const g = fill * 130 + (1 - fill) * (isMine ? 255 : 213);
+          const b = fill * 246 + (1 - fill) * (isMine ? 255 : 219);
+          const a = fill * 1 + (1 - fill) * (isMine ? 0.2 : 1);
           return (
             <div
               key={i}
-              className="flex-1 rounded-full transition-colors duration-100"
-              style={{ height: `${h}px`, minWidth: '2px', maxWidth: '3.5px', background: filled ? filledColor : unfilledColor }}
+              className="flex-1 rounded-full"
+              style={{ height: `${h}px`, minWidth: '2px', maxWidth: '3.5px', background: `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a.toFixed(2)})` }}
             />
           );
         })}
