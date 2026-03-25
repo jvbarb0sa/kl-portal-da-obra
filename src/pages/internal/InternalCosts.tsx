@@ -1,14 +1,16 @@
+import { useState } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, Pencil } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUpdateCostStatus } from '@/hooks/useSupabaseMutations';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { CostStatus } from '@/types';
+import { EditCostDialog } from '@/components/EditCostDialog';
+import type { Cost, CostStatus } from '@/types';
 
 const costCategoryLabel: Record<string, string> = {
   material: 'Material',
@@ -29,6 +31,7 @@ const InternalCosts = () => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const updateStatus = useUpdateCostStatus();
+  const [editingCost, setEditingCost] = useState<Cost | null>(null);
 
   const projectsWithCosts = projects
     .map((project) => {
