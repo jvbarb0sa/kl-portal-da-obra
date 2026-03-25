@@ -1,49 +1,16 @@
 
 
-## Tour Completo — Adicionar funcionalidades faltantes
+## Fix: Coachmark card overflow on header elements
 
-### Situação atual
-O tour tem 5 steps: Welcome → Dashboard → Obras → Documentos → Cronograma. Faltam: **Técnicos**, **Chamadas**, **Notificações**, **Busca Global** e **Perfil**.
+The card (340px wide) is positioned centered below the anchor element. For notifications and profile icons near the right edge of the screen, this causes the card to overflow and get clipped.
 
-### Plano
+### Change
 
-Expandir o tour de 5 para **10 steps**, adicionando anchors nos elementos que ainda não têm `data-tour`.
+**`src/components/ClientTour.tsx`** — Update the positioning logic (lines 178-196) to clamp the card within the viewport:
 
-**Novo fluxo completo:**
+- For `placement: 'bottom'`: calculate the ideal centered `left`, then clamp it so the card stays at least 16px from both edges. Use `Math.min` / `Math.max` with `window.innerWidth - CARD_WIDTH - 16` and `16`.
+- For `placement: 'right'`: if the card would overflow the right edge, flip to `left` of the anchor instead. Also clamp vertically.
+- Remove the `transform` CSS offset since we'll compute absolute pixel positions directly (avoids the transform causing the overflow).
 
-| # | ID | Título | Anchor | Rota |
-|---|---|---|---|---|
-| 1 | welcome | Bem-vindo ao Portal | (centered) | — |
-| 2 | dashboard | Visão geral | nav-dashboard | /client/dashboard |
-| 3 | projects | Minhas Obras | nav-projects | /client/projects |
-| 4 | documents | Documentos | nav-documents | /client/documents |
-| 5 | timeline | Cronograma | nav-timeline | /client/timeline |
-| 6 | team | Técnicos | nav-team | /client/team |
-| 7 | calls | Chamadas | nav-calls | /client/calls |
-| 8 | search | Busca Global | header-search | (current) |
-| 9 | notifications | Notificações | header-notifications | (current) |
-| 10 | profile | Seu Perfil | header-profile | (current) |
-
-### Arquivos alterados
-
-1. **`src/components/ClientTour.tsx`** — Adicionar os 5 novos steps ao array `STEPS` com textos descritivos e anchors correspondentes.
-
-2. **`src/layouts/ClientLayout.tsx`** — Adicionar `data-tour` attributes nos elementos faltantes:
-   - `nav-team` e `nav-calls` nos navItems (já tem o padrão `tourId`, só falta nos 2 itens)
-   - `data-tour="header-search"` no `GlobalSearch`
-   - `data-tour="header-notifications"` no `NotificationDropdown`
-   - `data-tour="header-profile"` no avatar/link do perfil no header desktop
-
-### Conteúdo dos novos steps
-
-- **Técnicos**: "Conheça a equipe técnica responsável pela sua obra."
-- **Chamadas**: "Agende chamadas e veja o histórico de reuniões com a equipe."
-- **Busca Global**: "Pesquise rapidamente por projetos, documentos ou etapas."
-- **Notificações**: "Fique por dentro das atualizações e alertas do seu projeto."
-- **Seu Perfil**: "Acesse e edite suas informações pessoais e configurações."
-
-### Notas
-- Steps 8–10 (header elements) usam `placement: 'bottom'` pois estão no topo da tela
-- O card do coachmark já suporta placement right/bottom, basta usar corretamente
-- Manter a mesma estética premium atual (spotlight + coachmark card)
+This ensures the card never clips on any screen size while staying visually close to its anchor.
 
