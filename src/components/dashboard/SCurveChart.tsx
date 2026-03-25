@@ -8,6 +8,7 @@ import {
   Line, ComposedChart,
 } from 'recharts';
 import type { Project, Stage, Cost } from '@/types';
+import { ChartExportButton } from './ChartExportButton';
 
 interface SCurveChartProps {
   project: Project;
