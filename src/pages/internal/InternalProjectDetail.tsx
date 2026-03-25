@@ -467,16 +467,7 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
                   <td className="px-5 py-3"><StatusBadge status={cost.category as any} /></td>
                   <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
                   <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
-                    <Select value={cost.status} onValueChange={(v) => updateCostStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
-                      <SelectTrigger className="h-8 w-[120px] text-xs border-0 bg-transparent hover:bg-accent/40">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="pending">Pendente</SelectItem>
-                        <SelectItem value="approved">Aprovado</SelectItem>
-                        <SelectItem value="paid">Pago</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <CostStatusSelect costId={cost.id} currentStatus={cost.status} />
                   </td>
                   <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
                     {formatCurrency(cost.amount)}
