@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2, CheckSquare, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { playNotificationSound } from '@/lib/notificationSound';
 import { useNotificationStore, markAsRead, markAllAsRead, addNotification, getNotifications } from '@/stores/notificationStore';
 import { getStoreStages } from '@/stores/projectStore';
 import { useProjectStore } from '@/stores/projectStore';
