@@ -184,9 +184,13 @@ export default function ClientLayout() {
               <Breadcrumbs />
             </div>
             <div className="flex items-center gap-3">
-              <GlobalSearch basePath="/client" />
-              <NotificationDropdown basePath="/client" />
-              <Link to="/client/profile">
+              <div data-tour="header-search">
+                <GlobalSearch basePath="/client" />
+              </div>
+              <div data-tour="header-notifications">
+                <NotificationDropdown basePath="/client" />
+              </div>
+              <Link to="/client/profile" data-tour="header-profile">
                 <UserAvatar
                   avatarUrl={profile?.avatar_url}
                   name={profile?.full_name}
