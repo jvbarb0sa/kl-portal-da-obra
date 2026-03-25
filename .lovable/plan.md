@@ -1,32 +1,27 @@
 
 
-## Melhorar Contraste do Chat
+## Corrigir Barra Lateral do Chat
 
 ### Problema
-O timestamp e metadados nas bolhas (especialmente a laranja) têm opacidade muito baixa (`rgba(255,255,255,0.5)`), ficando quase ilegível. O banner de "Mensagem fixada" também tem contraste fraco.
+O container pai em `InternalChat.tsx` define `w-[288px]`, mas o `ConversationList` define internamente `md:w-[300px]`. Isso causa overflow — a lista extrapola o container e quebra o layout.
 
-### Mudanças — `MessageBubble.tsx`
+### Correções
 
-**Timestamps e metadados nas bolhas (enviadas e recebidas):**
-| Elemento | Antes | Depois |
-|---|---|---|
-| Timestamp | `rgba(255,255,255,0.5)` | `rgba(255,255,255,0.75)` |
-| "editado" | `rgba(255,255,255,0.5)` | `rgba(255,255,255,0.7)` |
-| Check não lido | `rgba(255,255,255,0.5)` | `rgba(255,255,255,0.7)` |
-| Reply preview texto | `rgba(255,255,255,0.6)` | `rgba(255,255,255,0.75)` |
-| File size | `rgba(255,255,255,0.55)` | `rgba(255,255,255,0.7)` |
+**1. `ConversationList.tsx` (linha 41)**
+- Remover `md:w-[300px]` do componente. Ele já está dentro de um container com largura fixa — deve apenas preencher 100% do pai.
+- Antes: `className="w-full md:w-[300px] flex flex-col h-full"`
+- Depois: `className="w-full flex flex-col h-full"`
 
-**Banner de mensagem fixada:**
-| Elemento | Antes | Depois |
-|---|---|---|
-| Background | `rgba(255,159,10,0.08)` | `rgba(255,159,10,0.12)` |
-| Texto "Mensagem fixada" | `#ff9f0a` | `#e08a00` (mais escuro) |
-| Ícone pin | `#ff9f0a` | `#e08a00` |
-| Border-left | `#ff9f0a` | `#e08a00` |
+**2. `InternalChat.tsx` (linha 269)**
+- Padronizar a largura do container para `w-[300px]` (consistente com o mock do `ChatLayout.tsx`).
+- Antes: `className="w-[288px] flex-shrink-0 h-full"`
+- Depois: `className="w-[300px] flex-shrink-0 h-full"`
 
-**Sender name (recebidas em grupo):**
-- De `#6e6e73` para `#4a4a4e` (mais legível contra fundo claro)
+**3. `ConversationItem.tsx` (linha 76)**
+- Ajustar margin para evitar corte lateral: de `margin: '2px 6px'` para `margin: '1px 8px'` com `width: calc(100% - 16px)` implícito pelo margin, garantindo que o border-radius do item não seja cortado.
 
-### Arquivo
-- `src/components/chat/MessageBubble.tsx`
+### Arquivos
+- `src/components/chat/ConversationList.tsx`
+- `src/pages/internal/InternalChat.tsx`
+- `src/components/chat/ConversationItem.tsx`
 
