@@ -464,6 +464,7 @@ export default function InternalProfile() {
           ))}
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

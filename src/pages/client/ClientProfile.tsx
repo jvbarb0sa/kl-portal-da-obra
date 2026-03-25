@@ -464,6 +464,7 @@ export default function ClientProfile() {
           ))}
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }
