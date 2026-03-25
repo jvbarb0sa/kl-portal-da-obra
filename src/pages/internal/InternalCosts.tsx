@@ -18,10 +18,17 @@ const costCategoryLabel: Record<string, string> = {
   other: 'Outro',
 };
 
+const costStatusOptions: { value: CostStatus; label: string }[] = [
+  { value: 'pending', label: 'Pendente' },
+  { value: 'approved', label: 'Aprovado' },
+  { value: 'paid', label: 'Pago' },
+];
+
 const InternalCosts = () => {
   const { projects, costs } = useProjectStore();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const updateStatus = useUpdateCostStatus();
 
   const projectsWithCosts = projects
     .map((project) => {
