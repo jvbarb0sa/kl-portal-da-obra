@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import type { ProjectDocument } from '@/types';
 import { StatusBadge } from '@/components/StatusBadge';
 import { FileText, Download, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface DocumentListProps {
   documents: ProjectDocument[];
@@ -14,7 +16,12 @@ function isImageUrl(url: string) {
   return url.startsWith('blob:') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url);
 }
 
+function isPdfUrl(url: string) {
+  return /\.pdf$/i.test(url);
+}
+
 export function DocumentList({ documents, className }: DocumentListProps) {
+  const [previewDoc, setPreviewDoc] = useState<ProjectDocument | null>(null);
   if (!documents.length) {
     return (
       <div className={cn('text-center py-12 text-muted-foreground text-sm', className)}>
