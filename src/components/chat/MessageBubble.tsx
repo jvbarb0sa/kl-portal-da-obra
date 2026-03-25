@@ -353,7 +353,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                       style={{ borderColor: 'rgba(255,255,255,0.3)', color: '#ffffff' }}
                       rows={2} />
                     <div className="flex items-center gap-1.5 justify-end">
-                      <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md" style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#6e6e73' }}>Cancelar</button>
+                      <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md" style={{ color: 'rgba(255,255,255,0.6)' }}>Cancelar</button>
                       <button onClick={saveEdit} className="text-[11px] font-bold px-2.5 py-1 rounded-md" style={{ background: '#007aff', color: '#ffffff' }}>Salvar</button>
                     </div>
                   </div>
