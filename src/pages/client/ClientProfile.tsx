@@ -45,15 +45,25 @@ const statusMap: Record<string, { label: string; className: string }> = {
 };
 
 /* ── Section wrapper — no card chrome ─────────────────────────── */
+const staggerContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07 } },
+};
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
+};
+
 function Section({ title, icon: Icon, children }: { title: string; icon: React.ElementType; children: React.ReactNode }) {
   return (
-    <section>
+    <motion.section variants={fadeUp}>
       <div className="flex items-center gap-2 mb-4">
         <Icon className="h-4 w-4 text-muted-foreground" />
         <h2 className="text-sm font-semibold text-foreground tracking-tight">{title}</h2>
       </div>
       {children}
-    </section>
+    </motion.section>
   );
 }
 
