@@ -87,6 +87,7 @@
     --sidebar-accent-foreground: 0 0% 95%;
     --sidebar-border: 220 40% 26%;
     --sidebar-ring: 8 81% 53%;
+    --navy-bubble-border: transparent;
   }
 
   .dark {
