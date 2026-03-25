@@ -103,6 +103,7 @@ export default function InternalChat() {
       readBy: [currentUserId],
       replyToId: null,
       isPinned: false,
+      updatedAt: null,
     };
     addOptimisticMessage(optimistic);
     const { error } = await sendFileMessage(activeId, file, caption);
