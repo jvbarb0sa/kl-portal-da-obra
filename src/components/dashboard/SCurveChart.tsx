@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { format, parseISO, eachMonthOfInterval, startOfMonth, differenceInCalendarMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -8,6 +8,7 @@ import {
   Line, ComposedChart,
 } from 'recharts';
 import type { Project, Stage, Cost } from '@/types';
+import { ChartExportButton } from './ChartExportButton';
 
 interface SCurveChartProps {
   project: Project;
@@ -16,6 +17,7 @@ interface SCurveChartProps {
 }
 
 export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
+  const chartRef = useRef<HTMLDivElement>(null);
   const chartData = useMemo(() => {
     const start = startOfMonth(parseISO(project.startDate));
     const end = startOfMonth(parseISO(project.deadline));
@@ -92,13 +94,14 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
   };
 
   return (
-    <div className="panel overflow-hidden">
+    <div ref={chartRef} className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <TrendingUp className="h-3.5 w-3.5 text-foreground/40" />
           <h2 className="text-[14px] font-bold text-foreground">Curva S — Avanço Físico-Financeiro</h2>
         </div>
         <div className="flex items-center gap-4">
+          <ChartExportButton chartRef={chartRef} filename="curva-s" title="Curva S — Avanço Físico-Financeiro" />
           <div className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full bg-[hsl(var(--primary))]" />
             <span className="text-[10px] text-muted-foreground/70 font-medium">Realizado</span>
