@@ -83,9 +83,10 @@ const ClientProjectDetail = () => {
       title: callTitle,
       date: `${callDate}T${callTime}:00`,
       notes: callNotes || undefined,
+      attendees: callAttendees,
     });
     toast({ title: 'Chamada solicitada', description: `"${callTitle}" agendada com sucesso.` });
-    setCallTitle(''); setCallDate(''); setCallTime('10:00'); setCallNotes('');
+    setCallTitle(''); setCallDate(''); setCallTime('10:00'); setCallNotes(''); setCallAttendees([]);
     setCallDialogOpen(false);
   };
 
