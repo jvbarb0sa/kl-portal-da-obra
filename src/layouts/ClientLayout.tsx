@@ -24,8 +24,8 @@ const navItems = [
   { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban, tourId: 'nav-projects' },
   { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
-  { title: 'Técnicos', url: '/client/team', icon: Users },
-  { title: 'Chamadas', url: '/client/calls', icon: Phone },
+  { title: 'Técnicos', url: '/client/team', icon: Users, tourId: 'nav-team' },
+  { title: 'Chamadas', url: '/client/calls', icon: Phone, tourId: 'nav-calls' },
 ];
 
 function ClientSidebar() {
@@ -184,9 +184,13 @@ export default function ClientLayout() {
               <Breadcrumbs />
             </div>
             <div className="flex items-center gap-3">
-              <GlobalSearch basePath="/client" />
-              <NotificationDropdown basePath="/client" />
-              <Link to="/client/profile">
+              <div data-tour="header-search">
+                <GlobalSearch basePath="/client" />
+              </div>
+              <div data-tour="header-notifications">
+                <NotificationDropdown basePath="/client" />
+              </div>
+              <Link to="/client/profile" data-tour="header-profile">
                 <UserAvatar
                   avatarUrl={profile?.avatar_url}
                   name={profile?.full_name}

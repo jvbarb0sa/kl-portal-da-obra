@@ -48,11 +48,51 @@ const STEPS: TourStep[] = [
   },
   {
     id: 'timeline',
-    title: 'Cronograma e Chamadas',
-    description: 'Use esta área para acompanhar prazos e agendar reuniões com a equipe técnica.',
+    title: 'Cronograma',
+    description: 'Acompanhe os prazos e marcos importantes de cada etapa da sua obra.',
     anchor: 'nav-timeline',
     route: '/client/timeline',
     placement: 'right',
+  },
+  {
+    id: 'team',
+    title: 'Técnicos',
+    description: 'Conheça a equipe técnica responsável pela sua obra.',
+    anchor: 'nav-team',
+    route: '/client/team',
+    placement: 'right',
+  },
+  {
+    id: 'calls',
+    title: 'Chamadas',
+    description: 'Agende chamadas e veja o histórico de reuniões com a equipe.',
+    anchor: 'nav-calls',
+    route: '/client/calls',
+    placement: 'right',
+  },
+  {
+    id: 'search',
+    title: 'Busca Global',
+    description: 'Pesquise rapidamente por projetos, documentos ou etapas.',
+    anchor: 'header-search',
+    route: '/client/dashboard',
+    placement: 'bottom',
+  },
+  {
+    id: 'notifications',
+    title: 'Notificações',
+    description: 'Fique por dentro das atualizações e alertas do seu projeto.',
+    anchor: 'header-notifications',
+    route: '/client/dashboard',
+    placement: 'bottom',
+  },
+  {
+    id: 'profile',
+    title: 'Seu Perfil',
+    description: 'Acesse e edite suas informações pessoais e configurações.',
+    anchor: 'header-profile',
+    route: '/client/dashboard',
+    placement: 'bottom',
   },
 ];
 
@@ -133,16 +173,27 @@ export default function ClientTour() {
       return;
     }
 
-    // Position to the right of the anchor
-    const top = anchorRect.top + anchorRect.height / 2;
-    const left = anchorRect.right + CARD_GAP;
+    const placement = current.placement || 'right';
 
-    setCardStyle({
-      position: 'fixed',
-      top: `${top}px`,
-      left: `${left}px`,
-      transform: 'translateY(-50%)',
-    });
+    if (placement === 'bottom') {
+      const top = anchorRect.bottom + CARD_GAP;
+      const left = anchorRect.left + anchorRect.width / 2;
+      setCardStyle({
+        position: 'fixed',
+        top: `${top}px`,
+        left: `${left}px`,
+        transform: 'translateX(-50%)',
+      });
+    } else {
+      const top = anchorRect.top + anchorRect.height / 2;
+      const left = anchorRect.right + CARD_GAP;
+      setCardStyle({
+        position: 'fixed',
+        top: `${top}px`,
+        left: `${left}px`,
+        transform: 'translateY(-50%)',
+      });
+    }
   }, [anchorRect, step, visible]);
 
   const dismiss = useCallback(() => {
