@@ -366,7 +366,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
                   {isEdited && (
-                   <span className="text-[10px] italic" style={{ color: 'rgba(255,255,255,0.5)' }}>editado</span>
+                   <span className="text-[10px] italic" style={{ color: 'rgba(255,255,255,0.7)' }}>editado</span>
                   )}
                   <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.5)' }}>{time}</span>
                   {isMine && (
