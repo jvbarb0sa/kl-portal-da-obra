@@ -146,6 +146,38 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
           }
         }
       )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'approvals' },
+        (payload) => {
+          const row = payload.new as any;
+          const project = projects.find((p) => p.id === row.project_id);
+          addNotification({
+            title: `Nova aprovação: ${row.title || 'Solicitação'}`,
+            description: project ? `em ${project.name}` : 'Aprovação solicitada',
+            projectId: row.project_id,
+            type: 'approval',
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'approvals' },
+        (payload) => {
+          const row = payload.new as any;
+          const oldRow = payload.old as any;
+          if (row.status !== oldRow.status && row.status !== 'pending') {
+            const project = projects.find((p) => p.id === row.project_id);
+            const statusLabel = row.status === 'approved' ? 'aprovada ✓' : 'rejeitada ✗';
+            addNotification({
+              title: `Aprovação ${statusLabel}: ${row.title || ''}`,
+              description: project ? `em ${project.name}` : '',
+              projectId: row.project_id,
+              type: 'approval',
+            });
+          }
+        }
+      )
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
