@@ -40,7 +40,15 @@ interface GanttTooltipProps {
 }
 
 export function GanttTooltip({ children, name, startDate, endDate, status, progress, leader }: GanttTooltipProps) {
-  const days = differenceInDays(endDate, startDate);
+  const plannedDays = differenceInDays(endDate, startDate);
+  const today = new Date();
+
+  // Calculate elapsed days and delta
+  const isPending = status === 'pending';
+  const isCompleted = status === 'completed';
+  const referenceDate = isCompleted ? endDate : today;
+  const elapsedDays = isPending ? 0 : Math.max(0, differenceInDays(referenceDate, startDate));
+  const delta = isPending ? null : plannedDays - elapsedDays;
 
   return (
     <Tooltip delayDuration={100}>
@@ -49,7 +57,7 @@ export function GanttTooltip({ children, name, startDate, endDate, status, progr
       </TooltipTrigger>
       <TooltipContent
         side="top"
-        className="max-w-[260px] space-y-2 p-3 text-xs"
+        className="max-w-[280px] space-y-2 p-3 text-xs"
       >
         <p className="font-medium text-popover-foreground text-[13px] leading-tight truncate">{name}</p>
 
@@ -57,7 +65,7 @@ export function GanttTooltip({ children, name, startDate, endDate, status, progr
           <span>{format(startDate, 'dd/MM/yyyy', { locale: ptBR })}</span>
           <span className="text-popover-foreground/30">→</span>
           <span>{format(endDate, 'dd/MM/yyyy', { locale: ptBR })}</span>
-          <span className="ml-auto text-popover-foreground/40">({days}d)</span>
+          <span className="ml-auto text-popover-foreground/40">({plannedDays}d)</span>
         </div>
 
         <div className="flex items-center justify-between gap-2">
@@ -76,6 +84,22 @@ export function GanttTooltip({ children, name, startDate, endDate, status, progr
               className="h-full rounded-full bg-primary transition-all duration-500"
               style={{ width: `${progress}%` }}
             />
+          </div>
+        )}
+
+        {delta !== null && (
+          <div className="flex items-center gap-1.5 font-mono-data text-[11px] pt-0.5 border-t border-border/30">
+            <span className="text-popover-foreground/50">⏱ {elapsedDays} de {plannedDays} dias</span>
+            <span className="text-popover-foreground/30">·</span>
+            {delta > 0 && (
+              <span className="text-status-active font-semibold">{delta}d adiantado</span>
+            )}
+            {delta === 0 && (
+              <span className="text-popover-foreground/60 font-semibold">No prazo</span>
+            )}
+            {delta < 0 && (
+              <span className="text-status-risk font-semibold">{Math.abs(delta)}d de atraso</span>
+            )}
           </div>
         )}
 
