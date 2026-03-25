@@ -154,7 +154,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       {/* Header, frosted glass */}
       <div
         className="flex items-center justify-between px-[18px] shrink-0 sticky top-0 z-10 border-b border-border"
-        style={{ height: '56px', background: 'hsl(var(--card) / 0.85)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+        style={{ height: '56px', background: 'hsl(var(--background) / 0.85)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
       >
         <div className="flex items-center gap-3 min-w-0">
           {isGroup ? (
