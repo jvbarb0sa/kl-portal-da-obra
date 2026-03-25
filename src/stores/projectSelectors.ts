@@ -31,6 +31,10 @@ export function getProjectCosts(projectId: string) {
   return getStoreCosts().filter(c => c.projectId === projectId);
 }
 
+export function getProjectSpent(projectId: string) {
+  return getStoreCosts().filter(c => c.projectId === projectId).reduce((sum, c) => sum + c.amount, 0);
+}
+
 export function getUpdateComments(updateId: string) {
   return getStoreComments().filter(c => c.updateId === updateId);
 }

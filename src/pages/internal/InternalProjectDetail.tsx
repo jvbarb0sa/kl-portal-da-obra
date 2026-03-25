@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { formatCurrency } from '@/lib/utils';
-import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline } from '@/stores/projectStore';
+import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
@@ -115,7 +115,7 @@ const InternalProjectDetail = () => {
         <MetaCard icon={MapPin} label="Local" value={project.address || '—'} />
         <MetaCard icon={Target} label="Etapa Atual" value={currentStage?.name || '—'} />
         <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
-        <MetaCard icon={DollarSign} label="Orçamento" value={`${formatCurrency(project.spent)} / ${formatCurrency(project.budget)}`} mono />
+        <MetaCard icon={DollarSign} label="Orçamento" value={`${formatCurrency(getProjectSpent(project.id))} / ${formatCurrency(project.budget)}`} mono />
       </div>
 
       {/* Stage progress */}

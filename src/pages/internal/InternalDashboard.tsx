@@ -1,6 +1,6 @@
 import { differenceInDays, format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { getProjectStages } from '@/stores/projectStore';
+import { getProjectStages, getProjectSpent } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
@@ -116,7 +116,7 @@ const InternalDashboard = () => {
   }
 
   const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
-  const totalSpent = projects.reduce((s, p) => s + p.spent, 0);
+  const totalSpent = projects.reduce((s, p) => s + getProjectSpent(p.id), 0);
   const activeProjects = projects.filter(p => p.status === 'active');
   const activeCount = activeProjects.length;
   const pendingCosts = costs.filter(c => c.status === 'pending');
