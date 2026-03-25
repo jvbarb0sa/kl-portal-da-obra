@@ -669,6 +669,10 @@ function CallsTab({ calls, projectId }: { calls: import('@/types').Call[]; proje
               <Label>Notas (opcional)</Label>
               <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Pauta ou observações..." rows={3} />
             </div>
+            <div className="space-y-2">
+              <Label>Participantes</Label>
+              <AttendeeSelector selected={selectedAttendees} onChange={setSelectedAttendees} />
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
