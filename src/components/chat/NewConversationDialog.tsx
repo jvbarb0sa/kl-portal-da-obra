@@ -32,11 +32,26 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
     setLoading(true);
 
     (async () => {
-      // Fetch all profiles except current user
+      // Fetch only internal team members (exclude clients)
+      const { data: roleData } = await supabase
+        .from('user_roles')
+        .select('user_id')
+        .eq('role', 'internal');
+
+      const internalIds = (roleData || [])
+        .map(r => r.user_id)
+        .filter(id => id !== currentUserId);
+
+      if (internalIds.length === 0) {
+        setUsers([]);
+        setLoading(false);
+        return;
+      }
+
       const { data } = await supabase
         .from('profiles')
         .select('id, full_name, title, avatar_url')
-        .neq('id', currentUserId)
+        .in('id', internalIds)
         .order('full_name');
 
       setUsers(data || []);
