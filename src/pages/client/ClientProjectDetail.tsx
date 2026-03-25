@@ -225,6 +225,7 @@ const ClientProjectDetail = () => {
       {/* Secondary tabs */}
       <Tabs defaultValue="documents">
         <TabsList className="mb-4 md:mb-6 w-full md:w-auto">
+          <TabsTrigger value="gallery" className="flex-1 md:flex-initial gap-1.5"><Camera className="h-3.5 w-3.5" />Galeria</TabsTrigger>
           <TabsTrigger value="documents" className="flex-1 md:flex-initial">Documentos ({documents.length})</TabsTrigger>
           <TabsTrigger value="calls" className="flex-1 md:flex-initial">Chamadas ({projectCalls.length})</TabsTrigger>
         </TabsList>
