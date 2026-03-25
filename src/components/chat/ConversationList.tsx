@@ -38,7 +38,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   ];
 
   return (
-    <div className="w-full md:w-[300px] flex flex-col h-full" style={{ background: '#ffffff', borderRight: '1px solid #e8e8ec' }}>
+    <div className="w-full flex flex-col h-full" style={{ background: '#ffffff', borderRight: '1px solid #e8e8ec' }}>
       {/* Header */}
       <div style={{ padding: '16px 16px 12px' }}>
         <div className="flex items-center justify-between">

@@ -266,7 +266,7 @@ export default function InternalChat() {
   return (
     <>
       <div className="flex h-full w-full overflow-hidden">
-        <div className="w-[288px] flex-shrink-0 h-full">
+        <div className="w-[300px] flex-shrink-0 h-full">
           <ConversationList
             conversations={conversations}
             activeId={activeId}

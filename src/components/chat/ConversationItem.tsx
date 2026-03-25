@@ -73,7 +73,7 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
       style={{
         padding: '10px 14px',
         borderRadius: '12px',
-        margin: '2px 6px',
+        margin: '1px 8px',
         background: isActive ? '#f0f0f2' : 'transparent',
       }}
       onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = '#f5f5f7'; }}
