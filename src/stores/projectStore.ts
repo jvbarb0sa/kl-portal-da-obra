@@ -54,7 +54,7 @@ export function getStoreCosts() { return costs; }
 export {
   getProjectStages, getProjectProgress, getProjectUpdates,
   getProjectDocuments, getProjectCalls, getProjectCosts,
-  getUpdateComments, getProjectTimeline,
+  getUpdateComments, getProjectTimeline, getProjectSpent,
 } from './projectSelectors';
 
 // Legacy local mutations — kept for backward compat but prefer useSupabaseMutations hooks

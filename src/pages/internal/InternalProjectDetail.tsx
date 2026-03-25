@@ -115,7 +115,7 @@ const InternalProjectDetail = () => {
         <MetaCard icon={MapPin} label="Local" value={project.address || '—'} />
         <MetaCard icon={Target} label="Etapa Atual" value={currentStage?.name || '—'} />
         <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
-        <MetaCard icon={DollarSign} label="Orçamento" value={`${formatCurrency(project.spent)} / ${formatCurrency(project.budget)}`} mono />
+        <MetaCard icon={DollarSign} label="Orçamento" value={`${formatCurrency(getProjectSpent(project.id))} / ${formatCurrency(project.budget)}`} mono />
       </div>
 
       {/* Stage progress */}
