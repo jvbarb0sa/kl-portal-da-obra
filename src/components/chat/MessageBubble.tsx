@@ -332,7 +332,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-semibold truncate" style={{ color: '#ffffff' }}>{message.fileName}</p>
-                      <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{message.fileSize}</p>
+                      <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{message.fileSize}</p>
                     </div>
                     {message.fileUrl && (
                       <a href={message.fileUrl} target="_blank" rel="noopener noreferrer"
