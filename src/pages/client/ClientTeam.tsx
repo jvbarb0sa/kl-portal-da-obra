@@ -153,14 +153,6 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
         >
           <Mail className="h-3 w-3" /> Email
         </a>
-        <a
-          href={`https://wa.me/?text=Olá ${member.name}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5 rounded-md bg-muted/50 hover:bg-muted"
-        >
-          <MessageCircle className="h-3 w-3" /> WhatsApp
-        </a>
       </div>
 
       {/* Stages */}
