@@ -276,7 +276,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       {/* Typing indicator */}
       {typingUsers.length > 0 && (
-        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: 'hsl(var(--card) / 0.9)' }}>
+        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: 'hsl(var(--background) / 0.9)' }}>
           <div className="flex gap-0.5">
             <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '0ms' }} />
             <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '150ms' }} />

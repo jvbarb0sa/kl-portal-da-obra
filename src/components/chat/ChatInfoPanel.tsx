@@ -39,7 +39,7 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
 
   return (
     <div
-      className="w-full md:w-[280px] flex flex-col h-full bg-card border-l border-border"
+      className="w-full md:w-[280px] flex flex-col h-full bg-background border-l border-border"
     >
       {/* Tab header */}
       <div className="flex items-center justify-between px-3 py-2.5 shrink-0 border-b border-border">
