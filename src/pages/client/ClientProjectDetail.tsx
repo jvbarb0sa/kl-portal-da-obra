@@ -61,10 +61,11 @@ const ClientProjectDetail = () => {
   const pendingApprovals = approvals?.filter(a => a.status === 'pending').length || 0;
 
   // New photos badge (last 7 days)
-  const { photos } = useProjectPhotos(id || '');
+  const photosQuery = useProjectPhotos(id || '');
+  const photosData = photosQuery.data;
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  const newPhotosCount = photos?.filter(p => new Date(p.created_at) > sevenDaysAgo).length || 0;
+  const newPhotosCount = photosData?.filter(p => new Date(p.created_at) > sevenDaysAgo).length || 0;
 
   async function handleGenerateReport() {
     if (!project) return;
