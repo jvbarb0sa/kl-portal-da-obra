@@ -24,8 +24,8 @@ const navItems = [
   { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban, tourId: 'nav-projects' },
   { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
-  { title: 'Técnicos', url: '/client/team', icon: Users },
-  { title: 'Chamadas', url: '/client/calls', icon: Phone },
+  { title: 'Técnicos', url: '/client/team', icon: Users, tourId: 'nav-team' },
+  { title: 'Chamadas', url: '/client/calls', icon: Phone, tourId: 'nav-calls' },
 ];
 
 function ClientSidebar() {
