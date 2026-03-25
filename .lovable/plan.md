@@ -1,70 +1,34 @@
 
 
-## Melhorias do Chat Interno
+## Melhorar contraste das bolhas de mensagem enviadas
 
-Tres funcionalidades selecionadas para implementar no chat do painel interno.
+### Problema
+Nas bolhas enviadas (fundo `#1a2b5e`), os elementos secundários usam opacidades muito baixas de branco, tornando-os praticamente ilegíveis:
+- Timestamp: `rgba(255,255,255,0.65)` — fraco
+- Tamanho de arquivo: `rgba(255,255,255,0.5)` — quase invisível
+- Fundo do card de arquivo: `rgba(255,255,255,0.1)` — sem separação
+- Reply quote: texto a 0.5 e 0.7 de opacidade
 
----
-
-### 1. Aba "Arquivos" funcional no painel lateral
-
-O `ChatInfoPanel` atualmente mostra "Nenhum arquivo compartilhado". Vamos buscar todas as mensagens com arquivos da conversa ativa e listá-las.
-
-**Arquivo:** `src/components/chat/ChatInfoPanel.tsx`
-- Receber `conversationId` como prop
-- Na aba "Arquivos", fazer query em `messages` filtrando por `conversation_id` e `type in ('image', 'pdf', 'file')`, ordenando por `created_at desc`
-- Renderizar grid de thumbnails para imagens e lista de arquivos para PDFs/docs com nome, tamanho, data e botão de download
-- Agrupar por mês (ex: "Março 2026", "Fevereiro 2026")
-
-**Arquivo:** `src/components/chat/ChatArea.tsx` e `src/pages/internal/InternalChat.tsx`
-- Passar `conversationId` para o `ChatInfoPanel`
-
----
-
-### 2. Busca funcional nas mensagens
-
-A barra de busca existe no `ChatArea` mas não filtra nada.
-
-**Arquivo:** `src/components/chat/ChatArea.tsx`
-- Quando `searchQuery` não está vazio, filtrar `messages` pelo conteúdo (case-insensitive)
-- Destacar (highlight) o texto correspondente nas bolhas filtradas via um wrapper `<mark>`
-- Mostrar contador de resultados na barra de busca (ex: "3 resultados")
-- Adicionar navegação entre resultados (setas cima/baixo) com scroll automático para a mensagem
+### Solução
 
 **Arquivo:** `src/components/chat/MessageBubble.tsx`
-- Aceitar prop opcional `highlightQuery` para destacar trechos do texto
 
----
+Ajustar todos os valores de opacidade nas bolhas `isMine`:
 
-### 3. Editar e apagar mensagens
+| Elemento | Antes | Depois |
+|----------|-------|--------|
+| Timestamp | `rgba(255,255,255,0.65)` | `rgba(255,255,255,0.85)` |
+| Checkmarks | `rgba(255,255,255,0.55)` | `rgba(255,255,255,0.75)` |
+| "editado" label | `rgba(255,255,255,0.45)` | `rgba(255,255,255,0.7)` |
+| Card arquivo fundo | `rgba(255,255,255,0.1)` | `rgba(255,255,255,0.15)` |
+| Card arquivo tamanho | `rgba(255,255,255,0.5)` | `rgba(255,255,255,0.75)` |
+| Download icon | `rgba(255,255,255,0.6)` | `rgba(255,255,255,0.8)` |
+| Reply sender name | `rgba(255,255,255,0.7)` | `rgba(255,255,255,0.85)` |
+| Reply content | `rgba(255,255,255,0.5)` | `rgba(255,255,255,0.7)` |
+| Reply background | `rgba(255,255,255,0.1)` | `rgba(255,255,255,0.15)` |
+| Reply border | `rgba(255,255,255,0.4)` | `rgba(255,255,255,0.6)` |
+| Edit border | `rgba(255,255,255,0.3)` | `rgba(255,255,255,0.5)` |
+| Cancel button | `rgba(255,255,255,0.6)` | `rgba(255,255,255,0.8)` |
 
-A tabela `messages` já tem `deleted_at`, `updated_at` e RLS permitindo que autores atualizem e deletem suas mensagens.
-
-**Arquivo:** `src/components/chat/MessageBubble.tsx`
-- No hover toolbar (botão `...`), abrir dropdown com opções:
-  - "Editar" (apenas para mensagens do próprio usuário, tipo `text`)
-  - "Apagar" (para mensagens do próprio usuário)
-- Modo edição: substituir a bolha por um input inline com o texto atual, botões "Salvar" e "Cancelar"
-- Mensagens editadas exibem "(editado)" ao lado do horário
-- Mensagens apagadas: soft-delete via `deleted_at = now()` (já filtradas pela query existente com `.is('deleted_at', null)`)
-
-**Arquivo:** `src/components/chat/ChatArea.tsx`
-- Adicionar handlers `handleEdit` e `handleDelete`:
-  - `handleEdit`: `supabase.from('messages').update({ content, updated_at: now() }).eq('id', msgId)`
-  - `handleDelete`: `supabase.from('messages').update({ deleted_at: now() }).eq('id', msgId)` seguido de refetch
-- Passar os handlers como props para `MessageBubble`
-- Adicionar dialog de confirmação para exclusão
-
----
-
-### Resumo de arquivos alterados
-
-| Arquivo | Mudança |
-|---------|---------|
-| `ChatInfoPanel.tsx` | Aba arquivos funcional com query real |
-| `ChatArea.tsx` | Busca com filtro/highlight, handlers de editar/apagar |
-| `MessageBubble.tsx` | Highlight de busca, menu editar/apagar, modo edição inline |
-| `InternalChat.tsx` | Passar conversationId ao info panel |
-
-Nenhuma migração de banco necessária — as colunas `deleted_at`, `updated_at` e as policies de UPDATE/DELETE já existem.
+Nenhum outro arquivo alterado. Apenas ajuste de valores de opacidade para garantir legibilidade.
 
