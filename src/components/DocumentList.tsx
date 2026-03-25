@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import type { ProjectDocument } from '@/types';
 import { StatusBadge } from '@/components/StatusBadge';
 import { FileText, Download, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface DocumentListProps {
   documents: ProjectDocument[];
@@ -14,7 +16,12 @@ function isImageUrl(url: string) {
   return url.startsWith('blob:') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url);
 }
 
+function isPdfUrl(url: string) {
+  return /\.pdf$/i.test(url);
+}
+
 export function DocumentList({ documents, className }: DocumentListProps) {
+  const [previewDoc, setPreviewDoc] = useState<ProjectDocument | null>(null);
   if (!documents.length) {
     return (
       <div className={cn('text-center py-12 text-muted-foreground text-sm', className)}>
@@ -53,7 +60,7 @@ export function DocumentList({ documents, className }: DocumentListProps) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
-                    onClick={() => window.open(doc.url, '_blank')}
+                    onClick={() => setPreviewDoc(doc)}
                     className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   >
                     <Eye className="h-4 w-4" />
@@ -77,6 +84,30 @@ export function DocumentList({ documents, className }: DocumentListProps) {
           </div>
         ))}
       </div>
+
+      {/* Preview Dialog */}
+      <Dialog open={!!previewDoc} onOpenChange={(open) => { if (!open) setPreviewDoc(null); }}>
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="truncate">{previewDoc?.name}</DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 overflow-auto rounded-md bg-muted/30">
+            {previewDoc && isImageUrl(previewDoc.url) ? (
+              <img
+                src={previewDoc.url}
+                alt={previewDoc.name}
+                className="w-full h-auto max-h-[70vh] object-contain mx-auto"
+              />
+            ) : previewDoc ? (
+              <iframe
+                src={previewDoc.url}
+                title={previewDoc.name}
+                className="w-full h-[70vh] border-0 rounded-md"
+              />
+            ) : null}
+          </div>
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 }
