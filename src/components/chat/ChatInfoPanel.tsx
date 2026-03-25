@@ -39,11 +39,10 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
 
   return (
     <div
-      className="w-full md:w-[280px] flex flex-col h-full"
-      style={{ background: '#ffffff', borderLeft: '1px solid #e5e7eb' }}
+      className="w-full md:w-[280px] flex flex-col h-full bg-card border-l border-border"
     >
       {/* Tab header */}
-      <div className="flex items-center justify-between px-3 py-2.5 shrink-0" style={{ borderBottom: '1px solid #e5e7eb' }}>
+      <div className="flex items-center justify-between px-3 py-2.5 shrink-0 border-b border-border">
         <div className="flex gap-0.5">
           {tabs.map((tab) => (
             <button
@@ -51,7 +50,7 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
               onClick={() => setActiveTab(tab.key)}
               className="px-3 py-1.5 text-[12px] font-semibold transition-colors relative"
               style={{
-                color: activeTab === tab.key ? '#1a1a1a' : '#9ca3af',
+                color: activeTab === tab.key ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
               }}
             >
               {tab.label}
@@ -66,10 +65,7 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
         </div>
         <button
           onClick={onClose}
-          className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors"
-          style={{ color: '#9ca3af' }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#f3f4f6'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+          className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -87,7 +83,7 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
         )}
 
         {activeTab === 'files' && <FilesTab conversationId={conversation.id} />}
-        {activeTab === 'tasks' && <EmptyTab icon={<CheckSquare className="h-5 w-5" style={{ color: '#d1d5db' }} />} title="Nenhuma tarefa criada" subtitle="Crie tarefas a partir das mensagens" />}
+        {activeTab === 'tasks' && <EmptyTab icon={<CheckSquare className="h-5 w-5 text-muted-foreground/40" />} title="Nenhuma tarefa criada" subtitle="Crie tarefas a partir das mensagens" />}
       </ScrollArea>
     </div>
   );
@@ -115,7 +111,6 @@ function FilesTab({ conversationId }: { conversationId: string }) {
         return;
       }
 
-      // Fetch sender profiles
       const senderIds = [...new Set(data.map((d) => d.sender_id).filter(Boolean))] as string[];
       const { data: profiles } = await supabase
         .from('profiles')
@@ -141,26 +136,13 @@ function FilesTab({ conversationId }: { conversationId: string }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-14">
-        <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#9ca3af' }} />
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   if (files.length === 0) {
-    return <EmptyTab icon={<FileText className="h-5 w-5" style={{ color: '#d1d5db' }} />} title="Nenhum arquivo compartilhado" />;
-  }
-
-  // Group by month
-  const grouped: { label: string; items: FileMessage[] }[] = [];
-  for (const file of files) {
-    const monthLabel = format(new Date(file.createdAt), "MMMM 'de' yyyy", { locale: ptBR });
-    const capitalLabel = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
-    const existing = grouped.find((g) => g.label === capitalLabel);
-    if (existing) {
-      existing.items.push(file);
-    } else {
-      grouped.push({ label: capitalLabel, items: [file] });
-    }
+    return <EmptyTab icon={<FileText className="h-5 w-5 text-muted-foreground/40" />} title="Nenhum arquivo compartilhado" />;
   }
 
   const images = files.filter((f) => f.type === 'image');
@@ -171,7 +153,7 @@ function FilesTab({ conversationId }: { conversationId: string }) {
       {/* Image grid */}
       {images.length > 0 && (
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.12em] mb-2" style={{ color: '#9ca3af' }}>
+          <p className="text-[9px] font-bold uppercase tracking-[0.12em] mb-2 text-muted-foreground">
             IMAGENS ({images.length})
           </p>
           <div className="grid grid-cols-3 gap-1.5">
@@ -181,8 +163,7 @@ function FilesTab({ conversationId }: { conversationId: string }) {
                 href={img.fileUrl || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="aspect-square rounded-lg overflow-hidden block"
-                style={{ background: '#f3f4f6' }}
+                className="aspect-square rounded-lg overflow-hidden block bg-muted"
               >
                 <img
                   src={img.fileUrl || ''}
@@ -198,7 +179,7 @@ function FilesTab({ conversationId }: { conversationId: string }) {
       {/* Documents */}
       {docs.length > 0 && (
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.12em] mb-2" style={{ color: '#9ca3af' }}>
+          <p className="text-[9px] font-bold uppercase tracking-[0.12em] mb-2 text-muted-foreground">
             DOCUMENTOS ({docs.length})
           </p>
           <div className="space-y-1">
@@ -211,22 +192,20 @@ function FilesTab({ conversationId }: { conversationId: string }) {
                   href={doc.fileUrl || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 p-2 rounded-lg transition-colors"
-                  onMouseEnter={(e) => { e.currentTarget.style.background = '#f9fafb'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+                  className="flex items-center gap-2.5 p-2 rounded-lg transition-colors hover:bg-muted"
                 >
                   <div className="h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: `${color}12` }}>
                     <FileText className="h-4 w-4" style={{ color }} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-semibold truncate" style={{ color: '#1a1a1a' }}>
+                    <p className="text-[12px] font-semibold truncate text-foreground">
                       {doc.fileName}
                     </p>
-                    <p className="text-[10px]" style={{ color: '#9ca3af' }}>
+                    <p className="text-[10px] text-muted-foreground">
                       {doc.fileSize} · {doc.senderName}
                     </p>
                   </div>
-                  <Download className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#9ca3af' }} />
+                  <Download className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
                 </a>
               );
             })}
@@ -255,20 +234,20 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
             : <HardHat className="h-6 w-6 text-white" />
           }
         </div>
-        <h4 className="font-bold text-[15px]" style={{ color: '#1a1a1a' }}>{conversation.name}</h4>
+        <h4 className="font-bold text-[15px] text-foreground">{conversation.name}</h4>
         {conversation.description && (
-          <p className="text-[12px] mt-0.5" style={{ color: '#6b7280' }}>{conversation.description}</p>
+          <p className="text-[12px] mt-0.5 text-muted-foreground">{conversation.description}</p>
         )}
-        <p className="text-[11px] mt-1" style={{ color: '#9ca3af' }}>{conversation.members.length} membros</p>
+        <p className="text-[11px] mt-1 text-muted-foreground">{conversation.members.length} membros</p>
       </div>
 
       {pinnedMessages.length > 0 && (
         <Section title={`FIXADAS (${pinnedMessages.length})`} icon="📌">
           <div className="space-y-1.5">
             {pinnedMessages.map((pm) => (
-              <div key={pm.id} className="p-2.5 rounded-lg" style={{ background: '#fffbeb', border: '1px solid #fde68a' }}>
-                <p className="text-[11px] font-semibold" style={{ color: '#1a1a1a' }}>{pm.senderName}</p>
-                <p className="text-[12px] truncate mt-0.5" style={{ color: '#6b7280' }}>
+              <div key={pm.id} className="p-2.5 rounded-lg" style={{ background: 'rgba(255,251,235,0.8)', border: '1px solid #fde68a' }}>
+                <p className="text-[11px] font-semibold text-foreground">{pm.senderName}</p>
+                <p className="text-[12px] truncate mt-0.5 text-muted-foreground">
                   {pm.type !== 'text' ? '📎 Arquivo' : pm.content}
                 </p>
               </div>
@@ -282,17 +261,15 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
           {conversation.members.map((member) => (
             <div
               key={member.userId}
-              className="flex items-center gap-2.5 py-2 px-2 rounded-lg transition-colors"
-              onMouseEnter={(e) => { e.currentTarget.style.background = '#f9fafb'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+              className="flex items-center gap-2.5 py-2 px-2 rounded-lg transition-colors hover:bg-muted"
             >
               <UserAvatar avatarUrl={member.avatarUrl} name={member.profileName} className="h-8 w-8 rounded-full" initialsClassName="text-[10px]" />
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-semibold truncate" style={{ color: '#1a1a1a' }}>{member.profileName}</p>
-                <p className="text-[11px] truncate" style={{ color: '#9ca3af' }}>{member.profileTitle}</p>
+                <p className="text-[13px] font-semibold truncate text-foreground">{member.profileName}</p>
+                <p className="text-[11px] truncate text-muted-foreground">{member.profileTitle}</p>
               </div>
               {member.role === 'admin' && (
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md" style={{ background: '#eff6ff', color: '#3b82f6' }}>Admin</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md" style={{ background: 'hsl(var(--accent))', color: '#3b82f6' }}>Admin</span>
               )}
             </div>
           ))}
@@ -302,10 +279,7 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
 
       <div className="pt-1">
         <button
-          className="w-full py-2 rounded-lg text-[13px] font-medium transition-colors flex items-center justify-center gap-1.5"
-          style={{ color: '#ef4444' }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#fef2f2'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+          className="w-full py-2 rounded-lg text-[13px] font-medium transition-colors flex items-center justify-center gap-1.5 text-destructive hover:bg-destructive/10"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sair do grupo
@@ -321,15 +295,13 @@ function DirectDetails({ otherMember }: { otherMember: ChatConversation['members
     <>
       <div className="text-center pb-1">
         <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-16 w-16 rounded-full mx-auto mb-2.5" initialsClassName="text-lg" />
-        <h4 className="font-bold text-[15px]" style={{ color: '#1a1a1a' }}>{otherMember?.profileName}</h4>
-        <p className="text-[12px] mt-0.5" style={{ color: '#9ca3af' }}>{otherMember?.profileTitle}</p>
+        <h4 className="font-bold text-[15px] text-foreground">{otherMember?.profileName}</h4>
+        <p className="text-[12px] mt-0.5 text-muted-foreground">{otherMember?.profileTitle}</p>
       </div>
-      <div style={{ height: '1px', background: '#f3f4f6' }} />
+      <div className="h-px bg-border" />
       <button
-        className="w-full py-2.5 rounded-lg text-[13px] font-medium transition-colors flex items-center justify-center gap-1.5"
+        className="w-full py-2.5 rounded-lg text-[13px] font-medium transition-colors flex items-center justify-center gap-1.5 hover:bg-muted"
         style={{ color: '#3b82f6' }}
-        onMouseEnter={(e) => { e.currentTarget.style.background = '#eff6ff'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
       >
         Ver perfil completo
         <ChevronRight className="h-3.5 w-3.5" />
@@ -344,7 +316,7 @@ function Section({ title, icon, children }: { title: string; icon?: string; chil
     <div>
       <div className="flex items-center gap-1 mb-2">
         {icon && <span className="text-[10px]">{icon}</span>}
-        <p className="text-[9px] font-bold uppercase tracking-[0.12em]" style={{ color: '#9ca3af' }}>{title}</p>
+        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{title}</p>
       </div>
       {children}
     </div>
@@ -354,10 +326,7 @@ function Section({ title, icon, children }: { title: string; icon?: string; chil
 function ActionButton({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
     <button
-      className="w-full mt-2 py-2 rounded-lg text-[12px] font-semibold transition-colors flex items-center justify-center gap-1.5"
-      style={{ border: '1px solid #e5e7eb', color: '#6b7280' }}
-      onMouseEnter={(e) => { e.currentTarget.style.background = '#f9fafb'; }}
-      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+      className="w-full mt-2 py-2 rounded-lg text-[12px] font-semibold transition-colors flex items-center justify-center gap-1.5 border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
     >
       {icon}
       {label}
@@ -369,9 +338,9 @@ function EmptyTab({ icon, title, subtitle }: { icon: React.ReactNode; title: str
   return (
     <div className="p-4">
       <div className="flex flex-col items-center justify-center py-14 text-center">
-        <div className="h-10 w-10 rounded-xl flex items-center justify-center mb-3" style={{ background: '#f9fafb' }}>{icon}</div>
-        <p className="text-[13px] font-medium" style={{ color: '#9ca3af' }}>{title}</p>
-        {subtitle && <p className="text-[11px] mt-1" style={{ color: '#d1d5db' }}>{subtitle}</p>}
+        <div className="h-10 w-10 rounded-xl flex items-center justify-center mb-3 bg-muted">{icon}</div>
+        <p className="text-[13px] font-medium text-muted-foreground">{title}</p>
+        {subtitle && <p className="text-[11px] mt-1 text-muted-foreground/60">{subtitle}</p>}
       </div>
     </div>
   );

@@ -9,18 +9,17 @@ interface ReplyPreviewProps {
 export function ReplyPreview({ message, onCancel }: ReplyPreviewProps) {
   return (
     <div
-      className="flex items-center gap-2 px-3 py-2 rounded-t-xl"
+      className="flex items-center gap-2 px-3 py-2 rounded-t-xl bg-muted/50"
       style={{
-        background: '#f7f9fc',
-        borderBottom: '2px solid #1a2b5e',
+        borderBottom: '2px solid hsl(var(--navy))',
       }}
     >
-      <Reply className="h-4 w-4 flex-shrink-0" style={{ color: '#1a2b5e' }} />
+      <Reply className="h-4 w-4 flex-shrink-0" style={{ color: 'hsl(var(--navy))' }} />
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-bold truncate" style={{ color: '#1a2b5e' }}>
+        <p className="text-[11px] font-bold truncate" style={{ color: 'hsl(var(--navy))' }}>
           {message.senderName}
         </p>
-        <p className="text-[12px] truncate" style={{ color: '#718096' }}>
+        <p className="text-[12px] truncate text-muted-foreground">
           {message.type === 'image'
             ? '📷 Imagem'
             : message.type === 'pdf'
@@ -34,8 +33,7 @@ export function ReplyPreview({ message, onCancel }: ReplyPreviewProps) {
       </div>
       <button
         onClick={onCancel}
-        className="h-6 w-6 rounded-full flex items-center justify-center flex-shrink-0 transition-colors hover:bg-[#e2e8f0]"
-        style={{ color: '#718096' }}
+        className="h-6 w-6 rounded-full flex items-center justify-center flex-shrink-0 transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
       >
         <X className="h-3.5 w-3.5" />
       </button>

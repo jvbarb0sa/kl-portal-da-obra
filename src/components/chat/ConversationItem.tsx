@@ -24,8 +24,7 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
   if (conversation.type === 'group') {
     return (
       <div
-        className="h-[42px] w-[42px] rounded-full flex items-center justify-center flex-shrink-0"
-        style={{ background: '#1c1c1e' }}
+        className="h-[42px] w-[42px] rounded-full flex items-center justify-center flex-shrink-0 bg-foreground"
       >
         <HardHat className="h-[18px] w-[18px] text-white/80" />
       </div>
@@ -38,7 +37,7 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
       <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-[42px] w-[42px] rounded-full" initialsClassName="text-xs" />
       <div
         className="absolute bottom-0 right-0 h-[10px] w-[10px] rounded-full"
-        style={{ background: isOnline ? '#34c759' : '#d1d1d6', border: '2.5px solid #ffffff' }}
+        style={{ background: isOnline ? '#34c759' : 'hsl(var(--border))', border: '2.5px solid hsl(var(--card))' }}
       />
     </div>
   );
@@ -69,52 +68,46 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-[10px] text-left transition-colors duration-75"
+      className={`w-full flex items-center gap-[10px] text-left transition-colors duration-75 ${
+        isActive ? 'bg-muted' : 'hover:bg-muted/60'
+      }`}
       style={{
         padding: '10px 14px',
         borderRadius: '12px',
         margin: '1px 8px',
-        background: isActive ? '#f0f0f2' : 'transparent',
       }}
-      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = '#f5f5f7'; }}
-      onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
     >
       <ConversationIcon conversation={conversation} currentUserId={currentUserId} onlineUsers={onlineUsers} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="text-[14px] truncate"
+            className="text-[14px] truncate text-foreground"
             style={{
-              color: '#0d0d0f',
               fontWeight: hasUnread ? 600 : 400,
             }}
           >
             {conversation.name}
           </span>
-          <span className="text-[12px] flex-shrink-0 tabular-nums" style={{ color: '#aeaeb2' }}>
+          <span className="text-[12px] flex-shrink-0 tabular-nums text-muted-foreground">
             {lastTime}
           </span>
         </div>
         {lastMsg && (
           <div className="flex items-center gap-1.5 mt-0.5">
-            <p
-              className="text-[13px] truncate flex-1"
-              style={{ color: '#6e6e73' }}
-            >
+            <p className="text-[13px] truncate flex-1 text-muted-foreground">
               {preview}
             </p>
             {hasUnread && (
               <div
-                className="flex-shrink-0 flex items-center justify-center"
+                className="flex-shrink-0 flex items-center justify-center bg-foreground"
                 style={{
                   minWidth: '20px',
                   height: '20px',
                   borderRadius: '10px',
-                  background: '#0d0d0f',
                   padding: '0 5px',
                 }}
               >
-                <span className="text-[11px] font-bold text-white">{conversation.unreadCount}</span>
+                <span className="text-[11px] font-bold text-card">{conversation.unreadCount}</span>
               </div>
             )}
           </div>
