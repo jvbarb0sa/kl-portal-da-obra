@@ -277,8 +277,11 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
   let preview = '';
   if (lastMsg && lastMsg.type !== 'system') {
     const sender = getUserById(lastMsg.senderId);
-    const prefix = conv.type !== 'direct' ? `${sender?.name || 'Alguém'}: ` : '';
-    if (lastMsg.type === 'image') preview = `${prefix}📎 Imagem`;
+    const isMineMsg = lastMsg.senderId === CURRENT_USER_ID;
+    const prefix = conv.type !== 'direct'
+      ? `${isMineMsg ? 'Você' : (sender?.name || 'Alguém')}: `
+      : isMineMsg ? 'Você: ' : '';
+    if (lastMsg.type === 'image') preview = `${prefix}📷 Imagem`;
     else if (lastMsg.type === 'pdf') preview = `${prefix}📄 PDF`;
     else if (lastMsg.type === 'file') preview = `${prefix}📎 Arquivo`;
     else preview = `${prefix}${lastMsg.content}`;
