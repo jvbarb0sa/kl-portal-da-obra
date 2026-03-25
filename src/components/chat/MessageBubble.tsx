@@ -347,7 +347,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     editado
                   </span>
                 )}
-                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : '#6b7280' }}>{time}</span>
+                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.85)' : '#6b7280' }}>{time}</span>
                 {isMine && (
                   isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#93c5fd' }} />
                   : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
