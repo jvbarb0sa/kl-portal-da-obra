@@ -19,6 +19,7 @@ const typeConfig: Record<TimelineEntryType, { icon: typeof MessageSquare; label:
   stage_change: { icon: Layers, label: 'Etapas' },
   document: { icon: FileText, label: 'Documentos' },
   call: { icon: Phone, label: 'Chamadas' },
+  checklist: { icon: CheckSquare, label: 'Checklist' },
 };
 
 const typeLabelsShort: Record<TimelineEntryType, string> = {
@@ -26,6 +27,7 @@ const typeLabelsShort: Record<TimelineEntryType, string> = {
   stage_change: 'Etapa',
   document: 'Documento',
   call: 'Chamada',
+  checklist: 'Checklist',
 };
 
 function resolvePersonName(id: string): string {

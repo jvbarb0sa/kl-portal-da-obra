@@ -83,6 +83,7 @@ export interface ChecklistItem {
   id: string;
   label: string;
   completed: boolean;
+  completedAt?: string;
 }
 
 export interface Stage {
