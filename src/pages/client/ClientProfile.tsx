@@ -107,7 +107,12 @@ export default function ClientProfile() {
     <>
       <div className="p-6 md:p-10 max-w-5xl mx-auto space-y-10">
         {/* ── Profile Header ─────────────────────────────────────── */}
-        <div className="flex items-center gap-5">
+        <motion.div
+          className="flex items-center gap-5"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="h-16 w-16 rounded-2xl bg-sidebar flex items-center justify-center shrink-0 overflow-hidden">
             {profileAvatar ? (
               <img src={profileAvatar} alt={profileName} className="h-full w-full object-cover" />
