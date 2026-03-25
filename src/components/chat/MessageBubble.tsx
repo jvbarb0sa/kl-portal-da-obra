@@ -1,8 +1,14 @@
-import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal, Play, Pause, Loader2 } from 'lucide-react';
+import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal, Play, Pause, Loader2, Pencil, Trash2, X as XIcon } from 'lucide-react';
 import { ChatMessage, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { EmojiPicker } from './EmojiPicker';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export interface MessageReaction {
   emoji: string;
@@ -17,9 +23,12 @@ interface MessageBubbleProps {
   currentUserId: string;
   replyMessage?: ChatMessage | null;
   reactions?: MessageReaction[];
+  highlightQuery?: string;
   onReply?: (message: ChatMessage) => void;
   onPin?: (messageId: string) => void;
   onReact?: (messageId: string, emoji: string) => void;
+  onEdit?: (messageId: string, newContent: string) => void;
+  onDelete?: (messageId: string) => void;
 }
 
 function getFileIcon(fileName: string | null) {
@@ -41,7 +50,6 @@ function getFileIcon(fileName: string | null) {
   }
 }
 
-// Stable waveform seed from src string
 function generateWaveform(seed: string, count: number): number[] {
   let hash = 0;
   for (let i = 0; i < seed.length; i++) {
@@ -49,9 +57,24 @@ function generateWaveform(seed: string, count: number): number[] {
   }
   return Array.from({ length: count }, (_, i) => {
     const x = Math.sin(hash * (i + 1) * 0.0137) * 10000;
-    const normalized = (x - Math.floor(x)); // 0-1
-    return 4 + normalized * 18; // 4px min, 22px max
+    const normalized = (x - Math.floor(x));
+    return 4 + normalized * 18;
   });
+}
+
+function HighlightedText({ text, query }: { text: string; query?: string }) {
+  if (!query || query.length < 2) return <>{text}</>;
+  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  const parts = text.split(regex);
+  return (
+    <>
+      {parts.map((part, i) =>
+        regex.test(part)
+          ? <mark key={i} className="rounded-sm px-0.5" style={{ background: '#fde68a', color: '#1a1a1a' }}>{part}</mark>
+          : part
+      )}
+    </>
+  );
 }
 
 function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
@@ -129,8 +152,6 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
         }}
         onEnded={() => { setPlaying(false); setProgress(0); }}
       />
-
-      {/* Play / Pause */}
       <button
         onClick={toggle}
         className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0 transition-colors active:scale-95"
@@ -142,39 +163,21 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
             ? <Pause className="h-[18px] w-[18px]" fill="currentColor" />
             : <Play className="h-[18px] w-[18px] ml-0.5" fill="currentColor" />}
       </button>
-
-      {/* Timer */}
-      <span
-        className="text-[14px] font-bold font-mono tabular-nums min-w-[36px] select-none"
-        style={{ color: timerColor }}
-      >
+      <span className="text-[14px] font-bold font-mono tabular-nums min-w-[36px] select-none" style={{ color: timerColor }}>
         {formatDur(playing ? currentTime : duration)}
       </span>
-
-      {/* Waveform */}
-      <div
-        ref={waveRef}
-        onClick={seek}
-        className="flex-1 flex items-end gap-[1.5px] h-[28px] cursor-pointer relative"
-      >
+      <div ref={waveRef} onClick={seek} className="flex-1 flex items-end gap-[1.5px] h-[28px] cursor-pointer relative">
         {bars.map((h, i) => {
           const filled = i / BAR_COUNT <= progress;
           return (
             <div
               key={i}
               className="flex-1 rounded-full transition-colors duration-100"
-              style={{
-                height: `${h}px`,
-                minWidth: '2px',
-                maxWidth: '3.5px',
-                background: filled ? filledColor : unfilledColor,
-              }}
+              style={{ height: `${h}px`, minWidth: '2px', maxWidth: '3.5px', background: filled ? filledColor : unfilledColor }}
             />
           );
         })}
       </div>
-
-      {/* Speed control */}
       <button
         onClick={cycleSpeed}
         className="flex-shrink-0 px-2 py-1 rounded-full text-[11px] font-bold transition-all active:scale-95 select-none"
@@ -186,15 +189,37 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   );
 }
 
-export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, onReply, onPin, onReact }: MessageBubbleProps) {
+export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editText, setEditText] = useState('');
+  const editRef = useRef<HTMLTextAreaElement>(null);
   const isMine = message.senderId === currentUserId;
   const time = formatMessageTime(message.createdAt);
+  const isEdited = !!message.updatedAt;
 
   const isRead = message.readBy.length > 1;
   const isReadByAll = message.readBy.length >= 2;
   const isPinned = (message as any).isPinned;
+
+  const startEdit = useCallback(() => {
+    setEditText(message.content);
+    setEditing(true);
+    setTimeout(() => editRef.current?.focus(), 50);
+  }, [message.content]);
+
+  const saveEdit = useCallback(() => {
+    const trimmed = editText.trim();
+    if (trimmed && trimmed !== message.content) {
+      onEdit?.(message.id, trimmed);
+    }
+    setEditing(false);
+  }, [editText, message.content, message.id, onEdit]);
+
+  const cancelEdit = useCallback(() => {
+    setEditing(false);
+  }, []);
 
   if (message.type === 'system') {
     return (
@@ -207,6 +232,8 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   }
 
   const fileInfo = getFileIcon(message.fileName);
+  const canEdit = isMine && message.type === 'text';
+  const canDelete = isMine;
 
   return (
     <>
@@ -214,29 +241,20 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
         className={`flex ${isMine ? 'justify-end' : 'justify-start'} ${isConsecutive ? 'mt-[3px]' : 'mt-4'} group relative`}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
+        data-message-id={message.id}
       >
         <div className={`flex gap-2 max-w-[65%] ${isMine ? 'flex-row-reverse' : ''}`}>
-          {/* Avatar */}
           {showSender && !isMine && !isConsecutive ? (
-            <UserAvatar
-              avatarUrl={message.senderAvatar}
-              name={message.senderName}
-              className="h-8 w-8 rounded-full mt-0.5 flex-shrink-0"
-              initialsClassName="text-[10px]"
-            />
+            <UserAvatar avatarUrl={message.senderAvatar} name={message.senderName} className="h-8 w-8 rounded-full mt-0.5 flex-shrink-0" initialsClassName="text-[10px]" />
           ) : showSender && !isMine ? (
             <div className="w-8 flex-shrink-0" />
           ) : null}
 
           <div className="min-w-[80px] relative">
-            {/* Sender name */}
             {showSender && !isMine && !isConsecutive && (
-              <p className="text-[12px] font-bold mb-1 ml-1" style={{ color: '#1a2b5e' }}>
-                {message.senderName}
-              </p>
+              <p className="text-[12px] font-bold mb-1 ml-1" style={{ color: '#1a2b5e' }}>{message.senderName}</p>
             )}
 
-            {/* Pin indicator */}
             {isPinned && (
               <div className="flex items-center gap-1 mb-1 ml-1">
                 <Pin className="h-3 w-3" style={{ color: '#f59e0b' }} />
@@ -249,107 +267,91 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               className="relative px-3 py-2"
               style={
                 isMine
-                  ? {
-                      background: '#1a2b5e',
-                      borderRadius: '18px 18px 4px 18px',
-                      boxShadow: '0 1px 2px rgba(0,0,0,0.08)',
-                      color: '#ffffff',
-                    }
-                  : {
-                      background: '#ffffff',
-                      borderRadius: '18px 18px 18px 4px',
-                      boxShadow: '0 1px 2px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04)',
-                      color: '#1e2a3a',
-                    }
+                  ? { background: '#1a2b5e', borderRadius: '18px 18px 4px 18px', boxShadow: '0 1px 2px rgba(0,0,0,0.08)', color: '#ffffff' }
+                  : { background: '#ffffff', borderRadius: '18px 18px 18px 4px', boxShadow: '0 1px 2px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04)', color: '#1e2a3a' }
               }
             >
-              {/* Reply quote */}
               {replyMessage && (
                 <div
                   className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
-                  style={{
-                    background: isMine ? 'rgba(255,255,255,0.1)' : '#e8ecf1',
-                    borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.4)' : '#1a2b5e'}`,
-                  }}
+                  style={{ background: isMine ? 'rgba(255,255,255,0.1)' : '#e8ecf1', borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.4)' : '#1a2b5e'}` }}
                 >
-                  <p className="text-[11px] font-bold truncate" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : '#1a2b5e' }}>
-                    {replyMessage.senderName}
-                  </p>
+                  <p className="text-[11px] font-bold truncate" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : '#1a2b5e' }}>{replyMessage.senderName}</p>
                   <p className="text-[12px] truncate" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#718096' }}>
                     {replyMessage.type !== 'text' ? (replyMessage.type === 'image' ? '📷 Imagem' : replyMessage.type === 'audio' ? '🎤 Áudio' : '📎 ' + (replyMessage.fileName || 'Arquivo')) : replyMessage.content}
                   </p>
                 </div>
               )}
 
-              {/* Image */}
               {message.type === 'image' && message.fileUrl && (
                 <div className="mb-1.5 -mx-1 -mt-0.5">
                   <div className="rounded-[10px] overflow-hidden cursor-pointer" onClick={() => setLightbox(true)}>
-                    <img
-                      src={message.fileUrl}
-                      alt={message.fileName || 'Imagem'}
-                      className="max-w-[280px] w-full"
-                    />
+                    <img src={message.fileUrl} alt={message.fileName || 'Imagem'} className="max-w-[280px] w-full" />
                   </div>
                 </div>
               )}
 
-              {/* Audio */}
               {message.type === 'audio' && message.fileUrl && (
                 <AudioPlayer src={message.fileUrl} isMine={isMine} />
               )}
 
-              {/* PDF / File */}
               {(message.type === 'pdf' || message.type === 'file') && (
-                <div
-                  className="flex items-center gap-3 p-2.5 rounded-[10px] mb-1.5"
-                  style={{
-                    background: isMine ? 'rgba(255,255,255,0.1)' : '#f7f9fc',
-                  }}
-                >
+                <div className="flex items-center gap-3 p-2.5 rounded-[10px] mb-1.5" style={{ background: isMine ? 'rgba(255,255,255,0.1)' : '#f7f9fc' }}>
                   <fileInfo.icon className="h-5 w-5 flex-shrink-0" style={{ color: fileInfo.color }} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0a0f1e' }}>
-                      {message.fileName}
-                    </p>
-                    <p className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#718096' }}>
-                      {message.fileSize}
-                    </p>
+                    <p className="text-[13px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0a0f1e' }}>{message.fileName}</p>
+                    <p className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#718096' }}>{message.fileSize}</p>
                   </div>
                   {message.fileUrl && (
-                    <a
-                      href={message.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1.5 rounded-md transition-colors"
-                      style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#718096' }}
-                    >
+                    <a href={message.fileUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md transition-colors" style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#718096' }}>
                       <Download className="h-4 w-4" />
                     </a>
                   )}
                 </div>
               )}
 
-              {/* Text content */}
-              {message.content && message.type !== 'audio' && (
+              {/* Text content or edit mode */}
+              {editing ? (
+                <div className="space-y-2">
+                  <textarea
+                    ref={editRef}
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); }
+                      if (e.key === 'Escape') cancelEdit();
+                    }}
+                    className="w-full bg-transparent border rounded-lg px-2 py-1.5 text-[14px] outline-none resize-none"
+                    style={{ borderColor: isMine ? 'rgba(255,255,255,0.3)' : '#e2e8f0', color: isMine ? '#ffffff' : '#1e2a3a' }}
+                    rows={2}
+                  />
+                  <div className="flex items-center gap-1.5 justify-end">
+                    <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md transition-colors" style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#718096' }}>
+                      Cancelar
+                    </button>
+                    <button onClick={saveEdit} className="text-[11px] font-bold px-2.5 py-1 rounded-md transition-colors" style={{ background: '#3b82f6', color: '#ffffff' }}>
+                      Salvar
+                    </button>
+                  </div>
+                </div>
+              ) : message.content && message.type !== 'audio' ? (
                 <p className="text-[14px] whitespace-pre-wrap break-words" style={{ lineHeight: '1.55' }}>
-                  {message.content}
+                  <HighlightedText text={message.content} query={highlightQuery} />
                 </p>
-              )}
+              ) : null}
 
               {/* Footer */}
               <div className="flex items-center justify-end gap-1 mt-1">
-                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : '#6b7280' }}>
-                  {time}
-                </span>
+                {isEdited && (
+                  <span className="text-[10px] italic" style={{ color: isMine ? 'rgba(255,255,255,0.45)' : '#9ca3af' }}>
+                    editado
+                  </span>
+                )}
+                <span className="text-[10px] font-medium" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : '#6b7280' }}>{time}</span>
                 {isMine && (
-                  isReadByAll ? (
-                    <CheckCheck className="h-3.5 w-3.5" style={{ color: '#93c5fd' }} />
-                  ) : isRead ? (
-                    <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
-                  ) : (
-                    <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
-                  )
+                  isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#93c5fd' }} />
+                  : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
+                  : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.55)' }} />
                 )}
               </div>
             </div>
@@ -362,10 +364,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     key={r.emoji}
                     onClick={() => onReact?.(message.id, r.emoji)}
                     className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] transition-colors hover:bg-[#e2e8f0]"
-                    style={{
-                      background: r.reacted ? 'hsl(220 45% 96%)' : '#f0f2f5',
-                      border: r.reacted ? '1px solid rgba(26,43,94,0.2)' : '1px solid transparent',
-                    }}
+                    style={{ background: r.reacted ? 'hsl(220 45% 96%)' : '#f0f2f5', border: r.reacted ? '1px solid rgba(26,43,94,0.2)' : '1px solid transparent' }}
                   >
                     <span>{r.emoji}</span>
                     <span className="text-[11px] font-semibold" style={{ color: r.reacted ? '#1a2b5e' : '#718096' }}>{r.count}</span>
@@ -374,57 +373,56 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               </div>
             )}
 
-            {/* Hover toolbar — anchored to bubble edge */}
-              <div
-                className={`absolute -top-3 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1 py-0.5 rounded-lg z-10 transition-opacity duration-150 ${hovered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-                }}
-              >
-                <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
-                  <button className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
-                    <Smile className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
-                  </button>
-                </EmojiPicker>
-                <button
-                  onClick={() => onReply?.(message)}
-                  className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors"
-                >
-                  <Reply className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
-                </button>
-                <button
-                  onClick={() => onPin?.(message.id)}
-                  className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors"
-                >
-                  <Pin className="h-3.5 w-3.5" style={{ color: isPinned ? '#f59e0b' : '#4a5568' }} />
-                </button>
+            {/* Hover toolbar */}
+            <div
+              className={`absolute -top-3 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1 py-0.5 rounded-lg z-10 transition-opacity duration-150 ${hovered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+              style={{ background: '#ffffff', border: '1px solid #e2e8f0', boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}
+            >
+              <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
                 <button className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
-                  <MoreHorizontal className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
+                  <Smile className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
                 </button>
-              </div>
+              </EmojiPicker>
+              <button onClick={() => onReply?.(message)} className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
+                <Reply className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
+              </button>
+              <button onClick={() => onPin?.(message.id)} className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
+                <Pin className="h-3.5 w-3.5" style={{ color: isPinned ? '#f59e0b' : '#4a5568' }} />
+              </button>
+              {(canEdit || canDelete) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-[#f0f2f5] transition-colors">
+                      <MoreHorizontal className="h-3.5 w-3.5" style={{ color: '#4a5568' }} />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align={isMine ? 'start' : 'end'} className="min-w-[140px]">
+                    {canEdit && (
+                      <DropdownMenuItem onClick={startEdit} className="gap-2 text-[13px]">
+                        <Pencil className="h-3.5 w-3.5" />
+                        Editar
+                      </DropdownMenuItem>
+                    )}
+                    {canDelete && (
+                      <DropdownMenuItem onClick={() => onDelete?.(message.id)} className="gap-2 text-[13px] text-destructive focus:text-destructive">
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Apagar
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Lightbox */}
       {lightbox && message.fileUrl && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center cursor-pointer"
-          style={{ background: 'rgba(0,0,0,0.92)' }}
-          onClick={() => setLightbox(false)}
-        >
+        <div className="fixed inset-0 z-[100] flex items-center justify-center cursor-pointer" style={{ background: 'rgba(0,0,0,0.92)' }} onClick={() => setLightbox(false)}>
           <img src={message.fileUrl} alt="" className="max-w-[90vw] max-h-[90vh] object-contain" />
-          <button
-            className="absolute top-4 right-4 h-10 w-10 rounded-full flex items-center justify-center text-white/70 hover:text-white bg-white/10 hover:bg-white/20 transition-colors"
-            onClick={(e) => { e.stopPropagation(); setLightbox(false); }}
-          >
-            ✕
-          </button>
+          <button className="absolute top-4 right-4 h-10 w-10 rounded-full flex items-center justify-center text-white/70 hover:text-white bg-white/10 hover:bg-white/20 transition-colors" onClick={(e) => { e.stopPropagation(); setLightbox(false); }}>✕</button>
         </div>
       )}
     </>
   );
 }
-

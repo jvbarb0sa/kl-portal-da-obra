@@ -45,6 +45,7 @@ export interface ChatMessage {
   readBy: string[];
   replyToId: string | null;
   isPinned: boolean;
+  updatedAt: string | null;
 }
 
 /* ────────── Helpers ────────── */
@@ -368,6 +369,7 @@ export function useChatMessages(conversationId: string | undefined) {
         readBy: readMap[m.id] || (m.sender_id ? [m.sender_id] : []),
         replyToId: m.reply_to_id || null,
         isPinned: m.is_pinned || false,
+        updatedAt: m.updated_at || null,
       };
     });
 

@@ -72,6 +72,7 @@ export default function InternalChat() {
       readBy: [currentUserId],
       replyToId: replyToId || null,
       isPinned: false,
+      updatedAt: null,
     };
     addOptimisticMessage(optimistic);
     const { error } = await sendTextMessage(activeId, content, replyToId);
@@ -102,6 +103,7 @@ export default function InternalChat() {
       readBy: [currentUserId],
       replyToId: null,
       isPinned: false,
+      updatedAt: null,
     };
     addOptimisticMessage(optimistic);
     const { error } = await sendFileMessage(activeId, file, caption);
@@ -129,6 +131,7 @@ export default function InternalChat() {
       readBy: [currentUserId],
       replyToId: null,
       isPinned: false,
+      updatedAt: null,
     };
     addOptimisticMessage(optimistic);
     try {
