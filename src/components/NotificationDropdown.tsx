@@ -39,6 +39,14 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
   const { notifications, unreadCount } = useNotificationStore();
   const { projects } = useProjectStore();
   const navigate = useNavigate();
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Get current user id
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) setCurrentUserId(data.user.id);
+    });
+  }, []);
 
   // Subscribe to realtime updates
   useEffect(() => {
