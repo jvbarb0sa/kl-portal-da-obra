@@ -94,7 +94,7 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
   };
 
   return (
-    <div className="panel overflow-hidden">
+    <div ref={chartRef} className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <TrendingUp className="h-3.5 w-3.5 text-foreground/40" />
