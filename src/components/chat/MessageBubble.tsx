@@ -272,9 +272,9 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
             {/* Pinned banner */}
             {isPinned && (
-              <div className="flex items-center gap-2 mb-2 px-3 py-2 rounded-r-[10px]" style={{ background: 'rgba(255,159,10,0.08)', borderLeft: '3px solid #ff9f0a' }}>
-                <Pin className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#ff9f0a' }} />
-                <span className="text-[11px] font-semibold" style={{ color: '#ff9f0a' }}>Mensagem fixada</span>
+              <div className="flex items-center gap-2 mb-2 px-3 py-2 rounded-r-[10px]" style={{ background: 'rgba(255,159,10,0.12)', borderLeft: '3px solid #e08a00' }}>
+                <Pin className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#e08a00' }} />
+                <span className="text-[11px] font-semibold" style={{ color: '#e08a00' }}>Mensagem fixada</span>
               </div>
             )}
 
