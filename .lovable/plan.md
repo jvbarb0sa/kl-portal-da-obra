@@ -1,29 +1,23 @@
 
 
-## Plano: Indicador de prazo consumido/economizado no tooltip do Gantt
+## Plano: Notificação ao concluir item de checklist
 
 ### O que muda
-Ao passar o mouse sobre uma barra de projeto ou etapa na timeline (Gantt), o tooltip mostrará uma linha extra indicando quanto do prazo foi consumido vs. o planejado.
+Quando um item de checklist for marcado como concluído, uma notificação in-app será gerada automaticamente no dropdown de notificações.
 
-### Lógica
-- **Dias planejados**: `differenceInDays(endDate, startDate)`
-- **Dias consumidos**: `differenceInDays(hoje, startDate)` (limitado ao máximo dos dias planejados se já finalizou)
-- **Delta**: `diasPlanejados - diasConsumidos`
-  - Positivo → "X dias adiantado" (verde)
-  - Zero → "Dentro do prazo" (neutro)
-  - Negativo → "X dias de atraso" (vermelho/warning)
-- Para etapas/projetos `completed`: usar `endDate` real como referência em vez de `hoje`
-- Para etapas `pending`: não mostrar (ainda não começou)
+### Abordagem
+Duas alterações simples — uma no store que faz o toggle, outra no tipo de notificação:
 
-### Alterações
+**1. `src/stores/notificationStore.ts`**
+- Adicionar `'checklist'` ao union type de `Notification.type`
 
-**1. `src/components/GanttTooltip.tsx`**
-- Calcular `daysElapsed` e `delta` dentro do componente
-- Renderizar linha extra abaixo do status/progresso com texto colorido:
-  - `⏱ 12 de 30 dias · 18d adiantado` (verde)
-  - `⏱ 35 de 30 dias · 5d de atraso` (vermelho)
+**2. `src/stores/checklistStore.ts`**
+- Importar `addNotification` do notificationStore
+- Após marcar um item como concluído (`newValue === true`), chamar `addNotification` com tipo `'checklist'`, título do item e nome da etapa
+
+**3. `src/components/NotificationDropdown.tsx`**
+- Adicionar ícone `CheckSquare` e cor para o tipo `'checklist'` nos mapas `typeIcon` e `typeColor`
 
 ### Escopo
-- 1 arquivo editado (`GanttTooltip.tsx`)
-- Nenhuma migração, nenhum componente novo
+- 3 arquivos editados, nenhuma migração
 
