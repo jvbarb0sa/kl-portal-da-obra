@@ -268,7 +268,7 @@ export default function ClientProfile() {
                   Acesso de leitura aos projetos vinculados, documentos, cronograma e atualizações.
                 </p>
               </div>
-            </div>
+        </motion.div>
           </Section>
         </div>
       </div>
