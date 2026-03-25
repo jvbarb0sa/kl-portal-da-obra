@@ -41,7 +41,7 @@ const ClientCalls = () => {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Título, projeto e data são obrigatórios.', variant: 'destructive' });
       return;
     }
-    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined }, {
+    addCallMutation.mutate({ projectId, title, date: `${date}T${time}:00`, notes: notes || undefined, attendees: selectedAttendees }, {
       onSuccess: () => {
         toast({ title: 'Chamada solicitada', description: `"${title}" agendada com sucesso.` });
         resetForm(); setDialogOpen(false);
