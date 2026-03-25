@@ -73,9 +73,19 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
         </div>
         <div className="w-full h-[7px] rounded-full bg-muted overflow-hidden">
           <div
-            className="h-full rounded-full gradient-primary transition-all duration-700"
+            className="h-full rounded-full gradient-primary transition-all duration-700 relative overflow-hidden"
             style={{ width: `${progress}%` }}
-          />
+          >
+            {progress > 0 && progress < 100 && (
+              <div
+                className="absolute inset-0 animate-[shimmer_2.5s_ease-in-out_infinite]"
+                style={{
+                  background: 'linear-gradient(90deg, transparent 0%, hsla(0,0%,100%,0.25) 50%, transparent 100%)',
+                  backgroundSize: '200% 100%',
+                }}
+              />
+            )}
+          </div>
         </div>
       </div>
 
