@@ -267,14 +267,14 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
           <div className="min-w-[80px] relative">
             {showSender && !isMine && !isConsecutive && (
-              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#6e6e73' }}>{message.senderName}</p>
+              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#4a4a4e' }}>{message.senderName}</p>
             )}
 
             {/* Pinned banner */}
             {isPinned && (
-              <div className="flex items-center gap-2 mb-2 px-3 py-2 rounded-r-[10px]" style={{ background: 'rgba(255,159,10,0.08)', borderLeft: '3px solid #ff9f0a' }}>
-                <Pin className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#ff9f0a' }} />
-                <span className="text-[11px] font-semibold" style={{ color: '#ff9f0a' }}>Mensagem fixada</span>
+              <div className="flex items-center gap-2 mb-2 px-3 py-2 rounded-r-[10px]" style={{ background: 'rgba(255,159,10,0.12)', borderLeft: '3px solid #e08a00' }}>
+                <Pin className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#e08a00' }} />
+                <span className="text-[11px] font-semibold" style={{ color: '#e08a00' }}>Mensagem fixada</span>
               </div>
             )}
 
@@ -304,7 +304,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   <div className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
                     style={{ background: 'rgba(255,255,255,0.15)', borderLeft: '3px solid rgba(255,255,255,0.4)' }}>
                     <p className="text-[11px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.85)' }}>{replyMessage.senderName}</p>
-                    <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                    <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.75)' }}>
                       {replyMessage.type !== 'text' ? (replyMessage.type === 'image' ? '📷 Imagem' : replyMessage.type === 'audio' ? '🎤 Áudio' : '📎 ' + (replyMessage.fileName || 'Arquivo')) : replyMessage.content}
                     </p>
                   </div>
@@ -332,7 +332,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-semibold truncate" style={{ color: '#ffffff' }}>{message.fileName}</p>
-                      <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{message.fileSize}</p>
+                      <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{message.fileSize}</p>
                     </div>
                     {message.fileUrl && (
                       <a href={message.fileUrl} target="_blank" rel="noopener noreferrer"
@@ -366,13 +366,13 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
                   {isEdited && (
-                   <span className="text-[10px] italic" style={{ color: 'rgba(255,255,255,0.5)' }}>editado</span>
+                   <span className="text-[10px] italic" style={{ color: 'rgba(255,255,255,0.7)' }}>editado</span>
                   )}
-                  <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.5)' }}>{time}</span>
+                  <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.75)' }}>{time}</span>
                   {isMine && (
                     isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} />
-                    : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.5)' }} />
-                    : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.5)' }} />
+                    : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.7)' }} />
+                    : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.7)' }} />
                   )}
                 </div>
               </div>
