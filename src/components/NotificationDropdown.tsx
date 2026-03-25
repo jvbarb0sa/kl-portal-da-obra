@@ -20,6 +20,7 @@ const typeIcon: Record<string, typeof Bell> = {
   call: Phone,
   cost: DollarSign,
   system: Settings2,
+  checklist: CheckSquare,
 };
 
 const typeColor: Record<string, string> = {
