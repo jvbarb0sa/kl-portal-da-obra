@@ -96,6 +96,7 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
         const row = payload.new as any;
         const project = projects.find((p) => p.id === row.project_id);
         addNotification({ title: `Nova aprovação: ${row.title || 'Solicitação'}`, description: project ? `em ${project.name}` : 'Aprovação solicitada', projectId: row.project_id, type: 'approval' });
+        playNotificationSound();
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'approvals' }, (payload) => {
         const row = payload.new as any;
