@@ -168,6 +168,30 @@ export default function ClientSettings() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* Help / Tour */}
+        <div className="pt-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Ajuda</CardTitle>
+              <CardDescription>Reveja o tour guiado do portal.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const userId = profile?.id;
+                  if (userId) localStorage.removeItem(`client-tour-done-${userId}`);
+                  window.dispatchEvent(new Event('restart-client-tour'));
+                  toast({ title: 'Tour reiniciado' });
+                }}
+              >
+                Refazer tour guiado
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </Tabs>
     </div>
   );

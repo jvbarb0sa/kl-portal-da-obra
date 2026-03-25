@@ -20,10 +20,10 @@ import {
 } from '@/components/ui/sidebar';
 
 const navItems = [
-  { title: 'Início', url: '/client/dashboard', icon: Home },
-  { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban },
-  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
-  { title: 'Documentos', url: '/client/documents', icon: FileText },
+  { title: 'Início', url: '/client/dashboard', icon: Home, tourId: 'nav-dashboard' },
+  { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban, tourId: 'nav-projects' },
+  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
+  { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
   { title: 'Técnicos', url: '/client/team', icon: Users },
   { title: 'Chamadas', url: '/client/calls', icon: Phone },
 ];
@@ -52,8 +52,8 @@ function ClientSidebar() {
               {navItems.map((item) => {
                 const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
                 return (
-                  <SidebarMenuItem key={item.title} className="mx-2 my-[1px]">
-                    <SidebarMenuButton asChild>
+                    <SidebarMenuItem key={item.title} className="mx-2 my-[1px]" {...(item.tourId ? { 'data-tour': item.tourId } : {})}>
+                     <SidebarMenuButton asChild>
                       <NavLink
                         to={item.url}
                         className="relative flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
