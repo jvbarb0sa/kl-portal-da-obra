@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      approvals: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          photo_urls: string[]
+          project_id: string
+          requested_by: string
+          responded_at: string | null
+          responded_by: string | null
+          response_note: string | null
+          stage_id: string | null
+          status: Database["public"]["Enums"]["approval_status"]
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          photo_urls?: string[]
+          project_id: string
+          requested_by: string
+          responded_at?: string | null
+          responded_by?: string | null
+          response_note?: string | null
+          stage_id?: string | null
+          status?: Database["public"]["Enums"]["approval_status"]
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          photo_urls?: string[]
+          project_id?: string
+          requested_by?: string
+          responded_at?: string | null
+          responded_by?: string | null
+          response_note?: string | null
+          stage_id?: string | null
+          status?: Database["public"]["Enums"]["approval_status"]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approvals_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approvals_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -791,6 +851,7 @@ export type Database = {
     }
     Enums: {
       app_role: "client" | "internal"
+      approval_status: "pending" | "approved" | "rejected"
       call_status: "scheduled" | "completed" | "cancelled"
       conversation_member_role: "admin" | "member"
       conversation_type: "channel" | "group" | "direct"
@@ -939,6 +1000,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["client", "internal"],
+      approval_status: ["pending", "approved", "rejected"],
       call_status: ["scheduled", "completed", "cancelled"],
       conversation_member_role: ["admin", "member"],
       conversation_type: ["channel", "group", "direct"],

@@ -11,8 +11,9 @@ import { OperationalInsight } from '@/components/OperationalInsight';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Camera } from 'lucide-react';
+import { ArrowLeft, Camera, ShieldCheck } from 'lucide-react';
 import { ProjectGallery } from '@/components/ProjectGallery';
+import { ClientApprovals } from '@/components/ClientApprovals';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -228,6 +229,7 @@ const ClientProjectDetail = () => {
           <TabsTrigger value="gallery" className="flex-1 md:flex-initial gap-1.5"><Camera className="h-3.5 w-3.5" />Galeria</TabsTrigger>
           <TabsTrigger value="documents" className="flex-1 md:flex-initial">Documentos ({documents.length})</TabsTrigger>
           <TabsTrigger value="calls" className="flex-1 md:flex-initial">Chamadas ({projectCalls.length})</TabsTrigger>
+          <TabsTrigger value="approvals" className="flex-1 md:flex-initial gap-1.5"><ShieldCheck className="h-3.5 w-3.5" />Aprovações</TabsTrigger>
         </TabsList>
 
         <TabsContent value="gallery">
@@ -277,6 +279,12 @@ const ClientProjectDetail = () => {
                 })
               )}
             </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="approvals">
+          <div className="panel p-4 md:p-5">
+            <ClientApprovals projectId={project.id} />
           </div>
         </TabsContent>
       </Tabs>

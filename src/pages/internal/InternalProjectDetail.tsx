@@ -15,7 +15,9 @@ import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X, Camera, ShieldCheck } from 'lucide-react';
+import { PhotoUploadSection } from '@/components/PhotoUploadSection';
+import { ApprovalRequestSection } from '@/components/ApprovalRequestSection';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -149,6 +151,8 @@ const InternalProjectDetail = () => {
           <TabsTrigger value="costs">Custos ({projectCosts.length})</TabsTrigger>
           <TabsTrigger value="documents">Documentos ({documents.length})</TabsTrigger>
           <TabsTrigger value="calls">Chamadas ({projectCalls.length})</TabsTrigger>
+          <TabsTrigger value="photos" className="gap-1.5"><Camera className="h-3.5 w-3.5" />Fotos</TabsTrigger>
+          <TabsTrigger value="approvals" className="gap-1.5"><ShieldCheck className="h-3.5 w-3.5" />Aprovações</TabsTrigger>
         </TabsList>
 
         <TabsContent value="stages">
@@ -173,6 +177,18 @@ const InternalProjectDetail = () => {
 
         <TabsContent value="calls">
           <CallsTab calls={projectCalls} projectId={project.id} />
+        </TabsContent>
+
+        <TabsContent value="photos">
+          <div className="panel p-5">
+            <PhotoUploadSection projectId={project.id} />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="approvals">
+          <div className="panel p-5">
+            <ApprovalRequestSection projectId={project.id} />
+          </div>
         </TabsContent>
       </Tabs>
 
