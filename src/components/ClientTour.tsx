@@ -214,22 +214,28 @@ export default function ClientTour() {
 
   const goNext = useCallback(() => {
     if (step >= STEPS.length - 1) {
+      if (soundEnabled) playComplete();
       dismiss();
       return;
     }
     const nextStep = step + 1;
     const next = STEPS[nextStep];
     if (next.route) navigate(next.route);
+    if (soundEnabled) {
+      if (step === 0) playWelcome();
+      else playPop();
+    }
     setStep(nextStep);
-  }, [step, dismiss, navigate]);
+  }, [step, dismiss, navigate, soundEnabled]);
 
   const goBack = useCallback(() => {
     if (step <= 0) return;
     const prevStep = step - 1;
     const prev = STEPS[prevStep];
     if (prev.route) navigate(prev.route);
+    if (soundEnabled) playPopBack();
     setStep(prevStep);
-  }, [step, navigate]);
+  }, [step, navigate, soundEnabled]);
 
   if (!visible) return null;
 
