@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
-import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
-import { DollarSign, Pencil } from 'lucide-react';
+import { DollarSign } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useUpdateCostStatus } from '@/hooks/useSupabaseMutations';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { EditCostDialog } from '@/components/EditCostDialog';
-import type { Cost, CostStatus } from '@/types';
+import { CostStatusSelect } from '@/components/CostStatusSelect';
+import type { Cost } from '@/types';
 
 const costCategoryLabel: Record<string, string> = {
   material: 'Material',
@@ -20,17 +18,10 @@ const costCategoryLabel: Record<string, string> = {
   other: 'Outro',
 };
 
-const costStatusOptions: { value: CostStatus; label: string }[] = [
-  { value: 'pending', label: 'Pendente' },
-  { value: 'approved', label: 'Aprovado' },
-  { value: 'paid', label: 'Pago' },
-];
-
 const InternalCosts = () => {
   const { projects, costs } = useProjectStore();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const updateStatus = useUpdateCostStatus();
   const [editingCost, setEditingCost] = useState<Cost | null>(null);
 
   const projectsWithCosts = projects
@@ -122,16 +113,7 @@ const InternalCosts = () => {
                             {format(new Date(cost.date), 'dd/MM/yy')}
                           </span>
                           <div onClick={(e) => e.stopPropagation()}>
-                            <Select value={cost.status} onValueChange={(v) => updateStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
-                              <SelectTrigger className="h-7 w-[110px] text-[10px] px-2 border-0 bg-transparent hover:bg-accent/40">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {costStatusOptions.map((o) => (
-                                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <CostStatusSelect costId={cost.id} currentStatus={cost.status} triggerClassName="h-7 w-[110px] text-[10px] px-2 border-0 bg-transparent hover:bg-accent/40" />
                           </div>
                         </div>
                       </div>
@@ -159,16 +141,7 @@ const InternalCosts = () => {
                           <td className="px-5 py-3 text-sm text-muted-foreground">{costCategoryLabel[cost.category]}</td>
                           <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
                           <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
-                            <Select value={cost.status} onValueChange={(v) => updateStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
-                              <SelectTrigger className="h-8 w-[120px] text-xs border-0 bg-transparent hover:bg-accent/40">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {costStatusOptions.map((o) => (
-                                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <CostStatusSelect costId={cost.id} currentStatus={cost.status} />
                           </td>
                           <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
                             {formatCurrency(cost.amount)}
