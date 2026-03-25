@@ -43,6 +43,8 @@ export interface TimelineEntry {
     callDuration?: number;
     attendees?: string[];
     fileSize?: string;
+    checklistLabel?: string;
+    stageName?: string;
   };
 }
 
