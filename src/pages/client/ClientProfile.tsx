@@ -102,7 +102,7 @@ export default function ClientProfile() {
   return (
     <>
       <div style={{ background: '#f4f6f9', minHeight: '100%' }}>
-        <div className="p-8 max-w-[1100px] mx-auto" style={{ padding: '32px 36px' }}>
+        <div className="px-4 py-6 md:px-9 md:py-8 max-w-[1100px] mx-auto">
 
           {/* ════════════ HERO CARD ════════════ */}
           <div
