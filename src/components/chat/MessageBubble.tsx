@@ -29,7 +29,14 @@ function getFileIcon(fileName: string | null) {
     case 'pdf': return { icon: FileText, color: '#dc2626' };
     case 'dwg': case 'dxf': return { icon: FileText, color: '#3b82f6' };
     case 'xlsx': case 'xls': return { icon: FileText, color: '#16a34a' };
-    case 'zip': case 'rar': return { icon: FileText, color: '#f59e0b' };
+    case 'docx': return { icon: FileText, color: '#2563eb' };
+    case 'pptx': return { icon: FileText, color: '#ea580c' };
+    case 'zip': case 'rar': case '7z': return { icon: FileText, color: '#f59e0b' };
+    case 'md': case 'txt': return { icon: FileText, color: '#6b7280' };
+    case 'csv': return { icon: FileText, color: '#059669' };
+    case 'json': case 'xml': return { icon: FileText, color: '#7c3aed' };
+    case 'html': return { icon: FileText, color: '#e11d48' };
+    case 'svg': return { icon: FileText, color: '#0891b2' };
     default: return { icon: FileText, color: '#8b5cf6' };
   }
 }
