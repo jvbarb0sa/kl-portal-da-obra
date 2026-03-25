@@ -1,7 +1,7 @@
 import { Check, CheckCheck, FileText, Download, Smile, Reply, Pin, MoreHorizontal, Play, Pause, Loader2, Pencil, Trash2, X as XIcon } from 'lucide-react';
 import { ChatMessage, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { EmojiPicker } from './EmojiPicker';
 import {
   DropdownMenu,
