@@ -113,11 +113,13 @@ export function UpdateTimeline({ entries, showVisibility = false, className }: U
               <div className="flex flex-col items-center">
                 <div className={cn(
                   'w-7 h-7 rounded-full flex items-center justify-center mt-0.5 shrink-0',
-                  entry.type === 'stage_change' ? 'bg-primary/15' : 'bg-muted'
+                  entry.type === 'stage_change' ? 'bg-primary/15' :
+                  entry.type === 'checklist' ? 'bg-status-active/15' : 'bg-muted'
                 )}>
                   <Icon className={cn(
                     'h-3.5 w-3.5',
-                    entry.type === 'stage_change' ? 'text-primary' : 'text-muted-foreground'
+                    entry.type === 'stage_change' ? 'text-primary' :
+                    entry.type === 'checklist' ? 'text-status-active' : 'text-muted-foreground'
                   )} />
                 </div>
                 {!isLast && <div className="w-px flex-1 bg-border" />}
