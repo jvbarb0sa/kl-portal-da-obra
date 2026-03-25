@@ -98,6 +98,8 @@ const STEPS: TourStep[] = [
 
 const SPOTLIGHT_PADDING = 8;
 const CARD_GAP = 16;
+const CARD_WIDTH = 340;
+const EDGE_MARGIN = 16;
 
 export default function ClientTour() {
   const { user } = useAuth();
@@ -157,13 +159,12 @@ export default function ClientTour() {
     };
   }, [visible, step, measureAnchor, location.pathname]);
 
-  // Position the card relative to anchor
+  // Position the card relative to anchor, clamped to viewport
   useEffect(() => {
     if (!visible) return;
     const current = STEPS[step];
 
     if (!current.anchor || !anchorRect) {
-      // Centered modal
       setCardStyle({
         position: 'fixed',
         top: '50%',
@@ -173,27 +174,33 @@ export default function ClientTour() {
       return;
     }
 
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const cardHeight = cardRef.current?.offsetHeight ?? 220;
     const placement = current.placement || 'right';
 
+    let top: number;
+    let left: number;
+
     if (placement === 'bottom') {
-      const top = anchorRect.bottom + CARD_GAP;
-      const left = anchorRect.left + anchorRect.width / 2;
-      setCardStyle({
-        position: 'fixed',
-        top: `${top}px`,
-        left: `${left}px`,
-        transform: 'translateX(-50%)',
-      });
+      top = anchorRect.bottom + CARD_GAP;
+      left = anchorRect.left + anchorRect.width / 2 - CARD_WIDTH / 2;
     } else {
-      const top = anchorRect.top + anchorRect.height / 2;
-      const left = anchorRect.right + CARD_GAP;
-      setCardStyle({
-        position: 'fixed',
-        top: `${top}px`,
-        left: `${left}px`,
-        transform: 'translateY(-50%)',
-      });
+      // Try right first
+      left = anchorRect.right + CARD_GAP;
+      top = anchorRect.top + anchorRect.height / 2 - cardHeight / 2;
+
+      // Flip to left if overflows right edge
+      if (left + CARD_WIDTH + EDGE_MARGIN > vw) {
+        left = anchorRect.left - CARD_GAP - CARD_WIDTH;
+      }
     }
+
+    // Clamp within viewport
+    left = Math.max(EDGE_MARGIN, Math.min(left, vw - CARD_WIDTH - EDGE_MARGIN));
+    top = Math.max(EDGE_MARGIN, Math.min(top, vh - cardHeight - EDGE_MARGIN));
+
+    setCardStyle({ position: 'fixed', top: `${top}px`, left: `${left}px` });
   }, [anchorRect, step, visible]);
 
   const dismiss = useCallback(() => {
