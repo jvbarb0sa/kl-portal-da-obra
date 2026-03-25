@@ -304,7 +304,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   <div className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
                     style={{ background: 'rgba(255,255,255,0.15)', borderLeft: '3px solid rgba(255,255,255,0.4)' }}>
                     <p className="text-[11px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.85)' }}>{replyMessage.senderName}</p>
-                    <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                    <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.75)' }}>
                       {replyMessage.type !== 'text' ? (replyMessage.type === 'image' ? '📷 Imagem' : replyMessage.type === 'audio' ? '🎤 Áudio' : '📎 ' + (replyMessage.fileName || 'Arquivo')) : replyMessage.content}
                     </p>
                   </div>
