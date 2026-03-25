@@ -8,6 +8,7 @@ import { useAddDocument, useAddStage, useAddCall, useAddCost, useUpdateCostStatu
 import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
+import { EditCostDialog } from '@/components/EditCostDialog';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
@@ -414,6 +415,7 @@ function ChecklistItemRow({ item, stage }: { item: import('@/types').ChecklistIt
 
 function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; projectId: string }) {
   const [open, setOpen] = useState(false);
+  const [editCost, setEditCost] = useState<import('@/types').Cost | null>(null);
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState<CostCategory>('material');
@@ -460,11 +462,11 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
             </thead>
             <tbody className="divide-y divide-border">
               {costs.map((cost) => (
-                <tr key={cost.id} className="hover:bg-muted/40 transition-colors">
+                <tr key={cost.id} className="hover:bg-muted/40 transition-colors cursor-pointer" onClick={() => setEditCost(cost)}>
                   <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
                   <td className="px-5 py-3"><StatusBadge status={cost.category as any} /></td>
                   <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
-                  <td className="px-5 py-3">
+                  <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
                     <Select value={cost.status} onValueChange={(v) => updateCostStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
                       <SelectTrigger className="h-8 w-[120px] text-xs border-0 bg-transparent hover:bg-accent/40">
                         <SelectValue />
@@ -546,6 +548,7 @@ function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; proje
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <EditCostDialog cost={editCost} open={!!editCost} onOpenChange={(o) => !o && setEditCost(null)} />
     </>
   );
 }

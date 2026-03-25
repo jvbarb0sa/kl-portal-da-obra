@@ -1,14 +1,16 @@
+import { useState } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, Pencil } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUpdateCostStatus } from '@/hooks/useSupabaseMutations';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { CostStatus } from '@/types';
+import { EditCostDialog } from '@/components/EditCostDialog';
+import type { Cost, CostStatus } from '@/types';
 
 const costCategoryLabel: Record<string, string> = {
   material: 'Material',
@@ -29,6 +31,7 @@ const InternalCosts = () => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const updateStatus = useUpdateCostStatus();
+  const [editingCost, setEditingCost] = useState<Cost | null>(null);
 
   const projectsWithCosts = projects
     .map((project) => {
@@ -102,7 +105,7 @@ const InternalCosts = () => {
               {isMobile ? (
                 <div className="divide-y divide-border">
                   {projectCosts.map((cost) => (
-                    <div key={cost.id} className="px-4 py-3">
+                    <div key={cost.id} className="px-4 py-3 cursor-pointer hover:bg-accent/30 transition-colors" onClick={() => setEditingCost(cost)}>
                       <div className="flex items-start justify-between mb-1.5">
                         <p className="text-sm font-medium text-foreground flex-1 mr-2">{cost.description}</p>
                         <p className="font-mono-data text-sm font-semibold text-foreground shrink-0">
@@ -118,16 +121,18 @@ const InternalCosts = () => {
                           <span className="font-mono-data text-[10px] text-muted-foreground">
                             {format(new Date(cost.date), 'dd/MM/yy')}
                           </span>
-                          <Select value={cost.status} onValueChange={(v) => updateStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
-                            <SelectTrigger className="h-7 w-[110px] text-[10px] px-2 border-0 bg-transparent hover:bg-accent/40">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {costStatusOptions.map((o) => (
-                                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <Select value={cost.status} onValueChange={(v) => updateStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
+                              <SelectTrigger className="h-7 w-[110px] text-[10px] px-2 border-0 bg-transparent hover:bg-accent/40">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {costStatusOptions.map((o) => (
+                                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -149,11 +154,11 @@ const InternalCosts = () => {
                     </thead>
                     <tbody className="divide-y divide-border">
                       {projectCosts.map((cost) => (
-                        <tr key={cost.id} className="hover:bg-accent/40 transition-colors">
+                        <tr key={cost.id} className="hover:bg-accent/40 transition-colors cursor-pointer" onClick={() => setEditingCost(cost)}>
                           <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
                           <td className="px-5 py-3 text-sm text-muted-foreground">{costCategoryLabel[cost.category]}</td>
                           <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
-                          <td className="px-5 py-3">
+                          <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
                             <Select value={cost.status} onValueChange={(v) => updateStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
                               <SelectTrigger className="h-8 w-[120px] text-xs border-0 bg-transparent hover:bg-accent/40">
                                 <SelectValue />
@@ -181,6 +186,7 @@ const InternalCosts = () => {
           ))}
         </div>
       )}
+      <EditCostDialog cost={editingCost} open={!!editingCost} onOpenChange={(open) => !open && setEditingCost(null)} />
     </div>
   );
 };
