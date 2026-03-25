@@ -3,6 +3,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface TourStep {
   id: string;
@@ -237,10 +238,13 @@ export default function ClientTour() {
   return (
     <div className="fixed inset-0 z-[200]">
       {/* Backdrop with spotlight cutout */}
-      <svg
+      <motion.svg
         className="absolute inset-0 w-full h-full"
         onClick={dismiss}
         style={{ cursor: 'default' }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
       >
         <defs>
           <mask id="tour-spotlight-mask">
@@ -263,95 +267,109 @@ export default function ClientTour() {
           fill="rgba(0,0,0,0.55)"
           mask="url(#tour-spotlight-mask)"
         />
-      </svg>
+      </motion.svg>
 
       {/* Spotlight ring glow */}
-      {anchorRect && !isWelcome && (
-        <div
-          className="absolute rounded-[10px] border border-primary/30 pointer-events-none"
-          style={{
-            top: anchorRect.top - SPOTLIGHT_PADDING,
-            left: anchorRect.left - SPOTLIGHT_PADDING,
-            width: anchorRect.width + SPOTLIGHT_PADDING * 2,
-            height: anchorRect.height + SPOTLIGHT_PADDING * 2,
-            boxShadow: '0 0 0 2px hsl(var(--primary) / 0.15), 0 0 20px hsl(var(--primary) / 0.08)',
-          }}
-        />
-      )}
+      <AnimatePresence mode="wait">
+        {anchorRect && !isWelcome && (
+          <motion.div
+            key={`ring-${step}`}
+            className="absolute rounded-[10px] border border-primary/30 pointer-events-none"
+            style={{
+              top: anchorRect.top - SPOTLIGHT_PADDING,
+              left: anchorRect.left - SPOTLIGHT_PADDING,
+              width: anchorRect.width + SPOTLIGHT_PADDING * 2,
+              height: anchorRect.height + SPOTLIGHT_PADDING * 2,
+              boxShadow: '0 0 0 2px hsl(var(--primary) / 0.15), 0 0 20px hsl(var(--primary) / 0.08)',
+            }}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.92 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Coachmark card */}
-      <div
-        ref={cardRef}
-        className="z-10 w-[340px] bg-white dark:bg-card rounded-xl border border-border/60 shadow-lg"
-        style={{
-          ...cardStyle,
-          boxShadow: '0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)',
-        }}
-      >
-        {/* Close button */}
-        <button
-          onClick={dismiss}
-          className="absolute top-3 right-3 h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={`card-${step}`}
+          ref={cardRef}
+          className="z-10 w-[340px] bg-white dark:bg-card rounded-xl border border-border/60 shadow-lg"
+          style={{
+            ...cardStyle,
+            boxShadow: '0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)',
+          }}
+          initial={{ opacity: 0, y: 8, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.96 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         >
-          <X className="h-3.5 w-3.5" />
-        </button>
-
-        <div className="px-6 pt-6 pb-2">
-          {/* Step counter */}
-          <span className="text-[11px] font-medium text-muted-foreground/70 tabular-nums">
-            {step + 1} de {STEPS.length}
-          </span>
-
-          <h3 className="text-base font-semibold text-foreground mt-1.5 leading-snug tracking-tight">
-            {current.title}
-          </h3>
-          <p className="text-[13px] text-muted-foreground leading-relaxed mt-1.5">
-            {current.description}
-          </p>
-        </div>
-
-        {/* Actions */}
-        <div className="px-6 pb-5 pt-3 flex items-center justify-between">
+          {/* Close button */}
           <button
             onClick={dismiss}
-            className="text-[12px] text-muted-foreground/60 hover:text-muted-foreground transition-colors font-medium"
+            className="absolute top-3 right-3 h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           >
-            Pular tour
+            <X className="h-3.5 w-3.5" />
           </button>
 
-          <div className="flex items-center gap-2">
-            {step > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={goBack}
-                className="h-8 px-3 text-xs"
-              >
-                Anterior
-              </Button>
-            )}
-            <Button
-              size="sm"
-              onClick={goNext}
-              className="h-8 px-4 text-xs"
-            >
-              {isWelcome ? 'Começar' : isLast ? 'Concluir' : 'Próximo'}
-            </Button>
-          </div>
-        </div>
+          <div className="px-6 pt-6 pb-2">
+            {/* Step counter */}
+            <span className="text-[11px] font-medium text-muted-foreground/70 tabular-nums">
+              {step + 1} de {STEPS.length}
+            </span>
 
-        {/* Subtle progress segments */}
-        <div className="flex gap-1 px-6 pb-4">
-          {STEPS.map((_, i) => (
-            <div
-              key={i}
-              className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${
-                i <= step ? 'bg-primary/70' : 'bg-muted/60'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
+            <h3 className="text-base font-semibold text-foreground mt-1.5 leading-snug tracking-tight">
+              {current.title}
+            </h3>
+            <p className="text-[13px] text-muted-foreground leading-relaxed mt-1.5">
+              {current.description}
+            </p>
+          </div>
+
+          {/* Actions */}
+          <div className="px-6 pb-5 pt-3 flex items-center justify-between">
+            <button
+              onClick={dismiss}
+              className="text-[12px] text-muted-foreground/60 hover:text-muted-foreground transition-colors font-medium"
+            >
+              Pular tour
+            </button>
+
+            <div className="flex items-center gap-2">
+              {step > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={goBack}
+                  className="h-8 px-3 text-xs"
+                >
+                  Anterior
+                </Button>
+              )}
+              <Button
+                size="sm"
+                onClick={goNext}
+                className="h-8 px-4 text-xs"
+              >
+                {isWelcome ? 'Começar' : isLast ? 'Concluir' : 'Próximo'}
+              </Button>
+            </div>
+          </div>
+
+          {/* Subtle progress segments */}
+          <div className="flex gap-1 px-6 pb-4">
+            {STEPS.map((_, i) => (
+              <div
+                key={i}
+                className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${
+                  i <= step ? 'bg-primary/70' : 'bg-muted/60'
+                }`}
+              />
+            ))}
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
