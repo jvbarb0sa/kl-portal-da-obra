@@ -34,6 +34,7 @@ interface DbChecklistItem {
   stage_id: string;
   label: string;
   completed: boolean;
+  completed_at: string | null;
   order: number;
 }
 
