@@ -1,150 +1,149 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/components/AuthProvider';
-import { useNavigate } from 'react-router-dom';
-import {
-  Home, FolderKanban, CalendarDays, FileText, Users, Phone,
-  Bell, ShieldCheck, Camera, CheckSquare, ArrowRight, ArrowLeft, X, Sparkles, CheckCircle2,
-} from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
 interface TourStep {
-  icon: typeof Home;
+  id: string;
   title: string;
   description: string;
+  /** data-tour attribute value to anchor to, or null for centered welcome modal */
+  anchor: string | null;
   route?: string;
+  /** Position of the card relative to anchor */
+  placement?: 'right' | 'bottom';
 }
 
-const tourSteps: TourStep[] = [
+const STEPS: TourStep[] = [
   {
-    icon: Sparkles,
-    title: 'Bem-vindo ao seu Portal',
-    description: 'Aqui você acompanha cada detalhe da sua obra em tempo real. Vamos fazer um tour rápido pelas principais seções.',
+    id: 'welcome',
+    title: 'Bem-vindo ao Portal',
+    description: 'Acompanhe suas obras, documentos e prazos em um só lugar. Vamos mostrar o essencial.',
+    anchor: null,
   },
   {
-    icon: Home,
-    title: 'Dashboard',
-    description: 'Sua visão geral: atualizações recentes, compromissos, prazos e o progresso de cada obra.',
+    id: 'dashboard',
+    title: 'Visão geral',
+    description: 'Aqui você acompanha o andamento da sua obra e os próximos compromissos.',
+    anchor: 'nav-dashboard',
     route: '/client/dashboard',
+    placement: 'right',
   },
   {
-    icon: FolderKanban,
+    id: 'projects',
     title: 'Minhas Obras',
-    description: 'Cada projeto em detalhe, progresso por etapa, checklist e status em tempo real.',
+    description: 'Nesta área você vê o status, progresso e as próximas etapas de cada projeto.',
+    anchor: 'nav-projects',
     route: '/client/projects',
+    placement: 'right',
   },
   {
-    icon: CheckSquare,
-    title: 'Checklist das Etapas',
-    description: 'Veja exatamente o que foi concluído e o que falta em cada etapa da obra.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Aprovações',
-    description: 'Quando a equipe precisar da sua decisão, a solicitação aparece aqui com fotos e detalhes.',
-  },
-  {
-    icon: Camera,
-    title: 'Galeria de Fotos',
-    description: 'Fotos do progresso organizadas por etapa. Compare o antes e depois a qualquer momento.',
-  },
-  {
-    icon: CalendarDays,
-    title: 'Cronograma',
-    description: 'O cronograma completo com todas as etapas, prazos e marcos do projeto.',
-    route: '/client/timeline',
-  },
-  {
-    icon: FileText,
+    id: 'documents',
     title: 'Documentos',
-    description: 'Contratos, plantas, relatórios, todos os arquivos organizados em um só lugar.',
+    description: 'Aqui ficam os contratos, plantas e arquivos compartilhados pela equipe.',
+    anchor: 'nav-documents',
     route: '/client/documents',
+    placement: 'right',
   },
   {
-    icon: Users,
-    title: 'Técnicos',
-    description: 'A equipe que cuida da sua obra, com contato direto e status de atividade.',
-    route: '/client/team',
-  },
-  {
-    icon: Phone,
-    title: 'Chamadas',
-    description: 'Agende reuniões com a equipe técnica sempre que precisar.',
-    route: '/client/calls',
-  },
-  {
-    icon: Bell,
-    title: 'Tudo pronto!',
-    description: 'Você será notificado em tempo real sobre cada novidade. Explore seu portal à vontade.',
+    id: 'timeline',
+    title: 'Cronograma e Chamadas',
+    description: 'Use esta área para acompanhar prazos e agendar reuniões com a equipe técnica.',
+    anchor: 'nav-timeline',
+    route: '/client/timeline',
+    placement: 'right',
   },
 ];
 
-/* ── Step Dots ── */
-function StepDots({ current, total, onGo }: { current: number; total: number; onGo: (i: number) => void }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      {Array.from({ length: total }).map((_, i) => (
-        <button
-          key={i}
-          onClick={() => onGo(i)}
-          className={cn(
-            'h-2 rounded-full transition-all duration-300',
-            i === current ? 'w-6 bg-primary' :
-            i < current ? 'w-2 bg-primary/30' : 'w-2 bg-muted'
-          )}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* ── Icon Container ── */
-function StepIcon({ icon: Icon, isFirst, isLast }: { icon: typeof Home; isFirst: boolean; isLast: boolean }) {
-  return (
-    <div className="relative">
-      {/* Halo ring */}
-      {(isFirst || isLast) && (
-        <div className={cn(
-          'absolute -inset-2 rounded-2xl opacity-20 animate-pulse',
-          isFirst ? 'bg-primary' : 'bg-status-success'
-        )} />
-      )}
-      <div className={cn(
-        'relative h-14 w-14 rounded-2xl flex items-center justify-center border transition-all duration-300',
-        isFirst
-          ? 'bg-primary/10 border-primary/20'
-          : isLast
-            ? 'bg-status-success/10 border-status-success/20'
-            : 'bg-muted border-border'
-      )}>
-        <Icon className={cn(
-          'h-6 w-6',
-          isFirst ? 'text-primary' : isLast ? 'text-status-success' : 'text-foreground'
-        )} />
-      </div>
-    </div>
-  );
-}
+const SPOTLIGHT_PADDING = 8;
+const CARD_GAP = 16;
 
 export default function ClientTour() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const storageKey = `client-tour-done-${user?.id ?? 'unknown'}`;
   const onboardingKey = `client-onboarding-done-${user?.id ?? 'unknown'}`;
 
   const [visible, setVisible] = useState(false);
   const [step, setStep] = useState(0);
-  const [animating, setAnimating] = useState(false);
+  const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
+  const [cardStyle, setCardStyle] = useState<React.CSSProperties>({});
+  const cardRef = useRef<HTMLDivElement>(null);
 
+  // Check if tour should show
   useEffect(() => {
     if (!user?.id) return;
     const onboardingDone = localStorage.getItem(onboardingKey);
     const tourDone = localStorage.getItem(storageKey);
     if (onboardingDone && !tourDone) {
-      const timer = setTimeout(() => setVisible(true), 800);
+      const timer = setTimeout(() => setVisible(true), 600);
       return () => clearTimeout(timer);
     }
   }, [user?.id, storageKey, onboardingKey]);
+
+  // Listen for manual re-trigger
+  useEffect(() => {
+    const handler = () => {
+      setStep(0);
+      setVisible(true);
+    };
+    window.addEventListener('restart-client-tour', handler);
+    return () => window.removeEventListener('restart-client-tour', handler);
+  }, []);
+
+  // Find and measure anchor element
+  const measureAnchor = useCallback(() => {
+    const current = STEPS[step];
+    if (!current?.anchor) {
+      setAnchorRect(null);
+      return;
+    }
+    const el = document.querySelector(`[data-tour="${current.anchor}"]`);
+    if (el) {
+      setAnchorRect(el.getBoundingClientRect());
+    }
+  }, [step]);
+
+  useEffect(() => {
+    if (!visible) return;
+    // Small delay for navigation to settle
+    const timer = setTimeout(measureAnchor, 150);
+    window.addEventListener('resize', measureAnchor);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', measureAnchor);
+    };
+  }, [visible, step, measureAnchor, location.pathname]);
+
+  // Position the card relative to anchor
+  useEffect(() => {
+    if (!visible) return;
+    const current = STEPS[step];
+
+    if (!current.anchor || !anchorRect) {
+      // Centered modal
+      setCardStyle({
+        position: 'fixed',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+      });
+      return;
+    }
+
+    // Position to the right of the anchor
+    const top = anchorRect.top + anchorRect.height / 2;
+    const left = anchorRect.right + CARD_GAP;
+
+    setCardStyle({
+      position: 'fixed',
+      top: `${top}px`,
+      left: `${left}px`,
+      transform: 'translateY(-50%)',
+    });
+  }, [anchorRect, step, visible]);
 
   const dismiss = useCallback(() => {
     if (user?.id) localStorage.setItem(storageKey, 'true');
@@ -152,129 +151,147 @@ export default function ClientTour() {
     navigate('/client/dashboard');
   }, [storageKey, user?.id, navigate]);
 
-  const goStep = useCallback((newStep: number) => {
-    if (animating) return;
-    setAnimating(true);
-    setTimeout(() => {
-      setStep(newStep);
-      const s = tourSteps[newStep];
-      if (s.route) navigate(s.route);
-      requestAnimationFrame(() => setAnimating(false));
-    }, 200);
-  }, [animating, navigate]);
+  const goNext = useCallback(() => {
+    if (step >= STEPS.length - 1) {
+      dismiss();
+      return;
+    }
+    const nextStep = step + 1;
+    const next = STEPS[nextStep];
+    if (next.route) navigate(next.route);
+    setStep(nextStep);
+  }, [step, dismiss, navigate]);
+
+  const goBack = useCallback(() => {
+    if (step <= 0) return;
+    const prevStep = step - 1;
+    const prev = STEPS[prevStep];
+    if (prev.route) navigate(prev.route);
+    setStep(prevStep);
+  }, [step, navigate]);
 
   if (!visible) return null;
 
-  const current = tourSteps[step];
-  const isLast = step === tourSteps.length - 1;
-  const isFirst = step === 0;
-  const progress = ((step + 1) / tourSteps.length) * 100;
+  const current = STEPS[step];
+  const isWelcome = current.anchor === null;
+  const isLast = step === STEPS.length - 1;
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-end md:items-center justify-center">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={dismiss} />
+    <div className="fixed inset-0 z-[200]">
+      {/* Backdrop with spotlight cutout */}
+      <svg
+        className="absolute inset-0 w-full h-full"
+        onClick={dismiss}
+        style={{ cursor: 'default' }}
+      >
+        <defs>
+          <mask id="tour-spotlight-mask">
+            <rect width="100%" height="100%" fill="white" />
+            {anchorRect && !isWelcome && (
+              <rect
+                x={anchorRect.left - SPOTLIGHT_PADDING}
+                y={anchorRect.top - SPOTLIGHT_PADDING}
+                width={anchorRect.width + SPOTLIGHT_PADDING * 2}
+                height={anchorRect.height + SPOTLIGHT_PADDING * 2}
+                rx="10"
+                fill="black"
+              />
+            )}
+          </mask>
+        </defs>
+        <rect
+          width="100%"
+          height="100%"
+          fill="rgba(0,0,0,0.55)"
+          mask="url(#tour-spotlight-mask)"
+        />
+      </svg>
 
-      {/* Card */}
-      <div className="relative w-full max-w-[480px] mx-4 mb-4 md:mb-0 bg-card rounded-2xl shadow-premium-lg border border-border overflow-hidden">
-        {/* Progress bar */}
-        <div className="h-1 bg-muted rounded-t-2xl overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500 ease-out rounded-full"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+      {/* Spotlight ring glow */}
+      {anchorRect && !isWelcome && (
+        <div
+          className="absolute rounded-[10px] border border-primary/30 pointer-events-none"
+          style={{
+            top: anchorRect.top - SPOTLIGHT_PADDING,
+            left: anchorRect.left - SPOTLIGHT_PADDING,
+            width: anchorRect.width + SPOTLIGHT_PADDING * 2,
+            height: anchorRect.height + SPOTLIGHT_PADDING * 2,
+            boxShadow: '0 0 0 2px hsl(var(--primary) / 0.15), 0 0 20px hsl(var(--primary) / 0.08)',
+          }}
+        />
+      )}
 
-        {/* Close */}
+      {/* Coachmark card */}
+      <div
+        ref={cardRef}
+        className="z-10 w-[340px] bg-white dark:bg-card rounded-xl border border-border/60 shadow-lg"
+        style={{
+          ...cardStyle,
+          boxShadow: '0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)',
+        }}
+      >
+        {/* Close button */}
         <button
           onClick={dismiss}
-          className="absolute top-4 right-4 h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors z-10"
+          className="absolute top-3 right-3 h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
         >
-          <X className="h-4 w-4" />
+          <X className="h-3.5 w-3.5" />
         </button>
 
-        {/* Content */}
-        <div className={cn(
-          'px-10 pt-10 pb-4 transition-all duration-300 ease-out',
-          animating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
-        )}>
-          {/* Icon */}
-          <StepIcon icon={current.icon} isFirst={isFirst} isLast={isLast} />
-
+        <div className="px-6 pt-6 pb-2">
           {/* Step counter */}
-          <p className="text-xs tracking-widest uppercase text-muted-foreground/60 mt-5 mb-2 font-mono tabular-nums">
-            Passo {step + 1} de {tourSteps.length}
-          </p>
+          <span className="text-[11px] font-medium text-muted-foreground/70 tabular-nums">
+            {step + 1} de {STEPS.length}
+          </span>
 
-          <h3 className="text-xl font-semibold text-foreground tracking-tight mb-2">
+          <h3 className="text-base font-semibold text-foreground mt-1.5 leading-snug tracking-tight">
             {current.title}
           </h3>
-          <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+          <p className="text-[13px] text-muted-foreground leading-relaxed mt-1.5">
             {current.description}
           </p>
         </div>
 
-        {/* Navigation */}
-        <div className="px-10 pb-8 pt-4 flex items-center justify-between">
-          {/* Dots */}
-          <StepDots current={step} total={tourSteps.length} onGo={goStep} />
+        {/* Actions */}
+        <div className="px-6 pb-5 pt-3 flex items-center justify-between">
+          <button
+            onClick={dismiss}
+            className="text-[12px] text-muted-foreground/60 hover:text-muted-foreground transition-colors font-medium"
+          >
+            Pular tour
+          </button>
 
-          {/* Buttons */}
           <div className="flex items-center gap-2">
-            {!isFirst && !isLast && (
+            {step > 0 && (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={dismiss}
-                disabled={animating}
-                className="text-xs h-8 px-3 text-muted-foreground"
+                onClick={goBack}
+                className="h-8 px-3 text-xs"
               >
-                Pular
-              </Button>
-            )}
-            {step > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => goStep(step - 1)}
-                disabled={animating}
-                className="gap-1.5 h-9 px-3"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
                 Anterior
               </Button>
             )}
-            {isFirst ? (
-              <Button
-                size="sm"
-                onClick={() => goStep(1)}
-                disabled={animating}
-                className="gap-1.5 h-9 px-5"
-              >
-                Iniciar tour
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            ) : isLast ? (
-              <Button
-                size="sm"
-                onClick={dismiss}
-                className="gap-1.5 h-9 px-5"
-              >
-                <CheckCircle2 className="h-4 w-4" />
-                Começar a usar
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                onClick={() => goStep(step + 1)}
-                disabled={animating}
-                className="gap-1.5 h-9 px-5"
-              >
-                Próximo
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            )}
+            <Button
+              size="sm"
+              onClick={goNext}
+              className="h-8 px-4 text-xs"
+            >
+              {isWelcome ? 'Começar' : isLast ? 'Concluir' : 'Próximo'}
+            </Button>
           </div>
+        </div>
+
+        {/* Subtle progress segments */}
+        <div className="flex gap-1 px-6 pb-4">
+          {STEPS.map((_, i) => (
+            <div
+              key={i}
+              className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${
+                i <= step ? 'bg-primary/70' : 'bg-muted/60'
+              }`}
+            />
+          ))}
         </div>
       </div>
     </div>
