@@ -1,41 +1,32 @@
 
 
-## Restringir chat apenas a usuários internos
+## Melhorar Contraste do Chat
 
 ### Problema
-O diálogo "Nova Conversa" busca **todos os perfis** (`profiles`) exceto o usuário atual, incluindo clientes. O chat deve ser exclusivo para membros internos da empresa.
+O timestamp e metadados nas bolhas (especialmente a laranja) têm opacidade muito baixa (`rgba(255,255,255,0.5)`), ficando quase ilegível. O banner de "Mensagem fixada" também tem contraste fraco.
 
-### Solução
-Filtrar a query no `NewConversationDialog.tsx` para retornar apenas usuários que possuem o papel `internal` na tabela `user_roles`.
+### Mudanças — `MessageBubble.tsx`
 
-**Arquivo:** `src/components/chat/NewConversationDialog.tsx`
+**Timestamps e metadados nas bolhas (enviadas e recebidas):**
+| Elemento | Antes | Depois |
+|---|---|---|
+| Timestamp | `rgba(255,255,255,0.5)` | `rgba(255,255,255,0.75)` |
+| "editado" | `rgba(255,255,255,0.5)` | `rgba(255,255,255,0.7)` |
+| Check não lido | `rgba(255,255,255,0.5)` | `rgba(255,255,255,0.7)` |
+| Reply preview texto | `rgba(255,255,255,0.6)` | `rgba(255,255,255,0.75)` |
+| File size | `rgba(255,255,255,0.55)` | `rgba(255,255,255,0.7)` |
 
-Substituir a query atual:
-```typescript
-const { data } = await supabase
-  .from('profiles')
-  .select('id, full_name, title, avatar_url')
-  .neq('id', currentUserId)
-  .order('full_name');
-```
+**Banner de mensagem fixada:**
+| Elemento | Antes | Depois |
+|---|---|---|
+| Background | `rgba(255,159,10,0.08)` | `rgba(255,159,10,0.12)` |
+| Texto "Mensagem fixada" | `#ff9f0a` | `#e08a00` (mais escuro) |
+| Ícone pin | `#ff9f0a` | `#e08a00` |
+| Border-left | `#ff9f0a` | `#e08a00` |
 
-Por uma query que faz join com `user_roles` para filtrar apenas internos:
-```typescript
-const { data: roleData } = await supabase
-  .from('user_roles')
-  .select('user_id')
-  .eq('role', 'internal');
+**Sender name (recebidas em grupo):**
+- De `#6e6e73` para `#4a4a4e` (mais legível contra fundo claro)
 
-const internalIds = (roleData || [])
-  .map(r => r.user_id)
-  .filter(id => id !== currentUserId);
-
-const { data } = await supabase
-  .from('profiles')
-  .select('id, full_name, title, avatar_url')
-  .in('id', internalIds)
-  .order('full_name');
-```
-
-Isso garante que apenas membros da equipe interna apareçam na lista de contatos do chat. Clientes ficam completamente invisíveis.
+### Arquivo
+- `src/components/chat/MessageBubble.tsx`
 
