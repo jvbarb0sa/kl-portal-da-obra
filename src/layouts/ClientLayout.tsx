@@ -20,10 +20,10 @@ import {
 } from '@/components/ui/sidebar';
 
 const navItems = [
-  { title: 'Início', url: '/client/dashboard', icon: Home },
-  { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban },
-  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
-  { title: 'Documentos', url: '/client/documents', icon: FileText },
+  { title: 'Início', url: '/client/dashboard', icon: Home, tourId: 'nav-dashboard' },
+  { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban, tourId: 'nav-projects' },
+  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
+  { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
   { title: 'Técnicos', url: '/client/team', icon: Users },
   { title: 'Chamadas', url: '/client/calls', icon: Phone },
 ];
