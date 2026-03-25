@@ -116,6 +116,34 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
           });
         }
       )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'checklist_items' },
+        (payload) => {
+          const oldRow = payload.old as any;
+          const newRow = payload.new as any;
+          // Only notify when item was just completed
+          if (newRow.completed && !oldRow.completed) {
+            // Deduplicate: skip if a checklist notification with same label exists within last 2s
+            const title = `Checklist: ${newRow.label || 'Item concluído'}`;
+            const recent = getNotifications().find(
+              (n) => n.type === 'checklist' && n.title === title &&
+                Date.now() - new Date(n.createdAt).getTime() < 2000
+            );
+            if (recent) return;
+
+            const stages = getStoreStages();
+            const stage = stages.find((s) => s.id === newRow.stage_id);
+            const project = stage ? projects.find((p) => p.id === stage.projectId) : undefined;
+            addNotification({
+              title,
+              description: stage ? `na etapa ${stage.name}` : 'Item de checklist concluído',
+              projectId: project?.id,
+              type: 'checklist',
+            });
+          }
+        }
+      )
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
