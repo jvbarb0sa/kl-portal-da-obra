@@ -1,17 +1,20 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
-import { DollarSign, Filter, X } from 'lucide-react';
+import { DollarSign, Search, X, ChevronRight, Pencil } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { EditCostDialog } from '@/components/EditCostDialog';
 import { CostStatusSelect } from '@/components/CostStatusSelect';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
 import type { Cost, CostCategory, CostStatus } from '@/types';
 
+/* ── Labels & options ── */
 const costCategoryLabel: Record<string, string> = {
   material: 'Material',
   labor: 'Mão de Obra',
@@ -34,6 +37,40 @@ const categoryOptions: { value: CostCategory; label: string }[] = [
   { value: 'other', label: 'Outro' },
 ];
 
+const statusColor: Record<CostStatus, string> = {
+  pending: 'bg-[hsl(var(--status-warning)/0.12)] text-[hsl(var(--status-warning))] border-[hsl(var(--status-warning)/0.2)]',
+  approved: 'bg-[hsl(var(--status-info)/0.12)] text-[hsl(var(--status-info))] border-[hsl(var(--status-info)/0.2)]',
+  paid: 'bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))] border-[hsl(var(--status-success)/0.2)]',
+};
+
+const categoryColor: Record<CostCategory, string> = {
+  material: 'bg-[hsl(var(--chart-1)/0.1)] text-[hsl(var(--chart-1))]',
+  labor: 'bg-[hsl(var(--chart-2)/0.1)] text-[hsl(var(--chart-2))]',
+  equipment: 'bg-[hsl(var(--chart-4)/0.1)] text-[hsl(var(--chart-4))]',
+  subcontract: 'bg-[hsl(var(--chart-3)/0.1)] text-[hsl(var(--chart-3))]',
+  other: 'bg-secondary text-muted-foreground',
+};
+
+const statusDot: Record<CostStatus, string> = {
+  pending: 'bg-[hsl(var(--status-warning))]',
+  approved: 'bg-[hsl(var(--status-info))]',
+  paid: 'bg-[hsl(var(--status-success))]',
+};
+
+/* ── Helpers ── */
+function budgetColor(pct: number) {
+  if (pct < 50) return 'text-[hsl(var(--status-success))]';
+  if (pct < 80) return 'text-[hsl(var(--status-warning))]';
+  return 'text-[hsl(var(--status-error))]';
+}
+
+function budgetBarClass(pct: number) {
+  if (pct < 50) return '[&>div]:bg-[hsl(var(--status-success))]';
+  if (pct < 80) return '[&>div]:bg-[hsl(var(--status-warning))]';
+  return '[&>div]:bg-[hsl(var(--status-error))]';
+}
+
+/* ── Page ── */
 const InternalCosts = () => {
   const { projects, costs } = useProjectStore();
   const navigate = useNavigate();
@@ -41,189 +78,305 @@ const InternalCosts = () => {
   const [editingCost, setEditingCost] = useState<Cost | null>(null);
   const [statusFilter, setStatusFilter] = useState<CostStatus | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<CostCategory | null>(null);
+  const [search, setSearch] = useState('');
 
-  const hasFilters = statusFilter !== null || categoryFilter !== null;
+  const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0;
 
-  const filteredCosts = costs.filter((c) => {
-    if (statusFilter && c.status !== statusFilter) return false;
-    if (categoryFilter && c.category !== categoryFilter) return false;
-    return true;
-  });
+  const filteredCosts = useMemo(() => {
+    const q = search.toLowerCase();
+    return costs.filter((c) => {
+      if (statusFilter && c.status !== statusFilter) return false;
+      if (categoryFilter && c.category !== categoryFilter) return false;
+      if (q && !c.description.toLowerCase().includes(q) && !(c.vendor || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [costs, statusFilter, categoryFilter, search]);
 
-  const projectsWithCosts = projects
-    .map((project) => {
-      const projectCosts = filteredCosts.filter((c) => c.projectId === project.id);
-      if (projectCosts.length === 0) return null;
-      const pending = projectCosts.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
-      const approved = projectCosts.filter((c) => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
-      const paid = projectCosts.filter((c) => c.status === 'paid').reduce((s, c) => s + c.amount, 0);
-      return { project, costs: projectCosts, pending, approved, paid, total: pending + approved + paid };
-    })
-    .filter(Boolean) as Array<{
-      project: typeof projects[number];
-      costs: typeof costs;
-      pending: number;
-      approved: number;
-      paid: number;
-      total: number;
-    }>;
+  /* ── Global KPIs ── */
+  const globalPending = costs.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
+  const globalApproved = costs.filter((c) => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
+  const globalPaid = costs.filter((c) => c.status === 'paid').reduce((s, c) => s + c.amount, 0);
+  const globalTotal = globalPending + globalApproved + globalPaid;
+  const paidPct = globalTotal > 0 ? (globalPaid / globalTotal) * 100 : 0;
+  const approvedPct = globalTotal > 0 ? (globalApproved / globalTotal) * 100 : 0;
+  const pendingPct = globalTotal > 0 ? (globalPending / globalTotal) * 100 : 0;
 
-  function toggleStatus(value: CostStatus) {
-    setStatusFilter((prev) => (prev === value ? null : value));
+  /* ── Projects with costs ── */
+  const projectsWithCosts = useMemo(() => {
+    return projects
+      .map((project) => {
+        const projectCosts = filteredCosts.filter((c) => c.projectId === project.id);
+        if (projectCosts.length === 0) return null;
+        const pending = projectCosts.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
+        const approved = projectCosts.filter((c) => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
+        const paid = projectCosts.filter((c) => c.status === 'paid').reduce((s, c) => s + c.amount, 0);
+        const total = pending + approved + paid;
+        const budgetPct = project.budget > 0 ? (total / project.budget) * 100 : 0;
+        return { project, costs: projectCosts, pending, approved, paid, total, budgetPct };
+      })
+      .filter(Boolean) as Array<{
+        project: typeof projects[number];
+        costs: typeof costs;
+        pending: number;
+        approved: number;
+        paid: number;
+        total: number;
+        budgetPct: number;
+      }>;
+  }, [projects, filteredCosts]);
+
+  const totalFilteredCosts = filteredCosts.length;
+  const totalProjectsWithCosts = projectsWithCosts.length;
+
+  function clearFilters() {
+    setStatusFilter(null);
+    setCategoryFilter(null);
+    setSearch('');
   }
 
-  function toggleCategory(value: CostCategory) {
-    setCategoryFilter((prev) => (prev === value ? null : value));
+  function exportCSV() {
+    const header = 'Projeto,Descrição,Categoria,Fornecedor,Status,Valor,Data\n';
+    const rows = filteredCosts.map((c) => {
+      const proj = projects.find((p) => p.id === c.projectId);
+      return `"${proj?.name || ''}","${c.description}","${costCategoryLabel[c.category]}","${c.vendor || ''}","${c.status}","${c.amount}","${c.date}"`;
+    }).join('\n');
+    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `custos-${format(new Date(), 'yyyy-MM-dd')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
-    <div className="p-4 md:p-8">
-      <div className="mb-6 md:mb-8">
-        <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Custos e Compras</h1>
-        <p className="text-sm text-muted-foreground mt-1">Controle financeiro por obra</p>
-      </div>
-
-      {/* Filters */}
-      <div className="mb-5 space-y-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider mr-1">Status:</span>
-          {statusOptions.map((opt) => (
-            <Badge
-              key={opt.value}
-              variant={statusFilter === opt.value ? 'default' : 'outline'}
-              className="cursor-pointer select-none transition-colors text-xs"
-              onClick={() => toggleStatus(opt.value)}
-            >
-              {opt.label}
-            </Badge>
-          ))}
+    <div className="p-4 md:p-8 max-w-[1400px]">
+      {/* ── Header ── */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Custos e Compras</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Controle financeiro consolidado</p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider mr-1">Categoria:</span>
-          {categoryOptions.map((opt) => (
-            <Badge
-              key={opt.value}
-              variant={categoryFilter === opt.value ? 'default' : 'outline'}
-              className="cursor-pointer select-none transition-colors text-xs"
-              onClick={() => toggleCategory(opt.value)}
-            >
-              {opt.label}
-            </Badge>
-          ))}
-        </div>
-        {hasFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-xs text-muted-foreground gap-1.5"
-            onClick={() => { setStatusFilter(null); setCategoryFilter(null); }}
-          >
-            <X className="h-3 w-3" /> Limpar filtros
+        {costs.length > 0 && (
+          <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={exportCSV}>
+            Exportar CSV
           </Button>
         )}
       </div>
 
+      {/* ── Hero KPIs ── */}
+      {costs.length > 0 && (
+        <div className="panel mb-6">
+          <div className="p-4 md:p-5">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-4">
+              {[
+                { label: 'Total Geral', value: globalTotal, className: 'text-foreground' },
+                { label: 'Pendente', value: globalPending, dot: statusDot.pending },
+                { label: 'Aprovado', value: globalApproved, dot: statusDot.approved },
+                { label: 'Pago', value: globalPaid, dot: statusDot.paid },
+              ].map((kpi) => (
+                <div key={kpi.label}>
+                  <div className="flex items-center gap-1.5 mb-1">
+                    {kpi.dot && <span className={`h-2 w-2 rounded-full ${kpi.dot}`} />}
+                    <p className="text-[10px] md:text-xs font-medium uppercase tracking-wider text-muted-foreground">{kpi.label}</p>
+                  </div>
+                  <p className={`font-mono-data text-lg md:text-xl font-semibold ${kpi.className || 'text-foreground'}`}>
+                    {formatCurrency(kpi.value)}
+                  </p>
+                </div>
+              ))}
+            </div>
+            {/* Stacked bar */}
+            {globalTotal > 0 && (
+              <div className="h-2 rounded-full bg-secondary overflow-hidden flex">
+                <div className="bg-[hsl(var(--status-success))] transition-all" style={{ width: `${paidPct}%` }} />
+                <div className="bg-[hsl(var(--status-info))] transition-all" style={{ width: `${approvedPct}%` }} />
+                <div className="bg-[hsl(var(--status-warning))] transition-all" style={{ width: `${pendingPct}%` }} />
+              </div>
+            )}
+            <p className="text-[10px] text-muted-foreground mt-2">
+              {costs.length} {costs.length === 1 ? 'custo' : 'custos'} em {projects.filter(p => costs.some(c => c.projectId === p.id)).length} {projects.filter(p => costs.some(c => c.projectId === p.id)).length === 1 ? 'projeto' : 'projetos'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ── Filters bar ── */}
+      {costs.length > 0 && (
+        <div className="mb-5 space-y-3">
+          {/* Search + result count */}
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="relative flex-1 min-w-[200px] max-w-[320px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Buscar por descrição ou fornecedor..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9 h-9 text-xs"
+              />
+            </div>
+            {hasFilters && (
+              <span className="text-xs text-muted-foreground">
+                {totalFilteredCosts} {totalFilteredCosts === 1 ? 'custo' : 'custos'} em {totalProjectsWithCosts} {totalProjectsWithCosts === 1 ? 'projeto' : 'projetos'}
+              </span>
+            )}
+          </div>
+
+          {/* Chips */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mr-1">Status:</span>
+            {statusOptions.map((opt) => (
+              <Badge
+                key={opt.value}
+                variant={statusFilter === opt.value ? 'default' : 'outline'}
+                className="cursor-pointer select-none transition-colors text-[11px] px-2.5 py-0.5"
+                onClick={() => setStatusFilter((prev) => (prev === opt.value ? null : opt.value))}
+              >
+                {opt.label}
+              </Badge>
+            ))}
+            <span className="text-border mx-1">|</span>
+            <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mr-1">Categoria:</span>
+            {categoryOptions.map((opt) => (
+              <Badge
+                key={opt.value}
+                variant={categoryFilter === opt.value ? 'default' : 'outline'}
+                className="cursor-pointer select-none transition-colors text-[11px] px-2.5 py-0.5"
+                onClick={() => setCategoryFilter((prev) => (prev === opt.value ? null : opt.value))}
+              >
+                {opt.label}
+              </Badge>
+            ))}
+            {hasFilters && (
+              <Button variant="ghost" size="sm" className="text-xs text-muted-foreground gap-1 h-7 ml-1" onClick={clearFilters}>
+                <X className="h-3 w-3" /> Limpar
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Content ── */}
       {projectsWithCosts.length === 0 ? (
         <EmptyState
           icon={DollarSign}
           title={hasFilters ? 'Nenhum custo encontrado' : 'Nenhum custo registrado'}
-          description={hasFilters ? 'Tente alterar os filtros selecionados.' : 'Os custos aparecerão aqui quando forem adicionados aos projetos.'}
+          description={hasFilters ? 'Tente alterar os filtros ou a busca.' : 'Os custos aparecerão aqui quando forem adicionados aos projetos.'}
           actionLabel={hasFilters ? 'Limpar filtros' : 'Ver projetos'}
-          onAction={hasFilters ? () => { setStatusFilter(null); setCategoryFilter(null); } : () => navigate('/internal/projects')}
+          onAction={hasFilters ? clearFilters : () => navigate('/internal/projects')}
         />
       ) : (
-        <div className="space-y-6 md:space-y-8">
-          {projectsWithCosts.map(({ project, costs: projectCosts, pending, approved, paid, total }) => (
-            <div key={project.id} className="panel">
+        <div className="space-y-5">
+          {projectsWithCosts.map(({ project, costs: projectCosts, pending, approved, paid, total, budgetPct }) => (
+            <div key={project.id} className="panel overflow-hidden">
               {/* Project header */}
-              <div className="px-4 md:px-5 pt-4 md:pt-5 pb-3 md:pb-4 border-b border-border">
-                <div className="flex items-baseline justify-between">
-                  <div>
-                    <h2 className="font-display text-base font-semibold text-foreground">{project.name}</h2>
+              <div className="px-4 md:px-5 pt-4 md:pt-5 pb-3 border-b border-border">
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="flex-1 min-w-0">
+                    <button
+                      onClick={() => navigate(`/internal/projects/${project.id}`)}
+                      className="font-display text-sm font-semibold text-foreground hover:text-primary transition-colors truncate block text-left"
+                    >
+                      {project.name}
+                    </button>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Orçamento: {formatCurrency(project.budget)} · Gasto: {formatCurrency(total)}
+                      {projectCosts.length} {projectCosts.length === 1 ? 'item' : 'itens'} · Orçamento: {formatCurrency(project.budget)}
                     </p>
                   </div>
-                  <span className="text-xs text-muted-foreground">
-                    {projectCosts.length} {projectCosts.length === 1 ? 'item' : 'itens'}
-                  </span>
+                  <div className="text-right shrink-0">
+                    <p className={`font-mono-data text-sm font-semibold ${budgetColor(budgetPct)}`}>
+                      {budgetPct.toFixed(0)}%
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">do orçamento</p>
+                  </div>
+                </div>
+                {/* Budget progress */}
+                <Progress value={Math.min(budgetPct, 100)} className={`h-1.5 bg-secondary ${budgetBarClass(budgetPct)}`} />
+                {/* Mini summary */}
+                <div className="flex items-center gap-4 md:gap-6 mt-3">
+                  {[
+                    { label: 'Pendente', value: pending, dot: statusDot.pending },
+                    { label: 'Aprovado', value: approved, dot: statusDot.approved },
+                    { label: 'Pago', value: paid, dot: statusDot.paid },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-center gap-1.5">
+                      <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
+                      <span className="text-[10px] text-muted-foreground">{item.label}</span>
+                      <span className="font-mono-data text-xs font-medium text-foreground">{formatCurrency(item.value)}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Mini summary */}
-              <div className="grid grid-cols-3 gap-3 md:gap-4 px-4 md:px-5 py-3 md:py-4 border-b border-border">
-                {[
-                  { label: 'Pendente', value: pending, className: 'text-status-cooling' },
-                  { label: 'Aprovado', value: approved, className: 'text-status-active' },
-                  { label: 'Pago', value: paid, className: 'text-foreground' },
-                ].map((item) => (
-                  <div key={item.label}>
-                    <p className="text-[10px] md:text-xs font-medium uppercase tracking-wider text-muted-foreground mb-0.5 md:mb-1">{item.label}</p>
-                    <p className={`text-base md:text-lg font-display font-semibold ${item.className}`}>
-                      {formatCurrency(item.value)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Mobile: Card list */}
+              {/* Cost rows */}
               {isMobile ? (
+                /* ── Mobile cards ── */
                 <div className="divide-y divide-border">
                   {projectCosts.map((cost) => (
-                    <div key={cost.id} className="px-4 py-3 cursor-pointer hover:bg-accent/30 transition-colors" onClick={() => setEditingCost(cost)}>
-                      <div className="flex items-start justify-between mb-1.5">
-                        <p className="text-sm font-medium text-foreground flex-1 mr-2">{cost.description}</p>
+                    <div key={cost.id} className="px-4 py-3.5 active:bg-accent/30 transition-colors" onClick={() => setEditingCost(cost)}>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <p className="text-sm font-medium text-foreground flex-1 leading-snug">{cost.description}</p>
                         <p className="font-mono-data text-sm font-semibold text-foreground shrink-0">
                           {formatCurrency(cost.amount)}
                         </p>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>{costCategoryLabel[cost.category]}</span>
-                          {cost.vendor && <span>· {cost.vendor}</span>}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono-data text-[10px] text-muted-foreground">
-                            {format(new Date(cost.date), 'dd/MM/yy')}
-                          </span>
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <CostStatusSelect costId={cost.id} currentStatus={cost.status} triggerClassName="h-7 w-[110px] text-[10px] px-2 border-0 bg-transparent hover:bg-accent/40" />
-                          </div>
-                        </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium border ${statusColor[cost.status]}`}>
+                          {statusOptions.find(o => o.value === cost.status)?.label}
+                        </span>
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${categoryColor[cost.category]}`}>
+                          {costCategoryLabel[cost.category]}
+                        </span>
+                        {cost.vendor && <span className="text-[10px] text-muted-foreground">· {cost.vendor}</span>}
+                        <span className="font-mono-data text-[10px] text-muted-foreground ml-auto">
+                          {format(new Date(cost.date), 'dd/MM/yy')}
+                        </span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                /* Desktop: Table */
+                /* ── Desktop table ── */
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-border">
-                        <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Descrição</th>
-                        <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Categoria</th>
-                        <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Fornecedor</th>
-                        <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
-                        <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Valor</th>
-                        <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Data</th>
+                        <th className="text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Descrição</th>
+                        <th className="text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Categoria</th>
+                        <th className="text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Fornecedor</th>
+                        <th className="text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Status</th>
+                        <th className="text-right text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Valor</th>
+                        <th className="text-right text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Data</th>
+                        <th className="w-10" />
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
                       {projectCosts.map((cost) => (
-                        <tr key={cost.id} className="hover:bg-accent/40 transition-colors cursor-pointer" onClick={() => setEditingCost(cost)}>
-                          <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
-                          <td className="px-5 py-3 text-sm text-muted-foreground">{costCategoryLabel[cost.category]}</td>
+                        <tr key={cost.id} className="group hover:bg-accent/40 transition-colors">
+                          <td className="px-5 py-3 text-sm text-foreground max-w-[260px] truncate">{cost.description}</td>
+                          <td className="px-5 py-3">
+                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${categoryColor[cost.category]}`}>
+                              {costCategoryLabel[cost.category]}
+                            </span>
+                          </td>
                           <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
                           <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
                             <CostStatusSelect costId={cost.id} currentStatus={cost.status} />
                           </td>
-                          <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
+                          <td className="px-5 py-3 text-right font-mono-data text-sm font-semibold text-foreground">
                             {formatCurrency(cost.amount)}
                           </td>
-                          <td className="px-5 py-3 text-right font-mono-data text-sm text-muted-foreground">
+                          <td className="px-5 py-3 text-right font-mono-data text-xs text-muted-foreground">
                             {format(new Date(cost.date), 'dd/MM/yy')}
+                          </td>
+                          <td className="px-2 py-3">
+                            <button
+                              onClick={() => setEditingCost(cost)}
+                              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-accent"
+                            >
+                              <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -235,6 +388,7 @@ const InternalCosts = () => {
           ))}
         </div>
       )}
+
       <EditCostDialog cost={editingCost} open={!!editingCost} onOpenChange={(open) => !open && setEditingCost(null)} />
     </div>
   );
