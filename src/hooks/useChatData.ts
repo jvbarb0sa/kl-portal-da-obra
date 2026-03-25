@@ -16,6 +16,7 @@ export interface ChatConversation {
   lastMessage?: {
     content: string;
     senderName: string;
+    senderId: string | null;
     timestamp: string;
     type: string;
   };
@@ -208,6 +209,7 @@ export function useChatData() {
           lastMessage = {
             content: lastMsg.content || (lastMsg.file_name ?? ''),
             senderName: senderProfile?.name || 'Sistema',
+            senderId: lastMsg.sender_id,
             timestamp: lastMsg.created_at,
             type: lastMsg.type,
           };

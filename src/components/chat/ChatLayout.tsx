@@ -277,8 +277,11 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
   let preview = '';
   if (lastMsg && lastMsg.type !== 'system') {
     const sender = getUserById(lastMsg.senderId);
-    const prefix = conv.type !== 'direct' ? `${sender?.name || 'Alguém'}: ` : '';
-    if (lastMsg.type === 'image') preview = `${prefix}📎 Imagem`;
+    const isMineMsg = lastMsg.senderId === CURRENT_USER_ID;
+    const prefix = conv.type !== 'direct'
+      ? `${isMineMsg ? 'Você' : (sender?.name || 'Alguém')}: `
+      : isMineMsg ? 'Você: ' : '';
+    if (lastMsg.type === 'image') preview = `${prefix}📷 Imagem`;
     else if (lastMsg.type === 'pdf') preview = `${prefix}📄 PDF`;
     else if (lastMsg.type === 'file') preview = `${prefix}📎 Arquivo`;
     else preview = `${prefix}${lastMsg.content}`;
@@ -293,7 +296,7 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
   return (
     <button onClick={onClick}
       className="w-full flex items-center text-left transition-colors duration-75"
-      style={{ padding: '10px 14px', borderRadius: '12px', gap: '10px', margin: '0 6px 2px', background: isActive ? '#f0f0f2' : 'transparent' }}
+      style={{ padding: '10px 14px', borderRadius: '12px', gap: '10px', margin: '2px 6px', background: isActive ? '#f0f0f2' : 'transparent' }}
       onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = '#f5f5f7'; }}
       onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
     >
@@ -537,7 +540,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
 
           <div className="min-w-[80px] relative">
             {showSender && !isMine && !isConsecutive && (
-              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#0d0d0f' }}>{sender?.name}</p>
+              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#6e6e73' }}>{sender?.name}</p>
             )}
 
             {emojiOnly ? (
@@ -551,8 +554,8 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
             ) : (
               <div className="relative px-3.5 py-2.5"
                 style={isMine
-                  ? { background: '#1c1c1e', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(0,0,0,0.15)', color: '#ffffff' }
-                  : { background: '#ffffff', borderRadius: getBorderRadius(), boxShadow: '0 1px 2px rgba(0,0,0,0.08)', color: '#0d0d0f' }
+                  ? { background: '#122044', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(18,32,68,0.25)', color: '#ffffff' }
+                  : { background: '#e8472a', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(232,71,42,0.2)', color: '#ffffff' }
                 }>
 
                 {/* Image */}
@@ -560,8 +563,8 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
                   <div className="mb-1.5 -mx-1 -mt-0.5">
                     {message.fileUrl ? (
                       <div className="relative rounded-[10px] overflow-hidden cursor-pointer" onClick={() => setLightbox(true)}>
-                        <div className="w-[280px] h-[200px] flex items-center justify-center rounded-[10px]" style={{ background: isMine ? 'rgba(255,255,255,0.08)' : '#f5f5f7' }}>
-                          <ImageIcon className="h-10 w-10" style={{ color: isMine ? 'rgba(255,255,255,0.3)' : '#aeaeb2' }} />
+                       <div className="w-[280px] h-[200px] flex items-center justify-center rounded-[10px]" style={{ background: 'rgba(255,255,255,0.1)' }}>
+                          <ImageIcon className="h-10 w-10" style={{ color: 'rgba(255,255,255,0.3)' }} />
                         </div>
                       </div>
                     ) : null}
@@ -570,15 +573,15 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
 
                 {/* File */}
                 {(message.type === 'pdf' || message.type === 'file') && (
-                  <div className="flex items-center gap-3 p-3 rounded-[10px] mb-1.5" style={{ background: isMine ? 'rgba(255,255,255,0.12)' : '#f5f5f7' }}>
-                    <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isMine ? 'rgba(255,255,255,0.12)' : `${fileColor}12` }}>
-                      <FileText className="h-[18px] w-[18px]" style={{ color: isMine ? '#ffffff' : fileColor }} />
+                  <div className="flex items-center gap-3 p-3 rounded-[10px] mb-1.5" style={{ background: 'rgba(255,255,255,0.15)' }}>
+                    <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.15)' }}>
+                      <FileText className="h-[18px] w-[18px]" style={{ color: '#ffffff' }} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[14px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0d0d0f' }}>{message.fileName}</p>
-                      <p className="text-[12px]" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#aeaeb2' }}>{message.fileSize}</p>
+                      <p className="text-[14px] font-semibold truncate" style={{ color: '#ffffff' }}>{message.fileName}</p>
+                      <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{message.fileSize}</p>
                     </div>
-                    <button className="h-7 w-7 rounded-full flex items-center justify-center" style={{ background: isMine ? 'rgba(255,255,255,0.12)' : 'transparent', color: isMine ? '#ffffff' : '#6e6e73' }}>
+                    <button className="h-7 w-7 rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}>
                       <Download className="h-[14px] w-[14px]" />
                     </button>
                   </div>
@@ -591,7 +594,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
 
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
-                  <span className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.45)' : '#aeaeb2' }}>{time}</span>
+                  <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.5)' }}>{time}</span>
                   {isMine && (isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} /> : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.45)' }} />)}
                 </div>
               </div>

@@ -141,14 +141,14 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const progress = progressRef.current;
   const currentTime = audioRef.current?.currentTime || 0;
 
-  // Colors per spec
-  const filledColor = isMine ? '#ffffff' : '#1c1c1e';
-  const unfilledColor = isMine ? 'rgba(255,255,255,0.25)' : '#d1d1d6';
-  const btnBg = isMine ? 'rgba(255,255,255,0.15)' : '#1c1c1e';
+  // Colors per spec — navy sent, orange received
+  const filledColor = '#ffffff';
+  const unfilledColor = isMine ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.3)';
+  const btnBg = isMine ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)';
   const btnIcon = '#ffffff';
-  const timerColor = isMine ? 'rgba(255,255,255,0.7)' : '#3a3a3c';
-  const speedBg = isMine ? 'rgba(255,255,255,0.12)' : '#f5f5f7';
-  const speedColor = isMine ? 'rgba(255,255,255,0.8)' : '#3a3a3c';
+  const timerColor = 'rgba(255,255,255,0.7)';
+  const speedBg = isMine ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.15)';
+  const speedColor = 'rgba(255,255,255,0.8)';
 
   const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06, delayChildren: 0.05 } } };
   const itemVariants = { hidden: { opacity: 0, scale: 0.85, y: 4 }, visible: { opacity: 1, scale: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 22 } } };
@@ -267,7 +267,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
           <div className="min-w-[80px] relative">
             {showSender && !isMine && !isConsecutive && (
-              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#0d0d0f' }}>{message.senderName}</p>
+              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#6e6e73' }}>{message.senderName}</p>
             )}
 
             {/* Pinned banner */}
@@ -295,16 +295,16 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               <div
                 className="relative px-3.5 py-2.5"
                 style={isMine
-                  ? { background: '#1c1c1e', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(0,0,0,0.15)', color: '#ffffff' }
-                  : { background: '#ffffff', borderRadius: getBorderRadius(), boxShadow: '0 1px 2px rgba(0,0,0,0.08)', color: '#0d0d0f' }
+                  ? { background: '#122044', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(18,32,68,0.25)', color: '#ffffff' }
+                  : { background: '#e8472a', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(232,71,42,0.2)', color: '#ffffff' }
                 }
               >
                 {/* Reply */}
                 {replyMessage && (
                   <div className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
-                    style={{ background: isMine ? 'rgba(255,255,255,0.1)' : '#f5f5f7', borderLeft: `3px solid ${isMine ? 'rgba(255,255,255,0.4)' : '#0d0d0f'}` }}>
-                    <p className="text-[11px] font-semibold truncate" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : '#0d0d0f' }}>{replyMessage.senderName}</p>
-                    <p className="text-[12px] truncate" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#6e6e73' }}>
+                    style={{ background: 'rgba(255,255,255,0.15)', borderLeft: '3px solid rgba(255,255,255,0.4)' }}>
+                    <p className="text-[11px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.85)' }}>{replyMessage.senderName}</p>
+                    <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>
                       {replyMessage.type !== 'text' ? (replyMessage.type === 'image' ? '📷 Imagem' : replyMessage.type === 'audio' ? '🎤 Áudio' : '📎 ' + (replyMessage.fileName || 'Arquivo')) : replyMessage.content}
                     </p>
                   </div>
@@ -326,18 +326,18 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
                 {/* File */}
                 {(message.type === 'pdf' || message.type === 'file') && (
-                  <div className="flex items-center gap-3 p-3 rounded-[10px] mb-1.5" style={{ background: isMine ? 'rgba(255,255,255,0.12)' : '#f5f5f7' }}>
-                    <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: isMine ? 'rgba(255,255,255,0.12)' : `${fileInfo.color}12` }}>
-                      <fileInfo.icon className="h-[18px] w-[18px]" style={{ color: isMine ? '#ffffff' : fileInfo.color }} />
+                  <div className="flex items-center gap-3 p-3 rounded-[10px] mb-1.5" style={{ background: 'rgba(255,255,255,0.15)' }}>
+                    <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.15)' }}>
+                      <fileInfo.icon className="h-[18px] w-[18px]" style={{ color: '#ffffff' }} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[14px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : '#0d0d0f' }}>{message.fileName}</p>
-                      <p className="text-[12px]" style={{ color: isMine ? 'rgba(255,255,255,0.5)' : '#aeaeb2' }}>{message.fileSize}</p>
+                      <p className="text-[14px] font-semibold truncate" style={{ color: '#ffffff' }}>{message.fileName}</p>
+                      <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{message.fileSize}</p>
                     </div>
                     {message.fileUrl && (
                       <a href={message.fileUrl} target="_blank" rel="noopener noreferrer"
                         className="h-7 w-7 rounded-full flex items-center justify-center transition-colors"
-                        style={{ background: isMine ? 'rgba(255,255,255,0.12)' : 'transparent', color: isMine ? '#ffffff' : '#6e6e73' }}>
+                        style={{ background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}>
                         <Download className="h-[14px] w-[14px]" />
                       </a>
                     )}
@@ -350,10 +350,10 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     <textarea ref={editRef} value={editText} onChange={(e) => setEditText(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); } if (e.key === 'Escape') cancelEdit(); }}
                       className="w-full bg-transparent border rounded-lg px-2 py-1.5 text-[15px] outline-none resize-none"
-                      style={{ borderColor: isMine ? 'rgba(255,255,255,0.3)' : '#e8e8ec', color: isMine ? '#ffffff' : '#0d0d0f' }}
+                      style={{ borderColor: 'rgba(255,255,255,0.3)', color: '#ffffff' }}
                       rows={2} />
                     <div className="flex items-center gap-1.5 justify-end">
-                      <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md" style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#6e6e73' }}>Cancelar</button>
+                      <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md" style={{ color: 'rgba(255,255,255,0.6)' }}>Cancelar</button>
                       <button onClick={saveEdit} className="text-[11px] font-bold px-2.5 py-1 rounded-md" style={{ background: '#007aff', color: '#ffffff' }}>Salvar</button>
                     </div>
                   </div>
@@ -366,13 +366,13 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
                   {isEdited && (
-                    <span className="text-[10px] italic" style={{ color: isMine ? 'rgba(255,255,255,0.45)' : '#aeaeb2' }}>editado</span>
+                   <span className="text-[10px] italic" style={{ color: 'rgba(255,255,255,0.5)' }}>editado</span>
                   )}
-                  <span className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.45)' : '#aeaeb2' }}>{time}</span>
+                  <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.5)' }}>{time}</span>
                   {isMine && (
                     isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} />
-                    : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.45)' }} />
-                    : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.45)' }} />
+                    : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.5)' }} />
+                    : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.5)' }} />
                   )}
                 </div>
               </div>

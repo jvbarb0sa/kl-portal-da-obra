@@ -10,7 +10,7 @@ interface ChatEmptyStateProps {
 export function ChatEmptyState({ type, searchTerm, conversationName, onNewConversation }: ChatEmptyStateProps) {
   if (type === 'no-selection') {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center p-8" style={{ background: '#f0f2f5' }}>
+      <div className="flex-1 flex flex-col items-center justify-center text-center p-8" style={{ background: '#f0f0f2' }}>
         <p className="text-[14px] font-normal" style={{ color: '#a0aec0' }}>
           Selecione uma conversa para começar
         </p>

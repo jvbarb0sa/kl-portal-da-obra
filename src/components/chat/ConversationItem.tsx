@@ -53,7 +53,10 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
 
   let preview = '';
   if (lastMsg) {
-    const prefix = conversation.type !== 'direct' ? `${lastMsg.senderName}: ` : '';
+    const isMineMsg = lastMsg.senderId === currentUserId;
+    const prefix = conversation.type !== 'direct'
+      ? `${isMineMsg ? 'Você' : lastMsg.senderName}: `
+      : isMineMsg ? 'Você: ' : '';
     if (lastMsg.type === 'image') preview = `${prefix}📷 Imagem`;
     else if (lastMsg.type === 'pdf') preview = `${prefix}📄 PDF`;
     else if (lastMsg.type === 'file') preview = `${prefix}📎 Arquivo`;
@@ -70,7 +73,7 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
       style={{
         padding: '10px 14px',
         borderRadius: '12px',
-        margin: '0 6px 2px',
+        margin: '2px 6px',
         background: isActive ? '#f0f0f2' : 'transparent',
       }}
       onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = '#f5f5f7'; }}
