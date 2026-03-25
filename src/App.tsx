@@ -29,6 +29,7 @@ import InternalUsers from "./pages/internal/InternalUsers";
 import InternalSettings from "./pages/internal/InternalSettings";
 import InternalClients from "./pages/internal/InternalClients";
 import InternalChat from "./pages/internal/InternalChat";
+import InternalAnalytics from "./pages/internal/InternalAnalytics";
 import ClientProjects from "./pages/client/ClientProjects";
 import ClientProjectDetail from "./pages/client/ClientProjectDetail";
 import ClientDocuments from "./pages/client/ClientDocuments";
