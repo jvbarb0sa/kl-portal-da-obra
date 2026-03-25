@@ -154,11 +154,11 @@ const InternalCosts = () => {
                     </thead>
                     <tbody className="divide-y divide-border">
                       {projectCosts.map((cost) => (
-                        <tr key={cost.id} className="hover:bg-accent/40 transition-colors">
+                        <tr key={cost.id} className="hover:bg-accent/40 transition-colors cursor-pointer" onClick={() => setEditingCost(cost)}>
                           <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
                           <td className="px-5 py-3 text-sm text-muted-foreground">{costCategoryLabel[cost.category]}</td>
                           <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '—'}</td>
-                          <td className="px-5 py-3">
+                          <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
                             <Select value={cost.status} onValueChange={(v) => updateStatus.mutate({ costId: cost.id, status: v as CostStatus })}>
                               <SelectTrigger className="h-8 w-[120px] text-xs border-0 bg-transparent hover:bg-accent/40">
                                 <SelectValue />
