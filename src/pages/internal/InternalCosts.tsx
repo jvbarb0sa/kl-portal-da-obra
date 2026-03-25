@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
-import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
-import { DollarSign, Pencil } from 'lucide-react';
+import { DollarSign } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useUpdateCostStatus } from '@/hooks/useSupabaseMutations';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { EditCostDialog } from '@/components/EditCostDialog';
-import type { Cost, CostStatus } from '@/types';
+import { CostStatusSelect } from '@/components/CostStatusSelect';
+import type { Cost } from '@/types';
 
 const costCategoryLabel: Record<string, string> = {
   material: 'Material',
