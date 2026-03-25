@@ -1,27 +1,43 @@
 
 
-## Corrigir Barra Lateral do Chat
+## Dark Mode para o Chat
 
 ### Problema
-O container pai em `InternalChat.tsx` define `w-[288px]`, mas o `ConversationList` define internamente `md:w-[300px]`. Isso causa overflow — a lista extrapola o container e quebra o layout.
+Todos os componentes do chat usam cores **hardcoded** em inline styles (`#0d0d0f`, `#ffffff`, `#f5f5f7`, etc.), ignorando completamente os tokens CSS do projeto. No dark mode, o chat permanece branco.
 
-### Correções
+### Estratégia
+Substituir inline styles com hex fixos por referências aos CSS variables do projeto (`hsl(var(--foreground))`, `hsl(var(--card))`, etc.), seguindo o mesmo padrão usado no resto do app.
 
-**1. `ConversationList.tsx` (linha 41)**
-- Remover `md:w-[300px]` do componente. Ele já está dentro de um container com largura fixa — deve apenas preencher 100% do pai.
-- Antes: `className="w-full md:w-[300px] flex flex-col h-full"`
-- Depois: `className="w-full flex flex-col h-full"`
+### Mapeamento de cores
 
-**2. `InternalChat.tsx` (linha 269)**
-- Padronizar a largura do container para `w-[300px]` (consistente com o mock do `ChatLayout.tsx`).
-- Antes: `className="w-[288px] flex-shrink-0 h-full"`
-- Depois: `className="w-[300px] flex-shrink-0 h-full"`
+| Hardcoded | Token CSS |
+|---|---|
+| `#0d0d0f`, `#1a1a1a` | `hsl(var(--foreground))` |
+| `#ffffff` (bg) | `hsl(var(--card))` |
+| `#f0f0f2` (msg area) | `hsl(var(--background))` |
+| `#f5f5f7`, `#f3f4f6` (hover/muted) | `hsl(var(--muted))` |
+| `#e8e8ec`, `#e5e7eb` (borders) | `hsl(var(--border))` |
+| `#6e6e73`, `#6b7280` (secondary text) | `hsl(var(--muted-foreground))` |
+| `#aeaeb2`, `#9ca3af`, `#d1d5db` (tertiary) | CSS variable com opacidade |
+| `rgba(255,255,255,0.85)` (glass headers) | `hsl(var(--card) / 0.85)` |
+| `rgba(0,0,0,0.07)` (system msgs) | `hsl(var(--foreground) / 0.07)` |
+| Online indicator dot border `#ffffff` | `hsl(var(--card))` |
 
-**3. `ConversationItem.tsx` (linha 76)**
-- Ajustar margin para evitar corte lateral: de `margin: '2px 6px'` para `margin: '1px 8px'` com `width: calc(100% - 16px)` implícito pelo margin, garantindo que o border-radius do item não seja cortado.
+### Arquivos (10 ficheiros)
 
-### Arquivos
-- `src/components/chat/ConversationList.tsx`
-- `src/pages/internal/InternalChat.tsx`
-- `src/components/chat/ConversationItem.tsx`
+1. **`ConversationList.tsx`** — Sidebar bg, header, filters, search input
+2. **`ConversationItem.tsx`** — Item bg, text, unread badge, online dot border
+3. **`ChatArea.tsx`** — Header glass, search bar, pinned panel, messages bg, scroll btn, typing indicator
+4. **`ChatLayout.tsx`** — Mock components (mesmas mudanças dos reais, headers mobile/desktop, ConvItem mock, ChatArea mock, InfoPanel mock)
+5. **`MessageBubble.tsx`** — System msg pill, sender name, emoji timestamps, pinned banner, hover toolbar, lightbox
+6. **`ChatInfoPanel.tsx`** — Panel bg, tabs, member list, file list, action buttons
+7. **`ChatEmptyState.tsx`** — Backgrounds e text colors
+8. **`DateSeparator.tsx`** — Pill bg e text
+9. **`ReplyPreview.tsx`** — Background e text colors
+10. **`ChatInput.tsx`** — Já usa Tailwind classes (mínimas mudanças)
+
+### Notas
+- As bolhas Navy (`#122044`) e Orange (`#e8472a`) **mantêm suas cores** — são identidade visual, não tema.
+- Apenas superfícies, textos, bordas e backgrounds de UI são convertidos para tokens.
+- Onde houver `onMouseEnter/Leave` com hex fixo, converter para tokens também.
 
