@@ -186,6 +186,7 @@ const InternalCosts = () => {
           ))}
         </div>
       )}
+      <EditCostDialog cost={editingCost} open={!!editingCost} onOpenChange={(open) => !open && setEditingCost(null)} />
     </div>
   );
 };
