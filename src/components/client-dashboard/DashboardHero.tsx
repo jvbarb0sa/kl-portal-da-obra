@@ -1,8 +1,8 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { addDays } from 'date-fns';
-import { getProjectStages, getStoreStages } from '@/stores/projectStore';
-import type { Stage, Project } from '@/types';
+import { getProjectStages } from '@/stores/projectStore';
+import type { Stage } from '@/types';
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -69,25 +69,19 @@ export function DashboardHero({
   const today = format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR });
 
   return (
-    <div className="relative rounded-xl bg-gradient-to-br from-primary/[0.04] to-transparent border border-border/50 px-5 py-5 md:px-7 md:py-6">
-      {/* Date label */}
-      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/50 mb-2">
+    <div className="surface-hero px-6 py-5 md:px-7 md:py-6">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/40 mb-2">
         {today}
       </p>
-
-      {/* Greeting */}
-      <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight leading-tight">
+      <h1 className="text-2xl md:text-[28px] font-bold text-foreground tracking-tight leading-tight">
         {getGreeting()}, {firstName}
       </h1>
+      <p className="text-[13px] text-muted-foreground/60 mt-1.5 max-w-lg">{subtitle}</p>
 
-      {/* Subtitle */}
-      <p className="text-[13px] text-muted-foreground mt-1.5 max-w-lg">{subtitle}</p>
-
-      {/* Online presence */}
       {onlineCount > 0 && (
         <div className="flex items-center gap-2 mt-4">
           <div className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
-          <p className="text-[11px] text-muted-foreground/60">
+          <p className="text-[11px] text-muted-foreground/50">
             <span className="font-medium text-foreground/70">{onlineCount}</span>{' '}
             {onlineCount === 1 ? 'profissional online' : 'profissionais online'}
           </p>
