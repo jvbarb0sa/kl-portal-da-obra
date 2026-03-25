@@ -1,41 +1,28 @@
 
 
-## Plano: Seletor de participantes na criação de chamadas + notificação
+## Plano: Permitir alterar status das etapas manualmente
 
 ### Problema
-Os diálogos de criação de chamada (interno e cliente) não permitem selecionar participantes. O campo `attendees` é salvo como array vazio. Os participantes selecionados devem receber uma notificação no painel deles.
+Hoje a `StatusBadge` na linha de cada etapa é apenas visual (read-only). O usuário não consegue mudar o status de uma etapa (Pendente, Em Andamento, Concluído, Bloqueado) pela interface.
+
+### Solução
+Substituir a `StatusBadge` estática por um **dropdown Select inline** — mesmo padrão já usado no `CostStatusSelect` — que permite trocar o status da etapa com confirmação.
 
 ### Alterações
 
-**1. `src/hooks/useSupabaseMutations.ts` — useAddCall**
-- Expandir o tipo de input para aceitar `attendees?: string[]`
-- Salvar os attendees no insert do banco (já existe a coluna `attendees text[]` na tabela `calls`)
-- Incluir attendees no optimistic update
+**1. Criar `src/components/StageStatusSelect.tsx`**
+- Componente similar ao `CostStatusSelect` existente
+- Dropdown com as 4 opções: Pendente, Em Andamento, Concluído, Bloqueado
+- Confirmação via AlertDialog antes de salvar
+- Usa o hook `useUpdateStageStatus()` que já existe em `useSupabaseMutations.ts`
+- Estilo inline compacto (sem borda, hover sutil) para caber na linha da etapa
 
-**2. `src/pages/internal/InternalProjectDetail.tsx` — CallsTab**
-- Adicionar estado `selectedAttendees: string[]`
-- Renderizar um seletor multi-select com membros da equipe (`getTeamMembers()`) e clientes do projeto
-- Passar `attendees` ao `addCallMutation.mutate()`
-
-**3. `src/pages/client/ClientCalls.tsx`**
-- Mesmo padrão: adicionar seletor de participantes no dialog de criação
-- Listar membros da equipe vinculados ao projeto (leaders das stages) e outros usuários do cliente
-
-**4. `src/pages/client/ClientProjectDetail.tsx`**
-- Se houver dialog de chamada aqui, adicionar o mesmo seletor
-
-**5. Notificação direcionada aos participantes**
-- O sistema de notificações já escuta `INSERT` na tabela `calls` via Realtime e dispara notificação para todos os usuários logados
-- Para tornar a notificação direcionada: na `NotificationDropdown`, ao receber o evento de `calls`, verificar se o `auth.uid()` está no array `attendees` da chamada criada. Se estiver, exibir notificação com texto personalizado: "Você foi adicionado à chamada: {título}"
-- Se o usuário não for participante e não for o criador, não exibir a notificação
-
-### Componente de seleção de participantes
-- Usar checkboxes com lista de nomes (equipe + contatos do cliente do projeto)
-- Dados da equipe vêm de `getTeamMembers()`, já carregados no store
-- Estilo: lista compacta com avatares/iniciais e checkbox, dentro do dialog existente
+**2. `src/pages/internal/InternalProjectDetail.tsx` — StageRow**
+- Substituir `<StatusBadge status={stage.status} />` (linha 393) por `<StageStatusSelect stageId={stage.id} currentStatus={stage.status} />`
+- Envolver o click do Select com `e.stopPropagation()` para não abrir/fechar o Collapsible ao interagir com o dropdown
 
 ### Escopo
-- 4 arquivos editados (useSupabaseMutations, InternalProjectDetail, ClientCalls, ClientProjectDetail)
-- 1 arquivo ajustado (NotificationDropdown — filtrar notificação por participante)
-- Nenhuma migração de banco necessária (coluna `attendees` já existe)
+- 1 arquivo criado (`StageStatusSelect`)
+- 1 arquivo editado (`InternalProjectDetail`)
+- Nenhuma migração necessária (hook e coluna já existem)
 
