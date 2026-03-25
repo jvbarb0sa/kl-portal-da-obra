@@ -26,6 +26,7 @@ import { ptBR } from 'date-fns/locale';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
