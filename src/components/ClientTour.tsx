@@ -112,6 +112,7 @@ export default function ClientTour() {
 
   const [visible, setVisible] = useState(false);
   const [step, setStep] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
   const [cardStyle, setCardStyle] = useState<React.CSSProperties>({});
   const cardRef = useRef<HTMLDivElement>(null);
