@@ -41,6 +41,28 @@ const ClientProjectDetail = () => {
   const [callTime, setCallTime] = useState('10:00');
   const [callNotes, setCallNotes] = useState('');
   const [callAttendees, setCallAttendees] = useState<string[]>([]);
+  const [generatingReport, setGeneratingReport] = useState(false);
+
+  async function handleGenerateReport() {
+    if (!project) return;
+    setGeneratingReport(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-report', {
+        body: { projectId: project.id },
+      });
+      if (error) throw error;
+      // Open HTML report in new tab
+      const blob = new Blob([data.html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      toast({ title: 'Relatório gerado', description: 'O relatório foi aberto em uma nova aba.' });
+    } catch (err) {
+      console.error(err);
+      toast({ title: 'Erro ao gerar relatório', variant: 'destructive' });
+    } finally {
+      setGeneratingReport(false);
+    }
+  }
 
   if (!project) {
     return (
