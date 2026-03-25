@@ -261,7 +261,7 @@ export default function ClientProfile() {
           </div>
 
           {/* ════════════ 2-COL GRID ════════════ */}
-          <div className="grid gap-5" style={{ gridTemplateColumns: '62% 1fr' }}>
+          <div className="grid grid-cols-1 lg:grid-cols-[62%_1fr] gap-5">
 
             {/* ── LEFT COLUMN ────────────────────── */}
             <div className="space-y-4">
