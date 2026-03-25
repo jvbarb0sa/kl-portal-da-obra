@@ -102,7 +102,7 @@ export default function ClientProfile() {
   return (
     <>
       <div style={{ background: '#f4f6f9', minHeight: '100%' }}>
-        <div className="p-8 max-w-[1100px] mx-auto" style={{ padding: '32px 36px' }}>
+        <div className="px-4 py-6 md:px-9 md:py-8 max-w-[1100px] mx-auto">
 
           {/* ════════════ HERO CARD ════════════ */}
           <div
@@ -111,7 +111,6 @@ export default function ClientProfile() {
               background: '#ffffff',
               border: '1px solid #e2e8f0',
               borderRadius: 16,
-              padding: '28px 32px',
             }}
           >
             {/* Gradient stripe */}
@@ -124,7 +123,7 @@ export default function ClientProfile() {
               }}
             />
 
-            <div className="flex items-center gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 p-5 sm:p-7 pt-7 sm:pt-8">
               {/* Avatar */}
               <TooltipProvider>
                 <Tooltip>
@@ -203,11 +202,11 @@ export default function ClientProfile() {
                 )}
 
                 {/* Line 4 — Stats */}
-                <div className="flex items-center gap-5" style={{ marginTop: 14 }}>
+                <div className="flex flex-wrap items-center gap-3 sm:gap-5" style={{ marginTop: 14 }}>
                   <StatPill icon={Briefcase} value={linkedProjects.length} label={linkedProjects.length === 1 ? 'obra' : 'obras'} />
-                  <div style={{ width: 1, height: 14, background: '#e2e8f0' }} />
+                  <div className="hidden sm:block" style={{ width: 1, height: 14, background: '#e2e8f0' }} />
                   <StatPill icon={Bell} value={activeNotifications} label="notificações" />
-                  <div style={{ width: 1, height: 14, background: '#e2e8f0' }} />
+                  <div className="hidden sm:block" style={{ width: 1, height: 14, background: '#e2e8f0' }} />
                   <div className="flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
                     <span style={{ fontSize: 13, color: '#718096' }}>Último acesso: </span>
@@ -217,7 +216,7 @@ export default function ClientProfile() {
               </div>
 
               {/* Buttons */}
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
                 <button
                   onClick={() => {
                     const el = document.getElementById('security-card');
@@ -262,7 +261,7 @@ export default function ClientProfile() {
           </div>
 
           {/* ════════════ 2-COL GRID ════════════ */}
-          <div className="grid gap-5" style={{ gridTemplateColumns: '62% 1fr' }}>
+          <div className="grid grid-cols-1 lg:grid-cols-[62%_1fr] gap-5">
 
             {/* ── LEFT COLUMN ────────────────────── */}
             <div className="space-y-4">
@@ -315,7 +314,7 @@ export default function ClientProfile() {
                               </span>
                             </div>
                             <div className="flex items-center gap-2" style={{ marginTop: 7 }}>
-                              <div style={{ width: 200, height: 4, background: '#f1f5f9', borderRadius: 2, overflow: 'hidden' }}>
+                              <div className="flex-1 max-w-[200px]" style={{ height: 4, background: '#f1f5f9', borderRadius: 2, overflow: 'hidden' }}>
                                 <div style={{ width: `${p.totalProgress}%`, height: '100%', background: '#0f1f3d', borderRadius: 2 }} />
                               </div>
                               <span style={{ fontSize: 11, color: '#a0aec0' }}>
