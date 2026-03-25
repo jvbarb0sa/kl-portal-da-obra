@@ -70,7 +70,16 @@ export function EditCostDialog({ cost, open, onOpenChange }: EditCostDialogProps
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Valor (R$)</Label>
-              <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" min="0" step="0.01" />
+              <Input
+                type="text"
+                inputMode="numeric"
+                value={amount ? formatCurrency(Number(amount) / 100) : ''}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/\D/g, '');
+                  setAmount(raw);
+                }}
+                placeholder="R$ 0,00"
+              />
             </div>
             <div className="space-y-2">
               <Label>Categoria</Label>
