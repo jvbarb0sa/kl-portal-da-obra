@@ -303,7 +303,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     <p className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.75)' : '#718096' }}>{message.fileSize}</p>
                   </div>
                   {message.fileUrl && (
-                    <a href={message.fileUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md transition-colors" style={{ color: isMine ? 'rgba(255,255,255,0.6)' : '#718096' }}>
+                    <a href={message.fileUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-md transition-colors" style={{ color: isMine ? 'rgba(255,255,255,0.8)' : '#718096' }}>
                       <Download className="h-4 w-4" />
                     </a>
                   )}
