@@ -60,10 +60,7 @@ const ClientDashboard = () => {
     .sort((a, b) => a.daysLeft - b.daysLeft);
 
   // Pending approvals across all projects
-  const approvalQueries = activeProjects.map(p => useApprovals(p.id));
-  const totalPendingApprovals = approvalQueries.reduce((sum, q) => {
-    return sum + (q.data?.filter(a => a.status === 'pending').length || 0);
-  }, 0);
+  const totalPendingApprovals = usePendingApprovalsCount();
 
   // Check if everything is calm
   const isAllCalm = recentUpdates.length === 0 && upcomingCalls.length === 0 && deadlines.every(d => d.daysLeft > 30) && totalPendingApprovals === 0;
