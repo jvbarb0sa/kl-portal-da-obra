@@ -11,7 +11,7 @@ import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import {
-  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, MessageCircle,
+  LayoutDashboard, FolderKanban, DollarSign, Users, GanttChart, Settings, LogOut, UserCog, Building2, MessageCircle, BarChart3,
 } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import PortalSwitcher from '@/components/PortalSwitcher';

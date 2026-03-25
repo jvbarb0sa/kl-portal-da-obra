@@ -86,6 +86,7 @@ const App = () => (
                   <Route path="profile" element={<InternalProfile />} />
                   <Route path="chat" element={<InternalChat />} />
                   <Route path="chat/:conversationId" element={<InternalChat />} />
+                  <Route path="analytics" element={<InternalAnalytics />} />
                 </Route>
 
                 <Route path="/client" element={
