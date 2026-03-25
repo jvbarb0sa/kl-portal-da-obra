@@ -3,6 +3,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface TourStep {
   id: string;
