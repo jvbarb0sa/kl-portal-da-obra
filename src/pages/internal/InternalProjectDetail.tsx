@@ -8,6 +8,7 @@ import { useAddDocument, useAddStage, useAddCall, useAddCost, useUpdateCostStatu
 import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
+import { EditCostDialog } from '@/components/EditCostDialog';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
