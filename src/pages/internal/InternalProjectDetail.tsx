@@ -10,6 +10,7 @@ import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWit
 import { StatusBadge } from '@/components/StatusBadge';
 import { EditCostDialog } from '@/components/EditCostDialog';
 import { CostStatusSelect } from '@/components/CostStatusSelect';
+import { StageStatusSelect } from '@/components/StageStatusSelect';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
@@ -390,7 +391,7 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
       {hasChecklist && (
         <span className="font-mono-data text-xs text-muted-foreground">{completedCount}/{totalCount} itens</span>
       )}
-      <StatusBadge status={stage.status} />
+      <StageStatusSelect stageId={stage.id} currentStatus={stage.status} />
       <div className="w-24 flex items-center gap-2">
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
           <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${stageProgress}%` }} />
