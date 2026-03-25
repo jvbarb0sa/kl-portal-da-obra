@@ -168,11 +168,11 @@ export default function ClientTour() {
     const current = STEPS[step];
 
     if (!current.anchor || !anchorRect) {
+      const cardHeight = cardRef.current?.offsetHeight ?? 220;
       setCardStyle({
         position: 'fixed',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
+        top: `${Math.max(EDGE_MARGIN, (window.innerHeight - cardHeight) / 2)}px`,
+        left: `${Math.max(EDGE_MARGIN, (window.innerWidth - CARD_WIDTH) / 2)}px`,
       });
       return;
     }
