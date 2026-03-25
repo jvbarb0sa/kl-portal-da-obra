@@ -192,7 +192,7 @@ const InternalDashboard = () => {
     : `De ${formatCurrency(totalBudget)} orçado`;
 
   const pendingInterpretation = pendingCosts.length === 0
-    ? 'Tudo aprovado — nenhum gargalo financeiro'
+    ? 'Tudo aprovado, nenhum gargalo financeiro'
     : `${formatCurrency(pendingTotal)} aguardando aprovação`;
 
   const nextAction = getGlobalNextAction(projects, costs, calls);

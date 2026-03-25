@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * E2E Stress Tests — Hub da Obra
+ * E2E Stress Tests, Hub da Obra
  * 
  * Fluxos críticos:
  * 1. Login (portal interno)
@@ -95,7 +95,7 @@ test.describe('Create Project Flow', () => {
     const addButton = page.getByRole('button', { name: /adicionar|nova obra|novo projeto/i });
     await addButton.click();
 
-    // Step 0 — Should show "Nome da obra"
+    // Step 0: Should show "Nome da obra"
     await expect(page.getByText('Sobre a obra')).toBeVisible({ timeout: 5000 });
     await expect(page.getByPlaceholder(/aurora tower/i)).toBeVisible();
 
@@ -106,7 +106,7 @@ test.describe('Create Project Flow', () => {
     await page.getByRole('button', { name: /próximo/i }).click();
     await page.waitForTimeout(400); // animation
 
-    // Step 1 — Should show "Planejamento"
+    // Step 1: Should show "Planejamento"
     await expect(page.getByText('Planejamento')).toBeVisible({ timeout: 5000 });
   });
 
@@ -123,7 +123,7 @@ test.describe('Create Project Flow', () => {
     const nextButton = page.getByRole('button', { name: /próximo/i });
     await expect(nextButton).toBeDisabled();
 
-    // Type a name — should enable
+    // Type a name, should enable
     await page.fill('input[placeholder*="Aurora Tower"]', 'Test');
     await expect(nextButton).toBeEnabled();
   });
@@ -211,7 +211,7 @@ test.describe('Navigation Stress', () => {
       await page.goto(route);
       await page.waitForLoadState('domcontentloaded');
       
-      // No crash — page should have content
+      // No crash, page should have content
       const body = page.locator('body');
       await expect(body).not.toBeEmpty();
     }
