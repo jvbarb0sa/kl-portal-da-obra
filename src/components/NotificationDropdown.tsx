@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2, CheckSquare, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { playNotificationSound } from '@/lib/notificationSound';
 import { useNotificationStore, markAsRead, markAllAsRead, addNotification, getNotifications } from '@/stores/notificationStore';
 import { getStoreStages } from '@/stores/projectStore';
 import { useProjectStore } from '@/stores/projectStore';
@@ -95,6 +96,7 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
         const row = payload.new as any;
         const project = projects.find((p) => p.id === row.project_id);
         addNotification({ title: `Nova aprovação: ${row.title || 'Solicitação'}`, description: project ? `em ${project.name}` : 'Aprovação solicitada', projectId: row.project_id, type: 'approval' });
+        playNotificationSound();
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'approvals' }, (payload) => {
         const row = payload.new as any;
