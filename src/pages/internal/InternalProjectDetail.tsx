@@ -10,6 +10,7 @@ import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWit
 import { StatusBadge } from '@/components/StatusBadge';
 import { EditCostDialog } from '@/components/EditCostDialog';
 import { CostStatusSelect } from '@/components/CostStatusSelect';
+import { StageStatusSelect } from '@/components/StageStatusSelect';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
