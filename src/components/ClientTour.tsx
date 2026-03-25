@@ -173,16 +173,27 @@ export default function ClientTour() {
       return;
     }
 
-    // Position to the right of the anchor
-    const top = anchorRect.top + anchorRect.height / 2;
-    const left = anchorRect.right + CARD_GAP;
+    const placement = current.placement || 'right';
 
-    setCardStyle({
-      position: 'fixed',
-      top: `${top}px`,
-      left: `${left}px`,
-      transform: 'translateY(-50%)',
-    });
+    if (placement === 'bottom') {
+      const top = anchorRect.bottom + CARD_GAP;
+      const left = anchorRect.left + anchorRect.width / 2;
+      setCardStyle({
+        position: 'fixed',
+        top: `${top}px`,
+        left: `${left}px`,
+        transform: 'translateX(-50%)',
+      });
+    } else {
+      const top = anchorRect.top + anchorRect.height / 2;
+      const left = anchorRect.right + CARD_GAP;
+      setCardStyle({
+        position: 'fixed',
+        top: `${top}px`,
+        left: `${left}px`,
+        transform: 'translateY(-50%)',
+      });
+    }
   }, [anchorRect, step, visible]);
 
   const dismiss = useCallback(() => {
