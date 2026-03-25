@@ -554,8 +554,8 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
             ) : (
               <div className="relative px-3.5 py-2.5"
                 style={isMine
-                  ? { background: '#1c1c1e', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(0,0,0,0.15)', color: '#ffffff' }
-                  : { background: '#ffffff', borderRadius: getBorderRadius(), boxShadow: '0 1px 2px rgba(0,0,0,0.08)', color: '#0d0d0f' }
+                  ? { background: '#122044', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(18,32,68,0.25)', color: '#ffffff' }
+                  : { background: '#e8472a', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(232,71,42,0.2)', color: '#ffffff' }
                 }>
 
                 {/* Image */}
