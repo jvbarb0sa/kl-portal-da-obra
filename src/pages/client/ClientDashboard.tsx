@@ -2,15 +2,15 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
-import { useApprovals } from '@/hooks/useApprovals';
 import { usePresence } from '@/hooks/usePresence';
+import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { OperationalInsight } from '@/components/OperationalInsight';
 import { StageProgress } from '@/components/StageProgress';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Bell, Calendar, Clock, ArrowRight, CheckCircle2, ShieldCheck, Users } from 'lucide-react';
-import { format, differenceInCalendarDays, isAfter, addDays } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { differenceInCalendarDays, isAfter, addDays } from 'date-fns';
+import { relativeTime } from '@/lib/relativeTime';
 import { cn } from '@/lib/utils';
 
 function getGreeting(): string {
@@ -18,6 +18,13 @@ function getGreeting(): string {
   if (h < 12) return 'Bom dia';
   if (h < 18) return 'Boa tarde';
   return 'Boa noite';
+}
+
+/* ── Deadline urgency border ── */
+function deadlineBorderClass(daysLeft: number): string {
+  if (daysLeft < 0) return 'border-l-4 border-l-destructive/60';
+  if (daysLeft < 14) return 'border-l-4 border-l-status-warning/60';
+  return '';
 }
 
 const ClientDashboard = () => {
@@ -53,18 +60,15 @@ const ClientDashboard = () => {
     .sort((a, b) => a.daysLeft - b.daysLeft);
 
   // Pending approvals across all projects
-  const allPendingApprovals = projects.reduce((sum, p) => {
-    // We'll use a simple inline count approach
-    return sum;
-  }, 0);
+  const totalPendingApprovals = usePendingApprovalsCount();
 
   // Check if everything is calm
-  const isAllCalm = recentUpdates.length === 0 && upcomingCalls.length === 0 && deadlines.every(d => d.daysLeft > 30);
+  const isAllCalm = recentUpdates.length === 0 && upcomingCalls.length === 0 && deadlines.every(d => d.daysLeft > 30) && totalPendingApprovals === 0;
 
   const firstName = profile?.full_name?.split(' ')[0] || 'Usuário';
 
   // Online team count
-  const onlineCount = onlineUsers.size > 0 ? onlineUsers.size - 1 : 0; // subtract self
+  const onlineCount = onlineUsers.size > 0 ? onlineUsers.size - 1 : 0;
 
   return (
     <div className="p-4 md:p-8 space-y-6 md:space-y-8">
@@ -79,6 +83,22 @@ const ClientDashboard = () => {
             : `Você tem ${activeProjects.length} ${activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}.`}
         </p>
       </div>
+
+      {/* Action-required: pending approvals banner */}
+      {totalPendingApprovals > 0 && (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-status-warning/8 border border-status-warning/20">
+          <div className="h-8 w-8 rounded-lg bg-status-warning/15 flex items-center justify-center shrink-0">
+            <ShieldCheck className="h-4 w-4 text-status-warning" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-medium text-foreground">
+              {totalPendingApprovals} {totalPendingApprovals === 1 ? 'aprovação aguardando' : 'aprovações aguardando'} sua decisão
+            </p>
+            <p className="text-[11px] text-muted-foreground">Acesse os projetos para revisar e responder.</p>
+          </div>
+          <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+        </div>
+      )}
 
       {/* "All calm" positive state */}
       {isAllCalm && activeProjects.length > 0 && (
@@ -123,10 +143,10 @@ const ClientDashboard = () => {
                 {recentUpdates.map(u => (
                   <div key={u.id} className="flex gap-3 items-start">
                     <div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-[13px] text-foreground font-medium truncate">{u.title}</p>
                       <p className="text-[11px] text-muted-foreground truncate">
-                        {u.projectName} · {format(new Date(u.createdAt), "dd MMM", { locale: ptBR })}
+                        {u.projectName} · <span className="text-muted-foreground/70">{relativeTime(u.createdAt)}</span>
                       </p>
                     </div>
                   </div>
@@ -152,14 +172,20 @@ const ClientDashboard = () => {
               </div>
             ) : (
               <div className="space-y-3">
-                {upcomingCalls.map(c => (
-                  <div key={c.id} className="flex items-center justify-between gap-2">
-                    <p className="text-[13px] text-foreground font-medium truncate">{c.title}</p>
-                    <span className="text-[11px] text-muted-foreground font-mono shrink-0">
-                      {format(new Date(c.date), "dd MMM · HH:mm", { locale: ptBR })}
-                    </span>
-                  </div>
-                ))}
+                {upcomingCalls.map(c => {
+                  const callDaysLeft = differenceInCalendarDays(new Date(c.date), now);
+                  return (
+                    <div key={c.id} className="flex items-center justify-between gap-2">
+                      <p className="text-[13px] text-foreground font-medium truncate">{c.title}</p>
+                      <span className={cn(
+                        'text-[11px] font-mono shrink-0',
+                        callDaysLeft <= 1 ? 'text-status-warning font-medium' : 'text-muted-foreground'
+                      )}>
+                        {callDaysLeft === 0 ? 'Hoje' : callDaysLeft === 1 ? 'Amanhã' : relativeTime(c.date)}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </CardContent>
@@ -185,7 +211,7 @@ const ClientDashboard = () => {
                   <div key={d.id} className="flex items-center justify-between gap-2">
                     <p className="text-[13px] text-foreground font-medium truncate">{d.name}</p>
                     <span className={cn(
-                      'text-[12px] font-mono font-medium shrink-0',
+                      'text-[12px] font-mono font-medium shrink-0 tabular-nums',
                       d.daysLeft < 0 ? 'text-destructive' : d.daysLeft < 30 ? 'text-status-warning' : 'text-status-success'
                     )}>
                       {d.daysLeft < 0 ? `${Math.abs(d.daysLeft)}d atrasado` : `${d.daysLeft}d`}
@@ -212,10 +238,14 @@ const ClientDashboard = () => {
               const stages = getProjectStages(project.id);
               const progress = getProjectProgressWithChecklist(project.id);
               const currentStage = stages.find(s => s.id === project.currentStageId);
+              const daysLeft = differenceInCalendarDays(new Date(project.deadline), now);
 
               return (
                 <Link key={project.id} to={`/client/projects/${project.id}`} className="group">
-                  <Card className="transition-all group-hover:shadow-md group-hover:border-primary/20">
+                  <Card className={cn(
+                    'transition-all group-hover:shadow-md group-hover:border-primary/20',
+                    deadlineBorderClass(daysLeft)
+                  )}>
                     <CardContent className="p-4 md:p-5">
                       <div className="flex items-start justify-between mb-3">
                         <div className="min-w-0 flex-1 mr-3">
@@ -233,10 +263,20 @@ const ClientDashboard = () => {
 
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[11px] text-muted-foreground">Progresso</span>
-                        <span className="text-[12px] font-mono font-semibold text-foreground">{progress}%</span>
+                        <span className="text-[12px] font-mono font-semibold text-foreground tabular-nums">{progress}%</span>
                       </div>
-                      <StageProgress stages={stages} currentStageId={project.currentStageId} className="mb-3" />
-                      <OperationalInsight stages={stages} progress={progress} project={project} />
+                      <StageProgress stages={stages} currentStageId={project.currentStageId} compact className="mb-3" />
+
+                      {/* Deadline + Insight row */}
+                      <div className="flex items-center justify-between gap-2">
+                        <OperationalInsight stages={stages} progress={progress} project={project} />
+                        <span className={cn(
+                          'text-[11px] font-mono tabular-nums shrink-0',
+                          daysLeft < 0 ? 'text-destructive' : daysLeft < 30 ? 'text-status-warning' : 'text-muted-foreground/60'
+                        )}>
+                          {daysLeft < 0 ? `${Math.abs(daysLeft)}d atraso` : `${daysLeft}d`}
+                        </span>
+                      </div>
                     </CardContent>
                   </Card>
                 </Link>
