@@ -11,6 +11,7 @@ import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Home } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
+import ClientTour from '@/components/ClientTour';
 import { useAuth } from '@/components/AuthProvider';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import {
@@ -207,6 +208,7 @@ export default function ClientLayout() {
       </div>
       <MobileBottomNav portal="client" />
       <ClientOnboarding />
+      <ClientTour />
     </SidebarProvider>
   );
 }
