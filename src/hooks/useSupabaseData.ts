@@ -121,6 +121,7 @@ export function useStagesQuery() {
           id: item.id,
           label: item.label,
           completed: item.completed,
+          completedAt: item.completed_at || undefined,
         });
       }
 
