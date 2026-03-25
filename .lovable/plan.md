@@ -1,88 +1,94 @@
 
 
-## Plano: Dashboard Home do Cliente + Galeria Visual de Obra
+## Analise de Product Design: O que falta para um resultado extraordinario
 
-### Visão geral
+Revisei todas as paginas e componentes do portal do cliente. O que existe hoje:
 
-Duas funcionalidades novas no portal do cliente:
+- Dashboard Home com saudacao, updates, compromissos, prazos, grid de obras
+- Detalhe do projeto com hero, timeline, galeria, documentos, chamadas, aprovacoes
+- Cronograma (Gantt/feed mobile)
+- Documentos com filtro e upload
+- Chamadas com agendamento
+- Tecnicos com status ativo e contato
+- Perfil e Configuracoes
+- Notificacoes in-app
+- Relatorio HTML e cron semanal
 
-1. **Dashboard Home** — Página inicial personalizada com saudação, resumo de atividade recente, próximas datas e atalhos rápidos para cada obra
-2. **Galeria Visual** — Seção de fotos por etapa dentro do detalhe do projeto, com lightbox e organização temporal
-
----
-
-### 1. Dashboard Home do Cliente
-
-**Nova página:** `src/pages/client/ClientDashboard.tsx`
-
-Conteúdo:
-- **Saudação contextual** — "Bom dia, Ricardo" / "Boa tarde" / "Boa noite" com base na hora local
-- **Card "O que mudou"** — Lista das últimas 5 atualizações visíveis ao cliente (across all projects), com ícone por tipo (update, document, stage_change, checklist) e link para o projeto
-- **Card "Próximos compromissos"** — Chamadas agendadas nos próximos 14 dias, com data formatada e nome do projeto
-- **Card "Prazos importantes"** — Deadlines dos projetos ativos, com indicador visual de dias restantes (verde/amarelo/vermelho)
-- **Grid de obras ativas** — Cards compactos de cada projeto com: nome, progresso %, etapa atual, insight operacional (reutiliza `getOperationalInsight`). Click navega para `/client/projects/:id`
-
-**Rota:** Mudar `<Route index>` de `/client` para redirecionar para `/client/dashboard` em vez de `/client/projects`
-
-**Nav:** Adicionar "Início" (Home icon) como primeiro item na sidebar e no MobileBottomNav
+### Gaps identificados — organizados por impacto
 
 ---
 
-### 2. Galeria Visual de Obra
+### 1. Checklist Visivel ao Cliente (alto impacto)
 
-**Nova tabela no banco:** `project_photos`
-```sql
-create table public.project_photos (
-  id uuid primary key default gen_random_uuid(),
-  project_id text not null references public.projects(id) on delete cascade,
-  stage_id text references public.stages(id) on delete set null,
-  url text not null,
-  caption text,
-  uploaded_by uuid references auth.users(id),
-  created_at timestamptz default now()
-);
-alter table public.project_photos enable row level security;
--- RLS: acessível se o usuário tem acesso ao projeto
-create policy "Users can view photos of accessible projects"
-  on public.project_photos for select to authenticated
-  using (project_id in (select public.accessible_project_ids(auth.uid())));
--- Internals can insert
-create policy "Internals can insert photos"
-  on public.project_photos for insert to authenticated
-  with check (public.has_role(auth.uid(), 'internal'));
-```
+O checklist ja existe internamente (`checklistStore`), alimenta o progresso, mas o cliente nunca ve os itens individuais. Mostrar um checklist read-only por etapa no detalhe do projeto daria ao cliente a sensacao de transparencia total — "vejo exatamente o que foi feito e o que falta".
 
-**Novo bucket storage:** `project-photos` (público)
-
-**Novo componente:** `src/components/ProjectGallery.tsx`
-- Grid de fotos organizadas por etapa (agrupamento visual com nome da etapa como header)
-- Cada foto: thumbnail com caption, data, clique para lightbox
-- **Lightbox**: Dialog fullscreen com navegação prev/next (setas), caption e nome da etapa
-- Empty state quando não há fotos: "Nenhuma foto registrada ainda"
-
-**Integração no ClientProjectDetail:** Adicionar nova tab "Galeria" (Camera icon) no TabsList existente, renderizando `<ProjectGallery projectId={id} />`
-
-**Hook de dados:** `useProjectPhotos(projectId)` — query no Supabase para buscar fotos do projeto, ordenadas por `created_at desc`
+**Onde:** Nova secao colapsavel dentro de cada etapa no `ClientProjectDetail`, ou como sub-tab de "Etapas".
 
 ---
 
-### Arquivos
+### 2. Status de Presenca da Equipe KL — "Quem esta na obra agora" (alto impacto)
 
-| Ação | Arquivo |
-|------|---------|
-| Criar | `src/pages/client/ClientDashboard.tsx` |
-| Criar | `src/components/ProjectGallery.tsx` |
-| Criar | `src/hooks/useProjectPhotos.ts` |
-| Editar | `src/App.tsx` — nova rota `/client/dashboard`, redirect index |
-| Editar | `src/layouts/ClientLayout.tsx` — add "Início" nav item |
-| Editar | `src/components/MobileBottomNav.tsx` — add "Início" no client items |
-| Editar | `src/pages/client/ClientProjectDetail.tsx` — add tab "Galeria" |
-| Editar | `src/hooks/useSupabaseData.ts` — add `useProjectPhotosQuery` |
-| Migration | Tabela `project_photos` + bucket `project-photos` + RLS |
+A pagina de Tecnicos mostra quem e lider de etapas `in_progress`, mas nao ha presenca real. Um sistema simples de presenca (hook `usePresence` ja existe) mostraria ao cliente quem esta online/ativo naquele momento no sistema, criando a sensacao de "equipe trabalhando agora".
 
-### Detalhes técnicos
-- Dashboard usa dados já carregados nos stores (projects, updates, calls, stages) — sem queries adicionais
-- Galeria usa query dedicada ao Supabase + storage público para URLs das imagens
-- Lightbox implementado com Dialog do shadcn (sem dependência nova)
-- Fotos serão inseridas inicialmente pelo painel interno (futura feature); portal do cliente é somente visualização
+**Onde:** Indicador de presenca na pagina de Tecnicos e no Dashboard Home.
+
+---
+
+### 3. Notificacao com Badge na Tab "Aprovacoes" (medio impacto)
+
+Quando ha aprovacoes pendentes, nao existe nenhum indicador visual na tab do `ClientProjectDetail` nem no menu de navegacao. O cliente precisa entrar na tab para descobrir. Um badge numerico vermelho na tab e um banner no Dashboard resolvem isso.
+
+**Onde:** Badge na TabsTrigger de "Aprovacoes" no detalhe do projeto + card de alerta no Dashboard.
+
+---
+
+### 4. Empty State do Dashboard quando tudo esta em dia (medio impacto)
+
+Quando nao ha updates recentes, nenhuma chamada e nenhum prazo urgente, o Dashboard fica com 3 cards dizendo "nenhum". Isso transmite ausencia em vez de tranquilidade. Um estado "tudo em dia" positivo ("Suas obras estao progredindo normalmente") seria mais premium.
+
+**Onde:** `ClientDashboard.tsx` — logica condicional quando todos os cards estao vazios.
+
+---
+
+### 5. Deep Link nas Notificacoes para Aprovacoes (medio impacto)
+
+As notificacoes de aprovacao levam o usuario ao projeto, mas nao abrem automaticamente a tab de Aprovacoes. O cliente precisa clicar manualmente. Um `?tab=approvals` no link e leitura do query param no `ClientProjectDetail` resolveriam.
+
+**Onde:** `NotificationDropdown.tsx` (link) + `ClientProjectDetail.tsx` (leitura do param).
+
+---
+
+### 6. Galeria — Indicador de "Novas fotos" (baixo-medio impacto)
+
+Quando novas fotos sao adicionadas, o cliente nao sabe sem entrar na tab Galeria. Um badge "3 novas" na tab ou um mini-card no Dashboard ("4 fotos adicionadas esta semana") aumentaria o engajamento.
+
+**Onde:** Dashboard card + badge na tab.
+
+---
+
+### 7. Feedback apos Aprovacao — Confirmacao Visual (baixo impacto, alto polish)
+
+Apos o cliente aprovar ou rejeitar, a UI simplesmente refaz a query. Uma microinteracao de confirmacao (toast ja existe, mas um icone de check animado inline no card da aprovacao antes dele mover para "Historico") daria a sensacao de acao concluida.
+
+**Onde:** `ClientApprovals.tsx` — animacao de transicao no card.
+
+---
+
+### Plano de Implementacao
+
+| # | Feature | Arquivos |
+|---|---------|----------|
+| 1 | Checklist visivel ao cliente (read-only por etapa) | Criar `ClientStageChecklist.tsx`, editar `ClientProjectDetail.tsx` |
+| 2 | Badge de aprovacoes pendentes nas tabs + Dashboard alert | Editar `ClientProjectDetail.tsx`, `ClientDashboard.tsx` |
+| 3 | Empty state positivo "tudo em dia" no Dashboard | Editar `ClientDashboard.tsx` |
+| 4 | Deep link notificacao → tab de aprovacoes | Editar `NotificationDropdown.tsx`, `ClientProjectDetail.tsx` |
+| 5 | Badge "novas fotos" na galeria + card no Dashboard | Editar `ClientProjectDetail.tsx`, `ClientDashboard.tsx` |
+| 6 | Feedback visual apos aprovar/rejeitar | Editar `ClientApprovals.tsx` |
+| 7 | Presenca online dos tecnicos (reutilizar `usePresence`) | Editar `ClientTeam.tsx`, `ClientDashboard.tsx` |
+
+### Abordagem
+
+Todos os itens acima usam dados que ja existem no sistema — nao requerem novas tabelas nem edge functions. Sao refinamentos de UX e "conectores" entre features existentes que estao isoladas. O impacto e desproporcional ao esforco: pouco codigo, muita percepcao de qualidade.
+
+Posso implementar todos os 7 itens de uma vez.
 
