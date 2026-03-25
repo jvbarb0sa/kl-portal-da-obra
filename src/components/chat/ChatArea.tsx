@@ -195,7 +195,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       {/* Search bar */}
       {searchOpen && (
-        <div className="flex items-center gap-2 px-4 py-2 border-b border-border" style={{ background: 'hsl(var(--card) / 0.9)', backdropFilter: 'blur(8px)' }}>
+        <div className="flex items-center gap-2 px-4 py-2 border-b border-border" style={{ background: 'hsl(var(--background) / 0.9)', backdropFilter: 'blur(8px)' }}>
           <Search className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
           <input type="text" placeholder="Buscar nesta conversa..." value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setSearchIndex(0); }}
