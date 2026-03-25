@@ -8,7 +8,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
-import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings } from 'lucide-react';
+import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Home } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import { useAuth } from '@/components/AuthProvider';
