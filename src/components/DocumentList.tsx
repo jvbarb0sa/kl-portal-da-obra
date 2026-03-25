@@ -84,6 +84,30 @@ export function DocumentList({ documents, className }: DocumentListProps) {
           </div>
         ))}
       </div>
+
+      {/* Preview Dialog */}
+      <Dialog open={!!previewDoc} onOpenChange={(open) => { if (!open) setPreviewDoc(null); }}>
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="truncate">{previewDoc?.name}</DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 overflow-auto rounded-md bg-muted/30">
+            {previewDoc && isImageUrl(previewDoc.url) ? (
+              <img
+                src={previewDoc.url}
+                alt={previewDoc.name}
+                className="w-full h-auto max-h-[70vh] object-contain mx-auto"
+              />
+            ) : previewDoc ? (
+              <iframe
+                src={previewDoc.url}
+                title={previewDoc.name}
+                className="w-full h-[70vh] border-0 rounded-md"
+              />
+            ) : null}
+          </div>
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 }
