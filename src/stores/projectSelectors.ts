@@ -60,7 +60,7 @@ export function getProjectTimeline(projectId: string): TimelineEntry[] {
   for (const d of getProjectDocuments(projectId)) {
     entries.push({
       id: `tl-d-${d.id}`, projectId, type: 'document', title: `Documento enviado: ${d.name}`,
-      content: `Arquivo ${d.type} adicionado ao projeto.`, createdAt: new Date(d.uploadedAt).toISOString(),
+      content: `Arquivo ${d.type} adicionado ao projeto.`, createdAt: normalizeDateToISO(d.uploadedAt, 10),
       authorId: d.uploadedBy, isClientVisible: true,
       metadata: { documentType: d.type, fileSize: d.size },
     });
