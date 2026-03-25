@@ -28,7 +28,7 @@ export function EditCostDialog({ cost, open, onOpenChange }: EditCostDialogProps
   useEffect(() => {
     if (cost) {
       setDescription(cost.description);
-      setAmount(String(cost.amount));
+      setAmount(String(Math.round(cost.amount * 100)));
       setCategory(cost.category);
       setVendor(cost.vendor || '');
       setDate(cost.date);
