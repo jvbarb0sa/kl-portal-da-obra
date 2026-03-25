@@ -1,41 +1,33 @@
 
 
-## Remover em dashes (—) do projeto inteiro
+## Ajustar contraste do chat no Light Mode para o padrão do sistema
 
-### Escopo
-464 ocorrências em 37 arquivos dentro de `src/` + 25 em 2 arquivos em `supabase/functions/`. Total: ~40 arquivos.
+### Problema
+O chat inteiro usa `bg-card` (branco puro `#ffffff`) nas superfícies laterais (lista de conversas, painel de info), criando um visual "gritante" comparado ao resto do sistema que usa `bg-background` (off-white azulado `hsl(214 20% 97%)`).
 
-### Categorias de substituição
+### Solução
+Alinhar as superfícies do chat com os design tokens do sistema: usar `bg-background` como base e reservar `bg-card` apenas para elementos elevados (cards, input container, bolhas recebidas).
 
-**1. Fallback de dados vazios** (`|| '—'` e `>'—'<`)
-- Ex: `client?.company || '—'`, `cost.vendor || '—'`
-- Substituir por: `'-'` (hífen simples)
-- ~55 ocorrências em 6 arquivos
+### Mudanças
 
-**2. Texto descritivo / UI visível** (separador entre frases)
-- Ex: `"Cronograma comprometido — replanejar"`, `"Agenda livre — nenhum compromisso"`
-- Substituir por: `, ` (vírgula + espaço) ou `. ` conforme contexto
-- ~80 ocorrências em ~20 arquivos
+**1. `src/components/chat/ConversationList.tsx`**
+- Sidebar: trocar `bg-card` por `bg-background`
+- Input de busca já usa `bg-muted`, mantém
 
-**3. Placeholders de input**
-- Ex: `placeholder="Rua, número — bairro, cidade"` → `"Rua, número, bairro, cidade"`
-- Ex: `placeholder="Blocos cerâmicos — lote 4"` → `"Blocos cerâmicos, lote 4"`
+**2. `src/components/chat/ChatArea.tsx`**
+- Header: manter frosted glass mas referenciar `background` ao invés de `card`
+- Área de mensagens: já usa `bg-background`, ok
+- Search bar e typing indicator: ajustar de `card` para `background`
 
-**4. Comentários de código** (`// Hook — call to...`)
-- Substituir `—` por `:` ou `,` conforme clareza
-- Sem impacto visual
+**3. `src/components/chat/ChatInfoPanel.tsx`**
+- Painel lateral: trocar `bg-card` de `background`
 
-**5. Títulos/nomes em mock data e relatórios**
-- Ex: `'# Geral — KL Engenharia'` → `'# Geral, KL Engenharia'`
-- Ex: `Relatório — ${project.name}` → `Relatório: ${project.name}` (ou vírgula)
-- Ex: `' — ' + u.content` → `', ' + u.content`
+**4. `src/components/chat/ChatInput.tsx`**
+- Container do input: manter `bg-card` com borda (é um card elevado, está correto)
 
-**6. Títulos de gráficos/seções**
-- Ex: `"Curva S — Avanço Físico-Financeiro"` → `"Curva S, Avanço Físico-Financeiro"`
-
-### Arquivos afetados (~40)
-Todos os arquivos em `src/` e `supabase/functions/` que contenham `—`. Cada um será editado com as substituições adequadas ao contexto.
+**5. `src/pages/internal/InternalChat.tsx`**
+- Header mobile do chat: trocar `bg-white` hardcoded por `bg-background`
 
 ### Resultado
-Zero ocorrências de `—` em todo o projeto.
+Todas as superfícies do chat seguem a mesma hierarquia visual do sistema (fundo off-white → cards brancos elevados), eliminando o contraste excessivo no light mode sem afetar o dark mode.
 
