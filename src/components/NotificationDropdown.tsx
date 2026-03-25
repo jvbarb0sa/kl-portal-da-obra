@@ -116,7 +116,7 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [projects]);
+  }, [projects, currentUserId]);
 
   function handleClick(notif: typeof notifications[0]) {
     markAsRead(notif.id);
