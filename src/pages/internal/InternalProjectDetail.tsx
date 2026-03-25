@@ -38,7 +38,6 @@ const InternalProjectDetail = () => {
   const addStageMutation = useAddStage();
   const addCallMutation = useAddCall();
   const addCostMutation = useAddCost();
-  const updateCostStatus = useUpdateCostStatus();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploadPreview, setUploadPreview] = useState<string | null>(null);
