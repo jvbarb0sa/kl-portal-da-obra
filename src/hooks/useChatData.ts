@@ -16,6 +16,7 @@ export interface ChatConversation {
   lastMessage?: {
     content: string;
     senderName: string;
+    senderId: string | null;
     timestamp: string;
     type: string;
   };
