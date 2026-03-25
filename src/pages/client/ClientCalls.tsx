@@ -197,6 +197,10 @@ const ClientCalls = () => {
               <Label>Pauta / Notas</Label>
               <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Tópicos a discutir..." rows={2} />
             </div>
+            <div className="space-y-2">
+              <Label>Participantes</Label>
+              <AttendeeSelector selected={selectedAttendees} onChange={setSelectedAttendees} />
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>

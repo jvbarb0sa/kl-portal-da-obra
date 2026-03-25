@@ -298,6 +298,10 @@ const ClientProjectDetail = () => {
               <Label>Pauta / Notas</Label>
               <Textarea value={callNotes} onChange={(e) => setCallNotes(e.target.value)} placeholder="Tópicos a discutir..." rows={2} />
             </div>
+            <div className="space-y-2">
+              <Label>Participantes</Label>
+              <AttendeeSelector selected={callAttendees} onChange={setCallAttendees} />
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCallDialogOpen(false)}>Cancelar</Button>

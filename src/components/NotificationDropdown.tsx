@@ -85,9 +85,14 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
         { event: 'INSERT', schema: 'public', table: 'calls' },
         (payload) => {
           const row = payload.new as any;
+          // Only notify if user is a participant
+          const attendees: string[] = row.attendees || [];
+          if (currentUserId && attendees.length > 0 && !attendees.includes(currentUserId)) {
+            return; // skip notification for non-participants
+          }
           const project = projects.find((p) => p.id === row.project_id);
           addNotification({
-            title: row.title || 'Nova chamada',
+            title: `Você foi adicionado à chamada: ${row.title || 'Nova chamada'}`,
             description: project ? `em ${project.name}` : 'Chamada agendada',
             projectId: row.project_id,
             type: 'call',
