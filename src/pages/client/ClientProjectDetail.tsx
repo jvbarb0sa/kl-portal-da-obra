@@ -37,6 +37,7 @@ const ClientProjectDetail = () => {
   const [callDate, setCallDate] = useState('');
   const [callTime, setCallTime] = useState('10:00');
   const [callNotes, setCallNotes] = useState('');
+  const [callAttendees, setCallAttendees] = useState<string[]>([]);
 
   if (!project) {
     return (
