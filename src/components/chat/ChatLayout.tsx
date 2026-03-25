@@ -540,7 +540,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
 
           <div className="min-w-[80px] relative">
             {showSender && !isMine && !isConsecutive && (
-              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#0d0d0f' }}>{sender?.name}</p>
+              <p className="text-[12px] font-semibold mb-1 ml-1" style={{ color: '#6e6e73' }}>{sender?.name}</p>
             )}
 
             {emojiOnly ? (
