@@ -53,7 +53,10 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
 
   let preview = '';
   if (lastMsg) {
-    const prefix = conversation.type !== 'direct' ? `${lastMsg.senderName}: ` : '';
+    const isMineMsg = lastMsg.senderId === currentUserId;
+    const prefix = conversation.type !== 'direct'
+      ? `${isMineMsg ? 'Você' : lastMsg.senderName}: `
+      : isMineMsg ? 'Você: ' : '';
     if (lastMsg.type === 'image') preview = `${prefix}📷 Imagem`;
     else if (lastMsg.type === 'pdf') preview = `${prefix}📄 PDF`;
     else if (lastMsg.type === 'file') preview = `${prefix}📎 Arquivo`;
