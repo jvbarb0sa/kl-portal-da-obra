@@ -177,34 +177,37 @@ export default function ClientProfile() {
   });
 
   return (
-    <div className="p-6 md:p-10 max-w-2xl mx-auto space-y-6">
-      {/* 1. Identity Header */}
-      <Card>
-        <CardContent className="flex items-center gap-6 p-8">
-          <div className="h-20 w-20 rounded-2xl bg-sidebar flex items-center justify-center shrink-0 overflow-hidden">
-            {currentAvatar ? (
-              <img src={currentAvatar} alt={profileName} className="h-full w-full object-cover" />
-            ) : (
-              <span className="font-mono text-2xl font-bold text-sidebar-primary-foreground">
-                {initials}
-              </span>
+    <div className="p-6 md:p-10 max-w-6xl mx-auto space-y-6 md:grid md:grid-cols-[300px_1fr] md:gap-8 md:space-y-0">
+      {/* Left column — sticky identity */}
+      <div className="md:sticky md:top-6 md:self-start space-y-6">
+        <Card>
+          <CardContent className="flex flex-col items-center gap-4 p-8">
+            <div className="h-24 w-24 rounded-2xl bg-sidebar flex items-center justify-center shrink-0 overflow-hidden">
+              {currentAvatar ? (
+                <img src={currentAvatar} alt={profileName} className="h-full w-full object-cover" />
+              ) : (
+                <span className="font-mono text-2xl font-bold text-sidebar-primary-foreground">
+                  {initials}
+                </span>
+              )}
+            </div>
+            <div className="text-center">
+              <h1 className="text-xl font-semibold text-foreground">{profileName}</h1>
+              <p className="text-sm text-muted-foreground mt-1">{profileTitle}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{companyData.name}</p>
+            </div>
+            {!isEditing && (
+              <Button variant="outline" size="sm" className="w-full" onClick={handleStartEditing}>
+                <Pencil className="h-4 w-4 mr-1" />
+                Editar Perfil
+              </Button>
             )}
-          </div>
-          <div className="flex-1">
-            <h1 className="text-2xl font-semibold text-foreground">{profileName}</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {profileTitle} · {companyData.name}
-            </p>
-          </div>
-          {!isEditing && (
-            <Button variant="outline" size="sm" onClick={handleStartEditing}>
-              <Pencil className="h-4 w-4 mr-1" />
-              Editar
-            </Button>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
+      {/* Right column — content cards */}
+      <div className="space-y-6">
       {/* Edit Profile Form */}
       {isEditing && (
         <Card>
