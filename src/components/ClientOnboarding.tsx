@@ -63,10 +63,15 @@ export default function ClientOnboarding() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (user?.id && !localStorage.getItem(storageKey)) {
-      setVisible(true);
+    if (!user?.id) return;
+    if (localStorage.getItem(storageKey)) return;
+    // If profile already has name and title filled, skip onboarding silently
+    if (profile?.full_name && profile?.title) {
+      localStorage.setItem(storageKey, 'true');
+      return;
     }
-  }, [user?.id, storageKey]);
+    setVisible(true);
+  }, [user?.id, storageKey, profile?.full_name, profile?.title]);
 
   useEffect(() => {
     if (profile) {
