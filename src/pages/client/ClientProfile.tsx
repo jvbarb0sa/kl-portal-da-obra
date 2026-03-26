@@ -74,6 +74,7 @@ export default function ClientProfile() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [notifications, setNotifications] = useState({ updates: true, alerts: true, documents: false });
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
