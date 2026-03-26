@@ -21,6 +21,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
+import { ActivityHistoryDialog } from '@/components/profile/ActivityHistoryDialog';
 
 /* ── Static data ──────────────────────────────────────── */
 
