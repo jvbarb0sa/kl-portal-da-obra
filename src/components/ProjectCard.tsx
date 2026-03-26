@@ -205,7 +205,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           {micro ? (
             <span className="text-[10.5px] text-muted-foreground/50">{micro}</span>
           ) : <span />}
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-primary transition-all duration-300 ease-out group-hover:gap-2">
+          <span className="inline-flex items-center gap-2 text-[12px] font-bold text-primary-foreground bg-primary px-4 py-2 rounded-lg shadow-sm transition-all duration-200 group-hover:shadow-md group-hover:gap-2.5">
             Acompanhar obra
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
           </span>

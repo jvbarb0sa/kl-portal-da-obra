@@ -78,7 +78,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             Realizado: <span className="font-semibold text-foreground">{formatCurrency(realizado)}</span>
           </p>
           <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-[hsl(var(--primary)/0.4)]" />
+            <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
             Planejado: <span className="font-semibold text-foreground">{formatCurrency(planejado)}</span>
           </p>
           <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
@@ -113,14 +113,14 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             </span>
           </div>
           {/* Legend */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[hsl(var(--navy))]" />
-              <span className="text-[10px] text-muted-foreground/70 font-medium">Realizado</span>
+              <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'hsl(var(--navy))' }} />
+              <span className="text-[10px] font-semibold" style={{ color: 'hsl(var(--navy))' }}>Realizado</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[hsl(var(--primary)/0.35)]" />
-              <span className="text-[10px] text-muted-foreground/70 font-medium">Planejado</span>
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+              <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Planejado</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-[1.5px] bg-muted-foreground/30" />
@@ -139,8 +139,8 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
                 <stop offset="100%" stopColor="hsl(var(--navy))" stopOpacity={0.06} />
               </linearGradient>
               <linearGradient id="fillPlanejado" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.08} />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.01} />
+                <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.12} />
+                <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} vertical={false} />
@@ -182,10 +182,10 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             <Area
               type="natural"
               dataKey="planejado"
-              stroke="hsl(var(--primary))"
+              stroke="#f59e0b"
               strokeWidth={1.5}
               strokeDasharray="4 3"
-              strokeOpacity={0.35}
+              strokeOpacity={0.6}
               fill="url(#fillPlanejado)"
               dot={false}
               activeDot={false}

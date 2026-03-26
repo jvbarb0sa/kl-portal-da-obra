@@ -18,7 +18,7 @@ export function SmartKpiCard({
   alert,
 }: SmartKpiCardProps) {
   const toneColor = {
-    neutral: 'text-muted-foreground/70',
+    neutral: 'text-blue-600/70 dark:text-blue-400/70',
     warning: 'text-amber-600 dark:text-amber-400',
     positive: 'text-emerald-600 dark:text-emerald-400',
   }[interpretationTone];

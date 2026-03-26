@@ -11,8 +11,9 @@ interface DeadlineRowProps {
 export function DeadlineRow({ project, daysLeft }: DeadlineRowProps) {
   const isLate = daysLeft < 0;
   const isUrgent = daysLeft >= 0 && daysLeft < 7;
+  const isNear = daysLeft >= 7 && daysLeft < 30;
 
-  const barColor = isLate ? 'bg-destructive' : isUrgent ? 'bg-amber-500' : 'bg-emerald-500';
+  const barColor = isLate ? 'bg-destructive' : isUrgent ? 'bg-amber-500' : isNear ? 'bg-amber-400' : 'bg-emerald-500';
 
   const label = isLate
     ? `${Math.abs(daysLeft)}d atrasado`
@@ -21,14 +22,26 @@ export function DeadlineRow({ project, daysLeft }: DeadlineRowProps) {
   const contextLabel = isLate
     ? 'Prazo ultrapassado'
     : isUrgent
-      ? 'Prazo próximo'
-      : 'Dentro do prazo';
+      ? 'Prazo crítico'
+      : isNear
+        ? 'Prazo próximo'
+        : 'Dentro do prazo';
 
   const contextClass = isLate
     ? 'text-destructive font-semibold'
     : isUrgent
       ? 'text-amber-600 dark:text-amber-400 font-semibold'
-      : 'text-muted-foreground/60';
+      : isNear
+        ? 'text-amber-500 dark:text-amber-400 font-medium'
+        : 'text-emerald-600 dark:text-emerald-400 font-medium';
+
+  const daysClass = isLate
+    ? 'text-destructive'
+    : isUrgent
+      ? 'text-amber-600 dark:text-amber-400'
+      : isNear
+        ? 'text-amber-500 dark:text-amber-400'
+        : 'text-emerald-600 dark:text-emerald-400';
 
   return (
     <Link
@@ -44,9 +57,7 @@ export function DeadlineRow({ project, daysLeft }: DeadlineRowProps) {
           <span className={contextClass}>{contextLabel}</span>
         </p>
       </div>
-      <span className={`text-[11px] font-bold whitespace-nowrap ${
-        isLate ? 'text-destructive' : isUrgent ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'
-      }`}>
+      <span className={`text-[11px] font-bold whitespace-nowrap ${daysClass}`}>
         {label}
       </span>
     </Link>
