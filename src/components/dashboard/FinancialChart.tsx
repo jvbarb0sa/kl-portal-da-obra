@@ -139,8 +139,8 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
                 <stop offset="100%" stopColor="hsl(var(--navy))" stopOpacity={0.06} />
               </linearGradient>
               <linearGradient id="fillPlanejado" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.08} />
-                <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.01} />
+                <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.12} />
+                <stop offset="100%" stopColor="#f59e0b" stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.5} vertical={false} />
