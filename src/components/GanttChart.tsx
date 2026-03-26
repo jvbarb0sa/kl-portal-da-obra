@@ -43,7 +43,7 @@ interface MonthInfo {
   isCurrent: boolean;
 }
 
-export function GanttChart({ projects: chartProjects, basePath, title, subtitle, headerExtra }: GanttChartProps) {
+export function GanttChart({ projects: chartProjects, basePath, title, subtitle, headerExtra, hideHeader }: GanttChartProps) {
   const navigate = useNavigate();
   useChecklistStore(); // subscribe to checklist changes
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
