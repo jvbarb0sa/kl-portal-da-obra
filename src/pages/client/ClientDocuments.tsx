@@ -1,6 +1,7 @@
 import { useProjectStore } from '@/stores/projectStore';
 import { useAddDocument } from '@/hooks/useSupabaseMutations';
 import { DocumentList } from '@/components/DocumentList';
+import { PageHero } from '@/components/PageHero';
 import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
