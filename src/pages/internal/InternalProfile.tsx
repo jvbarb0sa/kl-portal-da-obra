@@ -367,6 +367,7 @@ export default function InternalProfile() {
                     style={{ fontSize: 13, fontWeight: 600, color: '#e8472a', cursor: 'pointer', background: 'none', border: 'none' }}
                     onMouseEnter={e => (e.currentTarget.style.color = '#d03d22')}
                     onMouseLeave={e => (e.currentTarget.style.color = '#e8472a')}
+                    onClick={() => setHistoryOpen(true)}
                   >
                     <History className="h-3.5 w-3.5" />
                     <span>Ver histórico completo</span>
