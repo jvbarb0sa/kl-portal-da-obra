@@ -255,15 +255,31 @@ export default function InternalClients() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open) setDeleteId(null); }}>
+      <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open) { setDeleteId(null); setDeleteConfirmName(''); } }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir empresa?</AlertDialogTitle>
-            <AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogDescription className="space-y-3">
+              <span className="block">Esta ação não pode ser desfeita. Todos os dados da empresa serão removidos permanentemente.</span>
+              <span className="block text-sm">Para confirmar, digite <span className="font-semibold text-foreground">"{clients.find(c => c.id === deleteId)?.company}"</span> abaixo:</span>
+            </AlertDialogDescription>
           </AlertDialogHeader>
+          <Input
+            value={deleteConfirmName}
+            onChange={(e) => setDeleteConfirmName(e.target.value)}
+            placeholder="Digite o nome da empresa"
+            className="mt-1"
+            autoFocus
+          />
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Excluir</AlertDialogAction>
+            <AlertDialogCancel onClick={() => setDeleteConfirmName('')}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleteClientMutation.isPending || deleteConfirmName !== clients.find(c => c.id === deleteId)?.company}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40"
+            >
+              {deleteClientMutation.isPending ? 'Excluindo...' : 'Excluir permanentemente'}
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
