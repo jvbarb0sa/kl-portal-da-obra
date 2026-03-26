@@ -25,6 +25,7 @@ export default function InternalClients() {
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [editName, setEditName] = useState('');
   const [editCompany, setEditCompany] = useState('');
   const [editCnpj, setEditCnpj] = useState('');
