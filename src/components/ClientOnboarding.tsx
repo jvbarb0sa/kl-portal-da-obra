@@ -84,22 +84,30 @@ export default function ClientOnboarding() {
   const dismiss = async () => {
     if (name.trim() && user?.id) {
       setSaving(true);
-      let avatarUrl: string | undefined;
-      if (avatarFile) {
-        const ext = avatarFile.name.split('.').pop() || 'jpg';
-        const path = `${user.id}/avatar.${ext}`;
-        const { error } = await supabase.storage.from('avatars').upload(path, avatarFile, { upsert: true });
-        if (!error) {
-          const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
-          avatarUrl = urlData.publicUrl;
+      const saveOp = async () => {
+        let avatarUrl: string | undefined;
+        if (avatarFile) {
+          const ext = avatarFile.name.split('.').pop() || 'jpg';
+          const path = `${user.id}/avatar.${ext}`;
+          const { error } = await supabase.storage.from('avatars').upload(path, avatarFile, { upsert: true });
+          if (!error) {
+            const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
+            avatarUrl = urlData.publicUrl;
+          }
         }
+        await supabase.from('profiles').update({
+          full_name: name.trim(),
+          title: role.trim(),
+          ...(avatarUrl && { avatar_url: avatarUrl }),
+        }).eq('id', user.id);
+        await refreshProfile();
+      };
+      const timeout = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+      try {
+        await Promise.race([saveOp(), timeout]);
+      } catch {
+        // ignore errors — close modal regardless
       }
-      await supabase.from('profiles').update({
-        full_name: name.trim(),
-        title: role.trim(),
-        ...(avatarUrl && { avatar_url: avatarUrl }),
-      }).eq('id', user.id);
-      await refreshProfile();
       setSaving(false);
     }
     localStorage.setItem(storageKey, 'true');
