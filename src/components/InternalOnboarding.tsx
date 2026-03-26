@@ -65,13 +65,18 @@ export default function InternalOnboarding() {
   useEffect(() => {
     if (!user?.id) return;
     if (localStorage.getItem(storageKey)) return;
-    // If profile already has a name filled, skip onboarding silently
+    // Check DB flag first — durable across browsers/devices
+    if ((profile as any)?.onboarding_completed === true) {
+      localStorage.setItem(storageKey, 'true');
+      return;
+    }
+    // Fallback: if profile already has a name filled, skip onboarding silently
     if (profile?.full_name && profile.full_name.trim().length > 0) {
       localStorage.setItem(storageKey, 'true');
       return;
     }
     setVisible(true);
-  }, [user?.id, storageKey, profile?.full_name]);
+  }, [user?.id, storageKey, profile]);
 
   useEffect(() => {
     if (profile) {
