@@ -42,6 +42,11 @@ const activityLog = [
   { id: 'a3', action: 'Baixou documento Contrato Aurora Tower', project: 'Ed. Aurora Tower', time: 'Ontem, 16:30', icon: FileText, iconBg: '#f5f3ff', iconColor: '#8b5cf6' },
   { id: 'a4', action: 'Acessou documentos do projeto', project: 'Retrofit Cj. Comercial', time: 'Ontem, 09:00', icon: FolderOpen, iconBg: '#fffbeb', iconColor: '#f59e0b' },
   { id: 'a5', action: 'Visualizou cronograma geral', project: 'Ed. Aurora Tower', time: '15/03/2026, 14:45', icon: Clock, iconBg: '#f0f9ff', iconColor: '#0ea5e9' },
+  { id: 'a6', action: 'Aprovou orçamento de Alvenaria', project: 'Ed. Aurora Tower', time: '14/03/2026, 11:30', icon: FileText, iconBg: '#f0fdf4', iconColor: '#10b981' },
+  { id: 'a7', action: 'Visualizou fotos da obra', project: 'Retrofit Cj. Comercial', time: '14/03/2026, 09:15', icon: Eye, iconBg: '#eff6ff', iconColor: '#3b82f6' },
+  { id: 'a8', action: 'Baixou relatório mensal', project: 'Ed. Aurora Tower', time: '13/03/2026, 17:00', icon: FileText, iconBg: '#f5f3ff', iconColor: '#8b5cf6' },
+  { id: 'a9', action: 'Comentou na atualização #4', project: 'Retrofit Cj. Comercial', time: '13/03/2026, 10:20', icon: MessageSquare, iconBg: '#f0fdf4', iconColor: '#10b981' },
+  { id: 'a10', action: 'Visualizou etapa Estrutura', project: 'Ed. Aurora Tower', time: '12/03/2026, 15:45', icon: Eye, iconBg: '#eff6ff', iconColor: '#3b82f6' },
 ];
 
 const statusStyles: Record<string, { label: string; bg: string; color: string }> = {
