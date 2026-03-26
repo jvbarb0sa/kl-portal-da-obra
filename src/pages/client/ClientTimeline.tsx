@@ -26,6 +26,8 @@ const ClientTimeline = () => {
       <GanttChart
         projects={clientProjects}
         basePath="/client/projects"
+        title="Cronograma"
+        subtitle="Timeline de execução das suas obras"
       />
     </div>
   );
