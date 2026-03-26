@@ -573,6 +573,7 @@ export default function InternalProfile() {
       </Dialog>
 
       <ProfileEditDrawer open={editOpen} onOpenChange={setEditOpen} storageBucket="avatars" />
+      <ActivityHistoryDialog open={historyOpen} onOpenChange={setHistoryOpen} activities={activityLog} />
 
       <style>{`
         @keyframes currentBadgePulse {

@@ -578,6 +578,7 @@ export default function ClientProfile() {
       </Dialog>
 
       <ProfileEditDrawer open={editOpen} onOpenChange={setEditOpen} />
+      <ActivityHistoryDialog open={historyOpen} onOpenChange={setHistoryOpen} activities={activityLog} />
 
       <style>{`
         @keyframes currentBadgePulse {
