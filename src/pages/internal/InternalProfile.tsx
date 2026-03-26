@@ -21,6 +21,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
+import { ActivityHistoryDialog } from '@/components/profile/ActivityHistoryDialog';
 
 /* ── Static data ──────────────────────────────────────── */
 
@@ -41,6 +42,11 @@ const activityLog = [
   { id: 'a3', action: 'Sinalizou risco no cronograma', project: 'Galpão Industrial SP', time: 'Ontem, 17:48', icon: AlertTriangle, iconBg: '#fffbeb', iconColor: '#f59e0b' },
   { id: 'a4', action: 'Enviou documento de medição', project: 'Retrofit Cj. Comercial', time: 'Ontem, 09:15', icon: FolderOpen, iconBg: '#f5f3ff', iconColor: '#8b5cf6' },
   { id: 'a5', action: 'Atualizou status da etapa Estrutura Metálica', project: 'Galpão Industrial SP', time: '15/03/2026, 16:20', icon: Activity, iconBg: '#f0f9ff', iconColor: '#0ea5e9' },
+  { id: 'a6', action: 'Aprovou solicitação de material extra', project: 'Ed. Aurora Tower', time: '14/03/2026, 15:10', icon: FileText, iconBg: '#f0fdf4', iconColor: '#10b981' },
+  { id: 'a7', action: 'Adicionou comentário na atualização #8', project: 'Galpão Industrial SP', time: '14/03/2026, 10:30', icon: MessageSquare, iconBg: '#eff6ff', iconColor: '#3b82f6' },
+  { id: 'a8', action: 'Enviou relatório técnico semanal', project: 'Res. Parque Verde', time: '13/03/2026, 18:00', icon: FolderOpen, iconBg: '#f5f3ff', iconColor: '#8b5cf6' },
+  { id: 'a9', action: 'Atualizou progresso da Fundação', project: 'Ed. Aurora Tower', time: '13/03/2026, 09:45', icon: Activity, iconBg: '#f0f9ff', iconColor: '#0ea5e9' },
+  { id: 'a10', action: 'Sinalizou atraso na entrega de insumos', project: 'Retrofit Cj. Comercial', time: '12/03/2026, 14:20', icon: AlertTriangle, iconBg: '#fffbeb', iconColor: '#f59e0b' },
 ];
 
 const statusStyles: Record<string, { label: string; bg: string; color: string }> = {
@@ -68,6 +74,7 @@ export default function InternalProfile() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [notifications, setNotifications] = useState({ updates: true, alerts: true, documents: false });
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -360,6 +367,7 @@ export default function InternalProfile() {
                     style={{ fontSize: 13, fontWeight: 600, color: '#e8472a', cursor: 'pointer', background: 'none', border: 'none' }}
                     onMouseEnter={e => (e.currentTarget.style.color = '#d03d22')}
                     onMouseLeave={e => (e.currentTarget.style.color = '#e8472a')}
+                    onClick={() => setHistoryOpen(true)}
                   >
                     <History className="h-3.5 w-3.5" />
                     <span>Ver histórico completo</span>
@@ -565,6 +573,7 @@ export default function InternalProfile() {
       </Dialog>
 
       <ProfileEditDrawer open={editOpen} onOpenChange={setEditOpen} storageBucket="avatars" />
+      <ActivityHistoryDialog open={historyOpen} onOpenChange={setHistoryOpen} activities={activityLog} />
 
       <style>{`
         @keyframes currentBadgePulse {
