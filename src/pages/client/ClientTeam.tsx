@@ -34,41 +34,27 @@ const ClientTeam = () => {
   return (
     <div className="p-5 md:p-8 max-w-[1100px] space-y-6">
       {/* Hero */}
-      <div
-        className="relative overflow-hidden bg-card border border-border"
-        style={{ borderRadius: 16 }}
-      >
-        <div className="h-1.5" style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }} />
-        <div className="px-6 py-5 flex items-center justify-between">
-          <div>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: '#0d1829', letterSpacing: '-0.01em' }}>
-              Equipe Técnica
-            </h1>
-            <p style={{ fontSize: 13, color: '#718096', marginTop: 2 }}>
-              Profissionais responsáveis pelas suas obras
-            </p>
+      <PageHero title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2">
+            <Users className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+            <span style={{ fontSize: 12, color: '#718096' }}>
+              <span style={{ fontWeight: 700, color: '#0d1829' }} className="tabular-nums">{clientTeam.length}</span> profissionais
+            </span>
           </div>
-          <div className="hidden md:flex items-center gap-6">
-            <div className="flex items-center gap-2">
-              <Users className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
-              <span style={{ fontSize: 12, color: '#718096' }}>
-                <span style={{ fontWeight: 700, color: '#0d1829' }} className="tabular-nums">{clientTeam.length}</span> profissionais
-              </span>
-            </div>
-            {onlineCount > 0 && (
-              <>
-                <div className="w-px h-5" style={{ background: '#e2e8f0' }} />
-                <div className="flex items-center gap-1.5">
-                  <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
-                  <span style={{ fontSize: 12, color: '#718096' }}>
-                    <span style={{ fontWeight: 700, color: '#0d1829' }} className="tabular-nums">{onlineCount}</span> online
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
+          {onlineCount > 0 && (
+            <>
+              <div className="w-px h-5" style={{ background: '#e2e8f0' }} />
+              <div className="flex items-center gap-1.5">
+                <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
+                <span style={{ fontSize: 12, color: '#718096' }}>
+                  <span style={{ fontWeight: 700, color: '#0d1829' }} className="tabular-nums">{onlineCount}</span> online
+                </span>
+              </div>
+            </>
+          )}
         </div>
-      </div>
+      </PageHero>
 
       {/* Active now */}
       {activeMembers.length > 0 && (
