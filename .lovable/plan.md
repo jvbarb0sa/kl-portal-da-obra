@@ -1,32 +1,43 @@
 
 
-## Redesign — ClientTeam: Cards Premium
+## Padronizar Headers do Portal do Cliente
 
-The current page uses compact rows inside a single surface container. The user wants individual **cards** for each team member — larger, more visual, with proper spacing.
+### Problema
+As páginas do portal do cliente usam dois padrões diferentes de header:
+- **Team** (novo): Card branco com `border-radius: 16px`, faixa gradiente navy→orange no topo, tipografia com hex tokens inline (`#0d1829`, `#718096`)
+- **Calls, Documents, Projects, Timeline, Dashboard**: Usam a classe `surface-hero` genérica com `page-title`/`page-subtitle` sem faixa gradiente
 
-### Design (matching Apple-level system)
+### Solução
+Adotar o padrão premium do Team (com gradient stripe) em todas as páginas. Criar um componente reutilizável `PageHero` para evitar duplicação.
 
-**Hero Card** — full width, white card with gradient stripe (navy→orange), same pattern as Profile pages.
+### Arquivos
 
-**Team Member Cards** — grid layout (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`), each card:
-- White background, `border: 1px solid #e2e8f0`, `border-radius: 14px`
-- **Avatar**: 56px rounded-xl (green bg for active, navy/primary bg for others), with online dot indicator
-- **Name**: 15px/700/#0d1829, online badge inline
-- **Role**: 13px/500/#4a5568
-- **Active project+stage**: green text, 12px
-- **Stage badges**: outline `StatusBadge` chips showing assigned stages (up to 3)
-- **Email button**: bottom-right, icon button with hover effect
-- Hover: `border-color: #cbd5e1`, subtle shadow lift
+**1. Criar `src/components/PageHero.tsx`** — Componente compartilhado:
+- Props: `title`, `subtitle`, `children` (slot direito para stats/botões)
+- Card branco, `border-radius: 16`, `border: 1px solid #e2e8f0`
+- Faixa gradiente `linear-gradient(90deg, #0f1f3d, #e8472a)` de 1.5px no topo
+- Tipografia: título `fontSize: 20, fontWeight: 700, color: #0d1829`, subtítulo `fontSize: 13, color: #718096`
 
-**Section headers**: uppercase labels ("ATIVOS NA OBRA" with green dot, "DEMAIS PROFISSIONAIS") above each grid group.
+**2. Atualizar `src/pages/client/ClientProjects.tsx`**
+- Substituir `surface-hero` + `page-title`/`page-subtitle` pelo `PageHero`
+- Manter stats (Ativas, Progresso médio) no slot `children`
 
-### File Changes
+**3. Atualizar `src/pages/client/ClientDocuments.tsx`**
+- Substituir hero por `PageHero`
+- Manter contador de documentos e botão "Enviar" no slot `children`
 
-**`src/pages/client/ClientTeam.tsx`** — Full rewrite:
-1. Replace `surface-hero` with inline-styled hero card (gradient stripe, white bg, border-radius 16px) matching Profile pattern
-2. Replace `TeamRow` with `TeamCard` component using the card layout described above
-3. Use `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4` for card grids
-4. Keep all existing data logic (members, stages, presence, active filtering) unchanged
-5. Section labels use `fontSize: 13, fontWeight: 700, uppercase, letterSpacing: 0.06em, color: #a0aec0`
-6. Empty state gets a proper card container
+**4. Atualizar `src/pages/client/ClientCalls.tsx`**
+- Substituir hero por `PageHero`
+- Manter contador de agendadas e botão "Solicitar" no slot `children`
+
+**5. Atualizar `src/pages/client/ClientTimeline.tsx`**
+- Adicionar `PageHero` antes do GanttChart (atualmente não tem hero próprio, o título vem do GanttChart internamente)
+
+**6. Atualizar `src/pages/client/ClientTeam.tsx`**
+- Substituir o hero inline pelo `PageHero` para consistência
+
+**7. Atualizar `src/components/client-dashboard/DashboardHero.tsx`**
+- Substituir `surface-hero` pelo mesmo padrão com gradient stripe e tipografia inline
+
+O Dashboard mantém seu layout próprio (saudação personalizada), mas ganha a mesma faixa gradiente e card style.
 
