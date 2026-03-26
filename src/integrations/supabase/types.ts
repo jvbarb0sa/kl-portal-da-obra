@@ -564,6 +564,7 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          onboarding_completed: boolean
           phone: string
           title: string
           updated_at: string
@@ -573,6 +574,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id: string
+          onboarding_completed?: boolean
           phone?: string
           title?: string
           updated_at?: string
@@ -582,6 +584,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          onboarding_completed?: boolean
           phone?: string
           title?: string
           updated_at?: string

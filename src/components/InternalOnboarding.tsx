@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Camera, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Camera, ArrowRight, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -65,13 +65,18 @@ export default function InternalOnboarding() {
   useEffect(() => {
     if (!user?.id) return;
     if (localStorage.getItem(storageKey)) return;
-    // If profile already has a name filled, skip onboarding silently
+    // Check DB flag first — durable across browsers/devices
+    if ((profile as any)?.onboarding_completed === true) {
+      localStorage.setItem(storageKey, 'true');
+      return;
+    }
+    // Fallback: if profile already has a name filled, skip onboarding silently
     if (profile?.full_name && profile.full_name.trim().length > 0) {
       localStorage.setItem(storageKey, 'true');
       return;
     }
     setVisible(true);
-  }, [user?.id, storageKey, profile?.full_name]);
+  }, [user?.id, storageKey, profile]);
 
   useEffect(() => {
     if (profile) {
@@ -98,8 +103,9 @@ export default function InternalOnboarding() {
         await supabase.from('profiles').update({
           full_name: name.trim(),
           title: role.trim(),
+          onboarding_completed: true,
           ...(avatarUrl && { avatar_url: avatarUrl }),
-        }).eq('id', user.id);
+        } as any).eq('id', user.id);
         await refreshProfile();
       };
       const timeout = new Promise<void>((resolve) => setTimeout(resolve, 3000));
@@ -270,8 +276,8 @@ export default function InternalOnboarding() {
               </Button>
             )}
             {step === 2 && (
-              <Button onClick={dismiss} size="sm" className="gap-1.5" disabled={saving}>
-                <CheckCircle2 className="h-4 w-4" />
+              <Button onClick={dismiss} size="sm" className={`gap-1.5 ${saving ? 'opacity-80 pointer-events-none' : ''}`} disabled={saving}>
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                 {saving ? 'Salvando...' : 'Confirmar e Acessar'}
               </Button>
             )}
