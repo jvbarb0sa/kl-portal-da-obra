@@ -3,7 +3,7 @@ import { useTeamStore } from '@/stores/teamStore';
 import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { StatusBadge } from '@/components/StatusBadge';
-import { Mail, UserCheck, Briefcase, Users } from 'lucide-react';
+import { Mail, Briefcase, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ClientTeam = () => {
@@ -31,28 +31,36 @@ const ClientTeam = () => {
   const onlineCount = clientTeam.filter(m => onlineUsers.has(m.id)).length;
 
   return (
-    <div className="p-5 md:p-8 max-w-[1100px] space-y-5">
+    <div className="p-5 md:p-8 max-w-[1100px] space-y-6">
       {/* Hero */}
-      <div className="surface-hero px-6 py-5">
-        <div className="flex items-center justify-between">
+      <div
+        className="relative overflow-hidden bg-card border border-border"
+        style={{ borderRadius: 16 }}
+      >
+        <div className="h-1.5" style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }} />
+        <div className="px-6 py-5 flex items-center justify-between">
           <div>
-            <h1 className="page-title">Equipe Técnica</h1>
-            <p className="page-subtitle">Profissionais responsáveis pelas suas obras</p>
+            <h1 style={{ fontSize: 20, fontWeight: 700, color: '#0d1829', letterSpacing: '-0.01em' }}>
+              Equipe Técnica
+            </h1>
+            <p style={{ fontSize: 13, color: '#718096', marginTop: 2 }}>
+              Profissionais responsáveis pelas suas obras
+            </p>
           </div>
           <div className="hidden md:flex items-center gap-6">
             <div className="flex items-center gap-2">
-              <Users className="h-3.5 w-3.5 text-muted-foreground/40" />
-              <span className="text-[12px] text-muted-foreground">
-                <span className="font-semibold text-foreground tabular-nums">{clientTeam.length}</span> profissionais
+              <Users className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+              <span style={{ fontSize: 12, color: '#718096' }}>
+                <span style={{ fontWeight: 700, color: '#0d1829' }} className="tabular-nums">{clientTeam.length}</span> profissionais
               </span>
             </div>
             {onlineCount > 0 && (
               <>
-                <div className="w-px h-5 bg-border/50" />
+                <div className="w-px h-5" style={{ background: '#e2e8f0' }} />
                 <div className="flex items-center gap-1.5">
-                  <div className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
-                  <span className="text-[12px] text-muted-foreground">
-                    <span className="font-semibold text-foreground tabular-nums">{onlineCount}</span> online
+                  <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
+                  <span style={{ fontSize: 12, color: '#718096' }}>
+                    <span style={{ fontWeight: 700, color: '#0d1829' }} className="tabular-nums">{onlineCount}</span> online
                   </span>
                 </div>
               </>
@@ -61,16 +69,18 @@ const ClientTeam = () => {
         </div>
       </div>
 
-      {/* Active now — Primary */}
+      {/* Active now */}
       {activeMembers.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <div className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
-            <p className="section-label text-status-success">Ativos na obra</p>
+            <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
+            <p style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#10b981' }}>
+              Ativos na obra
+            </p>
           </div>
-          <div className="surface-primary divide-y divide-border/40">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {activeMembers.map(member => (
-              <TeamRow
+              <TeamCard
                 key={member.id}
                 member={member}
                 stages={clientStages}
@@ -86,10 +96,12 @@ const ClientTeam = () => {
       {/* Others — Support */}
       {otherMembers.length > 0 && (
         <section>
-          <p className="section-label mb-3">Demais profissionais</p>
-          <div className="surface-support divide-y divide-border/30">
+          <p className="mb-3" style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#a0aec0' }}>
+            Demais profissionais
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {otherMembers.map(member => (
-              <TeamRow
+              <TeamCard
                 key={member.id}
                 member={member}
                 stages={clientStages}
@@ -104,12 +116,20 @@ const ClientTeam = () => {
 
       {/* Empty */}
       {clientTeam.length === 0 && (
-        <div className="surface-primary flex flex-col items-center justify-center py-20 text-center">
-          <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
-            <Briefcase className="h-6 w-6 text-muted-foreground/30" />
+        <div
+          className="bg-card border border-border flex flex-col items-center justify-center py-20 text-center"
+          style={{ borderRadius: 16 }}
+        >
+          <div
+            className="h-14 w-14 flex items-center justify-center mb-4"
+            style={{ borderRadius: 14, background: '#f1f5f9' }}
+          >
+            <Briefcase className="h-6 w-6" style={{ color: '#a0aec0' }} />
           </div>
-          <h3 className="text-[15px] font-semibold text-foreground mb-1">Nenhum técnico atribuído</h3>
-          <p className="text-[13px] text-muted-foreground/60 max-w-[340px]">
+          <h3 style={{ fontSize: 15, fontWeight: 700, color: '#0d1829', marginBottom: 4 }}>
+            Nenhum técnico atribuído
+          </h3>
+          <p style={{ fontSize: 13, color: '#a0aec0', maxWidth: 340 }}>
             Os profissionais aparecerão aqui quando forem atribuídos às etapas dos seus projetos.
           </p>
         </div>
@@ -118,7 +138,7 @@ const ClientTeam = () => {
   );
 };
 
-function TeamRow({ member, stages, projects, isActive, isOnline }: {
+function TeamCard({ member, stages, projects, isActive, isOnline }: {
   member: any;
   stages: any[];
   projects: any[];
@@ -130,54 +150,108 @@ function TeamRow({ member, stages, projects, isActive, isOnline }: {
   const activeProject = activeStage ? projects.find((p: any) => p.id === activeStage.projectId) : null;
 
   return (
-    <div className="flex items-center gap-4 px-5 py-4">
-      {/* Avatar */}
-      <div className={cn(
-        'relative h-10 w-10 rounded-xl flex items-center justify-center shrink-0',
-        isActive ? 'bg-status-success/10' : 'bg-primary/8'
-      )}>
-        <span className={cn(
-          'font-mono-data text-[12px] font-bold',
-          isActive ? 'text-status-success' : 'text-primary/70'
-        )}>
-          {member.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
-        </span>
-        {isOnline && (
-          <div className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-status-success border-2 border-card" />
-        )}
-      </div>
-
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <p className="text-[13px] font-semibold text-foreground truncate">{member.name}</p>
-          {isOnline && <span className="text-[10px] text-status-success font-medium">online</span>}
-        </div>
-        <p className="text-[11px] text-muted-foreground/60">
-          {member.role}
-          {isActive && activeStage && activeProject && (
-            <span className="text-status-success"> · {activeProject.name}, {activeStage.name}</span>
+    <div
+      className="bg-card border border-border transition-all duration-200 hover:shadow-md group relative flex flex-col"
+      style={{ borderRadius: 14, padding: '20px 20px 16px' }}
+    >
+      {/* Top row: avatar + info */}
+      <div className="flex items-start gap-3.5 mb-3">
+        {/* Avatar */}
+        <div className="relative shrink-0">
+          <div
+            className="flex items-center justify-center"
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 14,
+              background: isActive ? 'rgba(16,185,129,0.08)' : 'rgba(15,31,61,0.06)',
+            }}
+          >
+            <span
+              className="font-mono-data"
+              style={{
+                fontSize: 16,
+                fontWeight: 800,
+                color: isActive ? '#10b981' : '#0f1f3d',
+              }}
+            >
+              {member.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
+            </span>
+          </div>
+          {isOnline && (
+            <div
+              className="absolute"
+              style={{
+                top: -2,
+                right: -2,
+                width: 12,
+                height: 12,
+                borderRadius: '50%',
+                background: '#10b981',
+                border: '2.5px solid white',
+              }}
+            />
           )}
-        </p>
+        </div>
+
+        {/* Name + role */}
+        <div className="flex-1 min-w-0 pt-0.5">
+          <div className="flex items-center gap-2">
+            <p className="truncate" style={{ fontSize: 15, fontWeight: 700, color: '#0d1829' }}>
+              {member.name}
+            </p>
+            {isOnline && (
+              <span style={{ fontSize: 10, fontWeight: 600, color: '#10b981' }}>online</span>
+            )}
+          </div>
+          <p className="truncate" style={{ fontSize: 13, fontWeight: 500, color: '#4a5568', marginTop: 1 }}>
+            {member.role}
+          </p>
+          {isActive && activeStage && activeProject && (
+            <p className="truncate" style={{ fontSize: 12, color: '#10b981', fontWeight: 500, marginTop: 2 }}>
+              {activeProject.name} · {activeStage.name}
+            </p>
+          )}
+        </div>
       </div>
 
-      {/* Responsibilities */}
-      <div className="hidden md:flex items-center gap-2">
-        {memberStages.slice(0, 2).map(stage => (
-          <StatusBadge key={stage.id} status={stage.status} className="text-[9px]" />
-        ))}
-        {memberStages.length > 2 && (
-          <span className="text-[10px] text-muted-foreground/40">+{memberStages.length - 2}</span>
-        )}
-      </div>
+      {/* Stage badges */}
+      {memberStages.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 mb-3">
+          {memberStages.slice(0, 3).map(stage => (
+            <StatusBadge key={stage.id} status={stage.status} className="text-[10px]" />
+          ))}
+          {memberStages.length > 3 && (
+            <span style={{ fontSize: 11, color: '#a0aec0', fontWeight: 500 }}>
+              +{memberStages.length - 3}
+            </span>
+          )}
+        </div>
+      )}
 
-      {/* Contact */}
-      <a
-        href={`mailto:${member.email}`}
-        className="shrink-0 h-8 w-8 rounded-lg bg-muted/40 hover:bg-muted flex items-center justify-center transition-colors"
-      >
-        <Mail className="h-3.5 w-3.5 text-muted-foreground/50" />
-      </a>
+      {/* Divider + email */}
+      <div className="mt-auto pt-3" style={{ borderTop: '1px solid #f1f5f9' }}>
+        <a
+          href={`mailto:${member.email}`}
+          className="flex items-center gap-2 transition-colors group/email"
+          style={{ textDecoration: 'none' }}
+        >
+          <div
+            className="flex items-center justify-center shrink-0 transition-colors"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              background: '#f8fafc',
+            }}
+          >
+            <Mail className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+          </div>
+          <span className="truncate" style={{ fontSize: 12, color: '#a0aec0' }}>
+            {member.email}
+          </span>
+        </a>
+      </div>
     </div>
   );
 }
