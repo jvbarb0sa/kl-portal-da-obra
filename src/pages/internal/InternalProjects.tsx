@@ -357,18 +357,30 @@ const InternalProjects = () => {
       </Dialog>
 
       {/* Alert de exclusão */}
-      <AlertDialog open={!!deletingProject} onOpenChange={(open) => { if (!open) setDeletingProject(null); }}>
+      <AlertDialog open={!!deletingProject} onOpenChange={(open) => { if (!open) { setDeletingProject(null); setDeleteConfirmName(''); } }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir projeto?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta ação não pode ser desfeita. "{deletingProject?.name}" será removido permanentemente.
+            <AlertDialogDescription className="space-y-3">
+              <span className="block">Esta ação não pode ser desfeita. Todos os dados associados (etapas, custos, documentos) serão removidos permanentemente.</span>
+              <span className="block text-sm">Para confirmar, digite <span className="font-semibold text-foreground">"{deletingProject?.name}"</span> abaixo:</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <Input
+            value={deleteConfirmName}
+            onChange={(e) => setDeleteConfirmName(e.target.value)}
+            placeholder="Digite o nome do projeto"
+            className="mt-1"
+            autoFocus
+          />
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} disabled={deleteProjectMutation.isPending}>
-              {deleteProjectMutation.isPending ? 'Excluindo...' : 'Excluir'}
+            <AlertDialogCancel onClick={() => setDeleteConfirmName('')}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleteProjectMutation.isPending || deleteConfirmName !== deletingProject?.name}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40"
+            >
+              {deleteProjectMutation.isPending ? 'Excluindo...' : 'Excluir permanentemente'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
