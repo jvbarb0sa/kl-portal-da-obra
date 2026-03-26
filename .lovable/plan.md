@@ -1,47 +1,32 @@
 
 
-## Improve "Evolução Financeira" Chart
+## Redesign — ClientTeam: Cards Premium
 
-### Problems visible in the screenshot
-- The area fill is too subtle — barely visible gradient
-- The line sits flat near the budget reference line, making it hard to distinguish
-- No planned/projected budget line for comparison over time
-- No percentage indicator or summary KPIs
-- The chart feels static and uninformative
-- No visual distinction between past and future months
+The current page uses compact rows inside a single surface container. The user wants individual **cards** for each team member — larger, more visual, with proper spacing.
 
-### Changes — `src/components/dashboard/FinancialChart.tsx`
+### Design (matching Apple-level system)
 
-**1. Add a planned budget curve (linear distribution)**
-- Create a second data series `planejado` that distributes `totalBudget` linearly across the project timeline
-- This gives a proper baseline to compare against, making the S-curve shape meaningful
+**Hero Card** — full width, white card with gradient stripe (navy→orange), same pattern as Profile pages.
 
-**2. Stronger gradient fill**
-- Increase the area fill opacity from 0.15 → 0.25 at top, 0.02 → 0.06 at bottom
-- Add a secondary lighter fill for the `planejado` area
+**Team Member Cards** — grid layout (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`), each card:
+- White background, `border: 1px solid #e2e8f0`, `border-radius: 14px`
+- **Avatar**: 56px rounded-xl (green bg for active, navy/primary bg for others), with online dot indicator
+- **Name**: 15px/700/#0d1829, online badge inline
+- **Role**: 13px/500/#4a5568
+- **Active project+stage**: green text, 12px
+- **Stage badges**: outline `StatusBadge` chips showing assigned stages (up to 3)
+- **Email button**: bottom-right, icon button with hover effect
+- Hover: `border-color: #cbd5e1`, subtle shadow lift
 
-**3. Add summary KPIs inside the chart header**
-- Show "Realizado: R$ X" and "% do orçamento" as compact stats in the header bar
-- Provides instant context without hovering
+**Section headers**: uppercase labels ("ATIVOS NA OBRA" with green dot, "DEMAIS PROFISSIONAIS") above each grid group.
 
-**4. Visual "today" marker**
-- Add a vertical ReferenceLine at the current month with a subtle label
-- Distinguishes past execution from future projection
+### File Changes
 
-**5. Improved tooltip**
-- Show all three values (Realizado, Planejado, Orçamento)
-- Add a percentage comparison line (e.g., "72% do orçamento")
-- Slightly larger, with better spacing
-
-**6. Better chart dimensions and styling**
-- Increase height from 220 → 260px for better readability
-- Use `natural` curve type instead of `monotone` for more organic shape
-- Add subtle dot markers on the `realizado` line for each data point
-- Refine the budget reference line label to show "Orçamento: R$ X"
-
-**7. Add chart export button**
-- Integrate the existing `ChartExportButton` component in the header
-
-### Files modified
-- `src/components/dashboard/FinancialChart.tsx` — all changes in this single file
+**`src/pages/client/ClientTeam.tsx`** — Full rewrite:
+1. Replace `surface-hero` with inline-styled hero card (gradient stripe, white bg, border-radius 16px) matching Profile pattern
+2. Replace `TeamRow` with `TeamCard` component using the card layout described above
+3. Use `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4` for card grids
+4. Keep all existing data logic (members, stages, presence, active filtering) unchanged
+5. Section labels use `fontSize: 13, fontWeight: 700, uppercase, letterSpacing: 0.06em, color: #a0aec0`
+6. Empty state gets a proper card container
 
