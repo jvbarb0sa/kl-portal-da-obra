@@ -1,43 +1,36 @@
 
 
-## Padronizar Headers do Portal do Cliente
+## Corrigir Persistência do Onboarding e Polir Estados de Loading
 
-### Problema
-As páginas do portal do cliente usam dois padrões diferentes de header:
-- **Team** (novo): Card branco com `border-radius: 16px`, faixa gradiente navy→orange no topo, tipografia com hex tokens inline (`#0d1829`, `#718096`)
-- **Calls, Documents, Projects, Timeline, Dashboard**: Usam a classe `surface-hero` genérica com `page-title`/`page-subtitle` sem faixa gradiente
+### Problema 1 — Onboarding sem memória durável
+O estado de conclusão do onboarding depende **exclusivamente de localStorage**, que é volátil (limpar cache, trocar navegador, aba anônima). O `profile` pode ter `full_name` vazio (string `""`) por default no banco, fazendo o check `profile.full_name.trim().length > 0` falhar e o modal reaparecer.
+
+### Problema 2 — Botão "Salvando..." sem feedback visual
+O botão fica em texto estático "Salvando..." sem spinner, gerando insegurança. O timeout de 3s já existe mas o feedback visual é pobre.
+
+---
 
 ### Solução
-Adotar o padrão premium do Team (com gradient stripe) em todas as páginas. Criar um componente reutilizável `PageHero` para evitar duplicação.
 
-### Arquivos
+**1. Adicionar coluna `onboarding_completed` na tabela `profiles`**
+- Migration: `ALTER TABLE profiles ADD COLUMN onboarding_completed boolean NOT NULL DEFAULT false;`
+- Essa flag é a fonte de verdade. localStorage serve apenas como cache local para evitar queries extras.
 
-**1. Criar `src/components/PageHero.tsx`** — Componente compartilhado:
-- Props: `title`, `subtitle`, `children` (slot direito para stats/botões)
-- Card branco, `border-radius: 16`, `border: 1px solid #e2e8f0`
-- Faixa gradiente `linear-gradient(90deg, #0f1f3d, #e8472a)` de 1.5px no topo
-- Tipografia: título `fontSize: 20, fontWeight: 700, color: #0d1829`, subtítulo `fontSize: 13, color: #718096`
+**2. Atualizar `InternalOnboarding.tsx` e `ClientOnboarding.tsx`**
+- No `useEffect` de visibilidade: checar `profile?.onboarding_completed === true` antes de mostrar. Se true, setar localStorage e retornar.
+- No `dismiss`: incluir `onboarding_completed: true` no update do perfil.
+- Isso garante que mesmo sem localStorage, o modal não reaparece.
 
-**2. Atualizar `src/pages/client/ClientProjects.tsx`**
-- Substituir `surface-hero` + `page-title`/`page-subtitle` pelo `PageHero`
-- Manter stats (Ativas, Progresso médio) no slot `children`
+**3. Polir o botão "Confirmar e Acessar" com spinner**
+- Substituir texto "Salvando..." por um spinner animado (Loader2 do lucide com `animate-spin`) + texto "Salvando..."
+- Adicionar `opacity-80` e `pointer-events-none` durante saving para reforço visual.
 
-**3. Atualizar `src/pages/client/ClientDocuments.tsx`**
-- Substituir hero por `PageHero`
-- Manter contador de documentos e botão "Enviar" no slot `children`
+**4. Aplicar o mesmo padrão no `ProfileEditDrawer.tsx`**
+- O botão "Salvar" também fica como texto estático "Salvando..." — adicionar spinner consistente.
 
-**4. Atualizar `src/pages/client/ClientCalls.tsx`**
-- Substituir hero por `PageHero`
-- Manter contador de agendadas e botão "Solicitar" no slot `children`
-
-**5. Atualizar `src/pages/client/ClientTimeline.tsx`**
-- Adicionar `PageHero` antes do GanttChart (atualmente não tem hero próprio, o título vem do GanttChart internamente)
-
-**6. Atualizar `src/pages/client/ClientTeam.tsx`**
-- Substituir o hero inline pelo `PageHero` para consistência
-
-**7. Atualizar `src/components/client-dashboard/DashboardHero.tsx`**
-- Substituir `surface-hero` pelo mesmo padrão com gradient stripe e tipografia inline
-
-O Dashboard mantém seu layout próprio (saudação personalizada), mas ganha a mesma faixa gradiente e card style.
+### Arquivos modificados
+1. **Migration SQL** — adicionar `onboarding_completed` em `profiles`
+2. `src/components/InternalOnboarding.tsx` — checar flag do banco, salvar flag no dismiss, spinner no botão
+3. `src/components/ClientOnboarding.tsx` — mesmo tratamento
+4. `src/components/profile/ProfileEditDrawer.tsx` — spinner no botão Salvar
 
