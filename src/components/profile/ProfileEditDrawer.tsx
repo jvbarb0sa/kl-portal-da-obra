@@ -148,7 +148,8 @@ export default function ProfileEditDrawer({ open, onOpenChange, storageBucket = 
             <Button type="button" variant="outline" className="flex-1" onClick={() => onOpenChange(false)} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit" className="flex-1" disabled={saving}>
+            <Button type="submit" className={`flex-1 gap-1.5 ${saving ? 'opacity-80 pointer-events-none' : ''}`} disabled={saving}>
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {saving ? 'Salvando...' : 'Salvar'}
             </Button>
           </div>

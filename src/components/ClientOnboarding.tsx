@@ -275,8 +275,8 @@ export default function ClientOnboarding() {
               </Button>
             )}
             {step === 2 && (
-              <Button onClick={dismiss} size="sm" className="gap-1.5" disabled={saving}>
-                <CheckCircle2 className="h-4 w-4" />
+              <Button onClick={dismiss} size="sm" className={`gap-1.5 ${saving ? 'opacity-80 pointer-events-none' : ''}`} disabled={saving}>
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                 {saving ? 'Salvando...' : 'Confirmar e Acessar'}
               </Button>
             )}
