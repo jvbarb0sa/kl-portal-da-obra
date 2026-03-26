@@ -182,10 +182,10 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             <Area
               type="natural"
               dataKey="planejado"
-              stroke="hsl(var(--primary))"
+              stroke="#f59e0b"
               strokeWidth={1.5}
               strokeDasharray="4 3"
-              strokeOpacity={0.35}
+              strokeOpacity={0.6}
               fill="url(#fillPlanejado)"
               dot={false}
               activeDot={false}

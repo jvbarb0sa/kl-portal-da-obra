@@ -60,7 +60,10 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
           key={i}
           className={`flex items-center gap-3.5 px-5 py-3 ${i < alerts.length - 1 ? 'border-b border-border/30' : ''}`}
         >
-          <div className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+          <span className="relative flex shrink-0">
+            <span className="w-2 h-2 rounded-full bg-destructive" />
+            <span className="absolute inset-0 w-2 h-2 rounded-full bg-destructive animate-ping opacity-75" />
+          </span>
           <div className="flex-1 min-w-0">
             <p className="text-[12.5px] font-semibold text-foreground/80 truncate">
               {alert.message}
@@ -72,7 +75,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
           {alert.href && alert.action && (
             <Link
               to={alert.href}
-              className="text-[11px] font-semibold text-muted-foreground/50 hover:text-foreground transition-colors shrink-0"
+              className="text-[11px] font-bold text-destructive hover:text-destructive/80 transition-colors shrink-0 px-2.5 py-1 rounded-md bg-destructive/10 hover:bg-destructive/15"
             >
               {alert.action}
             </Link>
