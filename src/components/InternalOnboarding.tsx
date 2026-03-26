@@ -103,8 +103,9 @@ export default function InternalOnboarding() {
         await supabase.from('profiles').update({
           full_name: name.trim(),
           title: role.trim(),
+          onboarding_completed: true,
           ...(avatarUrl && { avatar_url: avatarUrl }),
-        }).eq('id', user.id);
+        } as any).eq('id', user.id);
         await refreshProfile();
       };
       const timeout = new Promise<void>((resolve) => setTimeout(resolve, 3000));
