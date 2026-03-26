@@ -113,14 +113,14 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             </span>
           </div>
           {/* Legend */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[hsl(var(--navy))]" />
-              <span className="text-[10px] text-muted-foreground/70 font-medium">Realizado</span>
+              <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'hsl(var(--navy))' }} />
+              <span className="text-[10px] font-semibold" style={{ color: 'hsl(var(--navy))' }}>Realizado</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[hsl(var(--primary)/0.35)]" />
-              <span className="text-[10px] text-muted-foreground/70 font-medium">Planejado</span>
+              <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+              <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Planejado</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-[1.5px] bg-muted-foreground/30" />
