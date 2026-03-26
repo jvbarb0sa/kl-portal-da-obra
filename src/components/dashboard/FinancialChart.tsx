@@ -78,7 +78,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             Realizado: <span className="font-semibold text-foreground">{formatCurrency(realizado)}</span>
           </p>
           <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-[hsl(var(--primary)/0.4)]" />
+            <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
             Planejado: <span className="font-semibold text-foreground">{formatCurrency(planejado)}</span>
           </p>
           <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
