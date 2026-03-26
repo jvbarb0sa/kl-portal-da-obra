@@ -28,6 +28,7 @@ const ClientTimeline = () => {
         basePath="/client/projects"
         title="Cronograma"
         subtitle="Timeline de execução das suas obras"
+        hideHeader
       />
     </div>
   );
