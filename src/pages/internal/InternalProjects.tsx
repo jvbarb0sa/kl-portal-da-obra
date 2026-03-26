@@ -42,6 +42,7 @@ const InternalProjects = () => {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
+  const [deleteConfirmName, setDeleteConfirmName] = useState('');
 
   // Edit form state
   const [name, setName] = useState('');
