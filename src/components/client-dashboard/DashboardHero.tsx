@@ -69,24 +69,33 @@ export function DashboardHero({
   const today = format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR });
 
   return (
-    <div className="surface-hero px-6 py-5 md:px-7 md:py-6">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/40 mb-2">
-        {today}
-      </p>
-      <h1 className="text-2xl md:text-[28px] font-bold text-foreground tracking-tight leading-tight">
-        {getGreeting()}, {firstName}
-      </h1>
-      <p className="text-[13px] text-muted-foreground/60 mt-1.5 max-w-lg">{subtitle}</p>
+    <div
+      className="relative overflow-hidden bg-card border border-border"
+      style={{ borderRadius: 16 }}
+    >
+      <div
+        className="h-[1.5px]"
+        style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
+      />
+      <div className="px-6 py-5 md:px-7 md:py-6">
+        <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#a0aec0', marginBottom: 8 }}>
+          {today}
+        </p>
+        <h1 style={{ fontSize: 28, fontWeight: 700, color: '#0d1829', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+          {getGreeting()}, {firstName}
+        </h1>
+        <p style={{ fontSize: 13, color: '#718096', marginTop: 6, maxWidth: 512 }}>{subtitle}</p>
 
-      {onlineCount > 0 && (
-        <div className="flex items-center gap-2 mt-4">
-          <div className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
-          <p className="text-[11px] text-muted-foreground/50">
-            <span className="font-medium text-foreground/70">{onlineCount}</span>{' '}
-            {onlineCount === 1 ? 'profissional online' : 'profissionais online'}
-          </p>
-        </div>
-      )}
+        {onlineCount > 0 && (
+          <div className="flex items-center gap-2 mt-4">
+            <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
+            <p style={{ fontSize: 11, color: '#a0aec0' }}>
+              <span style={{ fontWeight: 600, color: '#4a5568' }}>{onlineCount}</span>{' '}
+              {onlineCount === 1 ? 'profissional online' : 'profissionais online'}
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { ProjectCard } from '@/components/ProjectCard';
+import { PageHero } from '@/components/PageHero';
 import { Briefcase } from 'lucide-react';
 
 const ClientProjects = () => {
@@ -16,29 +17,24 @@ const ClientProjects = () => {
   return (
     <div className="p-5 md:p-8 max-w-[1100px] space-y-6">
       {/* Hero */}
-      <div className="surface-hero px-6 py-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="page-title">Minhas Obras</h1>
-            <p className="page-subtitle">
-              {projects.length} {projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'} à sua conta
-            </p>
-          </div>
-          {activeProjects.length > 0 && (
-            <div className="hidden md:flex items-center gap-6">
-              <div className="text-right">
-                <p className="text-[10px] section-label mb-0.5">Ativas</p>
-                <p className="text-lg font-bold text-foreground tabular-nums">{activeProjects.length}</p>
-              </div>
-              <div className="w-px h-8 bg-border/50" />
-              <div className="text-right">
-                <p className="text-[10px] section-label mb-0.5">Progresso médio</p>
-                <p className="text-lg font-bold text-foreground tabular-nums">{avgProgress}%</p>
-              </div>
+      <PageHero
+        title="Minhas Obras"
+        subtitle={`${projects.length} ${projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'} à sua conta`}
+      >
+        {activeProjects.length > 0 && (
+          <div className="flex items-center gap-6">
+            <div className="text-right">
+              <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#a0aec0' }}>Ativas</p>
+              <p className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: '#0d1829' }}>{activeProjects.length}</p>
             </div>
-          )}
-        </div>
-      </div>
+            <div className="w-px h-8" style={{ background: '#e2e8f0' }} />
+            <div className="text-right">
+              <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#a0aec0' }}>Progresso médio</p>
+              <p className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: '#0d1829' }}>{avgProgress}%</p>
+            </div>
+          </div>
+        )}
+      </PageHero>
 
       {/* Active Projects — Primary */}
       {activeProjects.length > 0 && (

@@ -1,6 +1,7 @@
 import { useProjectStore } from '@/stores/projectStore';
 import { GanttChart } from '@/components/GanttChart';
 import { MobileTimelineFeed } from '@/components/MobileTimelineFeed';
+import { PageHero } from '@/components/PageHero';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const ClientTimeline = () => {
@@ -20,7 +21,8 @@ const ClientTimeline = () => {
   }
 
   return (
-    <div className="p-5 md:p-8 max-w-[1200px]">
+    <div className="p-5 md:p-8 max-w-[1200px] space-y-6">
+      <PageHero title="Cronograma" subtitle="Timeline de execução das suas obras" />
       <GanttChart
         projects={clientProjects}
         basePath="/client/projects"
