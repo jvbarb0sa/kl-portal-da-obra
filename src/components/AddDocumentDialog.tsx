@@ -173,6 +173,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 </div>
               </div>
               <Button size="sm" className="shrink-0 text-[12px] h-8 gap-1.5 rounded-lg bg-white hover:bg-white/90 text-[#1e2a3a] font-semibold border-none"
+                onClick={() => setKliaOpen(true)}
               >
                 <img src={klAiStar} alt="KLia" className="h-3 w-3" />
                 Criar documento
