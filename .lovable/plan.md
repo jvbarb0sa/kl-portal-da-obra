@@ -1,28 +1,19 @@
 
-
-# Plano: Edição completa de etapas do projeto
+# Plano: Conteudo ocupa tela inteira
 
 ## Problema
-Atualmente, etapas só podem ser criadas e ter o status alterado. Não é possível editar nome, datas, responsável, ordem, nem excluir uma etapa.
+Todas as paginas do portal do cliente usam `max-w-[1100px]` (ou `max-w-[1200px]` no Cronograma) sem `mx-auto`, fazendo o conteudo ficar alinhado a esquerda e nao preencher o espaco disponivel.
 
-## Solução
+## Solucao
+Remover o `max-w-[1100px]` / `max-w-[1200px]` de todas as paginas do portal do cliente para que o conteudo ocupe 100% da largura disponivel.
 
-### 1. Criar mutations no backend (useSupabaseMutations.ts)
-- **useUpdateStage**: mutation para atualizar nome, leaderId, startDate, endDate, order via `supabase.from('stages').update(...)` com optimistic update
-- **useDeleteStage**: mutation para deletar etapa via `supabase.from('stages').delete()` com optimistic update e confirmação
+### Arquivos a editar (7 paginas)
+1. **`src/pages/client/ClientDashboard.tsx`** — remover `max-w-[1100px]`
+2. **`src/pages/client/ClientProjects.tsx`** — remover `max-w-[1100px]`
+3. **`src/pages/client/ClientTimeline.tsx`** — remover `max-w-[1200px]`
+4. **`src/pages/client/ClientDocuments.tsx`** — remover `max-w-[1100px]`
+5. **`src/pages/client/ClientCalls.tsx`** — remover `max-w-[1100px]`
+6. **`src/pages/client/ClientTeam.tsx`** — remover `max-w-[1100px]`
+7. **`src/pages/client/ClientProfile.tsx`** — remover `max-w-[1100px]` (ja tem `mx-auto`, apenas remover o max-w)
 
-### 2. Criar componente EditStageDialog
-- Dialog com formulário pré-preenchido (mesmo layout do "Nova Etapa")
-- Campos: nome, responsável (select), data início, data fim
-- Botão de salvar e botão de excluir (com confirmação por nome, mesmo padrão já usado em projetos/clientes)
-
-### 3. Atualizar StageRow no InternalProjectDetail.tsx
-- Adicionar botão de edição (ícone Pencil) na linha da etapa
-- Ao clicar, abre o EditStageDialog com os dados atuais
-- Adicionar funcionalidade de reordenação: botões seta para cima/baixo que chamam useUpdateStage trocando a ordem entre etapas adjacentes
-
-### Detalhes técnicos
-- As RLS policies já permitem UPDATE e DELETE para usuários internos
-- A tabela `stages` já possui todos os campos necessários
-- Nenhuma migration necessária -- apenas código frontend e mutations
-
+Cada alteracao e uma unica linha: remover a classe `max-w-[1100px]` ou `max-w-[1200px]` do div wrapper principal.
