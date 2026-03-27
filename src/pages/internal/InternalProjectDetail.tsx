@@ -16,7 +16,7 @@ import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X, Camera, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X, Camera, ShieldCheck, Pencil, ArrowUp, ArrowDown } from 'lucide-react';
 import { PhotoUploadSection } from '@/components/PhotoUploadSection';
 import { ApprovalRequestSection } from '@/components/ApprovalRequestSection';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
