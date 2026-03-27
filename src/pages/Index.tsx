@@ -1,3 +1,4 @@
+import { TrendUp, TrendDown, Minus, SquaresFour, Kanban, FileText, CheckSquare, Gear } from '@phosphor-icons/react';
 
 const kpis = [
   { label: "Orçamento Previsto", value: "R$ 2.450.000,00", trend: "up" as const, change: "+4.2%" },

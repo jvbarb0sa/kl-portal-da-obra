@@ -156,7 +156,7 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
               stroke="hsl(var(--muted-foreground))"
               strokeDasharray="6 4"
               strokeOpacity={0.4}
-              weight="regular"
+              strokeWidth={2}
               dot={false}
             />
             {/* Actual financial - solid area */}
@@ -165,7 +165,7 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
               type="monotone"
               dataKey="realizado"
               stroke="hsl(var(--primary))"
-              weight="regular"
+              strokeWidth={2}
               fill="url(#fillSCurveRealizado)"
               dot={false}
               activeDot={{ r: 4, stroke: 'hsl(var(--primary))', strokeWidth: 2, fill: 'hsl(var(--card))' }}
@@ -178,7 +178,7 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
               stroke="hsl(var(--navy))"
               strokeDasharray="4 3"
               strokeOpacity={0.3}
-              weight="regular"
+              strokeWidth={2}
               dot={false}
             />
             {/* Physical actual */}
@@ -187,7 +187,7 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
               type="monotone"
               dataKey="fisicoReal"
               stroke="hsl(var(--navy))"
-              weight="regular"
+              strokeWidth={2}
               dot={false}
               connectNulls={false}
             />

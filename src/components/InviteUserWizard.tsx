@@ -11,13 +11,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { Buildings, CaretLeft, CaretRight, ClipboardCheck, Kanban, User, Warning } from '@phosphor-icons/react';
+import { Buildings, CaretLeft, CaretRight, ClipboardText, Kanban, User, Warning } from '@phosphor-icons/react';
 
 const steps = [
   { key: 'company', label: 'Empresa', icon: Buildings },
   { key: 'projects', label: 'Obras', icon: Kanban },
   { key: 'user', label: 'Dados', icon: User },
-  { key: 'review', label: 'Revisão', icon: ClipboardCheck },
+  { key: 'review', label: 'Revisão', icon: ClipboardText },
 ] as const;
 
 const portalRoles: { value: PortalRole; label: string; description: string }[] = [

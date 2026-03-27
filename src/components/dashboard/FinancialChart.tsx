@@ -166,7 +166,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
                 stroke="hsl(var(--foreground))"
                 strokeDasharray="4 4"
                 strokeOpacity={0.2}
-                weight="regular"
+                strokeWidth={2}
                 label={{ value: 'Hoje', position: 'top', fontSize: 9, fill: 'hsl(var(--muted-foreground))', opacity: 0.6 }}
               />
             )}
@@ -176,14 +176,14 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
               stroke="hsl(var(--muted-foreground))"
               strokeDasharray="6 4"
               strokeOpacity={0.3}
-              weight="regular"
+              strokeWidth={2}
             />
             {/* Planned curve */}
             <Area
               type="natural"
               dataKey="planejado"
               stroke="#f59e0b"
-              weight="regular"
+              strokeWidth={2}
               strokeDasharray="4 3"
               strokeOpacity={0.6}
               fill="url(#fillPlanejado)"
@@ -195,7 +195,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
               type="natural"
               dataKey="realizado"
               stroke="hsl(var(--navy))"
-              weight="regular"
+              strokeWidth={2}
               fill="url(#fillRealizado)"
               dot={{ r: 2, fill: 'hsl(var(--navy))', strokeWidth: 0 }}
               activeDot={{ r: 5, stroke: 'hsl(var(--navy))', strokeWidth: 2, fill: 'hsl(var(--card))' }}

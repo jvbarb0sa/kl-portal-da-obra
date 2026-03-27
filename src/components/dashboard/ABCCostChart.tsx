@@ -149,7 +149,7 @@ export function ABCCostChart({ costs }: ABCCostChartProps) {
               type="monotone"
               dataKey="cumulativePercent"
               stroke="hsl(var(--foreground))"
-              weight="regular"
+              strokeWidth={2}
               dot={{ r: 3, fill: 'hsl(var(--card))', stroke: 'hsl(var(--foreground))', strokeWidth: 1.5 }}
             />
           </ComposedChart>

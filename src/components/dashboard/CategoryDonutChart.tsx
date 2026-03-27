@@ -81,7 +81,7 @@ export function CategoryDonutChart({ costs }: CategoryDonutChartProps) {
                 outerRadius={72}
                 paddingAngle={2}
                 dataKey="value"
-                weight="regular"
+                strokeWidth={2}
               >
                 {data.map((_, i) => (
                   <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />

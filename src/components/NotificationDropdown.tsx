@@ -13,10 +13,10 @@ import {
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bell, ChatSquare, CheckSquare, CurrencyDollar, FileText, GearSix, Phone, ShieldCheck, Stack } from '@phosphor-icons/react';
+import { Bell, ChatDots, CheckSquare, CurrencyDollar, FileText, GearSix, Phone, ShieldCheck, Stack } from '@phosphor-icons/react';
 
 const typeIcon: Record<string, typeof Bell> = {
-  update: ChatSquare,
+  update: ChatDots,
   stage: Stack,
   document: FileText,
   call: Phone,

@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Bell, Camera, Clock, Envelope, Gear, Globe, Lock, Monitor, Moon, PencilSimple, Shield, SignOut, Smartphone, Sun, Trash, User } from '@phosphor-icons/react';
+import { Bell, Camera, Clock, Envelope, Gear, Globe, Lock, Monitor, Moon, PencilSimple, Shield, SignOut, DeviceMobile, Sun, Trash, User } from '@phosphor-icons/react';
 
 /* ── Static data ──────────────────────────────────────── */
 
@@ -24,7 +24,7 @@ const companyData = {
 
 const sessions = [
   { id: 's1', browser: 'Chrome', device: 'Desktop', lastActive: 'Agora', icon: Monitor, current: true },
-  { id: 's2', browser: 'Safari', device: 'iPhone 14', lastActive: 'Há 4 horas', icon: Smartphone, current: false },
+  { id: 's2', browser: 'Safari', device: 'iPhone 14', lastActive: 'Há 4 horas', icon: DeviceMobile, current: false },
 ];
 
 /* ── Component ────────────────────────────────────────── */
