@@ -100,6 +100,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
       : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); else onOpenChange(true); }}>
       <DialogContent className="sm:max-w-[560px] p-0 gap-0 overflow-hidden">
         {/* Header */}
