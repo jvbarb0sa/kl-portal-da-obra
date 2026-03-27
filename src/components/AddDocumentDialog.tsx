@@ -165,7 +165,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 <div className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
                   style={{ background: 'linear-gradient(135deg, #ec4899, #8b5cf6)' }}
                 >
-                  <Sparkle className="h-4 w-4 text-white" />
+                  <img src={klAiStar} alt="KL /A" className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-[#1e1b4b]">Crie documentos com o KL /A</p>
