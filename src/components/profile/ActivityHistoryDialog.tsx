@@ -5,14 +5,14 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { ChevronRight, History, Filter, Search, X } from 'lucide-react';
-import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
+import type { LucideIcon } from 'lucide-react';
 
 export interface ActivityLogItem {
   id: string;
   action: string;
   project: string;
   time: string;
-  icon: PhosphorIcon;
+  icon: LucideIcon;
   iconBg: string;
   iconColor: string;
   category?: string;
