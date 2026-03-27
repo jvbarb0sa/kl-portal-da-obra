@@ -45,11 +45,6 @@ const InternalProjectDetail = () => {
   const addCallMutation = useAddCall();
   const addCostMutation = useAddCost();
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [uploadFile, setUploadFile] = useState<File | null>(null);
-  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
-  const [uploadName, setUploadName] = useState('');
-  const [uploadType, setUploadType] = useState<DocumentType>('technical');
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const project = projects.find((p) => p.id === id);
 
