@@ -162,10 +162,8 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
               }}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: 'linear-gradient(135deg, #ec4899, #8b5cf6)' }}
-                >
-                  <img src={klAiStar} alt="KLia" className="h-4 w-4" />
+                <div className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0 bg-white">
+                  <img src={klAiStar} alt="KLia" className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-white">Crie documentos com o KLia</p>
