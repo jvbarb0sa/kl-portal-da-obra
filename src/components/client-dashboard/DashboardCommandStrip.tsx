@@ -18,8 +18,10 @@ export function DashboardCommandStrip({ totalPendingApprovals, activeProjects }:
   return (
     <Link
       to={href}
-      className="group flex items-center gap-3.5 transition-colors duration-[180ms]"
+      className="group flex items-center gap-3.5 transition-colors duration-[180ms] w-full max-w-full"
       style={{
+        width: '100%',
+        maxWidth: '100%',
         borderRadius: 12,
         padding: '14px 20px',
         background: '#fffbeb',

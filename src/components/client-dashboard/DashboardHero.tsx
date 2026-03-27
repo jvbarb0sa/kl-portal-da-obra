@@ -81,6 +81,8 @@ export function DashboardHero({
     <div
       className="relative overflow-hidden"
       style={{
+        width: '100%',
+        maxWidth: '100%',
         background: '#0f1f3d',
         borderRadius: 18,
         padding: '28px 32px',
@@ -104,9 +106,9 @@ export function DashboardHero({
         }}
       />
 
-      <div className="relative flex items-center justify-between gap-6">
+      <div className="relative flex items-center justify-between gap-6 w-full max-w-full">
         {/* Left side */}
-        <div className="min-w-0">
+        <div className="min-w-0 w-full max-w-full">
           <div className="flex items-center gap-2 mb-2">
             <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)' }}>
               {today}
@@ -131,7 +133,7 @@ export function DashboardHero({
           <h1 style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', marginBottom: 6 }}>
             {getGreeting()}, {firstName}
           </h1>
-          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 1.5, maxWidth: 480 }}>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)', lineHeight: 1.5 }}>
             {subtitle}
           </p>
 

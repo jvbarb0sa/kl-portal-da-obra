@@ -156,7 +156,7 @@ export default function ClientLayout() {
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <ClientSidebar />
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 w-full max-w-full">
           <MobileHeader>
             <div className="flex items-center justify-between px-4 py-3">
               <div className="flex-1" />
@@ -189,7 +189,7 @@ export default function ClientLayout() {
             </div>
           </header>
 
-          <main className="flex-1 overflow-auto pb-20 md:pb-0">
+          <main className="flex-1 overflow-auto pb-20 md:pb-0 w-full max-w-full min-w-0">
             <AnimatePresence mode="wait">
               <PageTransition key={location.pathname}>
                 <Outlet />

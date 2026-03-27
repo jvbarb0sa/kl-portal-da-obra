@@ -32,7 +32,7 @@ function KpiCard({ accent, label, value, valueColor, detail, progress }: {
 }) {
   return (
     <div
-      className="relative overflow-hidden bg-white transition-all duration-[180ms]"
+      className="relative overflow-hidden bg-white transition-all duration-[180ms] w-full max-w-full"
       style={{
         border: '1px solid #e2e8f0',
         borderRadius: 14,
@@ -92,7 +92,7 @@ export function DashboardKpiStrip({ activeCount, avgProgress, nearestDeadline, p
   const progressColor = avgProgress >= 50 ? '#10b981' : '#f59e0b';
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div className="grid gap-3 w-full max-w-full" style={{ width: '100%', maxWidth: '100%', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
       <KpiCard
         accent={accentColor('active', props)}
         label="Obras ativas"
