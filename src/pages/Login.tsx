@@ -131,7 +131,7 @@ const Login = () => {
     setPortalMismatch(false);
     setLoginState('success');
     sessionStorage.setItem('active-portal', selectedPortal);
-    const target = selectedPortal === 'internal' ? '/internal/dashboard' : '/client/projects';
+    const target = selectedPortal === 'internal' ? '/internal/dashboard' : '/client/dashboard';
     navigate(target, { replace: true });
   }, [user, portalRoles, loading, selectedPortal, navigate]);
 

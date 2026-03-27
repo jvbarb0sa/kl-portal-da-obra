@@ -142,7 +142,7 @@ const Activate = () => {
     toast({ title: 'Conta ativada!', description: 'Redirecionando...' });
 
     setTimeout(() => {
-      navigate('/client/projects', { replace: true });
+      navigate('/client/dashboard', { replace: true });
     }, 1500);
   };
 
