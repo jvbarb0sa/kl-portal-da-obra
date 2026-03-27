@@ -127,6 +127,7 @@ const InternalDashboard = () => {
   const pendingTotal = pendingCosts.reduce((s, c) => s + c.amount, 0);
   const riskProjects = projects.filter(p => p.status === 'risk');
   const upcomingCalls = calls.filter(c => c.status === 'scheduled').slice(0, 3);
+  const { updates } = useProjectStore();
 
   const projectDeadlines = activeProjects
     .map(p => ({ ...p, daysLeft: differenceInDays(new Date(p.deadline), today) }))
@@ -135,6 +136,12 @@ const InternalDashboard = () => {
 
   const lateProjects = projectDeadlines.filter(p => p.daysLeft < 0);
   const allZeroProgress = projects.every(p => getProjectProgressWithChecklist(p.id) === 0);
+
+  // New KPIs
+  const avgProgress = activeCount > 0
+    ? activeProjects.reduce((s, p) => s + getProjectProgressWithChecklist(p.id), 0) / activeCount
+    : 0;
+  const delayIndex = activeCount > 0 ? lateProjects.length : 0;
 
   // ── Smart Alerts ──
   const systemAlerts: { message: string; context: string; action?: string; href?: string }[] = [];
