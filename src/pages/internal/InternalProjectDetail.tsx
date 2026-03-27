@@ -324,7 +324,7 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
             <Plus className="h-4 w-4 mr-1.5" /> Nova Etapa
           </Button>
         </div>
-        {stages.map((stage) => <StageRow key={stage.id} stage={stage} />)}
+        {stages.map((stage) => <StageRow key={stage.id} stage={stage} allStages={stages} />)}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
