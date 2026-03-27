@@ -1,26 +1,26 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, FolderKanban, CalendarDays, Users, User, FileText, Home } from 'lucide-react';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
+import { CalendarDots, FileText, House, Kanban, SquaresFour, User, Users } from '@phosphor-icons/react';
 
 interface NavItem {
   label: string;
-  icon: typeof LayoutDashboard;
+  icon: typeof SquaresFour;
   path: string;
 }
 
 const internalItems: NavItem[] = [
-  { label: 'Dashboard', icon: LayoutDashboard, path: '/internal/dashboard' },
-  { label: 'Projetos', icon: FolderKanban, path: '/internal/projects' },
-  { label: 'Timeline', icon: CalendarDays, path: '/internal/timeline' },
+  { label: 'Dashboard', icon: SquaresFour, path: '/internal/dashboard' },
+  { label: 'Projetos', icon: Kanban, path: '/internal/projects' },
+  { label: 'Timeline', icon: CalendarDots, path: '/internal/timeline' },
   { label: 'Equipe', icon: Users, path: '/internal/team' },
   { label: 'Perfil', icon: User, path: '/internal/profile' },
 ];
 
 const clientItems: NavItem[] = [
-  { label: 'Início', icon: Home, path: '/client/dashboard' },
-  { label: 'Obras', icon: FolderKanban, path: '/client/projects' },
-  { label: 'Cronograma', icon: CalendarDays, path: '/client/timeline' },
+  { label: 'Início', icon: House, path: '/client/dashboard' },
+  { label: 'Obras', icon: Kanban, path: '/client/projects' },
+  { label: 'Cronograma', icon: CalendarDots, path: '/client/timeline' },
   { label: 'Documentos', icon: FileText, path: '/client/documents' },
   { label: 'Perfil', icon: User, path: '/client/profile' },
 ];

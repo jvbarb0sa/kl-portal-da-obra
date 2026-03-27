@@ -5,7 +5,6 @@ import { useAddTeamMember, useUpdateTeamMember, useDeleteTeamMember } from '@/ho
 import { EmptyState } from '@/components/EmptyState';
 import { PageHero } from '@/components/PageHero';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Mail, Plus, Users, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -13,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { motion } from 'framer-motion';
 import type { TeamMember } from '@/types';
+import { Envelope, PencilSimple, Plus, Trash, Users } from '@phosphor-icons/react';
 
 const statusDotColor: Record<string, string> = {
   pending: 'bg-muted-foreground',
@@ -121,13 +121,13 @@ const InternalTeam = () => {
                     onClick={() => openEdit(member)}
                     className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"
                   >
-                    <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                    <PencilSimple className="h-3.5 w-3.5 text-muted-foreground" />
                   </button>
                   <button
                     onClick={() => setDeleteMember(member)}
                     className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-destructive/10 transition-colors"
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    <Trash className="h-3.5 w-3.5 text-destructive" />
                   </button>
                 </div>
 
@@ -157,7 +157,7 @@ const InternalTeam = () => {
                     className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
                     style={{ background: '#f8fafc' }}
                   >
-                    <Mail className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+                    <Envelope className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
                   </div>
                   <span className="truncate" style={{ fontSize: 12, color: '#a0aec0' }}>
                     {member.email}

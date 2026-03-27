@@ -4,7 +4,6 @@ import { formatCurrency } from '@/lib/utils';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { format } from 'date-fns';
-import { DollarSign, Search, X, ChevronRight, Pencil } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { EditCostDialog } from '@/components/EditCostDialog';
 import { CostStatusSelect } from '@/components/CostStatusSelect';
@@ -14,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import type { Cost, CostCategory, CostStatus } from '@/types';
 import { PageHero } from '@/components/PageHero';
+import { CaretRight, CurrencyDollar, MagnifyingGlass, PencilSimple, X } from '@phosphor-icons/react';
 
 /* ── Labels & options ── */
 const costCategoryLabel: Record<string, string> = {
@@ -200,10 +200,10 @@ const InternalCosts = () => {
       {/* ── Filters bar ── */}
       {costs.length > 0 && (
         <div className="mb-5 space-y-3">
-          {/* Search + result count */}
+          {/* MagnifyingGlass + result count */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px] max-w-[320px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Buscar por descrição ou fornecedor..."
@@ -256,7 +256,7 @@ const InternalCosts = () => {
       {/* ── Content ── */}
       {projectsWithCosts.length === 0 ? (
         <EmptyState
-          icon={DollarSign}
+          icon={CurrencyDollar}
           title={hasFilters ? 'Nenhum custo encontrado' : 'Nenhum custo registrado'}
           description={hasFilters ? 'Tente alterar os filtros ou a busca.' : 'Os custos aparecerão aqui quando forem adicionados aos projetos.'}
           actionLabel={hasFilters ? 'Limpar filtros' : 'Ver projetos'}
@@ -371,7 +371,7 @@ const InternalCosts = () => {
                               onClick={() => setEditingCost(cost)}
                               className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-accent"
                             >
-                              <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                              <PencilSimple className="h-3.5 w-3.5 text-muted-foreground" />
                             </button>
                           </td>
                         </tr>

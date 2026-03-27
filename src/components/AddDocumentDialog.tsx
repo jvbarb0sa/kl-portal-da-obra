@@ -7,8 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAddDocument } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
-import { FileText, Upload, Sparkles, MoreVertical, Pencil, X } from 'lucide-react';
 import type { DocumentType } from '@/types';
+import { DotsThreeVertical, FileText, PencilSimple, Sparkle, UploadSimple, X } from '@phosphor-icons/react';
 
 interface AddDocumentDialogProps {
   open: boolean;
@@ -119,7 +119,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 value="upload"
                 className="bg-transparent rounded-none px-0 pb-3 pt-0 text-[13px] font-medium data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-[#3b82f6] data-[state=active]:text-[#3b82f6] text-muted-foreground hover:text-foreground gap-2"
               >
-                <Upload className="h-4 w-4" />
+                <UploadSimple className="h-4 w-4" />
                 Enviar documento
               </TabsTrigger>
             </TabsList>
@@ -164,7 +164,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 <div className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
                   style={{ background: 'linear-gradient(135deg, #ec4899, #8b5cf6)' }}
                 >
-                  <Sparkles className="h-4 w-4 text-white" />
+                  <Sparkle className="h-4 w-4 text-white" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[13px] font-semibold text-[#1e1b4b]">Crie documentos com o Workers IA</p>
@@ -174,7 +174,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
               <Button size="sm" className="shrink-0 text-[12px] h-8 gap-1.5 rounded-lg"
                 style={{ background: 'linear-gradient(135deg, #ec4899, #8b5cf6)', border: 'none' }}
               >
-                <Sparkles className="h-3 w-3" />
+                <Sparkle className="h-3 w-3" />
                 Criar documento
               </Button>
             </div>
@@ -187,7 +187,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[13px] font-semibold text-foreground">Informações pessoais</h3>
                 <button className="text-[12px] text-[#3b82f6] font-medium flex items-center gap-1 hover:underline">
-                  <Pencil className="h-3 w-3" />
+                  <PencilSimple className="h-3 w-3" />
                   Editar informações
                 </button>
               </div>
@@ -254,7 +254,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                   onClick={(e) => { e.stopPropagation(); setFile(null); }}
                   className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 >
-                  <MoreVertical className="h-4 w-4" />
+                  <DotsThreeVertical className="h-4 w-4" />
                 </button>
               </div>
             )}

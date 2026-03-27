@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Phone, Plus, Loader2, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { Calendar, Phone, Plus, SpinnerGap } from '@phosphor-icons/react';
 
 const ClientCalls = () => {
   const { calls, projects } = useProjectStore();
@@ -175,7 +175,7 @@ const ClientCalls = () => {
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button>
             <Button onClick={handleSubmit} disabled={addCallMutation.isPending}>
-              {addCallMutation.isPending && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+              {addCallMutation.isPending && <SpinnerGap className="h-4 w-4 mr-1.5 animate-spin" />}
               Solicitar
             </Button>
           </DialogFooter>

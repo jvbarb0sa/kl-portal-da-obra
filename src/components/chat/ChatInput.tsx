@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect, useCallback, KeyboardEvent } from 'react';
-import { ArrowUp, Paperclip, X, FileText, Camera, Archive, Mic, Smile } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ReplyPreview } from './ReplyPreview';
 import { AudioRecorder } from './AudioRecorder';
 import { EmojiPicker } from './EmojiPicker';
 import { ChatMessage } from '@/hooks/useChatData';
 import { supabase } from '@/integrations/supabase/client';
+import { Archive, ArrowUp, Camera, FileText, Microphone, Paperclip, Smiley, X } from '@phosphor-icons/react';
 
 interface ChatInputProps {
   onSend: (content: string, replyToId?: string) => void;
@@ -45,8 +45,6 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
       typingTimeoutRef.current = undefined;
     }, 2000);
   }, [conversationId, currentUserId]);
-
-
 
   const charCount = text.length;
   const showCounter = charCount >= 900;
@@ -236,14 +234,14 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
 
             <EmojiPicker onSelect={insertEmoji}>
               <button className="h-8 w-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
-                <Smile className="h-[18px] w-[18px]" />
+                <Smiley className="h-[18px] w-[18px]" />
               </button>
             </EmojiPicker>
           </div>
 
-          {/* Right: Mic + Send */}
+          {/* Right: Microphone + Send */}
           <div className="flex items-center gap-1.5">
-            {/* Mic */}
+            {/* Microphone */}
             <button
               onClick={() => setRecording(true)}
               className={`h-9 w-9 rounded-full flex items-center justify-center transition-all duration-300 ease-out ${
@@ -252,7 +250,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                   : 'opacity-100 scale-100 text-muted-foreground hover:text-foreground hover:bg-muted/60'
               }`}
             >
-              <Mic className="h-[18px] w-[18px]" />
+              <Microphone className="h-[18px] w-[18px]" />
             </button>
 
             {/* Send */}
@@ -269,7 +267,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                 boxShadow: isActive ? '0 2px 10px hsl(var(--navy) / 0.3)' : undefined,
               }}
             >
-              <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.5} />
+              <ArrowUp className="h-[18px] w-[18px]" weight="regular" />
             </button>
           </div>
         </div>

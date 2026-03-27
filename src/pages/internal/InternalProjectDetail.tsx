@@ -17,7 +17,6 @@ import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X, Camera, ShieldCheck, Pencil, ArrowUp, ArrowDown } from 'lucide-react';
 import { PhotoUploadSection } from '@/components/PhotoUploadSection';
 import { ApprovalRequestSection } from '@/components/ApprovalRequestSection';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
@@ -34,6 +33,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { DocumentType, CostCategory, CostStatus } from '@/types';
 import { Textarea } from '@/components/ui/textarea';
+import { ArrowDown, ArrowLeft, ArrowUp, Calendar, Camera, CaretDown, CurrencyDollar, FileText, Image as ImageIcon, MapPin, PencilSimple, Phone, Plus, ShieldCheck, Target, UploadSimple, User, X } from '@phosphor-icons/react';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -144,7 +144,7 @@ const InternalProjectDetail = () => {
             <div className="px-5 py-3 border-b border-border flex items-center justify-between">
               <span className="text-sm text-muted-foreground">{documents.length} documentos</span>
               <Button size="sm" onClick={() => setUploadOpen(true)}>
-                <Upload className="h-4 w-4 mr-1.5" /> Enviar Documento
+                <UploadSimple className="h-4 w-4 mr-1.5" /> Enviar Documento
               </Button>
             </div>
             <DocumentList documents={documents} />
@@ -168,7 +168,7 @@ const InternalProjectDetail = () => {
         </TabsContent>
       </Tabs>
 
-      {/* Upload Dialog */}
+      {/* UploadSimple Dialog */}
       <AddDocumentDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}
@@ -200,7 +200,7 @@ function BudgetCard({ spent, budget }: { spent: number; budget: number }) {
   return (
     <div className="panel p-4 flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <DollarSign className="h-4 w-4 text-muted-foreground shrink-0" />
+        <CurrencyDollar className="h-4 w-4 text-muted-foreground shrink-0" />
         <p className="text-xs text-muted-foreground">Orçamento</p>
       </div>
       <p className="font-mono-data text-sm font-medium text-foreground">
@@ -385,10 +385,10 @@ function StageRow({ stage, allStages }: { stage: import('@/types').Stage; allSta
           onClick={(e) => { e.stopPropagation(); setEditOpen(true); }}
           title="Editar etapa"
         >
-          <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+          <PencilSimple className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       </div>
-      <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+      <CaretDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
     </div>
   );
 

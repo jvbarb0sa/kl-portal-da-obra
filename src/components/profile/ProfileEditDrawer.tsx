@@ -3,10 +3,10 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Camera, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
+import { Camera, SpinnerGap } from '@phosphor-icons/react';
 
 interface ProfileEditDrawerProps {
   open: boolean;
@@ -149,7 +149,7 @@ export default function ProfileEditDrawer({ open, onOpenChange, storageBucket = 
               Cancelar
             </Button>
             <Button type="submit" className={`flex-1 gap-1.5 ${saving ? 'opacity-80 pointer-events-none' : ''}`} disabled={saving}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              {saving && <SpinnerGap className="h-4 w-4 animate-spin" />}
               {saving ? 'Salvando...' : 'Salvar'}
             </Button>
           </div>

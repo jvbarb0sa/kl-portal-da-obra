@@ -7,10 +7,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, CheckCircle2, XCircle, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
+import { CheckCircle, Clock, Plus, XCircle } from '@phosphor-icons/react';
 
 interface ApprovalRequestSectionProps {
   projectId: string;
@@ -18,7 +18,7 @@ interface ApprovalRequestSectionProps {
 
 const statusConfig = {
   pending: { label: 'Pendente', icon: Clock, className: 'text-status-warning bg-status-warning/10' },
-  approved: { label: 'Aprovado', icon: CheckCircle2, className: 'text-status-success bg-status-success/10' },
+  approved: { label: 'Aprovado', icon: CheckCircle, className: 'text-status-success bg-status-success/10' },
   rejected: { label: 'Rejeitado', icon: XCircle, className: 'text-destructive bg-destructive/10' },
 };
 

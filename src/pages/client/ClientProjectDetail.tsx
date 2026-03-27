@@ -14,7 +14,6 @@ import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { ClientStageChecklist } from '@/components/ClientStageChecklist';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Camera, ShieldCheck, FileDown, Loader2, ImagePlus } from 'lucide-react';
 import { ProjectGallery } from '@/components/ProjectGallery';
 import { ClientApprovals } from '@/components/ClientApprovals';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
@@ -30,6 +29,7 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
+import { ArrowLeft, Camera, FileArrowDown, ImageSquare, ShieldCheck, SpinnerGap } from '@phosphor-icons/react';
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -147,7 +147,7 @@ const ClientProjectDetail = () => {
           <ArrowLeft className="h-4 w-4" /> Minhas Obras
         </Link>
         <Button variant="outline" size="sm" onClick={handleGenerateReport} disabled={generatingReport} className="gap-1.5">
-          {generatingReport ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+          {generatingReport ? <SpinnerGap className="h-3.5 w-3.5 animate-spin" /> : <FileArrowDown className="h-3.5 w-3.5" />}
           Relatório
         </Button>
       </div>

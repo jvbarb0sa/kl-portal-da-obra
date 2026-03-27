@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { format, differenceInDays, parseISO, startOfMonth, endOfMonth, isSameMonth } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronRight, ChevronDown } from 'lucide-react';
 import { GanttTooltip } from '@/components/GanttTooltip';
 import { getProjectStages } from '@/stores/projectStore';
 import { getTeamMember } from '@/stores/teamStore';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
 import type { Project } from '@/types';
+import { CaretDown, CaretRight } from '@phosphor-icons/react';
 
 const statusColor: Record<string, string> = {
   completed: 'bg-status-active',
@@ -189,7 +189,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                       onClick={() => toggleExpand(project.id)}
                       className="p-0.5 rounded hover:bg-muted transition-colors text-muted-foreground"
                     >
-                      {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                      {isExpanded ? <CaretDown size={14} /> : <CaretRight size={14} />}
                     </button>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">

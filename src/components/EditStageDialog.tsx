@@ -8,7 +8,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { getTeamMembers } from '@/stores/teamStore';
 import { useUpdateStage, useDeleteStage } from '@/hooks/useSupabaseMutations';
 import type { Stage } from '@/types';
-import { Trash2 } from 'lucide-react';
+import { Trash } from '@phosphor-icons/react';
 
 interface Props {
   stage: Stage;
@@ -89,7 +89,7 @@ export function EditStageDialog({ stage, open, onOpenChange }: Props) {
               size="sm"
               onClick={() => { setDeleteConfirmName(''); setDeleteOpen(true); }}
             >
-              <Trash2 className="h-4 w-4 mr-1.5" /> Excluir
+              <Trash className="h-4 w-4 mr-1.5" /> Excluir
             </Button>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>

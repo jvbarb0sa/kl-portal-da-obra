@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus } from '@phosphor-icons/react';
 
 interface ChatEmptyStateProps {
   type: 'no-selection' | 'no-messages' | 'no-results' | 'no-conversations';

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, FileText, Phone, DollarSign, Layers, MessageSquare, Settings2, CheckSquare, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { playNotificationSound } from '@/lib/notificationSound';
 import { useNotificationStore, markAsRead, markAllAsRead, addNotification, getNotifications } from '@/stores/notificationStore';
@@ -14,14 +13,15 @@ import {
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Bell, ChatDots, CheckSquare, CurrencyDollar, FileText, GearSix, Phone, ShieldCheck, Stack } from '@phosphor-icons/react';
 
 const typeIcon: Record<string, typeof Bell> = {
-  update: MessageSquare,
-  stage: Layers,
+  update: ChatDots,
+  stage: Stack,
   document: FileText,
   call: Phone,
-  cost: DollarSign,
-  system: Settings2,
+  cost: CurrencyDollar,
+  system: GearSix,
   checklist: CheckSquare,
   approval: ShieldCheck,
 };

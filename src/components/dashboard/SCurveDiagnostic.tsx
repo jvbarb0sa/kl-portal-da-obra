@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { Activity } from 'lucide-react';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import type { Project, Cost } from '@/types';
+import { Pulse } from '@phosphor-icons/react';
 
 interface SCurveDiagnosticProps {
   project: Project;
@@ -64,7 +64,7 @@ export function SCurveDiagnostic({ project, costs }: SCurveDiagnosticProps) {
   return (
     <div className={`panel border-l-[3px] ${toneStyles[diagnosis.tone]} px-5 py-4`}>
       <div className="flex items-center gap-2 mb-3">
-        <Activity className="h-3.5 w-3.5 text-foreground/50" />
+        <Pulse className="h-3.5 w-3.5 text-foreground/50" />
         <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider">Diagnóstico de Performance</h3>
       </div>
 

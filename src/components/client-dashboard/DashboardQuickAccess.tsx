@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Phone, Calendar, CheckSquare, FolderOpen, ChevronRight } from 'lucide-react';
 import type { Project } from '@/types';
+import { Calendar, CaretRight, CheckSquare, FolderOpen, Phone } from '@phosphor-icons/react';
 
 interface DashboardQuickAccessProps {
   activeProjects: Project[];
@@ -85,7 +85,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 {action.badge}
               </span>
             ) : (
-              <ChevronRight style={{ width: 14, height: 14, color: '#cbd5e1' }} />
+              <CaretRight style={{ width: 14, height: 14, color: '#cbd5e1' }} />
             )}
           </Link>
         ))}

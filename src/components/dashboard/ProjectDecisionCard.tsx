@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { StatusBadge } from '@/components/StatusBadge';
 import { getProjectStages } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getOperationalInsight } from '@/components/OperationalInsight';
 import type { Project } from '@/types';
+import { ArrowRight } from '@phosphor-icons/react';
 
 interface ProjectDecisionCardProps {
   project: Project;

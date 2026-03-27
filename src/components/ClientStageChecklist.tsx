@@ -1,10 +1,9 @@
 import { getChecklistItemState, useChecklistStore } from '@/stores/checklistStore';
-import { CheckCircle2, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Stage } from '@/types';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import { CaretDown, CheckCircle, Circle } from '@phosphor-icons/react';
 
 interface ClientStageChecklistProps {
   stages: Stage[];
@@ -52,7 +51,7 @@ function StageChecklistBlock({ stage }: { stage: Stage }) {
               style={{ width: `${pct}%` }}
             />
           </div>
-          <ChevronDown className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')} />
+          <CaretDown className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')} />
         </div>
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -62,7 +61,7 @@ function StageChecklistBlock({ stage }: { stage: Stage }) {
             return (
               <div key={item.id} className="flex items-center gap-2.5 py-1">
                 {checked ? (
-                  <CheckCircle2 className="h-4 w-4 text-status-success shrink-0" />
+                  <CheckCircle className="h-4 w-4 text-status-success shrink-0" />
                 ) : (
                   <Circle className="h-4 w-4 text-muted-foreground/40 shrink-0" />
                 )}

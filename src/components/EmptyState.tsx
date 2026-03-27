@@ -1,8 +1,9 @@
-import { type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
+
 interface EmptyStateProps {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   title: string;
   description: string;
   actionLabel?: string;

@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { BarChart3, TrendingUp, CalendarIcon, X, Wallet, Scale, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { format, parseISO, isAfter, isBefore, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useProjectStore, getProjectStages, getProjectCosts, getProjectSpent } from '@/stores/projectStore';
@@ -21,6 +20,7 @@ import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { EmptyState } from '@/components/EmptyState';
 import { cn } from '@/lib/utils';
 import { PageHero } from '@/components/PageHero';
+import { Calendar as CalendarIcon, ChartBar, CheckCircle, Clock, Scales, TrendUp, Wallet, Warning, X } from '@phosphor-icons/react';
 
 const InternalAnalytics = () => {
   useChecklistStore();
@@ -50,7 +50,7 @@ const InternalAnalytics = () => {
     return (
       <div className="p-7">
         <EmptyState
-          icon={BarChart3}
+          icon={ChartBar}
           title="Sem dados para análise"
           description="Crie projetos e registre custos para visualizar os dashboards analíticos."
         />
@@ -142,15 +142,15 @@ const InternalAnalytics = () => {
       <Tabs defaultValue="overview" className="space-y-5">
         <TabsList className="h-10">
           <TabsTrigger value="overview" className="text-[12px] gap-1.5 px-4">
-            <BarChart3 className="h-3.5 w-3.5" />
+            <ChartBar className="h-3.5 w-3.5" />
             Visão Geral
           </TabsTrigger>
           <TabsTrigger value="scurve" className="text-[12px] gap-1.5 px-4">
-            <TrendingUp className="h-3.5 w-3.5" />
+            <TrendUp className="h-3.5 w-3.5" />
             Curva S
           </TabsTrigger>
           <TabsTrigger value="abc" className="text-[12px] gap-1.5 px-4">
-            <Scale className="h-3.5 w-3.5" />
+            <Scales className="h-3.5 w-3.5" />
             Curva ABC
           </TabsTrigger>
         </TabsList>
@@ -238,7 +238,7 @@ const InternalAnalytics = () => {
               </div>
               {projects.length === 0 && (
                 <div className="panel px-5 py-8 text-center">
-                  <TrendingUp className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+                  <TrendUp className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
                   <p className="text-[13px] text-muted-foreground/60">Nenhum projeto disponível</p>
                 </div>
               )}

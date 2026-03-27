@@ -8,7 +8,6 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
-import { FolderKanban, FileText, Phone, Users, LogOut, CalendarDays, Settings, Home } from 'lucide-react';
 import logoWhite from '@/assets/logo-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import ClientTour from '@/components/ClientTour';
@@ -18,11 +17,12 @@ import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
+import { CalendarDots, FileText, Gear, House, Kanban, Phone, SignOut, Users } from '@phosphor-icons/react';
 
 const navItems = [
-  { title: 'Início', url: '/client/dashboard', icon: Home, tourId: 'nav-dashboard' },
-  { title: 'Minhas Obras', url: '/client/projects', icon: FolderKanban, tourId: 'nav-projects' },
-  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
+  { title: 'Início', url: '/client/dashboard', icon: House, tourId: 'nav-dashboard' },
+  { title: 'Minhas Obras', url: '/client/projects', icon: Kanban, tourId: 'nav-projects' },
+  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDots, tourId: 'nav-timeline' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
   { title: 'Técnicos', url: '/client/team', icon: Users, tourId: 'nav-team' },
   { title: 'Chamadas', url: '/client/calls', icon: Phone, tourId: 'nav-calls' },
@@ -118,7 +118,7 @@ function ClientSidebar() {
                     activeClassName=""
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
-                    <Settings className="h-[18px] w-[18px]" />
+                    <Gear className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Configurações</span>}
                   </NavLink>
                 </SidebarMenuButton>
@@ -133,7 +133,7 @@ function ClientSidebar() {
                     className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
-                    <LogOut className="h-[18px] w-[18px]" />
+                    <SignOut className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Sair</span>}
                   </button>
                 </SidebarMenuButton>

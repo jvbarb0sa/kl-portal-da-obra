@@ -9,10 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, Camera, X, Image as ImageIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
+import { Camera, Image as ImageIcon, UploadSimple, X } from '@phosphor-icons/react';
 
 interface PhotoUploadSectionProps {
   projectId: string;
@@ -103,7 +103,7 @@ export function PhotoUploadSection({ projectId }: PhotoUploadSectionProps) {
         </div>
       )}
 
-      {/* Upload dialog */}
+      {/* UploadSimple dialog */}
       <Dialog open={open} onOpenChange={(o) => { if (!o) resetForm(); setOpen(o); }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>

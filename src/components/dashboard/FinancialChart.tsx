@@ -1,10 +1,10 @@
 import { useMemo, useRef } from 'react';
-import { TrendingUp } from 'lucide-react';
 import { format, parseISO, startOfMonth, eachMonthOfInterval, isBefore, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { formatCurrency } from '@/lib/utils';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { ChartExportButton } from './ChartExportButton';
+import { TrendUp } from '@phosphor-icons/react';
 
 interface FinancialChartProps {
   costs: any[];
@@ -99,7 +99,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
     <div className="panel overflow-hidden mb-7" ref={chartRef}>
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <TrendingUp className="h-3.5 w-3.5 text-foreground/40" />
+          <TrendUp className="h-3.5 w-3.5 text-foreground/40" />
           <h2 className="text-[14px] font-bold text-foreground">Evolução Financeira</h2>
         </div>
         <div className="flex items-center gap-4">
@@ -166,7 +166,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
                 stroke="hsl(var(--foreground))"
                 strokeDasharray="4 4"
                 strokeOpacity={0.2}
-                strokeWidth={1}
+                strokeWidth={2}
                 label={{ value: 'Hoje', position: 'top', fontSize: 9, fill: 'hsl(var(--muted-foreground))', opacity: 0.6 }}
               />
             )}
@@ -176,14 +176,14 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
               stroke="hsl(var(--muted-foreground))"
               strokeDasharray="6 4"
               strokeOpacity={0.3}
-              strokeWidth={1.5}
+              strokeWidth={2}
             />
             {/* Planned curve */}
             <Area
               type="natural"
               dataKey="planejado"
               stroke="#f59e0b"
-              strokeWidth={1.5}
+              strokeWidth={2}
               strokeDasharray="4 3"
               strokeOpacity={0.6}
               fill="url(#fillPlanejado)"
@@ -195,7 +195,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
               type="natural"
               dataKey="realizado"
               stroke="hsl(var(--navy))"
-              strokeWidth={2.5}
+              strokeWidth={2}
               fill="url(#fillRealizado)"
               dot={{ r: 2, fill: 'hsl(var(--navy))', strokeWidth: 0 }}
               activeDot={{ r: 5, stroke: 'hsl(var(--navy))', strokeWidth: 2, fill: 'hsl(var(--card))' }}

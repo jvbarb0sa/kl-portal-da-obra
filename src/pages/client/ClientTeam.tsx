@@ -4,8 +4,8 @@ import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { StatusBadge } from '@/components/StatusBadge';
 import { PageHero } from '@/components/PageHero';
-import { Mail, Briefcase, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Briefcase, Envelope, Users } from '@phosphor-icons/react';
 
 const ClientTeam = () => {
   const { members } = useTeamStore();
@@ -232,7 +232,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
               background: '#f8fafc',
             }}
           >
-            <Mail className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+            <Envelope className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
           </div>
           <span className="truncate" style={{ fontSize: 12, color: '#a0aec0' }}>
             {member.email}
