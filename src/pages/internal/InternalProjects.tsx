@@ -28,6 +28,7 @@ import {
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Project } from '@/types';
+import { PageHero } from '@/components/PageHero';
 
 const InternalProjects = () => {
   useChecklistStore();
