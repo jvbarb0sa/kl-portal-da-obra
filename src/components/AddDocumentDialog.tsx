@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { DocumentType } from '@/types';
 import { DotsThreeVertical, FileText, PencilSimple, UploadSimple, X } from '@phosphor-icons/react';
 import klAiStar from '@/assets/kl-ai-star.webp';
+import { KliaDocumentWizard } from '@/components/KliaDocumentWizard';
 
 interface AddDocumentDialogProps {
   open: boolean;
