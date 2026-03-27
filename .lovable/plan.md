@@ -1,48 +1,86 @@
 
 
-# Unificar Perfil + Configurações em "Minha conta"
+# Migrar de Lucide React para Phosphor Icons
 
-Inspirado nas referências (Clinic Up), o fluxo atual separa Perfil e Configurações em 2 páginas distintas. A proposta unifica tudo em uma única página "Minha conta" com 3 abas, seguindo o layout limpo das imagens de referência.
+## Escopo
 
-## Arquitetura da nova página
+77 arquivos importam de `lucide-react` (19 UI primitivos + 58 componentes/páginas). A migração substitui **todas** as importações e referências por equivalentes do `@phosphor-icons/react`.
 
-Layout com título "Minha conta" no topo + 3 abas com underline azul (estilo referência):
+## Diferenças de API
 
-### Aba 1 — Minha conta
-- **Foto de perfil**: Avatar atual + texto "Envie a foto" com specs (JPG/PNG, até 1MB, 250x250px) + botão "Alterar foto"
-- **Informações pessoais**: Layout 2 colunas (label esquerda, valor direita). Campos: Nome completo, Telefone, E-mail, Cargo + botão "Editar informações" (abre o ProfileEditDrawer existente)
-- **Informações da empresa**: CNPJ, Contato + botão "Editar informações"
+```text
+Lucide                          Phosphor
+─────────────────────────────   ─────────────────────────────
+import { Camera } from         import { Camera } from
+  'lucide-react'                  '@phosphor-icons/react'
 
-### Aba 2 — Preferências
-- **Geral**: Resumo diário (switch), Idioma (select), Fuso horário (select)
-- **Notificações**: Push, SMS, WhatsApp, E-mail (switches) — expande os 3 toggles atuais para 4
+<Camera size={24}               <Camera size={24}
+  strokeWidth={2} />              weight="regular" />
 
-### Aba 3 — Segurança
-- **Acesso**: Senha (botão "Alterar senha"), E-mail de acesso (botão "Alterar E-mail"), 2FA (botão "Habilitar")
-- **Dispositivos conectados**: Tabela com Navegador, Dispositivo, Status (badge "Dispositivo atual") + ação excluir
+Props: size, color,             Props: size, color,
+  strokeWidth                     weight (thin|light|regular|
+                                         bold|fill|duotone)
+```
 
-## Arquivos modificados
+Phosphor usa `weight` em vez de `strokeWidth`. O peso padrão `"regular"` equivale ao Lucide padrão.
 
-| Arquivo | Alteração |
-|---------|-----------|
-| `src/pages/client/ClientProfile.tsx` | Reescrever como "Minha conta" com 3 abas. Absorve conteúdo de ClientSettings. Mantém toda lógica (password dialog, edit drawer, etc.) |
-| `src/pages/internal/InternalProfile.tsx` | Mesma reescrita adaptada (badge "Interno", company KL, navegação /internal/) |
-| `src/pages/client/ClientSettings.tsx` | Redireciona para /client/profile (ou removido da rota) |
-| `src/pages/internal/InternalSettings.tsx` | Redireciona para /internal/profile |
-| `src/App.tsx` | Manter ambas as rotas (settings redireciona para profile) |
-| Sidebar menus (ClientLayout/InternalLayout) | Item "Configurações" aponta para /profile ou removido |
+## Estratégia
 
-## Estilo visual (seguindo referências)
+### 1. Instalar Phosphor e definir peso global
+- `npm install @phosphor-icons/react`
+- Criar `src/lib/iconDefaults.ts` com contexto de peso padrão `"regular"` (podemos mudar globalmente para `"light"` depois para visual mais premium)
 
-- Tabs com ícone + label, underline azul `#3b82f6` no ativo
-- Seções com layout horizontal: título+descrição à esquerda, campos à direita, botão de ação no canto direito
-- Separadores sutis `#f1f5f9` entre seções
-- Cards brancos com borda `#e2e8f0`, border-radius 14px
-- Sem Hero Card complexo no topo — apenas título "Minha conta" simples como as referências
+### 2. Mapeamento de nomes (exemplos das divergências)
+| Lucide | Phosphor |
+|--------|----------|
+| `ChevronDown` | `CaretDown` |
+| `ChevronRight` | `CaretRight` |
+| `ChevronLeft` | `CaretLeft` |
+| `ChevronUp` | `CaretUp` |
+| `MoreHorizontal` | `DotsThreeOutline` |
+| `MoreVertical` | `DotsThreeVertical` |
+| `FileText` | `FileText` |
+| `Loader2` | `SpinnerGap` (com animação) |
+| `Pencil` | `PencilSimple` |
+| `Trash2` | `Trash` |
+| `ArrowRight` | `ArrowRight` |
+| `FolderKanban` | `Kanban` |
+| `Building2` | `Buildings` |
+| `ShieldCheck` | `ShieldCheck` |
+| `EyeOff` | `EyeSlash` |
+| `CheckCircle2` | `CheckCircle` |
+| `AlertTriangle` | `Warning` |
+| `PanelLeft` | `SidebarSimple` |
+| `GripVertical` | `DotsSixVertical` |
+| `Dot` | `Circle` (weight fill, tiny) |
+| `Layers` | `Stack` |
+| `RefreshCw` | `ArrowsClockwise` |
+| `ArrowLeftRight` | `ArrowsLeftRight` |
+| `Settings2` | `GearSix` |
+| `MessageSquare` | `ChatSquare` / `ChatTeardrop` |
+| `DollarSign` | `CurrencyDollar` |
+| `HardHat` | `HardHat` (existe) |
+| `Hash` | `Hash` |
+| (muitos nomes idênticos) | |
 
-## Detalhes
+### 3. Arquivos modificados
 
-- Toda lógica existente preservada: `handleChangePassword`, `ProfileEditDrawer`, `ActivityHistoryDialog`, notificação switches
-- Tema/Aparência movido para dentro da aba Preferências como seção
-- Tour de ajuda movido para rodapé da aba Preferências
+**Grupo A — UI Primitivos (19 arquivos)**
+`accordion`, `breadcrumb`, `calendar`, `carousel`, `checkbox`, `command`, `context-menu`, `dialog`, `dropdown-menu`, `input-otp`, `menubar`, `navigation-menu`, `pagination`, `radio-group`, `resizable`, `select`, `sheet`, `sidebar`, `toast`
+
+**Grupo B — Componentes do app (56 arquivos)**
+Todos os componentes em `src/components/` e `src/pages/` que importam de lucide-react.
+
+### 4. Ordem de execução
+1. Instalar `@phosphor-icons/react`
+2. Migrar os 19 arquivos UI (shadcn primitivos)
+3. Migrar os 58 componentes/páginas em lotes
+4. Remover `lucide-react` do package.json
+5. Verificar build sem erros
+
+### 5. Peso visual recomendado
+Para um visual mais premium (inspiração SF Symbols), usar `weight="light"` nos ícones de UI e `weight="regular"` nos ícones de ação/botão. Isso dá um contraste sutil que transmite refinamento.
+
+## Resultado
+Toda a aplicação passa a usar Phosphor Icons com visual consistente e premium, com a opção de alternar entre 6 pesos visuais globalmente.
 
