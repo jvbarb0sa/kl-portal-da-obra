@@ -167,7 +167,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                   <Sparkle className="h-4 w-4 text-white" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-[#1e1b4b]">Crie documentos com o Workers IA</p>
+                  <p className="text-[13px] font-semibold text-[#1e1b4b]">Crie documentos com o KL /A</p>
                   <p className="text-[11px] text-[#6b7280] mt-0.5">Gere documentos automaticamente com inteligência artificial</p>
                 </div>
               </div>
