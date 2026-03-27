@@ -100,7 +100,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
   };
 
   return (
-    <div className="p-8">
+    <div>
       {!hideHeader && (
         <div className="mb-8 flex items-start justify-between gap-4">
           <div>
