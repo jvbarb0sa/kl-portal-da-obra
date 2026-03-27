@@ -105,7 +105,7 @@ const ClientDashboard = () => {
   const isAllCalm = recentUpdates.length === 0 && upcomingCalls.length === 0 && deadlines.every(d => d.daysLeft > 30) && totalPendingApprovals === 0;
 
   return (
-    <div className="p-5 md:p-8 max-w-[1100px] space-y-5">
+    <div className="p-5 md:p-8 space-y-5">
       {/* Hero */}
       <DashboardHero
         firstName={firstName}
