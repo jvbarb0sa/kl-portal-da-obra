@@ -1,57 +1,55 @@
 
 
-# Plano: Evoluir Dashboard Interno
+# Plano: Melhorar UI/UX da Timeline do Projeto
 
 ## Visao geral
 
-Tres evolucoes selecionadas: **Hero personalizado**, **mais KPIs/metricas** e **feed de atividade recente**. O dashboard atual e funcional mas generico — vamos transforma-lo em um centro de comando personalizado.
+A timeline atual e funcional mas visualmente plana — icones pequenos, sem separacao temporal, sem hover feedback, e conteudo denso sem hierarquia clara. Vamos eleva-la ao nivel premium do design system com agrupamento por data, cards com hover, icones maiores com cor semantica, e animacoes sutis.
 
-## 1. Hero personalizado (substituir PageHero)
+## Mudancas planejadas
 
-Substituir o `PageHero` generico por um hero rico similar ao `DashboardHero` do painel do cliente:
-- Saudacao com nome do usuario (`Bom dia, Fulano`) usando `useAuth().profile.full_name`
-- Subtitle contextual inteligente (prioriza: aprovacoes pendentes > obras em risco > progresso geral)
-- Data formatada como label superior (estilo uppercase, 10px)
-- Indicador de equipe online usando `usePresence` (ex: "3 profissionais online")
-- Mesma estetica do card: borda arredondada, faixa gradiente Navy-Laranja
+### 1. Agrupamento por data
+Agrupar entradas por dia (ex: "15 abr 2026", "12 abr 2026") com separadores visuais — label de data em uppercase com linha horizontal, similar ao chat `DateSeparator`.
 
-**Arquivo**: `src/pages/internal/InternalDashboard.tsx` — substituir `<PageHero>` por novo componente `InternalDashboardHero`
-**Novo arquivo**: `src/components/dashboard/InternalDashboardHero.tsx`
+### 2. Cards com elevacao e hover
+Cada entrada vira um card leve (`bg-card rounded-lg border border-border/50`) com `hover:border-border hover:shadow-sm` para feedback tactil. Remove o layout atual de linha vertical + dot.
 
-## 2. Novos KPIs e metricas
+### 3. Icones semanticos maiores com cor
+- Etapa concluida: verde esmeralda com `CheckCircle2`
+- Etapa iniciada: laranja KL com `Layers`
+- Atualizacao: azul info com `MessageSquare`
+- Documento: slate com `FileText`
+- Checklist: verde com `CheckSquare`
+- Chamada: navy com `Phone`
 
-Adicionar 2 novos SmartKpiCards ao grid existente (passando de 4 para 6, grid `grid-cols-2 lg:grid-cols-3 xl:grid-cols-6`):
+Icone em circulo de 32px com fundo colorido sutil (`bg-{color}/10`).
 
-- **Progresso Medio**: media ponderada do progresso de todas as obras ativas, com interpretacao ("67% — dentro do esperado" ou "12% — atencao, obras paradas")
-- **Indice de Atraso**: quantidade de projetos com prazo ultrapassado / total ativos, com tom warning se > 0
+### 4. Badge de tipo inline
+Substituir o label uppercase solto por um badge pill colorido (`rounded-full px-2 py-0.5 text-[10px]`) com cor correspondente ao tipo.
 
-**Arquivo**: `src/pages/internal/InternalDashboard.tsx` — expandir o bloco de KPIs
+### 5. Filtros com estilo pill melhorado
+Filtros atuais ja funcionam bem — refinar com `rounded-full` e transicao mais suave, padding levemente maior.
 
-## 3. Feed de atividade recente
+### 6. Visibilidade com badge discreto
+Mover o indicador "Visivel/Interno" para um badge pill no canto superior direito do card em vez de alinhado com o titulo.
 
-Criar um painel "Atividade Recente" que exibe os ultimos eventos do sistema, reutilizando a estrutura visual do `DashboardActivityFeed` do portal do cliente:
+### 7. Expand/collapse para conteudo longo
+Conteudo > 120 chars fica truncado com botao "Ver mais" inline para expandir sem sair do fluxo.
 
-- Buscar os ultimos 8 registros da tabela `updates` (ja tem RLS configurado)
-- Cada item mostra: titulo, nome do projeto, tempo relativo
-- Link "Ver tudo" aponta para `/internal/timeline`
-- Posicionar abaixo do grafico financeiro, no grid junto com Reunioes (substituindo o bloco de Alertas duplicado que ja aparece no SystemAlertPanel)
+### 8. Comentarios com estilo refinado
+Bloco de comentarios com fundo sutil (`bg-muted/30 rounded-md p-3`) em vez de border-left simples.
 
-**Novo arquivo**: `src/components/dashboard/InternalActivityFeed.tsx`
-**Arquivo editado**: `src/pages/internal/InternalDashboard.tsx`
-
-## Resumo de arquivos
+## Arquivo editado
 
 | Arquivo | Acao |
 |---|---|
-| `src/components/dashboard/InternalDashboardHero.tsx` | Criar |
-| `src/components/dashboard/InternalActivityFeed.tsx` | Criar |
-| `src/pages/internal/InternalDashboard.tsx` | Editar (hero, KPIs, feed) |
+| `src/components/UpdateTimeline.tsx` | Reescrever com novo layout |
 
 ## Detalhes tecnicos
 
-- `useAuth()` para nome do usuario e `usePresence()` para equipe online
-- `useSupabaseData` ja carrega `updates` — reutilizar dados existentes do store
-- Nenhuma migration necessaria — todos os dados ja existem nas tabelas
-- Feed usa `relativeTime()` do `src/lib/relativeTime.ts` ja existente
-- Responsivo: hero empilha no mobile, KPIs em 2 colunas no mobile / 6 no desktop
+- Agrupamento por dia usando `format(date, 'yyyy-MM-dd')` como chave de Map
+- Reutiliza `format` do date-fns/ptBR ja importado
+- Estado `expandedIds` (Set) para controlar cards expandidos
+- Sem novas dependencias — tudo com Tailwind e lucide-react existentes
+- Componente continua recebendo as mesmas props (retrocompativel)
 
