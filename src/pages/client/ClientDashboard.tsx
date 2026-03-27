@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/components/AuthProvider';
 import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages } from '@/stores/projectStore';
@@ -6,22 +5,25 @@ import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/che
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { DashboardHero } from '@/components/client-dashboard/DashboardHero';
-import { DashboardKpiStrip } from '@/components/client-dashboard/DashboardKpiStrip';
-import { DashboardCommandStrip } from '@/components/client-dashboard/DashboardCommandStrip';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-const fade = (delay: number) => ({
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay, ease: 'easeOut' } },
-});
-
-const heroFade = {
-  initial: { opacity: 0, y: -12 },
+const heroMotion = {
+  initial: { opacity: 0, y: -10 },
   animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
+};
+
+const zone2Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, delay: 0.15, ease: 'easeOut' } },
+};
+
+const zone3Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.28, ease: 'easeOut' } },
 };
 
 const ClientDashboard = () => {
@@ -109,17 +111,23 @@ const ClientDashboard = () => {
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 5);
 
-  const isAllCalm = recentUpdates.length === 0 && upcomingCalls.length === 0 && deadlines.every(d => d.daysLeft > 30) && totalPendingApprovals === 0;
-
   const approvalsHref = activeProjects.length === 1
     ? `/client/projects/${activeProjects[0]?.id}?tab=approvals`
     : '/client/projects';
 
   return (
-    <div style={{ background: '#f4f6f9', minHeight: '100%', width: '100%', maxWidth: '100%' }}>
-      <div style={{ width: '100%', maxWidth: '100%', padding: '28px 32px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 20 }}>
-        {/* Hero */}
-        <motion.div {...heroFade} className="w-full max-w-full">
+    <div style={{ background: '#f0f2f5', minHeight: '100%', width: '100%' }}>
+      <div style={{
+        width: '100%',
+        maxWidth: '100%',
+        padding: '28px 32px',
+        boxSizing: 'border-box' as const,
+        display: 'flex',
+        flexDirection: 'column' as const,
+        gap: 20,
+      }}>
+        {/* ZONA 1 — Hero */}
+        <motion.div {...heroMotion} style={{ width: '100%' }}>
           <DashboardHero
             firstName={firstName}
             activeProjectsCount={activeProjects.length}
@@ -134,30 +142,9 @@ const ClientDashboard = () => {
           />
         </motion.div>
 
-        {/* KPIs */}
-        {activeProjects.length > 0 && (
-          <motion.div {...fade(0.08)} className="w-full max-w-full">
-            <DashboardKpiStrip
-              activeCount={activeProjects.length}
-              avgProgress={avgProgress}
-              nearestDeadline={nearestDeadline}
-              pendingApprovals={totalPendingApprovals}
-            />
-          </motion.div>
-        )}
-
-        {/* Command */}
-        <motion.div {...fade(0.18)} className="w-full max-w-full">
-          <DashboardCommandStrip
-            totalPendingApprovals={totalPendingApprovals}
-            isAllCalm={isAllCalm}
-            activeProjects={activeProjects}
-          />
-        </motion.div>
-
-        {/* Spotlight */}
+        {/* ZONA 2 — Obra em Destaque */}
         {spotlightProject && (
-          <motion.div {...fade(0.3)} className="w-full max-w-full">
+          <motion.div {...zone2Motion} style={{ width: '100%' }}>
             <DashboardProjectSpotlight
               project={spotlightProject}
               otherProjects={otherProjects}
@@ -166,8 +153,16 @@ const ClientDashboard = () => {
           </motion.div>
         )}
 
-        {/* Activity + Quick Access */}
-        <motion.div {...fade(0.4)} className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4 w-full max-w-full" style={{ width: '100%', maxWidth: '100%' }}>
+        {/* ZONA 3 — Feed + Quick Access */}
+        <motion.div
+          {...zone3Motion}
+          style={{
+            width: '100%',
+            display: 'grid',
+            gridTemplateColumns: '1fr 300px',
+            gap: 16,
+          }}
+        >
           <DashboardActivityFeed items={sortedActivity} />
           <DashboardQuickAccess
             activeProjects={activeProjects}
