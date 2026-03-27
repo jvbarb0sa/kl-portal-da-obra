@@ -167,7 +167,7 @@ function InternalMobileHeader() {
   return (
     <MobileHeader>
       <div className="flex items-center justify-between px-4 py-3">
-        <Breadcrumbs />
+        <div className="flex-1" />
         <div className="flex items-center gap-2">
           <GlobalSearch basePath="/internal" />
           <NotificationDropdown basePath="/internal" />
