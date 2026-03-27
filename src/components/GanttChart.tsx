@@ -29,8 +29,8 @@ const statusGradient: Record<string, string> = {
 interface GanttChartProps {
   projects: Project[];
   basePath: string;
-  title: string;
-  subtitle: string;
+  title?: string;
+  subtitle?: string;
   headerExtra?: React.ReactNode;
   hideHeader?: boolean;
 }
