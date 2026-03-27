@@ -208,7 +208,12 @@ const InternalDashboard = () => {
 
   return (
     <div className="p-4 md:p-7 space-y-5">
-      <PageHero title="Dashboard" subtitle={dayOfWeek} />
+      <InternalDashboardHero
+        pendingApprovalsCount={pendingCosts.length}
+        riskProjectsCount={riskProjects.length}
+        activeProjectsCount={activeCount}
+        avgProgress={avgProgress}
+      />
 
       {/* Command Strip: alerts + next action unified */}
       <SystemAlertPanel alerts={systemAlerts} nextAction={nextAction} />
