@@ -16,12 +16,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Bell, MessageSquare, CheckSquare, DollarSign, FileText, Settings, Phone, ShieldCheck, Layers } from 'lucide-react';
 
 const typeIcon: Record<string, typeof Bell> = {
-  update: ChatDots,
-  stage: Stack,
+  update: MessageSquare,
+  stage: Layers,
   document: FileText,
   call: Phone,
-  cost: CurrencyDollar,
-  system: GearSix,
+  cost: DollarSign,
+  system: Settings,
   checklist: CheckSquare,
   approval: ShieldCheck,
 };

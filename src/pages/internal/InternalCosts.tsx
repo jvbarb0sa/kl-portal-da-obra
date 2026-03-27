@@ -256,7 +256,7 @@ const InternalCosts = () => {
       {/* ── Content ── */}
       {projectsWithCosts.length === 0 ? (
         <EmptyState
-          icon={CurrencyDollar}
+          icon={DollarSign}
           title={hasFilters ? 'Nenhum custo encontrado' : 'Nenhum custo registrado'}
           description={hasFilters ? 'Tente alterar os filtros ou a busca.' : 'Os custos aparecerão aqui quando forem adicionados aos projetos.'}
           actionLabel={hasFilters ? 'Limpar filtros' : 'Ver projetos'}

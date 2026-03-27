@@ -17,18 +17,18 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
-import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, LayoutGrid, UserCog, Users } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users } from 'lucide-react';
 
 const baseNavItems = [
-  { title: 'Dashboard', url: '/internal/dashboard', icon: SquaresFour },
-  { title: 'Projetos', url: '/internal/projects', icon: Kanban },
-  { title: 'Custos', url: '/internal/costs', icon: CurrencyDollar },
+  { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
+  { title: 'Projetos', url: '/internal/projects', icon: LayoutGrid },
+  { title: 'Custos', url: '/internal/costs', icon: DollarSign },
   { title: 'Equipe', url: '/internal/team', icon: Users },
-  { title: 'Timeline', url: '/internal/timeline', icon: ChartLine },
-  { title: 'Usuários', url: '/internal/users', icon: UserGear },
-  { title: 'Empresas', url: '/internal/clients', icon: Buildings },
-  { title: 'Chat', url: '/internal/chat', icon: ChatCircle },
-  { title: 'Análises', url: '/internal/analytics', icon: ChartBar },
+  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
+  { title: 'Usuários', url: '/internal/users', icon: UserCog },
+  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle },
+  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
 ];
 
 function InternalSidebar() {

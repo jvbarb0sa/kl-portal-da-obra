@@ -50,7 +50,7 @@ const InternalAnalytics = () => {
     return (
       <div className="p-7">
         <EmptyState
-          icon={ChartBar}
+          icon={BarChart3}
           title="Sem dados para análise"
           description="Crie projetos e registre custos para visualizar os dashboards analíticos."
         />

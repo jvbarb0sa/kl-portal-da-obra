@@ -24,7 +24,7 @@ const companyData = {
 
 const sessions = [
   { id: 's1', browser: 'Chrome', device: 'Desktop', lastActive: 'Agora', icon: Monitor, current: true },
-  { id: 's2', browser: 'Safari', device: 'iPhone 14', lastActive: 'Há 4 horas', icon: DeviceMobile, current: false },
+  { id: 's2', browser: 'Safari', device: 'iPhone 14', lastActive: 'Há 4 horas', icon: Smartphone, current: false },
 ];
 
 /* ── Component ────────────────────────────────────────── */
@@ -67,7 +67,7 @@ export default function ClientProfile() {
 
   const tabs = [
     { key: 'account' as const, label: 'Minha conta', icon: User },
-    { key: 'preferences' as const, label: 'Preferências', icon: Gear },
+    { key: 'preferences' as const, label: 'Preferências', icon: Settings },
     { key: 'security' as const, label: 'Segurança', icon: Shield },
   ];
 

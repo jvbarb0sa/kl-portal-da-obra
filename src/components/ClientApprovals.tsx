@@ -16,7 +16,7 @@ interface ClientApprovalsProps {
 
 const statusConfig = {
   pending: { label: 'Aguardando sua decisão', icon: Clock, className: 'text-status-warning bg-status-warning/10' },
-  approved: { label: 'Aprovado', icon: CheckCircle, className: 'text-status-success bg-status-success/10' },
+  approved: { label: 'Aprovado', icon: CheckCircle2, className: 'text-status-success bg-status-success/10' },
   rejected: { label: 'Rejeitado', icon: XCircle, className: 'text-destructive bg-destructive/10' },
 };
 

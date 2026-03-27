@@ -14,10 +14,10 @@ import { cn } from '@/lib/utils';
 import { Building2, ChevronLeft, ChevronRight, ClipboardList, LayoutGrid, User, AlertTriangle } from 'lucide-react';
 
 const steps = [
-  { key: 'company', label: 'Empresa', icon: Buildings },
-  { key: 'projects', label: 'Obras', icon: Kanban },
+  { key: 'company', label: 'Empresa', icon: Building2 },
+  { key: 'projects', label: 'Obras', icon: LayoutGrid },
   { key: 'user', label: 'Dados', icon: User },
-  { key: 'review', label: 'Revisão', icon: ClipboardText },
+  { key: 'review', label: 'Revisão', icon: ClipboardList },
 ] as const;
 
 const portalRoles: { value: PortalRole; label: string; description: string }[] = [

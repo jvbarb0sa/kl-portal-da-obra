@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown, Minus, LayoutGrid, LayoutGrid, FileText, CheckSquare, Settings } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, LayoutGrid, FileText, CheckSquare, Settings } from 'lucide-react';
 
 const kpis = [
   { label: "Orçamento Previsto", value: "R$ 2.450.000,00", trend: "up" as const, change: "+4.2%" },
@@ -20,8 +20,8 @@ const trendClass = {
 };
 
 const navItems = [
-  { icon: SquaresFour, label: "Dashboard", active: true },
-  { icon: Kanban, label: "Pipeline" },
+  { icon: LayoutGrid, label: "Dashboard", active: true },
+  { icon: LayoutGrid, label: "Pipeline" },
   { icon: FileText, label: "Contratos" },
   { icon: CheckSquare, label: "Aprovações", badge: 7 },
 ];

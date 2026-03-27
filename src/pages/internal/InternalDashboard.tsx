@@ -110,7 +110,7 @@ const InternalDashboard = () => {
     return (
       <div className="p-7">
         <EmptyState
-          icon={Kanban}
+          icon={LayoutGrid}
           title="Nenhum projeto ainda"
           description="Comece criando seu primeiro projeto para visualizar o dashboard com KPIs, alertas e cronogramas."
           actionLabel="Criar primeiro projeto"
@@ -315,7 +315,7 @@ const InternalDashboard = () => {
         </div>
       </div>
 
-      {/* Pulse Feed + Meetings */}
+      {/* Activity Feed + Meetings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <InternalActivityFeed updates={updates} projects={projects} />
 

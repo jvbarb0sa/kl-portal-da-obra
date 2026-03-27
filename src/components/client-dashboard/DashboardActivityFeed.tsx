@@ -15,9 +15,9 @@ interface DashboardActivityFeedProps {
   items: ActivityItem[];
 }
 
-const iconConfig: Record<string, { bg: string; Icon: typeof Stack; color: string }> = {
-  update: { bg: '#f0fdf4', Icon: Stack, color: '#10b981' },
-  stage:  { bg: '#f0fdf4', Icon: CheckCircle, color: '#10b981' },
+const iconConfig: Record<string, { bg: string; Icon: typeof Layers; color: string }> = {
+  update: { bg: '#f0fdf4', Icon: Layers, color: '#10b981' },
+  stage:  { bg: '#f0fdf4', Icon: CheckCircle2, color: '#10b981' },
   call:   { bg: '#eff6ff', Icon: Phone, color: '#3b82f6' },
 };
 
@@ -50,7 +50,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
       ) : (
         <div>
           {items.map(item => {
-            const cfg = iconConfig[item.type] || { bg: '#f4f6f9', Icon: Pulse, color: '#718096' };
+            const cfg = iconConfig[item.type] || { bg: '#f4f6f9', Icon: Activity, color: '#718096' };
             return (
               <div
                 key={item.id}

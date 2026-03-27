@@ -1,26 +1,26 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
-import { CalendarDays, FileText, Home, LayoutGrid, LayoutGrid, User, Users } from 'lucide-react';
+import { CalendarDays, FileText, Home, LayoutGrid, User, Users } from 'lucide-react';
 
 interface NavItem {
   label: string;
-  icon: typeof SquaresFour;
+  icon: typeof LayoutGrid;
   path: string;
 }
 
 const internalItems: NavItem[] = [
-  { label: 'Dashboard', icon: SquaresFour, path: '/internal/dashboard' },
-  { label: 'Projetos', icon: Kanban, path: '/internal/projects' },
-  { label: 'Timeline', icon: CalendarDots, path: '/internal/timeline' },
+  { label: 'Dashboard', icon: LayoutGrid, path: '/internal/dashboard' },
+  { label: 'Projetos', icon: LayoutGrid, path: '/internal/projects' },
+  { label: 'Timeline', icon: CalendarDays, path: '/internal/timeline' },
   { label: 'Equipe', icon: Users, path: '/internal/team' },
   { label: 'Perfil', icon: User, path: '/internal/profile' },
 ];
 
 const clientItems: NavItem[] = [
-  { label: 'Início', icon: House, path: '/client/dashboard' },
-  { label: 'Obras', icon: Kanban, path: '/client/projects' },
-  { label: 'Cronograma', icon: CalendarDots, path: '/client/timeline' },
+  { label: 'Início', icon: Home, path: '/client/dashboard' },
+  { label: 'Obras', icon: LayoutGrid, path: '/client/projects' },
+  { label: 'Cronograma', icon: CalendarDays, path: '/client/timeline' },
   { label: 'Documentos', icon: FileText, path: '/client/documents' },
   { label: 'Perfil', icon: User, path: '/client/profile' },
 ];

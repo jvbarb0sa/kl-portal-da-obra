@@ -20,9 +20,9 @@ import {
 import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users } from 'lucide-react';
 
 const navItems = [
-  { title: 'Início', url: '/client/dashboard', icon: House, tourId: 'nav-dashboard' },
-  { title: 'Minhas Obras', url: '/client/projects', icon: Kanban, tourId: 'nav-projects' },
-  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDots, tourId: 'nav-timeline' },
+  { title: 'Início', url: '/client/dashboard', icon: Home, tourId: 'nav-dashboard' },
+  { title: 'Minhas Obras', url: '/client/projects', icon: LayoutGrid, tourId: 'nav-projects' },
+  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
   { title: 'Técnicos', url: '/client/team', icon: Users, tourId: 'nav-team' },
   { title: 'Chamadas', url: '/client/calls', icon: Phone, tourId: 'nav-calls' },
