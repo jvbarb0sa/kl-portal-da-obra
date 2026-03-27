@@ -128,7 +128,7 @@ export function KliaDocumentWizard({ open, onOpenChange, projectId }: KliaDocume
         {/* Header with KLia branding */}
         <div className="px-8 pt-6 pb-2 flex flex-col items-center gap-4">
           <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-lg flex items-center justify-center bg-[#e8472a]">
+            <div className="h-7 w-7 rounded-lg flex items-center justify-center bg-white border border-border">
               <img src={klAiStar} alt="KLia" className="h-4 w-4" />
             </div>
             <span className="text-[14px] font-semibold text-foreground">KLia</span>
