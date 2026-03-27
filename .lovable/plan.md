@@ -1,47 +1,58 @@
 
 
-# Plano: Elevar KPI Strip do Dashboard do Cliente
+# Plano: Elevar o Project Spotlight para nível premium
 
 ## Problema
+O card "Sua Obra" está funcional mas visualmente genérico — barra de progresso vermelha sobre fundo rosa, timeline mini com cor fixa vermelha, e layout sem respiração visual. Parece output de template, não um painel operacional de alta gama.
 
-Os 4 KPIs estão visualmente planos — sem ícones, sem micro-barra de progresso, sem hierarquia visual clara. São apenas label + número em cards genéricos.
+## Redesign do SpotlightCard
 
-## Melhorias
+### 1. Barra de progresso principal
+- Trocar fundo `#fee2e2` (rosa) por `#f1f5f9` (cinza neutro do sistema)
+- Cor da barra: usar gradiente sutil `#e8472a` → `#f06040` para profundidade
+- Altura de 8px → 7px com `border-radius: 4px`
+- Manter shimmer effect mas com opacidade reduzida (0.2)
 
-### 1. Ícones semânticos por KPI
-Cada card ganha um ícone em círculo colorido (`bg-{color}/10`) à esquerda do conteúdo:
-- Obras ativas: `Building2` com fundo navy/10
-- Progresso médio: `TrendingUp` com fundo baseado no tone
-- Próximo prazo: `Calendar` com fundo baseado no tone
-- Aprovações: `ClipboardCheck` com fundo baseado no tone
+### 2. Stage Segments
+- Aumentar altura de 6px → 5px mas com gap de 2px (mais refinado)
+- Adicionar tooltip hover mostrando nome da etapa + percentual
+- Usar cores do design system: completed=#10b981, in_progress=#3b82f6, pending=#e2e8f0
 
-### 2. Mini barra de progresso no card de "Progresso médio"
-Barra horizontal fina (4px) abaixo do valor mostrando o percentual visualmente, com cor semântica.
+### 3. Timeline Mini
+- Trocar cor vermelha fixa por cor semântica baseada no status temporal:
+  - Dentro do prazo (>30d): `#3b82f6` (azul info)
+  - Prazo próximo (<30d): `#f59e0b` (âmbar)
+  - Atrasado: `#ef4444` (vermelho)
+- Dot "Hoje" com halo duplo (anel externo + interno) conforme design system
+- Track background mais sutil
 
-### 3. Subtítulo contextual
-- Obras ativas: sem subtítulo
-- Progresso médio: "média geral"
-- Próximo prazo: nome do projeto com prazo mais próximo (já disponível via `nearestDeadline.name`)
-- Aprovações: "pendentes" quando > 0, "em dia" quando 0
+### 4. Layout e espaçamento
+- Padding de `24px 28px` → `28px 32px` para mais respiração
+- Separador footer mais sutil: `border-top: 1px solid #f1f5f9` → usar `border-border/40`
+- Aumentar `mb-5` do header para `mb-6`
 
-### 4. Tipografia e espaçamento refinados
-- Valor em `text-2xl font-bold` para maior destaque
-- Label em `text-[11px] uppercase tracking-wider` mais discreto
-- Padding aumentado para `px-5 py-4`
-- Layout flex horizontal: ícone | bloco texto
+### 5. Percentual de progresso
+- Mover o `27%` para ficar alinhado à direita do label "PROGRESSO" (mesma linha)
+- Fonte: `text-[22px]` → `text-[26px]` com `font-mono-data` para destaque tabular
+- Cor dinâmica: >70% verde, 30-70% foreground, <30% âmbar
 
-### 5. Hover sutil
-`hover:border-border hover:shadow-sm transition-all` para feedback tátil.
+### 6. Hover state
+- Border transition para `#cbd5e1` + shadow `0 4px 24px rgba(0,0,0,0.05)` (mais sutil)
+- Arrow `→` com translate-x de 0.5 → 1px no hover
+
+### 7. Insight line no footer
+- Usar ícone Lucide (`CheckCircle2` para positive, `AlertTriangle` para warning) em vez de emoji unicode
+- Tamanho do ícone: 14px com cor semântica
+
+### 8. CompactProjectCard
+- Mesmo refinamento de cores na barra de progresso (gradiente sutil)
+- Badge de dias com background pill sutil quando atrasado: `bg-red-50 text-red-600 px-2 py-0.5 rounded-full`
 
 ## Arquivo editado
 
 | Arquivo | Ação |
 |---|---|
-| `src/components/client-dashboard/DashboardKpiStrip.tsx` | Reescrever com ícones, mini-barra e subtítulos |
+| `src/components/client-dashboard/DashboardProjectSpotlight.tsx` | Reescrever subcomponentes com refinamentos visuais |
 
-## Detalhes técnicos
-
-- Props permanecem idênticas (retrocompatível)
-- Ícones do lucide-react (já disponível)
-- Sem novas dependências
+Zero mudanças de props ou API. Retrocompatível.
 
