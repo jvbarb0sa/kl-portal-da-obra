@@ -105,7 +105,7 @@ const InternalDashboard = () => {
 
   if (projects.length === 0) {
     return (
-      <div className="p-7 max-w-[1200px]">
+      <div className="p-7">
         <EmptyState
           icon={FolderKanban}
           title="Nenhum projeto ainda"
