@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { CheckCircle, Clock, Plus, XCircle } from '@phosphor-icons/react';
+import { CheckCircle2, Clock, Plus, XCircle } from 'lucide-react';
 
 interface ApprovalRequestSectionProps {
   projectId: string;

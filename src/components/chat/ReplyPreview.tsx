@@ -1,5 +1,5 @@
 import { ChatMessage } from '@/hooks/useChatData';
-import { ArrowBendUpLeft, X } from '@phosphor-icons/react';
+import { Reply, X } from 'lucide-react';
 
 interface ReplyPreviewProps {
   message: ChatMessage;
@@ -14,7 +14,7 @@ export function ReplyPreview({ message, onCancel }: ReplyPreviewProps) {
         borderBottom: '2px solid hsl(var(--navy))',
       }}
     >
-      <ArrowBendUpLeft className="h-4 w-4 flex-shrink-0" style={{ color: 'hsl(var(--navy))' }} />
+      <Reply className="h-4 w-4 flex-shrink-0" style={{ color: 'hsl(var(--navy))' }} />
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-bold truncate" style={{ color: 'hsl(var(--navy))' }}>
           {message.senderName}

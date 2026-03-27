@@ -4,7 +4,7 @@ import { PageHero } from '@/components/PageHero';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { FileArrowDown, FolderOpen, UploadSimple } from '@phosphor-icons/react';
+import { FileDown, FolderOpen, Upload } from 'lucide-react';
 
 const ClientDocuments = () => {
   const { documents, projects } = useProjectStore();
@@ -32,11 +32,11 @@ const ClientDocuments = () => {
       <PageHero title="Documentos" subtitle="Biblioteca operacional dos seus projetos">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: '#718096' }}>
-            <FileArrowDown className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+            <FileDown className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
             <span className="tabular-nums" style={{ fontWeight: 700, color: '#0d1829' }}>{clientDocuments.length}</span> documentos
           </div>
           <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5">
-            <UploadSimple className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Enviar</span>
           </Button>
         </div>

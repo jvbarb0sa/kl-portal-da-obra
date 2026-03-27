@@ -200,7 +200,7 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
           <h2 className="text-[18px] font-bold text-foreground">Mensagens</h2>
           <button className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa">
-            <NotePencil className="h-4 w-4" />
+            <PenLine className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -224,7 +224,7 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
 
       {/* MagnifyingGlass */}
       <div style={{ margin: '0 12px 10px', position: 'relative' }}>
-        <MagnifyingGlass className="absolute h-4 w-4 text-muted-foreground" style={{ left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+        <Search className="absolute h-4 w-4 text-muted-foreground" style={{ left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
         <input type="text" placeholder="Buscar" value={search} onChange={(e) => setSearch(e.target.value)}
           className="w-full outline-none text-[14px] bg-muted text-foreground placeholder:text-muted-foreground"
           style={{ borderRadius: '10px', padding: '8px 12px 8px 34px', border: 'none' }} />
@@ -343,7 +343,7 @@ import { ChatInput } from './ChatInput';
 import { DateSeparator } from './DateSeparator';
 import { formatMessageDate } from './chatMockData';
 import { motion } from 'framer-motion';
-import { ArrowBendUpLeft, ArrowLeft, CaretRight, Check, CheckSquare, Checks, DotsThree, DotsThreeVertical, DownloadSimple, FileText, HardHat, Hash, Image as ImageIcon, MagnifyingGlass, MagnifyingGlass as SearchIcon, NotePencil, PushPin, SignOut as LogOutIcon, Smiley, SpinnerGap, SpinnerGap as Loader, UserPlus, Users, X } from '@phosphor-icons/react';
+import { Reply, ArrowLeft, ChevronRight, Check, CheckSquare, CheckCheck, MoreHorizontal, MoreVertical, Download, FileText, HardHat, Hash, Image as ImageIcon, Search, Search as SearchIcon, PenLine, Pin, LogOut as LogOutIcon, Smile, Loader2, Loader2 as Loader, UserPlus, Users, X } from 'lucide-react';
 
 function ChatAreaMock({ conversation, messages, onToggleInfo, onSendMessage, onSendFile }: {
   conversation: MockConversation; messages: MockMessage[]; onToggleInfo: () => void;
@@ -427,10 +427,10 @@ function ChatAreaMock({ conversation, messages, onToggleInfo, onSendMessage, onS
       {/* Pinned message banner */}
       {conversation.pinnedMessage && (
         <div className="mx-4 mt-3 px-3.5 py-2 flex items-center gap-2" style={{ background: 'rgba(255,159,10,0.08)', borderLeft: '3px solid #ff9f0a', borderRadius: '0 10px 10px 0' }}>
-          <PushPin className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#ff9f0a' }} />
+          <Pin className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#ff9f0a' }} />
           <span className="text-[11px] font-semibold" style={{ color: '#ff9f0a' }}>Mensagem fixada</span>
           <span className="text-[13px] font-medium truncate flex-1 text-muted-foreground">{conversation.pinnedMessage}</span>
-          <CaretRight className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+          <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
         </div>
       )}
 
@@ -541,7 +541,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
                 <span className="text-[36px] leading-none">{message.content}</span>
                 <div className="flex items-center justify-end gap-1 mt-1">
                   <span className="text-[11px] text-muted-foreground">{time}</span>
-                  {isMine && (isRead ? <Checks className="h-3.5 w-3.5" style={{ color: '#007aff' }} /> : <Check className="h-3.5 w-3.5 text-muted-foreground" />)}
+                  {isMine && (isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#007aff' }} /> : <Check className="h-3.5 w-3.5 text-muted-foreground" />)}
                 </div>
               </div>
             ) : (
@@ -575,7 +575,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
                       <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{message.fileSize}</p>
                     </div>
                     <button className="h-7 w-7 rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}>
-                      <DownloadSimple className="h-[14px] w-[14px]" />
+                      <Download className="h-[14px] w-[14px]" />
                     </button>
                   </div>
                 )}
@@ -588,7 +588,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
                   <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.5)' }}>{time}</span>
-                  {isMine && (isRead ? <Checks className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} /> : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.45)' }} />)}
+                  {isMine && (isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} /> : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.45)' }} />)}
                 </div>
               </div>
             )}
@@ -598,10 +598,10 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
               <motion.div variants={toolbarAnim} initial="hidden" animate="visible"
                 className={`absolute -top-3.5 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1.5 py-1 rounded-full z-10 bg-card border border-border`}
                 style={{ boxShadow: '0 4px 16px hsl(var(--foreground) / 0.1)' }}>
-                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Smiley className="h-3.5 w-3.5" /></button>
-                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><ArrowBendUpLeft className="h-3.5 w-3.5" /></button>
-                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><PushPin className="h-3.5 w-3.5" /></button>
-                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><DotsThree className="h-3.5 w-3.5" /></button>
+                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Smile className="h-3.5 w-3.5" /></button>
+                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Reply className="h-3.5 w-3.5" /></button>
+                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Pin className="h-3.5 w-3.5" /></button>
+                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><MoreHorizontal className="h-3.5 w-3.5" /></button>
               </motion.div>
             )}
           </div>

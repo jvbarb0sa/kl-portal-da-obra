@@ -6,7 +6,7 @@ import { getProjectStages } from '@/stores/projectStore';
 import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
 import type { Project } from '@/types';
 import { cn } from '@/lib/utils';
-import { CaretRight } from '@phosphor-icons/react';
+import { ChevronRight } from 'lucide-react';
 
 const statusColor: Record<string, string> = {
   completed: 'bg-status-active',
@@ -74,7 +74,7 @@ export function MobileTimelineFeed({ projects, basePath, title, subtitle, header
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="font-mono-data text-sm font-bold text-foreground">{progress}%</span>
-                  <CaretRight className="h-4 w-4 text-muted-foreground" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </div>
               </button>
 

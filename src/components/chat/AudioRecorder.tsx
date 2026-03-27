@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
-import { Check, X } from '@phosphor-icons/react';
+import { Check, X } from 'lucide-react';
 
 interface AudioRecorderProps {
   onRecorded: (blob: Blob) => void;

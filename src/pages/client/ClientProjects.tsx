@@ -2,7 +2,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { ProjectCard } from '@/components/ProjectCard';
 import { PageHero } from '@/components/PageHero';
-import { Briefcase } from '@phosphor-icons/react';
+import { Briefcase } from 'lucide-react';
 
 const ClientProjects = () => {
   const { projects } = useProjectStore();

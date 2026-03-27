@@ -6,7 +6,7 @@ import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '
 import { getOperationalInsight } from '@/components/OperationalInsight';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Project, Stage } from '@/types';
-import { ArrowRight, CaretRight, CheckCircle, Warning } from '@phosphor-icons/react';
+import { ArrowRight, ChevronRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 interface DashboardProjectSpotlightProps {
   project: Project;
@@ -131,8 +131,8 @@ function InsightLine({ stages, progress, project }: { stages: Stage[]; progress:
   const insight = getOperationalInsight(stages, progress, project);
 
   const iconMap: Record<string, React.ReactNode> = {
-    positive: <CheckCircle style={{ width: 15, height: 15, color: '#10b981' }} />,
-    warning: <Warning style={{ width: 15, height: 15, color: '#f59e0b' }} />,
+    positive: <CheckCircle2 style={{ width: 15, height: 15, color: '#10b981' }} />,
+    warning: <AlertTriangle style={{ width: 15, height: 15, color: '#f59e0b' }} />,
     neutral: null,
   };
   const colorMap: Record<string, string> = {
@@ -177,7 +177,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
             onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#e2e8f0'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#f4f6f9'; }}
           >
-            <CaretRight style={{ width: 16, height: 16, color: '#718096' }} />
+            <ChevronRight style={{ width: 16, height: 16, color: '#718096' }} />
           </Link>
         </div>
       </div>

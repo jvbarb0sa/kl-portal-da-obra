@@ -6,7 +6,7 @@ import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getClient } from '@/stores/clientStore';
 import { getOperationalInsight, type InsightTone } from '@/components/OperationalInsight';
 import type { Project } from '@/types';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight } from 'lucide-react';
 
 // ── Status ──
 

@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { formatCurrency } from '@/lib/utils';
 import type { Client, Project } from '@/types';
-import { ArrowLeft, ArrowRight, Buildings, CalendarDots, Check, CurrencyDollar, MapPin, Plus, Pulse } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Building2, CalendarDays, Check, DollarSign, MapPin, Plus, Activity } from 'lucide-react';
 
 interface CreateProjectWizardProps {
   open: boolean;
@@ -141,12 +141,12 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
   ];
 
   const summaryItems = [
-    { icon: <Buildings className="h-4 w-4 text-primary" />, label: 'Obra', value: name },
+    { icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Obra', value: name },
     ...(address ? [{ icon: <MapPin className="h-4 w-4 text-muted-foreground" />, label: 'Endereço', value: address }] : []),
-    ...(selectedClient ? [{ icon: <Buildings className="h-4 w-4 text-primary" />, label: 'Cliente', value: `${selectedClient.name}, ${selectedClient.company}` }] : []),
-    { icon: <CalendarDots className="h-4 w-4 text-primary" />, label: 'Prazo', value: deadline ? new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '-' },
-    ...(Number(budget) > 0 ? [{ icon: <CurrencyDollar className="h-4 w-4 text-muted-foreground" />, label: 'Orçamento', value: formatCurrency(Number(budget)) }] : []),
-    { icon: <Pulse className="h-4 w-4 text-primary" />, label: 'Status', value: STATUS_LABELS[status] || status },
+    ...(selectedClient ? [{ icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Cliente', value: `${selectedClient.name}, ${selectedClient.company}` }] : []),
+    { icon: <CalendarDays className="h-4 w-4 text-primary" />, label: 'Prazo', value: deadline ? new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '-' },
+    ...(Number(budget) > 0 ? [{ icon: <DollarSign className="h-4 w-4 text-muted-foreground" />, label: 'Orçamento', value: formatCurrency(Number(budget)) }] : []),
+    { icon: <Activity className="h-4 w-4 text-primary" />, label: 'Status', value: STATUS_LABELS[status] || status },
   ];
 
   return (

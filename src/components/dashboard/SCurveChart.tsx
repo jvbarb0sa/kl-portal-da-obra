@@ -8,7 +8,7 @@ import {
 } from 'recharts';
 import type { Project, Stage, Cost } from '@/types';
 import { ChartExportButton } from './ChartExportButton';
-import { TrendUp } from '@phosphor-icons/react';
+import { TrendingUp } from 'lucide-react';
 
 interface SCurveChartProps {
   project: Project;
@@ -97,7 +97,7 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
     <div ref={chartRef} className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <TrendUp className="h-3.5 w-3.5 text-foreground/40" />
+          <TrendingUp className="h-3.5 w-3.5 text-foreground/40" />
           <h2 className="text-[14px] font-bold text-foreground">Curva S, Avanço Físico-Financeiro</h2>
         </div>
         <div className="flex items-center gap-4">

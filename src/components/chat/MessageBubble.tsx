@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ArrowBendUpLeft, Check, Checks, DotsThree, DownloadSimple, FileText, Pause, PencilSimple, Play, PushPin, Smiley, SpinnerGap, Trash } from '@phosphor-icons/react';
+import { Reply, Check, CheckCheck, MoreHorizontal, Download, FileText, Pause, Pencil, Play, Pin, Smile, Loader2, Trash2 } from 'lucide-react';
 
 export interface MessageReaction {
   emoji: string;
@@ -163,7 +163,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
       <motion.button variants={itemVariants} onClick={toggle}
         className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform"
         style={{ background: btnBg, color: btnIcon }}>
-        {loading ? <SpinnerGap className="h-[14px] w-[14px] animate-spin" />
+        {loading ? <Loader2 className="h-[14px] w-[14px] animate-spin" />
           : playing ? <Pause className="h-[14px] w-[14px]" fill="currentColor" />
           : <Play className="h-[14px] w-[14px] ml-0.5" fill="currentColor" />}
       </motion.button>
@@ -272,7 +272,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             {/* Pinned banner */}
             {isPinned && (
               <div className="flex items-center gap-2 mb-2 px-3 py-2 rounded-r-[10px]" style={{ background: 'rgba(255,159,10,0.12)', borderLeft: '3px solid #e08a00' }}>
-                <PushPin className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#e08a00' }} />
+                <Pin className="h-3.5 w-3.5 flex-shrink-0" style={{ color: '#e08a00' }} />
                 <span className="text-[11px] font-semibold" style={{ color: '#e08a00' }}>Mensagem fixada</span>
               </div>
             )}
@@ -284,7 +284,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 <div className="flex items-center justify-end gap-1 mt-1">
                   <span className="text-[11px] text-muted-foreground">{time}</span>
                   {isMine && (
-                    isReadByAll ? <Checks className="h-3.5 w-3.5" style={{ color: '#007aff' }} />
+                    isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#007aff' }} />
                     : <Check className="h-3.5 w-3.5 text-muted-foreground" />
                   )}
                 </div>
@@ -337,7 +337,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                       <a href={message.fileUrl} target="_blank" rel="noopener noreferrer"
                         className="h-7 w-7 rounded-full flex items-center justify-center transition-colors"
                         style={{ background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}>
-                        <DownloadSimple className="h-[14px] w-[14px]" />
+                        <Download className="h-[14px] w-[14px]" />
                       </a>
                     )}
                   </div>
@@ -369,8 +369,8 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   )}
                   <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.75)' }}>{time}</span>
                   {isMine && (
-                    isReadByAll ? <Checks className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} />
-                    : isRead ? <Checks className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.7)' }} />
+                    isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} />
+                    : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.7)' }} />
                     : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.7)' }} />
                   )}
                 </div>
@@ -409,32 +409,32 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               >
                 <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
                   <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
-                    <Smiley className="h-3.5 w-3.5" />
+                    <Smile className="h-3.5 w-3.5" />
                   </button>
                 </EmojiPicker>
                 <button onClick={() => onReply?.(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
-                  <ArrowBendUpLeft className="h-3.5 w-3.5" />
+                  <Reply className="h-3.5 w-3.5" />
                 </button>
                 <button onClick={() => onPin?.(message.id)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors hover:bg-muted"
                   style={{ color: isPinned ? '#ff9f0a' : 'hsl(var(--muted-foreground))' }}>
-                  <PushPin className="h-3.5 w-3.5" />
+                  <Pin className="h-3.5 w-3.5" />
                 </button>
                 {(canEdit || canDelete) && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
-                        <DotsThree className="h-3.5 w-3.5" />
+                        <MoreHorizontal className="h-3.5 w-3.5" />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align={isMine ? 'start' : 'end'} className="min-w-[140px]">
                       {canEdit && (
                         <DropdownMenuItem onClick={startEdit} className="gap-2 text-[13px]">
-                          <PencilSimple className="h-3.5 w-3.5" /> Editar
+                          <Pencil className="h-3.5 w-3.5" /> Editar
                         </DropdownMenuItem>
                       )}
                       {canDelete && (
                         <DropdownMenuItem onClick={() => onDelete?.(message.id)} className="gap-2 text-[13px] text-destructive focus:text-destructive">
-                          <Trash className="h-3.5 w-3.5" /> Apagar
+                          <Trash2 className="h-3.5 w-3.5" /> Apagar
                         </DropdownMenuItem>
                       )}
                     </DropdownMenuContent>

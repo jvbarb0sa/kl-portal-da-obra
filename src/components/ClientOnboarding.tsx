@@ -8,7 +8,7 @@ import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 import { getStoreClients } from '@/stores/clientStore';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
-import { ArrowLeft, ArrowRight, Camera, CheckCircle, SpinnerGap } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Camera, CheckCircle2, Loader2 } from 'lucide-react';
 
 function getClientProjectData() {
   const projects = getStoreProjects();
@@ -276,7 +276,7 @@ export default function ClientOnboarding() {
             )}
             {step === 2 && (
               <Button onClick={dismiss} size="sm" className={`gap-1.5 ${saving ? 'opacity-80 pointer-events-none' : ''}`} disabled={saving}>
-                {saving ? <SpinnerGap className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                 {saving ? 'Salvando...' : 'Confirmar e Acessar'}
               </Button>
             )}

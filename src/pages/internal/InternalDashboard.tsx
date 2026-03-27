@@ -17,7 +17,7 @@ import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { NextActionBlock } from '@/components/dashboard/NextActionBlock';
 import { ProjectDecisionCard } from '@/components/dashboard/ProjectDecisionCard';
 import { DeadlineRow } from '@/components/dashboard/DeadlineRow';
-import { ArrowRight, Calendar, Clock, Kanban, Pulse, VideoCamera } from '@phosphor-icons/react';
+import { ArrowRight, Calendar, Clock, LayoutGrid, Activity, Video } from 'lucide-react';
 
 const FinancialChart = lazy(() => import('@/components/dashboard/FinancialChart').then(m => ({ default: m.FinancialChart })));
 
@@ -277,7 +277,7 @@ const InternalDashboard = () => {
         <div className="panel overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Pulse className="h-3.5 w-3.5 text-foreground/40" />
+              <Activity className="h-3.5 w-3.5 text-foreground/40" />
               <h2 className="text-[14px] font-bold text-foreground">Projetos Ativos</h2>
             </div>
             <Link
@@ -321,7 +321,7 @@ const InternalDashboard = () => {
 
         <div className="panel overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
-            <VideoCamera className="h-3.5 w-3.5 text-foreground/40" />
+            <Video className="h-3.5 w-3.5 text-foreground/40" />
             <h2 className="text-[14px] font-bold text-foreground">Reuniões</h2>
           </div>
           {upcomingCalls.length === 0 ? (

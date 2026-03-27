@@ -1,6 +1,6 @@
 import { ChatConversation, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
-import { HardHat, Hash } from '@phosphor-icons/react';
+import { HardHat, Hash } from 'lucide-react';
 
 interface ConversationItemProps {
   conversation: ChatConversation;

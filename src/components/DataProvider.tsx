@@ -11,7 +11,7 @@ import {
   hydrateProjects, hydrateStages, hydrateCalls, hydrateComments,
   hydrateDocuments, hydrateUpdates, hydrateCosts,
 } from '@/stores/projectStore';
-import { ArrowsClockwise } from '@phosphor-icons/react';
+import { RefreshCw } from 'lucide-react';
 
 interface DataProviderProps {
   children: React.ReactNode;
@@ -74,7 +74,7 @@ export function DataProvider({ children }: DataProviderProps) {
           <p className="text-destructive font-medium">Erro ao carregar dados</p>
           <p className="text-sm text-muted-foreground">Verifique sua conexão e tente novamente.</p>
           <Button variant="outline" size="sm" onClick={handleRetry} className="gap-2">
-            <ArrowsClockwise className="h-4 w-4" />
+            <RefreshCw className="h-4 w-4" />
             Tentar novamente
           </Button>
         </div>

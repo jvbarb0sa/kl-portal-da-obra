@@ -6,7 +6,7 @@ import { getStoreClients } from '@/stores/clientStore';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CaretDown, ChatDots, CheckSquare, Eye, EyeSlash, FileText, Phone, Stack } from '@phosphor-icons/react';
+import { ChevronDown, MessageSquare, CheckSquare, Eye, EyeOff, FileText, Phone, Layers } from 'lucide-react';
 
 interface UpdateTimelineProps {
   entries: TimelineEntry[];
@@ -198,7 +198,7 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
                   ? 'bg-emerald-500/10 text-emerald-600'
                   : 'bg-muted text-muted-foreground'
               )}>
-                {entry.isClientVisible ? <Eye className="h-2.5 w-2.5" /> : <EyeSlash className="h-2.5 w-2.5" />}
+                {entry.isClientVisible ? <Eye className="h-2.5 w-2.5" /> : <EyeOff className="h-2.5 w-2.5" />}
                 {entry.isClientVisible ? 'Visível' : 'Interno'}
               </span>
             )}
@@ -213,7 +213,7 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
                 className="inline-flex items-center gap-0.5 ml-1 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
               >
                 {isExpanded ? 'Ver menos' : 'Ver mais'}
-                <CaretDown className={cn('h-3 w-3 transition-transform', isExpanded && 'rotate-180')} />
+                <ChevronDown className={cn('h-3 w-3 transition-transform', isExpanded && 'rotate-180')} />
               </button>
             )}
           </p>
@@ -245,7 +245,7 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
               <>
                 <span className="text-border">·</span>
                 <span className="flex items-center gap-1">
-                  <ChatDots className="h-3 w-3" />
+                  <MessageSquare className="h-3 w-3" />
                   {comments.length}
                 </span>
               </>

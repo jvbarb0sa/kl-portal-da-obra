@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { relativeTime } from '@/lib/relativeTime';
-import { CheckCircle, Phone, Pulse, Stack } from '@phosphor-icons/react';
+import { CheckCircle2, Phone, Activity, Layers } from 'lucide-react';
 
 interface ActivityItem {
   id: string;
@@ -43,7 +43,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
 
       {items.length === 0 ? (
         <div style={{ padding: '40px 22px', textAlign: 'center' }}>
-          <CheckCircle style={{ width: 36, height: 36, color: '#10b981', margin: '0 auto 10px' }} />
+          <CheckCircle2 style={{ width: 36, height: 36, color: '#10b981', margin: '0 auto 10px' }} />
           <p style={{ fontSize: 14, fontWeight: 600, color: '#4a5568' }}>Nenhuma novidade</p>
           <p style={{ fontSize: 12, color: '#a0aec0', marginTop: 2 }}>Tudo conforme o planejado</p>
         </div>

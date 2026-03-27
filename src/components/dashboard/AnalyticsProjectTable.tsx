@@ -6,7 +6,7 @@ import type { Project, Cost } from '@/types';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { ArrowsDownUp, Stack } from '@phosphor-icons/react';
+import { ArrowUpDown, Layers } from 'lucide-react';
 
 interface AnalyticsProjectTableProps {
   projects: Project[];
@@ -58,7 +58,7 @@ export function AnalyticsProjectTable({ projects, costs }: AnalyticsProjectTable
     >
       <span className="flex items-center gap-1">
         {label}
-        <ArrowsDownUp className="h-3 w-3 opacity-40" />
+        <ArrowUpDown className="h-3 w-3 opacity-40" />
       </span>
     </TableHead>
   );
@@ -66,7 +66,7 @@ export function AnalyticsProjectTable({ projects, costs }: AnalyticsProjectTable
   return (
     <div className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
-        <Stack className="h-3.5 w-3.5 text-foreground/40" />
+        <Layers className="h-3.5 w-3.5 text-foreground/40" />
         <h3 className="text-[13px] font-bold text-foreground">Resumo por Projeto</h3>
       </div>
       <Table>

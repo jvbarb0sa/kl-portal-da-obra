@@ -9,7 +9,7 @@ import { useAuth } from '@/components/AuthProvider';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 import { useTheme } from 'next-themes';
-import { ArrowRight, ArrowsClockwise, Buildings, CheckCircle, Eye, EyeSlash, HardHat } from '@phosphor-icons/react';
+import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } from 'lucide-react';
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
@@ -202,7 +202,7 @@ const Login = () => {
     if (loginState === 'success') {
       return (
         <>
-          <CheckCircle className="h-4 w-4" />
+          <CheckCircle2 className="h-4 w-4" />
           Acessando…
         </>
       );
@@ -279,7 +279,7 @@ const Login = () => {
                     : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
-                <Buildings className="h-3.5 w-3.5" />
+                <Building2 className="h-3.5 w-3.5" />
                 Cliente
               </button>
               <button
@@ -338,7 +338,7 @@ const Login = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground/70 transition-colors"
                 >
-                  {showPassword ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -359,7 +359,7 @@ const Login = () => {
                     disabled={resending}
                     className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
                   >
-                    <ArrowsClockwise className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
                     {resending ? 'Reenviando…' : 'Reenviar convite'}
                   </button>
                 )}

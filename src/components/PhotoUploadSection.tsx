@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
-import { Camera, Image as ImageIcon, UploadSimple, X } from '@phosphor-icons/react';
+import { Camera, Image as ImageIcon, Upload, X } from 'lucide-react';
 
 interface PhotoUploadSectionProps {
   projectId: string;

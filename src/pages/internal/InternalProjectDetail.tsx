@@ -33,7 +33,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { DocumentType, CostCategory, CostStatus } from '@/types';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowDown, ArrowLeft, ArrowUp, Calendar, Camera, CaretDown, CurrencyDollar, FileText, Image as ImageIcon, MapPin, PencilSimple, Phone, Plus, ShieldCheck, Target, UploadSimple, User, X } from '@phosphor-icons/react';
+import { ArrowDown, ArrowLeft, ArrowUp, Calendar, Camera, ChevronDown, DollarSign, FileText, Image as ImageIcon, MapPin, Pencil, Phone, Plus, ShieldCheck, Target, Upload, User, X } from 'lucide-react';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -144,7 +144,7 @@ const InternalProjectDetail = () => {
             <div className="px-5 py-3 border-b border-border flex items-center justify-between">
               <span className="text-sm text-muted-foreground">{documents.length} documentos</span>
               <Button size="sm" onClick={() => setUploadOpen(true)}>
-                <UploadSimple className="h-4 w-4 mr-1.5" /> Enviar Documento
+                <Upload className="h-4 w-4 mr-1.5" /> Enviar Documento
               </Button>
             </div>
             <DocumentList documents={documents} />
@@ -200,7 +200,7 @@ function BudgetCard({ spent, budget }: { spent: number; budget: number }) {
   return (
     <div className="panel p-4 flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <CurrencyDollar className="h-4 w-4 text-muted-foreground shrink-0" />
+        <DollarSign className="h-4 w-4 text-muted-foreground shrink-0" />
         <p className="text-xs text-muted-foreground">Orçamento</p>
       </div>
       <p className="font-mono-data text-sm font-medium text-foreground">
@@ -385,10 +385,10 @@ function StageRow({ stage, allStages }: { stage: import('@/types').Stage; allSta
           onClick={(e) => { e.stopPropagation(); setEditOpen(true); }}
           title="Editar etapa"
         >
-          <PencilSimple className="h-3.5 w-3.5 text-muted-foreground" />
+          <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       </div>
-      <CaretDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+      <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
     </div>
   );
 

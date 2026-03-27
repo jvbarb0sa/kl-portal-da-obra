@@ -1,7 +1,7 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
-import { CalendarDots, FileText, House, Kanban, SquaresFour, User, Users } from '@phosphor-icons/react';
+import { CalendarDays, FileText, Home, LayoutGrid, LayoutGrid, User, Users } from 'lucide-react';
 
 interface NavItem {
   label: string;

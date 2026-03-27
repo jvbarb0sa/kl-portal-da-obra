@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bell, ChatDots, CheckSquare, CurrencyDollar, FileText, GearSix, Phone, ShieldCheck, Stack } from '@phosphor-icons/react';
+import { Bell, MessageSquare, CheckSquare, DollarSign, FileText, Settings, Phone, ShieldCheck, Layers } from 'lucide-react';
 
 const typeIcon: Record<string, typeof Bell> = {
   update: ChatDots,

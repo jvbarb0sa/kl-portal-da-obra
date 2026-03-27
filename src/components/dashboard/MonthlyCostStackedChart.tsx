@@ -5,7 +5,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { formatCurrency } from '@/lib/utils';
 import type { Cost } from '@/types';
 import { ChartExportButton } from './ChartExportButton';
-import { Calendar } from '@phosphor-icons/react';
+import { Calendar } from 'lucide-react';
 
 const CATEGORY_LABELS: Record<string, string> = {
   material: 'Material',
