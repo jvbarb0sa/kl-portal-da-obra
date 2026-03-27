@@ -13,6 +13,7 @@ import { lazy, Suspense } from 'react';
 import { InternalDashboardHero } from '@/components/dashboard/InternalDashboardHero';
 import { InternalActivityFeed } from '@/components/dashboard/InternalActivityFeed';
 import { SystemAlertPanel } from '@/components/dashboard/SystemAlertPanel';
+import { ProjectProgressChart } from '@/components/dashboard/ProjectProgressChart';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { NextActionBlock } from '@/components/dashboard/NextActionBlock';
 import { ProjectDecisionCard } from '@/components/dashboard/ProjectDecisionCard';
@@ -266,6 +267,9 @@ const InternalDashboard = () => {
           <FinancialChart costs={costs} totalBudget={totalBudget} projects={projects} />
         </Suspense>
       )}
+
+      {/* Progress Chart */}
+      <ProjectProgressChart projects={projects} />
 
       {/* Projects + Deadlines */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 mb-5">
