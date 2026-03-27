@@ -8,7 +8,7 @@ const kpis = [
 
 const trendIcon = {
   up: <TrendUp className="h-4 w-4" />,
-  down: <TrendingDown className="h-4 w-4" />,
+  down: <TrendDown className="h-4 w-4" />,
   stable: <Minus className="h-4 w-4" />,
 };
 

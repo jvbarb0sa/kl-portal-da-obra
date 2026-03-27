@@ -17,15 +17,15 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
-import { Buildings, ChartBar, ChatCircle, CurrencyDollar, GanttChart, Gear, Kanban, SignOut, SquaresFour, UserCog, Users } from '@phosphor-icons/react';
+import { Buildings, ChartBar, ChartLine, ChatCircle, CurrencyDollar, Gear, Kanban, SignOut, SquaresFour, UserGear, Users } from '@phosphor-icons/react';
 
 const baseNavItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: SquaresFour },
   { title: 'Projetos', url: '/internal/projects', icon: Kanban },
   { title: 'Custos', url: '/internal/costs', icon: CurrencyDollar },
   { title: 'Equipe', url: '/internal/team', icon: Users },
-  { title: 'Timeline', url: '/internal/timeline', icon: GanttChart },
-  { title: 'Usuários', url: '/internal/users', icon: UserCog },
+  { title: 'Timeline', url: '/internal/timeline', icon: ChartLine },
+  { title: 'Usuários', url: '/internal/users', icon: UserGear },
   { title: 'Empresas', url: '/internal/clients', icon: Buildings },
   { title: 'Chat', url: '/internal/chat', icon: ChatCircle },
   { title: 'Análises', url: '/internal/analytics', icon: ChartBar },
