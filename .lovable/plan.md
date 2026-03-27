@@ -1,42 +1,28 @@
 
 
-## Upgrade Visual dos Cards de Equipe — Nível Apple
+# Plano: Edição completa de etapas do projeto
 
-### O que muda
+## Problema
+Atualmente, etapas só podem ser criadas e ter o status alterado. Não é possível editar nome, datas, responsável, ordem, nem excluir uma etapa.
 
-Transformar os cards genéricos da `/internal/team` em componentes premium alinhados ao design system KL Control.
+## Solução
 
-### Design dos novos cards
+### 1. Criar mutations no backend (useSupabaseMutations.ts)
+- **useUpdateStage**: mutation para atualizar nome, leaderId, startDate, endDate, order via `supabase.from('stages').update(...)` com optimistic update
+- **useDeleteStage**: mutation para deletar etapa via `supabase.from('stages').delete()` com optimistic update e confirmação
 
-```text
-┌──────────────────────────────────────────┐
-│                                          │
-│   ┌──────┐                     ✏️  🗑️   │
-│   │  LL  │  Lucas Lessa                  │
-│   │      │  Diretor Executivo            │
-│   └──────┘                               │
-│                                          │
-│   ✉ lucaslessa@klengeletrica.com.br      │
-│                                          │
-│   ─────────────────────────────────────  │
-│   ETAPAS ATRIBUÍDAS (2)                  │
-│   ● Fundação        Res. Solar   [badge] │
-│   ● Estrutura       Ed. Aurora   [badge] │
-└──────────────────────────────────────────┘
-```
+### 2. Criar componente EditStageDialog
+- Dialog com formulário pré-preenchido (mesmo layout do "Nova Etapa")
+- Campos: nome, responsável (select), data início, data fim
+- Botão de salvar e botão de excluir (com confirmação por nome, mesmo padrão já usado em projetos/clientes)
 
-### Melhorias específicas
+### 3. Atualizar StageRow no InternalProjectDetail.tsx
+- Adicionar botão de edição (ícone Pencil) na linha da etapa
+- Ao clicar, abre o EditStageDialog com os dados atuais
+- Adicionar funcionalidade de reordenação: botões seta para cima/baixo que chamam useUpdateStage trocando a ordem entre etapas adjacentes
 
-1. **Avatar premium** — 56px, `rounded-xl` (14px radius), fundo com tom semântico sutil (`rgba(15,31,61,0.06)`), iniciais em `font-mono-data` peso 800
-2. **Tipografia refinada** — Nome em 15px/700 `#0d1829`, cargo em 13px/500 `#4a5568`, e-mail em 12px `#a0aec0`
-3. **Card container** — `rounded-[14px]`, padding `20px`, hover com `shadow-md` e `translate-y(-1px)`, bordas `border-border`
-4. **Ações hover** — botões com fundo `rounded-lg` e hover sutil (`bg-muted`), transição suave
-5. **Separador e-mail** — ícone Mail dentro de caixa 32px `rounded-lg` com fundo `#f8fafc`
-6. **Etapas** — layout com dot colorido por status, nome do projeto em muted, badge alinhado à direita
-7. **Staggered animation** — fade-in escalonado nos cards (delay 0.05s por card)
-8. **Header da página** — usar `PageHero` com contagem de membros e botão "Novo Membro" integrado
-
-### Arquivo modificado
-
-**`src/pages/internal/InternalTeam.tsx`** — reescrever o layout dos cards e header da página. Dialogs permanecem iguais.
+### Detalhes técnicos
+- As RLS policies já permitem UPDATE e DELETE para usuários internos
+- A tabela `stages` já possui todos os campos necessários
+- Nenhuma migration necessária -- apenas código frontend e mutations
 
