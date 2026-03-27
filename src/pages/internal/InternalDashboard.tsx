@@ -9,8 +9,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FolderKanban, Activity, Clock, AlertTriangle, ArrowRight, Video, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { lazy, Suspense } from 'react';
-import { PageHero } from '@/components/PageHero';
 
+import { InternalDashboardHero } from '@/components/dashboard/InternalDashboardHero';
+import { InternalActivityFeed } from '@/components/dashboard/InternalActivityFeed';
 import { SystemAlertPanel } from '@/components/dashboard/SystemAlertPanel';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { NextActionBlock } from '@/components/dashboard/NextActionBlock';
