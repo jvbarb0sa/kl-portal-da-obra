@@ -1,26 +1,52 @@
 
-Plano atualizado: o problema não está mais no `ClientDashboard.tsx` em si. O wrapper da página já está sem `maxWidth`. O que precisa agora é um hardening de layout para garantir full width de verdade no shell inteiro do portal.
 
-1. Remover qualquer trava global de largura
-- Auditar e neutralizar o estilo legado de `#root` em `src/App.css` (`max-width: 1280`, `margin: 0 auto`, `padding: 2rem`) para impedir qualquer contenção global residual.
-- Garantir que a aplicação use root full-width, sem centralização herdada.
+# Reescrever Dialog de Adicionar Documento
 
-2. Blindar o shell do portal do cliente para ocupar 100%
-- Ajustar o layout em `src/layouts/ClientLayout.tsx` para forçar a área de conteúdo a esticar horizontalmente (`w-full`, `min-w-0`, sem wrappers centrados).
-- Manter sidebar, topbar e navegação intactas.
+## O que muda
 
-3. Blindar a tela Início especificamente
-- Em `src/pages/client/ClientDashboard.tsx`, reforçar o container principal como full-width explícito, mantendo apenas padding lateral consistente.
-- Não reintroduzir `maxWidth`, `mx-auto` ou centralização no conteúdo.
+Substituir o dialog atual de upload de documento por uma UI com 2 abas, idêntica às imagens de referência. Aplicar em todos os locais que usam o dialog de adicionar documento (ClientDocuments + InternalProjectDetail).
 
-4. Validar pontos que podem “parecer” estreitos
-- Conferir se algum bloco do dashboard está com largura visual limitada por composição interna e alinhar Hero, KPI strip, Spotlight e grid final para preencher toda a faixa útil disponível.
-- Preservar design system e toda a lógica existente.
+## Arquitetura
 
-Arquivos-alvo
-- `src/App.css`
-- `src/layouts/ClientLayout.tsx`
-- `src/pages/client/ClientDashboard.tsx`
+Criar um componente reutilizavel `AddDocumentDialog` que encapsula toda a UI e lógica do dialog.
 
-Resultado esperado
-- O portal do cliente deixa de ficar “encaixotado” e passa a usar 100% da largura disponível da área de conteúdo, com apenas o padding operacional nas laterais.
+### Aba 1 — "Utilizar documento"
+- Ícone de documento + label "Utilizar documento"
+- Select "Modelo do documento" (ex: Termos de consentimento - 1)
+- Input "Nome do documento" com placeholder
+- Banner rosa/gradient: "Crie documentos com o Workers IA" + botão "Criar documento" com ícone sparkles
+- Separador
+- Seção "Informações pessoais" com botão "Editar informações"
+  - Nome completo, Nascimento, CPF (dados do perfil do usuário logado)
+
+### Aba 2 — "Enviar documento"
+- Input "Nome do documento"
+- Área de drag-and-drop com borda tracejada laranja
+  - Ícone PDF, "Clique para enviar ou arraste e solte", "PDF, até 15MB."
+- Preview do arquivo enviado: ícone PDF + nome + tamanho + menu de 3 pontos
+- Input file hidden acionado pelo clique na área
+
+### Footer (ambas as abas)
+- Esquerda: botão "Fechar" (outline)
+- Direita: botão "Gerar documento" (azul primário / `#3b82f6`)
+
+### Tabs
+- Usar componente `Tabs` do shadcn com underline azul no tab ativo
+
+## Arquivos modificados
+
+| Arquivo | Alteração |
+|---------|-----------|
+| `src/components/AddDocumentDialog.tsx` | **Novo** — componente reutilizável com as 2 abas |
+| `src/pages/client/ClientDocuments.tsx` | Substituir dialog inline pelo novo componente |
+| `src/pages/internal/InternalProjectDetail.tsx` | Substituir dialog de documento pelo novo componente |
+
+## Detalhes técnicos
+
+- Manter toda a lógica existente do `useAddDocument` mutation
+- A aba "Utilizar documento" será visual/placeholder por ora (modelos de documento seriam uma feature futura com dados reais)
+- A aba "Enviar documento" mantém a funcionalidade de upload atual
+- Props do componente: `open`, `onOpenChange`, `projectId`, `projects` (para select se necessário)
+- Estilo do dialog: `sm:max-w-[560px]`, bordas arredondadas, sem padding extra
+- Drag-and-drop: suporte a `onDragOver`/`onDrop` além do click
+
