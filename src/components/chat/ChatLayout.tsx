@@ -343,7 +343,7 @@ import { ChatInput } from './ChatInput';
 import { DateSeparator } from './DateSeparator';
 import { formatMessageDate } from './chatMockData';
 import { motion } from 'framer-motion';
-import { Reply, ArrowLeft, ChevronRight, Check, CheckSquare, CheckCheck, MoreHorizontal, MoreVertical, Download, FileText, HardHat, Hash, Image as ImageIcon, Search, PenLine, Pin, LogOut as LogOutIcon, Smile, Loader2, UserPlus, Users, X } from 'lucide-react';
+import { Reply, ArrowLeft, ChevronRight, Check, CheckSquare, CheckCheck, MoreHorizontal, MoreVertical, Download, FileText, HardHat, Hash, Image as ImageIcon, Search, Search as SearchIcon, PenLine, Pin, LogOut as LogOutIcon, Smile, Loader2, UserPlus, Users, X } from 'lucide-react';
 
 function ChatAreaMock({ conversation, messages, onToggleInfo, onSendMessage, onSendFile }: {
   conversation: MockConversation; messages: MockMessage[]; onToggleInfo: () => void;
