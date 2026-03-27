@@ -169,53 +169,11 @@ const InternalProjectDetail = () => {
       </Tabs>
 
       {/* Upload Dialog */}
-      <Dialog open={uploadOpen} onOpenChange={(open) => { if (!open) resetUpload(); setUploadOpen(open); }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Enviar Documento</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div
-              className="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary/50 transition-colors"
-              onClick={() => fileRef.current?.click()}
-            >
-              <input ref={fileRef} type="file" className="hidden" onChange={handleFileChange} />
-              {uploadPreview ? (
-                <img src={uploadPreview} alt="Preview" className="mx-auto h-24 rounded-md object-cover mb-2" />
-              ) : uploadFile ? (
-                <div className="flex flex-col items-center gap-2">
-                  <FileText className="h-10 w-10 text-muted-foreground" />
-                  <span className="text-sm text-foreground">{uploadFile.name}</span>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2">
-                  <Upload className="h-8 w-8 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">Clique para selecionar um arquivo</span>
-                </div>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Nome do documento</Label>
-              <Input value={uploadName} onChange={(e) => setUploadName(e.target.value)} placeholder="Nome do arquivo" />
-            </div>
-            <div className="space-y-2">
-              <Label>Tipo</Label>
-              <Select value={uploadType} onValueChange={(v) => setUploadType(v as DocumentType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="technical">Técnico</SelectItem>
-                  <SelectItem value="contract">Contrato</SelectItem>
-                  <SelectItem value="report">Relatório</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={resetUpload}>Cancelar</Button>
-            <Button onClick={handleUploadSubmit} disabled={!uploadFile || !uploadName}>Enviar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AddDocumentDialog
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        projectId={project.id}
+      />
     </div>
   );
 };
