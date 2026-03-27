@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import type { Cost, CostCategory, CostStatus } from '@/types';
+import { PageHero } from '@/components/PageHero';
 
 /* ── Labels & options ── */
 const costCategoryLabel: Record<string, string> = {
@@ -150,19 +151,14 @@ const InternalCosts = () => {
   }
 
   return (
-    <div className="p-4 md:p-8">
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Custos e Compras</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Controle financeiro consolidado</p>
-        </div>
+    <div className="p-4 md:p-8 space-y-5">
+      <PageHero title="Custos e Compras" subtitle="Controle financeiro consolidado">
         {costs.length > 0 && (
           <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={exportCSV}>
             Exportar CSV
           </Button>
         )}
-      </div>
+      </PageHero>
 
       {/* ── Hero KPIs ── */}
       {costs.length > 0 && (

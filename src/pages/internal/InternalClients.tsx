@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { Building2, MoreHorizontal, Pencil, Trash2, Search, FolderKanban, Plus, Mail, Phone } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
 
 export default function InternalClients() {
   const { clients } = useClientStore();
@@ -73,18 +74,14 @@ export default function InternalClients() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-4 md:space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-xl md:text-2xl font-semibold text-foreground">Gestão de Empresas</h1>
-          <p className="text-sm text-muted-foreground mt-1">{clients.length} empresas cadastradas</p>
-        </div>
+    <div className="p-4 md:p-6 space-y-5">
+      <PageHero title="Gestão de Empresas" subtitle={`${clients.length} empresas cadastradas`}>
         <Button onClick={() => setCreateOpen(true)} className="gap-2" size={isMobile ? 'sm' : 'default'}>
           <Plus className="h-4 w-4" />
           <span className="hidden sm:inline">Nova Empresa</span>
           <span className="sm:hidden">Nova</span>
         </Button>
-      </div>
+      </PageHero>
 
       <div className="relative md:max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

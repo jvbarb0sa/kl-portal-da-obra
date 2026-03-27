@@ -5,6 +5,7 @@ import { GanttChart } from '@/components/GanttChart';
 import { MobileTimelineFeed } from '@/components/MobileTimelineFeed';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { PageHero } from '@/components/PageHero';
 
 const InternalTimeline = () => {
   const { clients } = useClientStore();
@@ -43,13 +44,16 @@ const InternalTimeline = () => {
   }
 
   return (
-    <GanttChart
-      projects={filteredProjects}
-      basePath="/internal/projects"
-      title="Timeline"
-      subtitle="Visão geral dos cronogramas"
-      headerExtra={filterSelect}
-    />
+    <div className="p-4 md:p-7 space-y-5">
+      <PageHero title="Timeline" subtitle="Visão geral dos cronogramas">
+        {filterSelect}
+      </PageHero>
+      <GanttChart
+        projects={filteredProjects}
+        basePath="/internal/projects"
+        hideHeader
+      />
+    </div>
   );
 };
 

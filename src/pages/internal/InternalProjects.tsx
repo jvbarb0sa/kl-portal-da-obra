@@ -28,6 +28,7 @@ import {
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Project } from '@/types';
+import { PageHero } from '@/components/PageHero';
 
 const InternalProjects = () => {
   useChecklistStore();
@@ -106,18 +107,14 @@ const InternalProjects = () => {
   };
 
   return (
-    <div className="p-4 md:p-7">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: '-0.3px' }}>Projetos</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">{projects.length} projetos cadastrados</p>
-        </div>
+    <div className="p-4 md:p-7 space-y-5">
+      <PageHero title="Projetos" subtitle={`${projects.length} projetos cadastrados`}>
         <Button className="gap-2" size={isMobile ? 'sm' : 'default'} onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />
           <span className="hidden sm:inline">Novo Projeto</span>
           <span className="sm:hidden">Novo</span>
         </Button>
-      </div>
+      </PageHero>
 
       {projects.length === 0 ? (
         <div className="py-12">
