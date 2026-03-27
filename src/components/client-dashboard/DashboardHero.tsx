@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { addDays } from 'date-fns';
 import { getProjectStages } from '@/stores/projectStore';
 import type { Stage } from '@/types';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Building2, TrendingUp, Clock } from 'lucide-react';
 
 function getGreeting(): string {
   const h = new Date().getHours();
