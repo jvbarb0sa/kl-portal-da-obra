@@ -168,9 +168,6 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
         style={{ padding: '20px 24px 16px', borderBottom: '1px solid #f1f5f9' }}
       >
         <div className="min-w-0">
-          <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: '#a0aec0', letterSpacing: '0.07em', marginBottom: 4 }}>
-            Sua obra
-          </p>
           <h3 className="truncate" style={{ fontSize: 18, fontWeight: 700, color: '#0d1829', letterSpacing: '-0.2px' }}>
             {project.name}
           </h3>
