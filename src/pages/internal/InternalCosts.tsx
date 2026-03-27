@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import type { Cost, CostCategory, CostStatus } from '@/types';
+import { PageHero } from '@/components/PageHero';
 
 /* ── Labels & options ── */
 const costCategoryLabel: Record<string, string> = {
