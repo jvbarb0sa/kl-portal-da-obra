@@ -219,7 +219,7 @@ const InternalDashboard = () => {
       <SystemAlertPanel alerts={systemAlerts} nextAction={nextAction} />
 
       {/* Smart KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-7">
         <SmartKpiCard
           label="Orçamento Total"
           value={formatCurrency(totalBudget)}
@@ -245,6 +245,18 @@ const InternalDashboard = () => {
           interpretationTone={pendingCosts.length > 0 ? 'warning' : 'positive'}
           href="/internal/costs"
           alert={pendingCosts.length > 0}
+        />
+        <SmartKpiCard
+          label="Progresso Médio"
+          value={`${Math.round(avgProgress)}%`}
+          interpretation={avgProgress === 0 ? 'Nenhuma obra iniciada' : avgProgress > 60 ? 'Bom ritmo de execução' : 'Atenção, obras com baixo avanço'}
+          interpretationTone={avgProgress === 0 ? 'neutral' : avgProgress > 60 ? 'positive' : 'warning'}
+        />
+        <SmartKpiCard
+          label="Índice de Atraso"
+          value={String(delayIndex)}
+          interpretation={delayIndex === 0 ? 'Todos os prazos em dia' : `${delayIndex} ${delayIndex === 1 ? 'projeto atrasado' : 'projetos atrasados'}`}
+          interpretationTone={delayIndex > 0 ? 'warning' : 'positive'}
         />
       </div>
 
