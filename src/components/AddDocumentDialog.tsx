@@ -27,6 +27,7 @@ const documentModels = [
 
 export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocumentDialogProps) {
   const [tab, setTab] = useState('use');
+  const [kliaOpen, setKliaOpen] = useState(false);
   const [model, setModel] = useState('');
   const [docName, setDocName] = useState('');
   const [uploadName, setUploadName] = useState('');
