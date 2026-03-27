@@ -47,7 +47,7 @@ const InternalAnalytics = () => {
 
   if (projects.length === 0) {
     return (
-      <div className="p-7 max-w-[1200px]">
+      <div className="p-7">
         <EmptyState
           icon={BarChart3}
           title="Sem dados para análise"
@@ -79,7 +79,7 @@ const InternalAnalytics = () => {
   const progressTone: 'positive' | 'warning' | 'neutral' = progress >= 50 ? 'positive' : progress >= 25 ? 'neutral' : 'warning';
 
   return (
-    <div className="p-4 md:p-7 max-w-[1200px] space-y-5">
+    <div className="p-4 md:p-7 space-y-5">
       {/* Header + Filters */}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

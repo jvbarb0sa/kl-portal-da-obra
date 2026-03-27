@@ -15,7 +15,7 @@ const ClientProjects = () => {
     : 0;
 
   return (
-    <div className="p-5 md:p-8 max-w-[1100px] space-y-6">
+    <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
       <PageHero
         title="Minhas Obras"

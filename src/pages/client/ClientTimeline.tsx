@@ -21,7 +21,7 @@ const ClientTimeline = () => {
   }
 
   return (
-    <div className="p-5 md:p-8 max-w-[1200px] space-y-6">
+    <div className="p-5 md:p-8 space-y-6">
       <PageHero title="Cronograma" subtitle="Timeline de execução das suas obras" />
       <GanttChart
         projects={clientProjects}

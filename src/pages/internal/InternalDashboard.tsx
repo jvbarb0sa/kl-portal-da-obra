@@ -105,7 +105,7 @@ const InternalDashboard = () => {
 
   if (projects.length === 0) {
     return (
-      <div className="p-7 max-w-[1200px]">
+      <div className="p-7">
         <EmptyState
           icon={FolderKanban}
           title="Nenhum projeto ainda"
@@ -198,7 +198,7 @@ const InternalDashboard = () => {
   const nextAction = getGlobalNextAction(projects, costs, calls);
 
   return (
-    <div className="p-4 md:p-7 max-w-[1200px]">
+    <div className="p-4 md:p-7">
       {/* Date */}
       <p className="text-[12px] text-muted-foreground/70 mb-4 capitalize">{dayOfWeek}</p>
 

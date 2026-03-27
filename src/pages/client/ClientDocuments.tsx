@@ -61,7 +61,7 @@ const ClientDocuments = () => {
   function resetAndClose() { setFile(null); setPreview(null); setName(''); setType('technical'); setOpen(false); }
 
   return (
-    <div className="p-5 md:p-8 max-w-[1100px] space-y-5">
+    <div className="p-5 md:p-8 space-y-5">
       {/* Hero */}
       <PageHero title="Documentos" subtitle="Biblioteca operacional dos seus projetos">
         <div className="flex items-center gap-3">

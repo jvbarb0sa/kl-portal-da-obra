@@ -32,7 +32,7 @@ const ClientTeam = () => {
   const onlineCount = clientTeam.filter(m => onlineUsers.has(m.id)).length;
 
   return (
-    <div className="p-5 md:p-8 max-w-[1100px] space-y-6">
+    <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
       <PageHero title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras">
         <div className="flex items-center gap-6">
