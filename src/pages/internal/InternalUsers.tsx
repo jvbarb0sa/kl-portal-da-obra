@@ -17,6 +17,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from '@/hooks/use-toast';
 import { UserPlus, MoreHorizontal, Copy, Pencil, Trash2, ShieldCheck, ShieldOff, ShieldAlert, ShieldX, Search, FolderKanban, Send, Mail, Building2 } from 'lucide-react';
 import { format } from 'date-fns';
+import { PageHero } from '@/components/PageHero';
 
 const statusTabs: { value: string; label: string }[] = [
   { value: 'all', label: 'Todos' },
