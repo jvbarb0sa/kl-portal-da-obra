@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAddDocument } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
 import type { DocumentType } from '@/types';
-import { DotsThreeVertical, FileText, PencilSimple, Sparkle, UploadSimple, X } from '@phosphor-icons/react';
+import { DotsThreeVertical, FileText, PencilSimple, UploadSimple, X } from '@phosphor-icons/react';
+import klAiStar from '@/assets/kl-ai-star.webp';
 
 interface AddDocumentDialogProps {
   open: boolean;
