@@ -175,9 +175,12 @@ export function DashboardHero({
         >
           {/* Obras */}
           <div className="text-center relative" style={{ padding: '0 24px' }}>
-            <p style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6 }}>
-              {activeProjectsCount}
-            </p>
+            <div className="flex items-center justify-center gap-2" style={{ marginBottom: 6 }}>
+              <Building2 style={{ width: 16, height: 16, color: 'rgba(255,255,255,0.40)' }} />
+              <p style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
+                {activeProjectsCount}
+              </p>
+            </div>
             <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.35)' }}>
               Obras
             </p>
@@ -186,9 +189,12 @@ export function DashboardHero({
 
           {/* Progresso */}
           <div className="text-center relative" style={{ padding: '0 24px' }}>
-            <p style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6 }}>
-              {avgProgress}%
-            </p>
+            <div className="flex items-center justify-center gap-2" style={{ marginBottom: 6 }}>
+              <TrendingUp style={{ width: 16, height: 16, color: 'rgba(255,255,255,0.40)' }} />
+              <p style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
+                {avgProgress}%
+              </p>
+            </div>
             <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.35)' }}>
               Progresso
             </p>
@@ -200,13 +206,19 @@ export function DashboardHero({
           {/* Prazo */}
           {nearestDeadlineDays !== undefined && (
             <div className="text-center" style={{ padding: '0 24px' }}>
-              <p style={{
-                fontSize: 26, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6,
-                letterSpacing: '-0.4px',
-                color: nearestDeadlineDays < 0 ? '#ef4444' : nearestDeadlineDays < 30 ? '#f59e0b' : '#ffffff',
-              }}>
-                {nearestDeadlineDays < 0 ? `${Math.abs(nearestDeadlineDays)}d` : `${nearestDeadlineDays}d`}
-              </p>
+              <div className="flex items-center justify-center gap-2" style={{ marginBottom: 6 }}>
+                <Clock style={{
+                  width: 16, height: 16,
+                  color: nearestDeadlineDays < 0 ? '#ef4444' : nearestDeadlineDays < 30 ? '#f59e0b' : 'rgba(255,255,255,0.40)',
+                }} />
+                <p style={{
+                  fontSize: 26, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1,
+                  letterSpacing: '-0.4px',
+                  color: nearestDeadlineDays < 0 ? '#ef4444' : nearestDeadlineDays < 30 ? '#f59e0b' : '#ffffff',
+                }}>
+                  {nearestDeadlineDays < 0 ? `${Math.abs(nearestDeadlineDays)}d` : `${nearestDeadlineDays}d`}
+                </p>
+              </div>
               <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.35)' }}>
                 {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
               </p>
