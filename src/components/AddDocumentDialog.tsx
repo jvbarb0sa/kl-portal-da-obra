@@ -175,7 +175,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
               <Button size="sm" className="shrink-0 text-[12px] h-8 gap-1.5 rounded-lg"
                 style={{ background: 'linear-gradient(135deg, #ec4899, #8b5cf6)', border: 'none' }}
               >
-                <Sparkle className="h-3 w-3" />
+                <img src={klAiStar} alt="KL /A" className="h-3 w-3" />
                 Criar documento
               </Button>
             </div>
