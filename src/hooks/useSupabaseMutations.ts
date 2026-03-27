@@ -449,6 +449,64 @@ export function useDeleteCost() {
   });
 }
 
+// ─── useUpdateStage ───
+export function useUpdateStage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...data }: {
+      id: string; name?: string; leaderId?: string;
+      startDate?: string; endDate?: string; order?: number;
+    }) => {
+      const mapped: Record<string, any> = {};
+      if (data.name !== undefined) mapped.name = data.name;
+      if (data.leaderId !== undefined) mapped.leader_id = data.leaderId;
+      if (data.startDate !== undefined) mapped.start_date = data.startDate;
+      if (data.endDate !== undefined) mapped.end_date = data.endDate;
+      if (data.order !== undefined) mapped.order = data.order;
+      const { error } = await supabase.from('stages').update(mapped).eq('id', id);
+      if (error) throw error;
+    },
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['stages'] });
+      return optimistic<Stage>(qc, ['stages'], (old) =>
+        old.map((s) => s.id === vars.id ? { ...s, ...vars } : s)
+      );
+    },
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['stages'], ctx);
+      toast.error('Erro ao atualizar etapa');
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['stages'] }),
+    onSuccess: () => toast.success('Etapa atualizada'),
+  });
+}
+
+// ─── useDeleteStage ───
+export function useDeleteStage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await supabase.from('checklist_items').delete().eq('stage_id', id);
+      const { error } = await supabase.from('stages').delete().eq('id', id);
+      if (error) throw error;
+      return id;
+    },
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: ['stages'] });
+      return optimistic<Stage>(qc, ['stages'], (old) => old.filter((s) => s.id !== id));
+    },
+    onError: (_err, _vars, ctx) => {
+      rollback(qc, ['stages'], ctx);
+      toast.error('Erro ao excluir etapa');
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['stages'] });
+      qc.invalidateQueries({ queryKey: ['checklist_items'] });
+    },
+    onSuccess: () => toast.success('Etapa excluída'),
+  });
+}
+
 export function useUpdateStageStatus() {
   const qc = useQueryClient();
   return useMutation({

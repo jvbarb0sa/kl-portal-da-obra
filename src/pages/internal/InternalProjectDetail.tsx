@@ -1,10 +1,11 @@
 import { useParams, Link } from 'react-router-dom';
 import { formatCurrency } from '@/lib/utils';
+import { EditStageDialog } from '@/components/EditStageDialog';
 import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
-import { useAddDocument, useAddStage, useAddCall, useAddCost } from '@/hooks/useSupabaseMutations';
+import { useAddDocument, useAddStage, useAddCall, useAddCost, useUpdateStage } from '@/hooks/useSupabaseMutations';
 import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -15,7 +16,7 @@ import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
 import { DocumentList } from '@/components/DocumentList';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X, Camera, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, DollarSign, User, Target, ChevronDown, Upload, FileText, Image as ImageIcon, Plus, Phone, X, Camera, ShieldCheck, Pencil, ArrowUp, ArrowDown } from 'lucide-react';
 import { PhotoUploadSection } from '@/components/PhotoUploadSection';
 import { ApprovalRequestSection } from '@/components/ApprovalRequestSection';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
@@ -323,7 +324,7 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
             <Plus className="h-4 w-4 mr-1.5" /> Nova Etapa
           </Button>
         </div>
-        {stages.map((stage) => <StageRow key={stage.id} stage={stage} />)}
+        {stages.map((stage) => <StageRow key={stage.id} stage={stage} allStages={stages} />)}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -372,10 +373,12 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
   );
 }
 
-function StageRow({ stage }: { stage: import('@/types').Stage }) {
+function StageRow({ stage, allStages }: { stage: import('@/types').Stage; allStages: import('@/types').Stage[] }) {
   const [open, setOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [newItemLabel, setNewItemLabel] = useState('');
   const addChecklistItem = useAddChecklistItem();
+  const updateStageMutation = useUpdateStage();
   const leader = getTeamMember(stage.leaderId);
   const hasChecklist = stage.checklist && stage.checklist.length > 0;
   const resolvedChecklist = stage.checklist?.map(i => ({
@@ -385,6 +388,19 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
   const completedCount = resolvedChecklist?.filter(i => i.completed).length ?? 0;
   const totalCount = resolvedChecklist?.length ?? 0;
   const stageProgress = getStageProgressWithChecklist(stage);
+
+  const sorted = [...allStages].sort((a, b) => a.order - b.order);
+  const idx = sorted.findIndex(s => s.id === stage.id);
+  const canMoveUp = idx > 0;
+  const canMoveDown = idx < sorted.length - 1;
+
+  function handleReorder(direction: 'up' | 'down') {
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+    const other = sorted[swapIdx];
+    if (!other) return;
+    updateStageMutation.mutate({ id: stage.id, order: other.order });
+    updateStageMutation.mutate({ id: other.id, order: stage.order });
+  }
 
   function handleAddItem() {
     const label = newItemLabel.trim();
@@ -414,31 +430,59 @@ function StageRow({ stage }: { stage: import('@/types').Stage }) {
         </div>
         <span className="font-mono-data text-xs text-muted-foreground w-8 text-right">{stageProgress}%</span>
       </div>
+      <div className="flex items-center gap-0.5 shrink-0">
+        <button
+          className="p-1 rounded hover:bg-muted transition-colors disabled:opacity-30"
+          disabled={!canMoveUp}
+          onClick={(e) => { e.stopPropagation(); handleReorder('up'); }}
+          title="Mover para cima"
+        >
+          <ArrowUp className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+        <button
+          className="p-1 rounded hover:bg-muted transition-colors disabled:opacity-30"
+          disabled={!canMoveDown}
+          onClick={(e) => { e.stopPropagation(); handleReorder('down'); }}
+          title="Mover para baixo"
+        >
+          <ArrowDown className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+        <button
+          className="p-1 rounded hover:bg-muted transition-colors"
+          onClick={(e) => { e.stopPropagation(); setEditOpen(true); }}
+          title="Editar etapa"
+        >
+          <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+      </div>
       <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
     </div>
   );
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
-      <CollapsibleTrigger asChild>{rowContent}</CollapsibleTrigger>
-      <CollapsibleContent>
-        <div className="px-5 pb-4 pl-[4.25rem] space-y-2">
-          {stage.checklist?.map((item) => (
-            <ChecklistItemRow key={item.id} item={item} stage={stage} />
-          ))}
-          <div className="flex items-center gap-2 pt-1">
-            <Plus className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-            <input
-              className="text-xs bg-transparent border-none outline-none placeholder:text-muted-foreground/50 text-foreground flex-1"
-              placeholder="Novo item... (Enter para adicionar)"
-              value={newItemLabel}
-              onChange={(e) => setNewItemLabel(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') handleAddItem(); }}
-            />
+    <>
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CollapsibleTrigger asChild>{rowContent}</CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="px-5 pb-4 pl-[4.25rem] space-y-2">
+            {stage.checklist?.map((item) => (
+              <ChecklistItemRow key={item.id} item={item} stage={stage} />
+            ))}
+            <div className="flex items-center gap-2 pt-1">
+              <Plus className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <input
+                className="text-xs bg-transparent border-none outline-none placeholder:text-muted-foreground/50 text-foreground flex-1"
+                placeholder="Novo item... (Enter para adicionar)"
+                value={newItemLabel}
+                onChange={(e) => setNewItemLabel(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleAddItem(); }}
+              />
+            </div>
           </div>
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+        </CollapsibleContent>
+      </Collapsible>
+      <EditStageDialog stage={stage} open={editOpen} onOpenChange={setEditOpen} />
+    </>
   );
 }
 
