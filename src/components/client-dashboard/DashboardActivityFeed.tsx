@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { relativeTime } from '@/lib/relativeTime';
-import { CheckCircle2, Phone, Activity, Layers } from 'lucide-react';
+import { CheckCircle2, Phone, Activity, Layers, Bell } from 'lucide-react';
 
 interface ActivityItem {
   id: string;
@@ -16,9 +16,9 @@ interface DashboardActivityFeedProps {
 }
 
 const iconConfig: Record<string, { bg: string; Icon: typeof Layers; color: string }> = {
-  update: { bg: '#f0fdf4', Icon: Layers, color: '#10b981' },
+  update: { bg: '#eff6ff', Icon: Bell, color: '#3b82f6' },
   stage:  { bg: '#f0fdf4', Icon: CheckCircle2, color: '#10b981' },
-  call:   { bg: '#eff6ff', Icon: Phone, color: '#3b82f6' },
+  call:   { bg: '#fef3c7', Icon: Phone, color: '#f59e0b' },
 };
 
 export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {

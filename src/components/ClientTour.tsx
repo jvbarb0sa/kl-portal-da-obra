@@ -272,7 +272,7 @@ export default function ClientTour() {
         <rect
           width="100%"
           height="100%"
-          fill="rgba(0,0,0,0.55)"
+          fill="rgba(0,0,0,0.65)"
           mask="url(#tour-spotlight-mask)"
         />
       </motion.svg>
