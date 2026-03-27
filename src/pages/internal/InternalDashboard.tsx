@@ -6,7 +6,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { EmptyState } from '@/components/EmptyState';
 import { Link, useNavigate } from 'react-router-dom';
-import { FolderKanban, Activity, Clock, AlertTriangle, ArrowRight, Video, Calendar } from 'lucide-react';
+import { FolderKanban, Activity, Clock, ArrowRight, Video, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { lazy, Suspense } from 'react';
 
