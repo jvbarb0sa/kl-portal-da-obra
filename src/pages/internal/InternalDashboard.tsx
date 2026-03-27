@@ -199,9 +199,8 @@ const InternalDashboard = () => {
   const nextAction = getGlobalNextAction(projects, costs, calls);
 
   return (
-    <div className="p-4 md:p-7">
-      {/* Date */}
-      <p className="text-[12px] text-muted-foreground/70 mb-4 capitalize">{dayOfWeek}</p>
+    <div className="p-4 md:p-7 space-y-5">
+      <PageHero title="Dashboard" subtitle={dayOfWeek} />
 
       {/* Command Strip: alerts + next action unified */}
       <SystemAlertPanel alerts={systemAlerts} nextAction={nextAction} />

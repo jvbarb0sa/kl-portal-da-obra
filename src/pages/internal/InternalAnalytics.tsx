@@ -81,25 +81,22 @@ const InternalAnalytics = () => {
 
   return (
     <div className="p-4 md:p-7 space-y-5">
-      {/* Header + Filters */}
+      <PageHero title="Análises Avançadas" subtitle="Painel analítico operacional, Curva S, ABC e indicadores de performance">
+        <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
+          <SelectTrigger className="w-[220px] h-9 text-[13px]">
+            <SelectValue placeholder="Selecione um projeto" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos os Projetos</SelectItem>
+            {projects.map(p => (
+              <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </PageHero>
+
+      {/* Date filters */}
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h1 className="text-[20px] font-bold text-foreground">Análises Avançadas</h1>
-            <p className="text-[12px] text-muted-foreground/70 mt-0.5">Painel analítico operacional, Curva S, ABC e indicadores de performance</p>
-          </div>
-          <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-            <SelectTrigger className="w-[220px] h-9 text-[13px]">
-              <SelectValue placeholder="Selecione um projeto" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos os Projetos</SelectItem>
-              {projects.map(p => (
-                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
 
         {/* Date filters */}
         <div className="flex flex-wrap items-center gap-2">

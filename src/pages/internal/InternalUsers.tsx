@@ -115,18 +115,13 @@ export default function InternalUsers() {
 
   return (
     <div className="p-4 md:p-7 space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: '-0.3px' }}>Gestão de Usuários</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">{users.length} usuários cadastrados</p>
-        </div>
+      <PageHero title="Gestão de Usuários" subtitle={`${users.length} usuários cadastrados`}>
         <Button onClick={openInvite} className="gap-2" size={isMobile ? 'sm' : 'default'}>
           <UserPlus className="h-4 w-4" />
           <span className="hidden sm:inline">Convidar Usuário</span>
           <span className="sm:hidden">Convidar</span>
         </Button>
-      </div>
+      </PageHero>
 
       {/* Tabs, scrollable on mobile */}
       <Tabs value={tab} onValueChange={setTab}>

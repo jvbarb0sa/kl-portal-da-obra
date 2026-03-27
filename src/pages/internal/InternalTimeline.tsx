@@ -44,13 +44,16 @@ const InternalTimeline = () => {
   }
 
   return (
-    <GanttChart
-      projects={filteredProjects}
-      basePath="/internal/projects"
-      title="Timeline"
-      subtitle="Visão geral dos cronogramas"
-      headerExtra={filterSelect}
-    />
+    <div className="p-4 md:p-7 space-y-5">
+      <PageHero title="Timeline" subtitle="Visão geral dos cronogramas">
+        {filterSelect}
+      </PageHero>
+      <GanttChart
+        projects={filteredProjects}
+        basePath="/internal/projects"
+        hideHeader
+      />
+    </div>
   );
 };
 
