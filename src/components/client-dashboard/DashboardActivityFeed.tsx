@@ -23,7 +23,7 @@ const iconConfig: Record<string, { bg: string; Icon: typeof Layers; color: strin
 
 export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
   return (
-    <div className="bg-white overflow-hidden" style={{ border: '1px solid #e2e8f0', borderRadius: 14 }}>
+    <div className="bg-white overflow-hidden w-full max-w-full" style={{ width: '100%', maxWidth: '100%', border: '1px solid #e2e8f0', borderRadius: 14 }}>
       {/* Header */}
       <div
         className="flex items-center justify-between"

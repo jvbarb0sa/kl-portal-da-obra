@@ -116,10 +116,10 @@ const ClientDashboard = () => {
     : '/client/projects';
 
   return (
-    <div style={{ background: '#f4f6f9', minHeight: '100%' }}>
-      <div style={{ padding: '28px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div style={{ background: '#f4f6f9', minHeight: '100%', width: '100%', maxWidth: '100%' }}>
+      <div style={{ width: '100%', maxWidth: '100%', padding: '28px 32px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Hero */}
-        <motion.div {...heroFade}>
+        <motion.div {...heroFade} className="w-full max-w-full">
           <DashboardHero
             firstName={firstName}
             activeProjectsCount={activeProjects.length}
@@ -136,7 +136,7 @@ const ClientDashboard = () => {
 
         {/* KPIs */}
         {activeProjects.length > 0 && (
-          <motion.div {...fade(0.08)}>
+          <motion.div {...fade(0.08)} className="w-full max-w-full">
             <DashboardKpiStrip
               activeCount={activeProjects.length}
               avgProgress={avgProgress}
@@ -147,7 +147,7 @@ const ClientDashboard = () => {
         )}
 
         {/* Command */}
-        <motion.div {...fade(0.18)}>
+        <motion.div {...fade(0.18)} className="w-full max-w-full">
           <DashboardCommandStrip
             totalPendingApprovals={totalPendingApprovals}
             isAllCalm={isAllCalm}
@@ -157,7 +157,7 @@ const ClientDashboard = () => {
 
         {/* Spotlight */}
         {spotlightProject && (
-          <motion.div {...fade(0.3)}>
+          <motion.div {...fade(0.3)} className="w-full max-w-full">
             <DashboardProjectSpotlight
               project={spotlightProject}
               otherProjects={otherProjects}
@@ -167,7 +167,7 @@ const ClientDashboard = () => {
         )}
 
         {/* Activity + Quick Access */}
-        <motion.div {...fade(0.4)} className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4">
+        <motion.div {...fade(0.4)} className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4 w-full max-w-full" style={{ width: '100%', maxWidth: '100%' }}>
           <DashboardActivityFeed items={sortedActivity} />
           <DashboardQuickAccess
             activeProjects={activeProjects}

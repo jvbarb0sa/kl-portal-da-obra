@@ -49,7 +49,7 @@ function OutlineBadge({ status }: { status: string }) {
 function StageSegments({ stages }: { stages: Stage[] }) {
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex gap-1" style={{ marginTop: 10 }}>
+      <div className="flex gap-1 w-full max-w-full" style={{ marginTop: 8 }}>
         {stages.map(stage => {
           const progress = getStageProgressWithChecklist(stage);
           const effectiveStatus = progress === 100 ? 'completed' : stage.status;
@@ -68,7 +68,7 @@ function StageSegments({ stages }: { stages: Stage[] }) {
               <TooltipTrigger asChild>
                 <div
                   className="flex-1 overflow-hidden cursor-default"
-                  style={{ height: 6, borderRadius: 3, background: '#e2e8f0' }}
+                  style={{ height: 5, borderRadius: 3, background: '#e2e8f0' }}
                 >
                   <div
                     className="h-full transition-all duration-700"
@@ -159,8 +159,8 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
 
   return (
     <div
-      className="bg-white overflow-hidden"
-      style={{ border: '1px solid #e2e8f0', borderRadius: 16 }}
+      className="bg-white overflow-hidden w-full max-w-full"
+      style={{ width: '100%', maxWidth: '100%', border: '1px solid #e2e8f0', borderRadius: 16 }}
     >
       {/* Header */}
       <div
@@ -201,26 +201,17 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
         </div>
 
         {/* Main bar */}
-        <div style={{ height: 12, borderRadius: 6, background: '#f1f5f9', overflow: 'hidden' }}>
+        <div style={{ width: '100%', height: 10, background: '#e2e8f0', borderRadius: 5, overflow: 'hidden', position: 'relative' }}>
           <div
-            className="relative h-full overflow-hidden"
+            className="h-full"
             style={{
+              height: '100%',
               width: `${progress}%`,
               background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)',
-              borderRadius: 6,
+              borderRadius: 5,
               transition: 'width 600ms ease-out',
             }}
-          >
-            {progress > 0 && progress < 100 && (
-              <div
-                className="absolute inset-0 animate-[shimmer_2.5s_ease-in-out_infinite]"
-                style={{
-                  background: 'linear-gradient(90deg, transparent 0%, hsla(0,0%,100%,0.2) 50%, transparent 100%)',
-                  backgroundSize: '200% 100%',
-                }}
-              />
-            )}
-          </div>
+          />
         </div>
 
         {/* Stage segments */}
@@ -295,8 +286,8 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
 /* ── Export ── */
 export function DashboardProjectSpotlight({ project, otherProjects, now }: DashboardProjectSpotlightProps) {
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
+    <div className="space-y-3 w-full max-w-full" style={{ width: '100%', maxWidth: '100%' }}>
+      <div className="flex items-center justify-between w-full">
         <h2 style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: '#a0aec0', letterSpacing: '0.07em' }}>
           {otherProjects.length > 0 ? 'Obra em destaque' : 'Sua obra'}
         </h2>
@@ -314,7 +305,7 @@ export function DashboardProjectSpotlight({ project, otherProjects, now }: Dashb
       <SpotlightCard project={project} now={now} />
 
       {otherProjects.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full max-w-full" style={{ width: '100%', maxWidth: '100%' }}>
           {otherProjects.map(p => (
             <CompactProjectCard key={p.id} project={p} now={now} />
           ))}

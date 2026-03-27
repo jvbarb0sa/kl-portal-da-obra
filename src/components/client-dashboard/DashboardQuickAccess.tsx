@@ -34,7 +34,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
   ].filter(a => a.show);
 
   return (
-    <div className="bg-white overflow-hidden" style={{ border: '1px solid #e2e8f0', borderRadius: 14 }}>
+    <div className="bg-white overflow-hidden w-full max-w-full" style={{ width: '100%', maxWidth: '100%', border: '1px solid #e2e8f0', borderRadius: 14 }}>
       {/* Header */}
       <div style={{ padding: '16px 20px 14px', borderBottom: '1px solid #f1f5f9' }}>
         <p style={{ fontSize: 14, fontWeight: 600, color: '#0d1829' }}>Acesso rápido</p>
