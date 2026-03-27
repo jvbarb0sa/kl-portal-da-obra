@@ -5,7 +5,7 @@ import { ChatConversation, ChatMessage } from '@/hooks/useChatData';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CaretRight, CheckSquare, DownloadSimple, FileText, HardHat, Hash, Image as ImageIcon, PushPin, SignOut, SpinnerGap, UserPlus, X } from '@phosphor-icons/react';
+import { ChevronRight, CheckSquare, Download, FileText, HardHat, Hash, Image as ImageIcon, Pin, LogOut, Loader2, UserPlus, X } from 'lucide-react';
 
 type Tab = 'details' | 'files' | 'tasks';
 
@@ -136,7 +136,7 @@ function FilesTab({ conversationId }: { conversationId: string }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-14">
-        <SpinnerGap className="h-5 w-5 animate-spin text-muted-foreground" />
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -205,7 +205,7 @@ function FilesTab({ conversationId }: { conversationId: string }) {
                       {doc.fileSize} · {doc.senderName}
                     </p>
                   </div>
-                  <DownloadSimple className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                  <Download className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
                 </a>
               );
             })}
@@ -281,7 +281,7 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
         <button
           className="w-full py-2 rounded-lg text-[13px] font-medium transition-colors flex items-center justify-center gap-1.5 text-destructive hover:bg-destructive/10"
         >
-          <SignOut className="h-3.5 w-3.5" />
+          <LogOut className="h-3.5 w-3.5" />
           Sair do grupo
         </button>
       </div>
@@ -304,7 +304,7 @@ function DirectDetails({ otherMember }: { otherMember: ChatConversation['members
         style={{ color: '#3b82f6' }}
       >
         Ver perfil completo
-        <CaretRight className="h-3.5 w-3.5" />
+        <ChevronRight className="h-3.5 w-3.5" />
       </button>
     </>
   );

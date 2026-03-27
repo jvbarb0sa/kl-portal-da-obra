@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAddClient } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, ArrowRight, Buildings, Check, Envelope, Phone, SpinnerGap, User } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Building2, Check, Mail, Phone, Loader2, User } from 'lucide-react';
 
 interface CreateClientDialogProps {
   open: boolean;
@@ -241,10 +241,10 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
           {!success && step === 2 && (
             <div className="space-y-3">
               {[
-                { icon: <Buildings className="h-4 w-4 text-primary" />, label: 'Empresa', value: company },
-                ...(cnpj ? [{ icon: <Buildings className="h-4 w-4 text-muted-foreground" />, label: 'CNPJ', value: cnpj }] : []),
+                { icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Empresa', value: company },
+                ...(cnpj ? [{ icon: <Building2 className="h-4 w-4 text-muted-foreground" />, label: 'CNPJ', value: cnpj }] : []),
                 { icon: <User className="h-4 w-4 text-primary" />, label: 'Contato', value: name },
-                { icon: <Envelope className="h-4 w-4 text-primary" />, label: 'Email', value: email },
+                { icon: <Mail className="h-4 w-4 text-primary" />, label: 'Email', value: email },
                 ...(phone ? [{ icon: <Phone className="h-4 w-4 text-muted-foreground" />, label: 'Telefone', value: phone }] : []),
               ].map((item, i) => (
                 <div
@@ -292,7 +292,7 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
               </Button>
             ) : (
               <Button onClick={handleConfirm} size="sm" className="gap-1.5" disabled={addClientMutation.isPending}>
-                {addClientMutation.isPending ? <SpinnerGap className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {addClientMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                 {addClientMutation.isPending ? 'Criando...' : 'Criar Empresa'}
               </Button>
             )}

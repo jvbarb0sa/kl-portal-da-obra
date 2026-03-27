@@ -5,7 +5,7 @@ import { AudioRecorder } from './AudioRecorder';
 import { EmojiPicker } from './EmojiPicker';
 import { ChatMessage } from '@/hooks/useChatData';
 import { supabase } from '@/integrations/supabase/client';
-import { Archive, ArrowUp, Camera, FileText, Microphone, Paperclip, Smiley, X } from '@phosphor-icons/react';
+import { Archive, ArrowUp, Camera, FileText, Mic, Paperclip, Smile, X } from 'lucide-react';
 
 interface ChatInputProps {
   onSend: (content: string, replyToId?: string) => void;
@@ -234,7 +234,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
 
             <EmojiPicker onSelect={insertEmoji}>
               <button className="h-8 w-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
-                <Smiley className="h-[18px] w-[18px]" />
+                <Smile className="h-[18px] w-[18px]" />
               </button>
             </EmojiPicker>
           </div>
@@ -250,7 +250,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                   : 'opacity-100 scale-100 text-muted-foreground hover:text-foreground hover:bg-muted/60'
               }`}
             >
-              <Microphone className="h-[18px] w-[18px]" />
+              <Mic className="h-[18px] w-[18px]" />
             </button>
 
             {/* Send */}
@@ -267,7 +267,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                 boxShadow: isActive ? '0 2px 10px hsl(var(--navy) / 0.3)' : undefined,
               }}
             >
-              <ArrowUp className="h-[18px] w-[18px]" weight="regular" />
+              <ArrowUp className="h-[18px] w-[18px]" />
             </button>
           </div>
         </div>

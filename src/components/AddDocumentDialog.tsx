@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAddDocument } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
 import type { DocumentType } from '@/types';
-import { DotsThreeVertical, FileText, PencilSimple, UploadSimple, X } from '@phosphor-icons/react';
+import { MoreVertical, FileText, Pencil, Upload, X } from 'lucide-react';
 import klAiStar from '@/assets/kl-ai-star.webp';
 import { KliaDocumentWizard } from '@/components/KliaDocumentWizard';
 
@@ -123,7 +123,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 value="upload"
                 className="bg-transparent rounded-none px-0 pb-3 pt-0 text-[13px] font-medium data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-[#3b82f6] data-[state=active]:text-[#3b82f6] text-muted-foreground hover:text-foreground gap-2"
               >
-                <UploadSimple className="h-4 w-4" />
+                <Upload className="h-4 w-4" />
                 Enviar documento
               </TabsTrigger>
             </TabsList>
@@ -189,7 +189,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[13px] font-semibold text-foreground">Informações pessoais</h3>
                 <button className="text-[12px] text-[#3b82f6] font-medium flex items-center gap-1 hover:underline">
-                  <PencilSimple className="h-3 w-3" />
+                  <Pencil className="h-3 w-3" />
                   Editar informações
                 </button>
               </div>
@@ -256,7 +256,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                   onClick={(e) => { e.stopPropagation(); setFile(null); }}
                   className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 >
-                  <DotsThreeVertical className="h-4 w-4" />
+                  <MoreVertical className="h-4 w-4" />
                 </button>
               </div>
             )}

@@ -28,7 +28,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Project } from '@/types';
 import { PageHero } from '@/components/PageHero';
-import { DotsThree, Kanban, MagnifyingGlass, PencilSimple, Plus, Trash } from '@phosphor-icons/react';
+import { MoreHorizontal, LayoutGrid, Search, Pencil, Plus, Trash2 } from 'lucide-react';
 
 const InternalProjects = () => {
   useChecklistStore();
@@ -128,7 +128,7 @@ const InternalProjects = () => {
         <>
           {/* MagnifyingGlass */}
           <div className="relative mb-5 md:max-w-sm">
-            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar projeto ou cliente..."
               value={search}
@@ -174,15 +174,15 @@ const InternalProjects = () => {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="h-7 w-7">
-                          <DotsThree className="h-4 w-4" />
+                          <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => openEditDialog(project)}>
-                          <PencilSimple className="h-4 w-4 mr-2" /> Editar
+                          <Pencil className="h-4 w-4 mr-2" /> Editar
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDeletingProject(project)}>
-                          <Trash className="h-4 w-4 mr-2" /> Excluir
+                          <Trash2 className="h-4 w-4 mr-2" /> Excluir
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -245,19 +245,19 @@ const InternalProjects = () => {
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-8 w-8">
-                                <DotsThree className="h-4 w-4" />
+                                <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onClick={() => openEditDialog(project)}>
-                                <PencilSimple className="h-4 w-4 mr-2" />
+                                <Pencil className="h-4 w-4 mr-2" />
                                 Editar
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="text-destructive focus:text-destructive"
                                 onClick={() => setDeletingProject(project)}
                               >
-                                <Trash className="h-4 w-4 mr-2" />
+                                <Trash2 className="h-4 w-4 mr-2" />
                                 Excluir
                               </DropdownMenuItem>
                             </DropdownMenuContent>

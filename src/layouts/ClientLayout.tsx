@@ -17,12 +17,12 @@ import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
-import { CalendarDots, FileText, Gear, House, Kanban, Phone, SignOut, Users } from '@phosphor-icons/react';
+import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users } from 'lucide-react';
 
 const navItems = [
-  { title: 'Início', url: '/client/dashboard', icon: House, tourId: 'nav-dashboard' },
-  { title: 'Minhas Obras', url: '/client/projects', icon: Kanban, tourId: 'nav-projects' },
-  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDots, tourId: 'nav-timeline' },
+  { title: 'Início', url: '/client/dashboard', icon: Home, tourId: 'nav-dashboard' },
+  { title: 'Minhas Obras', url: '/client/projects', icon: LayoutGrid, tourId: 'nav-projects' },
+  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
   { title: 'Técnicos', url: '/client/team', icon: Users, tourId: 'nav-team' },
   { title: 'Chamadas', url: '/client/calls', icon: Phone, tourId: 'nav-calls' },
@@ -118,7 +118,7 @@ function ClientSidebar() {
                     activeClassName=""
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
-                    <Gear className="h-[18px] w-[18px]" />
+                    <Settings className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Configurações</span>}
                   </NavLink>
                 </SidebarMenuButton>
@@ -133,7 +133,7 @@ function ClientSidebar() {
                     className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
-                    <SignOut className="h-[18px] w-[18px]" />
+                    <LogOut className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Sair</span>}
                   </button>
                 </SidebarMenuButton>

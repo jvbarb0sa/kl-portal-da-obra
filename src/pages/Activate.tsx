@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import logoDark from '@/assets/logo-dark.svg';
-import { Buildings, CheckCircle, Kanban, SpinnerGap, Warning } from '@phosphor-icons/react';
+import { Building2, CheckCircle2, LayoutGrid, Loader2, AlertTriangle } from 'lucide-react';
 
 type ActivateState = 'loading' | 'ready' | 'submitting' | 'done' | 'error';
 
@@ -150,7 +150,7 @@ const Activate = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-8">
         <div className="text-center space-y-4">
-          <SpinnerGap className="h-10 w-10 animate-spin text-primary mx-auto" />
+          <Loader2 className="h-10 w-10 animate-spin text-primary mx-auto" />
           <p className="text-sm text-muted-foreground">Verificando convite...</p>
         </div>
       </div>
@@ -161,7 +161,7 @@ const Activate = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-8">
         <div className="text-center max-w-sm space-y-4">
-          <Warning className="h-12 w-12 text-destructive mx-auto" />
+          <AlertTriangle className="h-12 w-12 text-destructive mx-auto" />
           <h1 className="font-display text-xl font-semibold text-foreground">Convite inválido</h1>
           <p className="text-sm text-muted-foreground">Este link de ativação é inválido, expirou ou já foi utilizado.</p>
           <Button onClick={() => navigate('/login')}>Ir para o login</Button>
@@ -174,7 +174,7 @@ const Activate = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-8">
         <div className="text-center max-w-sm space-y-4">
-          <CheckCircle className="h-12 w-12 text-primary mx-auto" />
+          <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
           <h1 className="font-display text-xl font-semibold text-foreground">Conta ativada!</h1>
           <p className="text-sm text-muted-foreground">Redirecionando para o portal...</p>
         </div>
@@ -218,14 +218,14 @@ const Activate = () => {
             <div className="border border-border rounded-lg p-4 mb-6 space-y-3 bg-muted/30">
               {companyName && (
                 <div className="flex items-center gap-2 text-sm">
-                  <Buildings className="h-4 w-4 text-muted-foreground" />
+                  <Building2 className="h-4 w-4 text-muted-foreground" />
                   <span className="text-muted-foreground">Empresa:</span>
                   <span className="font-medium text-foreground">{companyName}</span>
                 </div>
               )}
               {projectNames.length > 0 && (
                 <div className="flex items-start gap-2 text-sm">
-                  <Kanban className="h-4 w-4 text-muted-foreground mt-0.5" />
+                  <LayoutGrid className="h-4 w-4 text-muted-foreground mt-0.5" />
                   <div>
                     <span className="text-muted-foreground">Obras vinculadas:</span>
                     <div className="flex flex-wrap gap-1 mt-1">
@@ -260,9 +260,9 @@ const Activate = () => {
             </div>
             <Button type="submit" className="w-full gap-2" disabled={state === 'submitting'}>
               {state === 'submitting' ? (
-                <><SpinnerGap className="h-4 w-4 animate-spin" /> Ativando...</>
+                <><Loader2 className="h-4 w-4 animate-spin" /> Ativando...</>
               ) : (
-                <><CheckCircle className="h-4 w-4" /> Ativar conta</>
+                <><CheckCircle2 className="h-4 w-4" /> Ativar conta</>
               )}
             </Button>
           </form>

@@ -6,7 +6,7 @@ import { getStoreClients } from '@/stores/clientStore';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CaretDown, ChatDots, CheckSquare, Eye, EyeSlash, FileText, Phone, Stack } from '@phosphor-icons/react';
+import { ChevronDown, MessageSquare, CheckSquare, Eye, EyeOff, FileText, Phone, Layers } from 'lucide-react';
 
 interface UpdateTimelineProps {
   entries: TimelineEntry[];
@@ -14,9 +14,9 @@ interface UpdateTimelineProps {
   className?: string;
 }
 
-const typeConfig: Record<TimelineEntryType, { icon: typeof ChatDots; label: string; badge: string; iconBg: string; iconColor: string; badgeBg: string; badgeText: string }> = {
-  update:       { icon: ChatDots, label: 'Atualizações', badge: 'Atualização', iconBg: 'bg-blue-500/10',    iconColor: 'text-blue-500',    badgeBg: 'bg-blue-500/10',    badgeText: 'text-blue-600' },
-  stage_change: { icon: Stack,        label: 'Etapas',        badge: 'Etapa',        iconBg: 'bg-primary/10',     iconColor: 'text-primary',     badgeBg: 'bg-primary/10',     badgeText: 'text-primary' },
+const typeConfig: Record<TimelineEntryType, { icon: typeof MessageSquare; label: string; badge: string; iconBg: string; iconColor: string; badgeBg: string; badgeText: string }> = {
+  update:       { icon: MessageSquare, label: 'Atualizações', badge: 'Atualização', iconBg: 'bg-blue-500/10',    iconColor: 'text-blue-500',    badgeBg: 'bg-blue-500/10',    badgeText: 'text-blue-600' },
+  stage_change: { icon: Layers,        label: 'Etapas',        badge: 'Etapa',        iconBg: 'bg-primary/10',     iconColor: 'text-primary',     badgeBg: 'bg-primary/10',     badgeText: 'text-primary' },
   document:     { icon: FileText,      label: 'Documentos',    badge: 'Documento',    iconBg: 'bg-slate-500/10',   iconColor: 'text-slate-500',   badgeBg: 'bg-slate-500/10',   badgeText: 'text-slate-600' },
   call:         { icon: Phone,         label: 'Chamadas',      badge: 'Chamada',      iconBg: 'bg-indigo-500/10',  iconColor: 'text-indigo-500',  badgeBg: 'bg-indigo-500/10',  badgeText: 'text-indigo-600' },
   checklist:    { icon: CheckSquare,   label: 'Checklist',     badge: 'Checklist',    iconBg: 'bg-emerald-500/10', iconColor: 'text-emerald-500', badgeBg: 'bg-emerald-500/10', badgeText: 'text-emerald-600' },
@@ -74,7 +74,7 @@ export function UpdateTimeline({ entries, showVisibility = false, className }: U
     );
   }
 
-  const filters: { value: FilterValue; label: string; icon?: typeof ChatDots }[] = [
+  const filters: { value: FilterValue; label: string; icon?: typeof MessageSquare }[] = [
     { value: 'all', label: 'Todas' },
     ...Object.entries(typeConfig).map(([key, cfg]) => ({
       value: key as FilterValue,
@@ -198,7 +198,7 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
                   ? 'bg-emerald-500/10 text-emerald-600'
                   : 'bg-muted text-muted-foreground'
               )}>
-                {entry.isClientVisible ? <Eye className="h-2.5 w-2.5" /> : <EyeSlash className="h-2.5 w-2.5" />}
+                {entry.isClientVisible ? <Eye className="h-2.5 w-2.5" /> : <EyeOff className="h-2.5 w-2.5" />}
                 {entry.isClientVisible ? 'Visível' : 'Interno'}
               </span>
             )}
@@ -213,7 +213,7 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
                 className="inline-flex items-center gap-0.5 ml-1 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
               >
                 {isExpanded ? 'Ver menos' : 'Ver mais'}
-                <CaretDown className={cn('h-3 w-3 transition-transform', isExpanded && 'rotate-180')} />
+                <ChevronDown className={cn('h-3 w-3 transition-transform', isExpanded && 'rotate-180')} />
               </button>
             )}
           </p>
@@ -245,7 +245,7 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
               <>
                 <span className="text-border">·</span>
                 <span className="flex items-center gap-1">
-                  <ChatDots className="h-3 w-3" />
+                  <MessageSquare className="h-3 w-3" />
                   {comments.length}
                 </span>
               </>

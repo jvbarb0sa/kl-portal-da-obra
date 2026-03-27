@@ -17,18 +17,18 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
-import { Buildings, ChartBar, ChartLine, ChatCircle, CurrencyDollar, Gear, Kanban, SignOut, SquaresFour, UserGear, Users } from '@phosphor-icons/react';
+import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users } from 'lucide-react';
 
 const baseNavItems = [
-  { title: 'Dashboard', url: '/internal/dashboard', icon: SquaresFour },
-  { title: 'Projetos', url: '/internal/projects', icon: Kanban },
-  { title: 'Custos', url: '/internal/costs', icon: CurrencyDollar },
+  { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
+  { title: 'Projetos', url: '/internal/projects', icon: LayoutGrid },
+  { title: 'Custos', url: '/internal/costs', icon: DollarSign },
   { title: 'Equipe', url: '/internal/team', icon: Users },
-  { title: 'Timeline', url: '/internal/timeline', icon: ChartLine },
-  { title: 'Usuários', url: '/internal/users', icon: UserGear },
-  { title: 'Empresas', url: '/internal/clients', icon: Buildings },
-  { title: 'Chat', url: '/internal/chat', icon: ChatCircle },
-  { title: 'Análises', url: '/internal/analytics', icon: ChartBar },
+  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
+  { title: 'Usuários', url: '/internal/users', icon: UserCog },
+  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle },
+  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
 ];
 
 function InternalSidebar() {
@@ -121,7 +121,7 @@ function InternalSidebar() {
                     activeClassName=""
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
-                    <Gear className="h-[18px] w-[18px]" />
+                    <Settings className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Configurações</span>}
                   </NavLink>
                 </SidebarMenuButton>
@@ -136,7 +136,7 @@ function InternalSidebar() {
                     className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
-                    <SignOut className="h-[18px] w-[18px]" />
+                    <LogOut className="h-[18px] w-[18px]" />
                     {!collapsed && <span>Sair</span>}
                   </button>
                 </SidebarMenuButton>

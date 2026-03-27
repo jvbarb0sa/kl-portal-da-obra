@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { relativeTime } from '@/lib/relativeTime';
-import { CheckCircle, Phone, Pulse, Stack } from '@phosphor-icons/react';
+import { CheckCircle2, Phone, Activity, Layers } from 'lucide-react';
 
 interface ActivityItem {
   id: string;
@@ -15,9 +15,9 @@ interface DashboardActivityFeedProps {
   items: ActivityItem[];
 }
 
-const iconConfig: Record<string, { bg: string; Icon: typeof Stack; color: string }> = {
-  update: { bg: '#f0fdf4', Icon: Stack, color: '#10b981' },
-  stage:  { bg: '#f0fdf4', Icon: CheckCircle, color: '#10b981' },
+const iconConfig: Record<string, { bg: string; Icon: typeof Layers; color: string }> = {
+  update: { bg: '#f0fdf4', Icon: Layers, color: '#10b981' },
+  stage:  { bg: '#f0fdf4', Icon: CheckCircle2, color: '#10b981' },
   call:   { bg: '#eff6ff', Icon: Phone, color: '#3b82f6' },
 };
 
@@ -43,14 +43,14 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
 
       {items.length === 0 ? (
         <div style={{ padding: '40px 22px', textAlign: 'center' }}>
-          <CheckCircle style={{ width: 36, height: 36, color: '#10b981', margin: '0 auto 10px' }} />
+          <CheckCircle2 style={{ width: 36, height: 36, color: '#10b981', margin: '0 auto 10px' }} />
           <p style={{ fontSize: 14, fontWeight: 600, color: '#4a5568' }}>Nenhuma novidade</p>
           <p style={{ fontSize: 12, color: '#a0aec0', marginTop: 2 }}>Tudo conforme o planejado</p>
         </div>
       ) : (
         <div>
           {items.map(item => {
-            const cfg = iconConfig[item.type] || { bg: '#f4f6f9', Icon: Pulse, color: '#718096' };
+            const cfg = iconConfig[item.type] || { bg: '#f4f6f9', Icon: Activity, color: '#718096' };
             return (
               <div
                 key={item.id}

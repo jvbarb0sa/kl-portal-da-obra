@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import type { Cost, CostCategory, CostStatus } from '@/types';
 import { PageHero } from '@/components/PageHero';
-import { CaretRight, CurrencyDollar, MagnifyingGlass, PencilSimple, X } from '@phosphor-icons/react';
+import { ChevronRight, DollarSign, Search, Pencil, X } from 'lucide-react';
 
 /* ── Labels & options ── */
 const costCategoryLabel: Record<string, string> = {
@@ -203,7 +203,7 @@ const InternalCosts = () => {
           {/* MagnifyingGlass + result count */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px] max-w-[320px]">
-              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Buscar por descrição ou fornecedor..."
@@ -256,7 +256,7 @@ const InternalCosts = () => {
       {/* ── Content ── */}
       {projectsWithCosts.length === 0 ? (
         <EmptyState
-          icon={CurrencyDollar}
+          icon={DollarSign}
           title={hasFilters ? 'Nenhum custo encontrado' : 'Nenhum custo registrado'}
           description={hasFilters ? 'Tente alterar os filtros ou a busca.' : 'Os custos aparecerão aqui quando forem adicionados aos projetos.'}
           actionLabel={hasFilters ? 'Limpar filtros' : 'Ver projetos'}
@@ -371,7 +371,7 @@ const InternalCosts = () => {
                               onClick={() => setEditingCost(cost)}
                               className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-accent"
                             >
-                              <PencilSimple className="h-3.5 w-3.5 text-muted-foreground" />
+                              <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
                             </button>
                           </td>
                         </tr>

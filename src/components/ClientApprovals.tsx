@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { CheckCircle, Clock, ShieldCheck, XCircle } from '@phosphor-icons/react';
+import { CheckCircle2, Clock, ShieldCheck, XCircle } from 'lucide-react';
 
 interface ClientApprovalsProps {
   projectId: string;
@@ -16,7 +16,7 @@ interface ClientApprovalsProps {
 
 const statusConfig = {
   pending: { label: 'Aguardando sua decisão', icon: Clock, className: 'text-status-warning bg-status-warning/10' },
-  approved: { label: 'Aprovado', icon: CheckCircle, className: 'text-status-success bg-status-success/10' },
+  approved: { label: 'Aprovado', icon: CheckCircle2, className: 'text-status-success bg-status-success/10' },
   rejected: { label: 'Rejeitado', icon: XCircle, className: 'text-destructive bg-destructive/10' },
 };
 
@@ -98,7 +98,7 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
                 >
                   {isJustResolved ? (
                     <div className="flex items-center justify-center py-4 gap-2">
-                      <CheckCircle className="h-5 w-5 text-status-success" />
+                      <CheckCircle2 className="h-5 w-5 text-status-success" />
                       <span className="text-sm font-medium text-status-success">Resposta registrada</span>
                     </div>
                   ) : (
@@ -118,7 +118,7 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
                       )}
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => { setRespondingTo(a); setResponseAction('approved'); }} className="gap-1.5">
-                          <CheckCircle className="h-3.5 w-3.5" /> Aprovar
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Aprovar
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => { setRespondingTo(a); setResponseAction('rejected'); }} className="gap-1.5 text-destructive hover:text-destructive">
                           <XCircle className="h-3.5 w-3.5" /> Rejeitar

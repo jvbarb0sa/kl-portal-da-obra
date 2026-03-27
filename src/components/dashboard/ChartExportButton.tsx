@@ -4,7 +4,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { exportChartAsImage, exportChartAsPDF } from '@/lib/chartExport';
-import { DownloadSimple, FileImage, FileText } from '@phosphor-icons/react';
+import { Download, FileImage, FileText } from 'lucide-react';
 
 interface ChartExportButtonProps {
   chartRef: React.RefObject<HTMLDivElement | null>;
@@ -17,7 +17,7 @@ export function ChartExportButton({ chartRef, filename, title }: ChartExportButt
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground/50 hover:text-foreground">
-          <DownloadSimple className="h-3.5 w-3.5" />
+          <Download className="h-3.5 w-3.5" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">

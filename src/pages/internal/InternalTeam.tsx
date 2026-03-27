@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { motion } from 'framer-motion';
 import type { TeamMember } from '@/types';
-import { Envelope, PencilSimple, Plus, Trash, Users } from '@phosphor-icons/react';
+import { Mail, Pencil, Plus, Trash2, Users } from 'lucide-react';
 
 const statusDotColor: Record<string, string> = {
   pending: 'bg-muted-foreground',
@@ -121,13 +121,13 @@ const InternalTeam = () => {
                     onClick={() => openEdit(member)}
                     className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"
                   >
-                    <PencilSimple className="h-3.5 w-3.5 text-muted-foreground" />
+                    <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
                   </button>
                   <button
                     onClick={() => setDeleteMember(member)}
                     className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-destructive/10 transition-colors"
                   >
-                    <Trash className="h-3.5 w-3.5 text-destructive" />
+                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
                   </button>
                 </div>
 
@@ -157,7 +157,7 @@ const InternalTeam = () => {
                     className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
                     style={{ background: '#f8fafc' }}
                   >
-                    <Envelope className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+                    <Mail className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
                   </div>
                   <span className="truncate" style={{ fontSize: 12, color: '#a0aec0' }}>
                     {member.email}

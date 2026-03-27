@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CaretRight, CheckCircle } from '@phosphor-icons/react';
+import { ChevronRight, CheckCircle2 } from 'lucide-react';
 
 interface SystemAlert {
   message: string;
@@ -25,7 +25,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
   if (!hasContent) {
     return (
       <div className="flex items-center gap-2.5 px-1 py-3 mb-5">
-        <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
         <p className="text-[12.5px] text-muted-foreground/60">
           Tudo dentro do planejado, nenhuma ação pendente
         </p>
@@ -50,7 +50,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
               {nextAction.description}
             </p>
           </div>
-          <CaretRight className="h-3.5 w-3.5 text-muted-foreground/25 group-hover:text-muted-foreground/50 transition-colors shrink-0" />
+          <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/25 group-hover:text-muted-foreground/50 transition-colors shrink-0" />
         </Link>
       )}
 
@@ -86,7 +86,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
       {/* All-clear row when there are no alerts but there is a next action */}
       {alerts.length === 0 && nextAction && (
         <div className="flex items-center gap-3.5 px-5 py-3">
-          <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
           <p className="text-[11.5px] text-muted-foreground/50">
             Nenhum alerta ativo
           </p>

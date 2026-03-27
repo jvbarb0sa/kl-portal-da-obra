@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { Camera, CaretLeft, CaretRight, Columns, X } from '@phosphor-icons/react';
+import { Camera, ChevronLeft, ChevronRight, Columns, X } from 'lucide-react';
 
 interface ProjectGalleryProps {
   projectId: string;
@@ -213,12 +213,12 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
               </div>
               {lightboxIndex !== null && lightboxIndex > 0 && (
                 <button onClick={() => navigateLightbox(-1)} className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                  <CaretLeft className="h-6 w-6 text-white" />
+                  <ChevronLeft className="h-6 w-6 text-white" />
                 </button>
               )}
               {lightboxIndex !== null && lightboxIndex < flatPhotos.length - 1 && (
                 <button onClick={() => navigateLightbox(1)} className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                  <CaretRight className="h-6 w-6 text-white" />
+                  <ChevronRight className="h-6 w-6 text-white" />
                 </button>
               )}
             </div>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { addDays } from 'date-fns';
 import { getProjectStages } from '@/stores/projectStore';
 import type { Stage } from '@/types';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight } from 'lucide-react';
 
 function getGreeting(): string {
   const h = new Date().getHours();

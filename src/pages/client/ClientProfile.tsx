@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Bell, Camera, Clock, Envelope, Gear, Globe, Lock, Monitor, Moon, PencilSimple, Shield, SignOut, DeviceMobile, Sun, Trash, User } from '@phosphor-icons/react';
+import { Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
 
 /* ── Static data ──────────────────────────────────────── */
 
@@ -24,7 +24,7 @@ const companyData = {
 
 const sessions = [
   { id: 's1', browser: 'Chrome', device: 'Desktop', lastActive: 'Agora', icon: Monitor, current: true },
-  { id: 's2', browser: 'Safari', device: 'iPhone 14', lastActive: 'Há 4 horas', icon: DeviceMobile, current: false },
+  { id: 's2', browser: 'Safari', device: 'iPhone 14', lastActive: 'Há 4 horas', icon: Smartphone, current: false },
 ];
 
 /* ── Component ────────────────────────────────────────── */
@@ -67,7 +67,7 @@ export default function ClientProfile() {
 
   const tabs = [
     { key: 'account' as const, label: 'Minha conta', icon: User },
-    { key: 'preferences' as const, label: 'Preferências', icon: Gear },
+    { key: 'preferences' as const, label: 'Preferências', icon: Settings },
     { key: 'security' as const, label: 'Segurança', icon: Shield },
   ];
 
@@ -161,7 +161,7 @@ export default function ClientProfile() {
                 <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
                   <SectionTitle>Informações pessoais</SectionTitle>
                   <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-                    <PencilSimple className="h-3.5 w-3.5 mr-1.5" />Editar informações
+                    <Pencil className="h-3.5 w-3.5 mr-1.5" />Editar informações
                   </Button>
                 </div>
                 <div className="space-y-0">
@@ -177,7 +177,7 @@ export default function ClientProfile() {
                 <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
                   <SectionTitle>Informações da empresa</SectionTitle>
                   <Button variant="outline" size="sm" disabled>
-                    <PencilSimple className="h-3.5 w-3.5 mr-1.5" />Editar informações
+                    <Pencil className="h-3.5 w-3.5 mr-1.5" />Editar informações
                   </Button>
                 </div>
                 <div className="space-y-0">
@@ -313,7 +313,7 @@ export default function ClientProfile() {
                   </div>
                   <div className="flex items-center justify-between py-3.5" style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <div className="flex items-center gap-3">
-                      <Envelope className="h-4 w-4" style={{ color: '#718096' }} />
+                      <Mail className="h-4 w-4" style={{ color: '#718096' }} />
                       <div>
                         <p style={{ fontSize: 14, fontWeight: 500, color: '#0d1829' }}>E-mail de acesso</p>
                         <p style={{ fontSize: 12, color: '#a0aec0' }}>{profileEmail}</p>
@@ -373,7 +373,7 @@ export default function ClientProfile() {
                                 className="transition-colors"
                                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 13, fontWeight: 500 }}
                               >
-                                <Trash className="h-4 w-4" />
+                                <Trash2 className="h-4 w-4" />
                               </button>
                             )}
                           </td>
@@ -390,7 +390,7 @@ export default function ClientProfile() {
                       style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 600, color: '#ef4444', cursor: 'pointer' }}
                       onClick={() => toast({ title: 'Todas as sessões foram encerradas' })}
                     >
-                      <SignOut className="h-3.5 w-3.5" />Encerrar outras sessões
+                      <LogOut className="h-3.5 w-3.5" />Encerrar outras sessões
                     </button>
                   </div>
                 )}

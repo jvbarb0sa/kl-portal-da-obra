@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, ArrowRight, Check, FileText, SpinnerGap } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Check, FileText, Loader2 } from 'lucide-react';
 import klAiStar from '@/assets/kl-ai-star.webp';
 
 interface KliaDocumentWizardProps {
@@ -252,7 +252,7 @@ export function KliaDocumentWizard({ open, onOpenChange, projectId }: KliaDocume
           {success && (
             <div className="flex flex-col items-center py-6 gap-4">
               <div className="h-16 w-16 rounded-2xl bg-[#e8472a] flex items-center justify-center">
-                <Check className="h-8 w-8 text-white" weight="bold" />
+                <Check className="h-8 w-8 text-white" />
               </div>
               <p className="text-[14px] text-muted-foreground text-center">
                 Seu documento está sendo processado e estará disponível em instantes.
@@ -296,7 +296,7 @@ export function KliaDocumentWizard({ open, onOpenChange, projectId }: KliaDocume
               >
                 {generating ? (
                   <>
-                    <SpinnerGap className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Gerando...
                   </>
                 ) : (

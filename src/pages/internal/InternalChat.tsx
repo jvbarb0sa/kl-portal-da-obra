@@ -12,7 +12,7 @@ import { ChatEmptyState } from '@/components/chat/ChatEmptyState';
 import { toast } from '@/hooks/use-toast';
 import { UserAvatar } from '@/components/UserAvatar';
 import { NewConversationDialog } from '@/components/chat/NewConversationDialog';
-import { ArrowLeft, HardHat, Hash, Users } from '@phosphor-icons/react';
+import { ArrowLeft, HardHat, Hash, Users } from 'lucide-react';
 
 export default function InternalChat() {
   const { conversationId } = useParams();

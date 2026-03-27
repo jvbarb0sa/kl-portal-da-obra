@@ -3,7 +3,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { UserAvatar } from '@/components/UserAvatar';
 import { supabase } from '@/integrations/supabase/client';
 import { useCreateConversation } from '@/hooks/useChatData';
-import { ChatCircle, MagnifyingGlass, SpinnerGap, X } from '@phosphor-icons/react';
+import { MessageCircle, Search, Loader2, X } from 'lucide-react';
 
 interface UserProfile {
   id: string;
@@ -93,7 +93,7 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
               className="h-9 w-9 rounded-xl flex items-center justify-center"
               style={{ background: 'linear-gradient(135deg, #1a2b5e, #2e5096)' }}
             >
-              <ChatCircle className="h-4 w-4 text-white" />
+              <MessageCircle className="h-4 w-4 text-white" />
             </div>
             <div>
               <h3 className="text-[16px] font-extrabold" style={{ color: '#0a0f1e' }}>Nova conversa</h3>
@@ -115,7 +115,7 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
             className="flex items-center gap-2 rounded-xl px-3 py-2.5"
             style={{ background: '#f7f9fc', border: '1.5px solid #e2e8f0' }}
           >
-            <MagnifyingGlass className="h-4 w-4 flex-shrink-0" style={{ color: '#a0aec0' }} />
+            <Search className="h-4 w-4 flex-shrink-0" style={{ color: '#a0aec0' }} />
             <input
               type="text"
               placeholder="Buscar por nome ou cargo..."
@@ -133,7 +133,7 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
           <div className="px-2 py-1">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <SpinnerGap className="h-5 w-5 animate-spin" style={{ color: '#718096' }} />
+                <Loader2 className="h-5 w-5 animate-spin" style={{ color: '#718096' }} />
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-10">
@@ -166,9 +166,9 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
                     )}
                   </div>
                   {creating === u.id ? (
-                    <SpinnerGap className="h-4 w-4 animate-spin flex-shrink-0" style={{ color: '#1a2b5e' }} />
+                    <Loader2 className="h-4 w-4 animate-spin flex-shrink-0" style={{ color: '#1a2b5e' }} />
                   ) : (
-                    <ChatCircle className="h-4 w-4 flex-shrink-0" style={{ color: '#a0aec0' }} />
+                    <MessageCircle className="h-4 w-4 flex-shrink-0" style={{ color: '#a0aec0' }} />
                   )}
                 </button>
               ))

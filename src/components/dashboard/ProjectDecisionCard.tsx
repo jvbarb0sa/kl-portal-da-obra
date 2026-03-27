@@ -5,7 +5,7 @@ import { getClient } from '@/stores/clientStore';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getOperationalInsight } from '@/components/OperationalInsight';
 import type { Project } from '@/types';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight } from 'lucide-react';
 
 interface ProjectDecisionCardProps {
   project: Project;

@@ -6,7 +6,7 @@ import {
 } from 'recharts';
 import type { Cost } from '@/types';
 import { ChartExportButton } from './ChartExportButton';
-import { ChartBar } from '@phosphor-icons/react';
+import { BarChart3 } from 'lucide-react';
 
 interface ABCCostChartProps {
   costs: Cost[];
@@ -87,7 +87,7 @@ export function ABCCostChart({ costs }: ABCCostChartProps) {
     <div ref={chartRef} className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <ChartBar className="h-3.5 w-3.5 text-foreground/40" />
+          <BarChart3 className="h-3.5 w-3.5 text-foreground/40" />
           <h2 className="text-[14px] font-bold text-foreground">Curva ABC de Custos</h2>
         </div>
         <div className="flex items-center gap-3">

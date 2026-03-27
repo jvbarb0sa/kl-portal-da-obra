@@ -3,7 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { formatCurrency } from '@/lib/utils';
 import type { Cost } from '@/types';
 import { ChartExportButton } from './ChartExportButton';
-import { ChartPie as PieChartIcon } from '@phosphor-icons/react';
+import { PieChart as PieChartIcon } from 'lucide-react';
 
 const CATEGORY_LABELS: Record<string, string> = {
   material: 'Material',
