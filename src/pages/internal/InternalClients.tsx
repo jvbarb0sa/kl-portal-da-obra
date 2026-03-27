@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { Building2, MoreHorizontal, Pencil, Trash2, Search, FolderKanban, Plus, Mail, Phone } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
 
 export default function InternalClients() {
   const { clients } = useClientStore();
