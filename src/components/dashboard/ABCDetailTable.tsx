@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { ListOrdered } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import type { Cost } from '@/types';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
+import { ListNumbers } from '@phosphor-icons/react';
 
 const CATEGORY_LABELS: Record<string, string> = {
   material: 'Material',
@@ -74,7 +74,7 @@ export function ABCDetailTable({ costs }: ABCDetailTableProps) {
     <div className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <ListOrdered className="h-3.5 w-3.5 text-foreground/40" />
+          <ListNumbers className="h-3.5 w-3.5 text-foreground/40" />
           <h3 className="text-[13px] font-bold text-foreground">Detalhamento ABC</h3>
         </div>
         <div className="flex items-center gap-3 text-[10px] text-muted-foreground/70 font-medium">

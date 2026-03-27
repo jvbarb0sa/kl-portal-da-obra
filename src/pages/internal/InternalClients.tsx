@@ -12,8 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { Building2, MoreHorizontal, Pencil, Trash2, Search, FolderKanban, Plus, Mail, Phone } from 'lucide-react';
 import { PageHero } from '@/components/PageHero';
+import { Buildings, DotsThree, Envelope, Kanban, MagnifyingGlass, PencilSimple, Phone, Plus, Trash } from '@phosphor-icons/react';
 
 export default function InternalClients() {
   const { clients } = useClientStore();
@@ -84,7 +84,7 @@ export default function InternalClients() {
       </PageHero>
 
       <div className="relative md:max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar empresa, contato ou email..." className="pl-9" />
       </div>
 
@@ -95,7 +95,7 @@ export default function InternalClients() {
             <div className="text-center py-12">
               {clients.length === 0 ? (
                 <div className="flex flex-col items-center gap-3">
-                  <Building2 className="h-10 w-10 text-muted-foreground/40" />
+                  <Buildings className="h-10 w-10 text-muted-foreground/40" />
                   <p className="text-sm text-muted-foreground">Nenhuma empresa cadastrada.</p>
                   <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
                     <Plus className="h-4 w-4" /> Nova Empresa
@@ -111,7 +111,7 @@ export default function InternalClients() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="h-9 w-9 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-                    <Building2 className="h-4 w-4 text-primary" />
+                    <Buildings className="h-4 w-4 text-primary" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground truncate">{c.company}</p>
@@ -121,16 +121,16 @@ export default function InternalClients() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
-                      <MoreHorizontal className="h-4 w-4" />
+                      <DotsThree className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => openEdit(c.id)}>
-                      <Pencil className="h-4 w-4 mr-2" /> Editar
+                      <PencilSimple className="h-4 w-4 mr-2" /> Editar
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(c.id)}>
-                      <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                      <Trash className="h-4 w-4 mr-2" /> Excluir
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -138,7 +138,7 @@ export default function InternalClients() {
               <div className="space-y-1 text-xs text-muted-foreground">
                 {c.cnpj && <p className="font-mono-data">{c.cnpj}</p>}
                 <div className="flex items-center gap-1.5">
-                  <Mail className="h-3 w-3" />
+                  <Envelope className="h-3 w-3" />
                   <span className="font-mono-data">{c.email}</span>
                 </div>
                 {c.phone && (
@@ -149,7 +149,7 @@ export default function InternalClients() {
                 )}
                 <div className="flex items-center justify-end mt-1">
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
-                    <FolderKanban className="h-3 w-3" />
+                    <Kanban className="h-3 w-3" />
                     {projectCountMap[c.id] || 0} projetos
                   </span>
                 </div>
@@ -178,7 +178,7 @@ export default function InternalClients() {
                   <TableCell colSpan={7} className="text-center text-muted-foreground py-12">
                     {clients.length === 0 ? (
                       <div className="flex flex-col items-center gap-3">
-                        <Building2 className="h-10 w-10 text-muted-foreground/40" />
+                        <Buildings className="h-10 w-10 text-muted-foreground/40" />
                         <p>Nenhuma empresa cadastrada ainda.</p>
                         <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
                           <Plus className="h-4 w-4" /> Nova Empresa
@@ -195,7 +195,7 @@ export default function InternalClients() {
                   <TableCell>
                     <div className="flex items-center gap-2.5">
                       <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-                        <Building2 className="h-4 w-4 text-primary" />
+                        <Buildings className="h-4 w-4 text-primary" />
                       </div>
                       <span className="font-medium">{c.company}</span>
                     </div>
@@ -206,7 +206,7 @@ export default function InternalClients() {
                   <TableCell className="font-mono-data text-xs">{c.phone || '-'}</TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
-                      <FolderKanban className="h-3 w-3" />
+                      <Kanban className="h-3 w-3" />
                       {projectCountMap[c.id] || 0}
                     </span>
                   </TableCell>
@@ -214,16 +214,16 @@ export default function InternalClients() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="h-4 w-4" />
+                          <DotsThree className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => openEdit(c.id)}>
-                          <Pencil className="h-4 w-4 mr-2" /> Editar
+                          <PencilSimple className="h-4 w-4 mr-2" /> Editar
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(c.id)}>
-                          <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                          <Trash className="h-4 w-4 mr-2" /> Excluir
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

@@ -1,9 +1,9 @@
 import { useMemo, useRef } from 'react';
-import { PieChart as PieChartIcon } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { formatCurrency } from '@/lib/utils';
 import type { Cost } from '@/types';
 import { ChartExportButton } from './ChartExportButton';
+import { ChartPie as PieChartIcon } from '@phosphor-icons/react';
 
 const CATEGORY_LABELS: Record<string, string> = {
   material: 'Material',
@@ -81,7 +81,7 @@ export function CategoryDonutChart({ costs }: CategoryDonutChartProps) {
                 outerRadius={72}
                 paddingAngle={2}
                 dataKey="value"
-                strokeWidth={0}
+                weight="regular"
               >
                 {data.map((_, i) => (
                   <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />

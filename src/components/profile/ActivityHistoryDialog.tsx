@@ -3,16 +3,16 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { History, Search, Filter, X, ChevronRight } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CaretRight, ClockCounterClockwise, Funnel, MagnifyingGlass, X } from '@phosphor-icons/react';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 
 export interface ActivityLogItem {
   id: string;
   action: string;
   project: string;
   time: string;
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   iconBg: string;
   iconColor: string;
   category?: string;
@@ -93,12 +93,12 @@ export function ActivityHistoryDialog({ open, onOpenChange, activities }: Activi
               className="flex items-center gap-2"
               style={{ fontSize: 16, fontWeight: 700, color: '#0d1829', letterSpacing: '-0.2px' }}
             >
-              <History className="h-4.5 w-4.5" style={{ color: '#e8472a' }} />
+              <ClockCounterClockwise className="h-4.5 w-4.5" style={{ color: '#e8472a' }} />
               Histórico de atividades
             </DialogTitle>
           </DialogHeader>
 
-          {/* Search */}
+          {/* MagnifyingGlass */}
           <div
             className="flex items-center gap-2 mt-3"
             style={{
@@ -108,7 +108,7 @@ export function ActivityHistoryDialog({ open, onOpenChange, activities }: Activi
               padding: '8px 12px',
             }}
           >
-            <Search className="h-3.5 w-3.5 shrink-0" style={{ color: '#a0aec0' }} />
+            <MagnifyingGlass className="h-3.5 w-3.5 shrink-0" style={{ color: '#a0aec0' }} />
             <input
               type="text"
               placeholder="Buscar atividade ou projeto..."
@@ -124,7 +124,7 @@ export function ActivityHistoryDialog({ open, onOpenChange, activities }: Activi
             )}
           </div>
 
-          {/* Filter chips */}
+          {/* Funnel chips */}
           <div className="flex flex-wrap gap-1.5 mt-3">
             {categoryFilters.map(f => {
               const count = f.value === 'all'
@@ -161,7 +161,7 @@ export function ActivityHistoryDialog({ open, onOpenChange, activities }: Activi
           <div style={{ padding: '4px 0' }}>
             {filtered.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 gap-2">
-                <Filter className="h-8 w-8" style={{ color: '#e2e8f0' }} />
+                <Funnel className="h-8 w-8" style={{ color: '#e2e8f0' }} />
                 <p style={{ fontSize: 13, color: '#a0aec0' }}>Nenhuma atividade encontrada.</p>
               </div>
             ) : (

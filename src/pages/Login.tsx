@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { Building2, HardHat, ArrowRight, CheckCircle2, RefreshCw, Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,11 +9,11 @@ import { useAuth } from '@/components/AuthProvider';
 import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 import { useTheme } from 'next-themes';
+import { ArrowRight, ArrowsClockwise, Buildings, CheckCircle, Eye, EyeSlash, HardHat } from '@phosphor-icons/react';
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
 type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | 'transient' | 'generic' | null;
-
 
 const ERROR_MESSAGES: Record<string, { title: string; sub: string; type: ErrorType }> = {
   'Invalid login credentials': {
@@ -203,7 +202,7 @@ const Login = () => {
     if (loginState === 'success') {
       return (
         <>
-          <CheckCircle2 className="h-4 w-4" />
+          <CheckCircle className="h-4 w-4" />
           Acessando…
         </>
       );
@@ -280,7 +279,7 @@ const Login = () => {
                     : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
-                <Building2 className="h-3.5 w-3.5" />
+                <Buildings className="h-3.5 w-3.5" />
                 Cliente
               </button>
               <button
@@ -339,7 +338,7 @@ const Login = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground/70 transition-colors"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -360,7 +359,7 @@ const Login = () => {
                     disabled={resending}
                     className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
                   >
-                    <RefreshCw className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
+                    <ArrowsClockwise className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
                     {resending ? 'Reenviando…' : 'Reenviar convite'}
                   </button>
                 )}

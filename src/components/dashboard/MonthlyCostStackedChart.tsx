@@ -1,11 +1,11 @@
 import { useMemo, useRef } from 'react';
-import { Calendar } from 'lucide-react';
 import { format, parseISO, startOfMonth, eachMonthOfInterval } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { formatCurrency } from '@/lib/utils';
 import type { Cost } from '@/types';
 import { ChartExportButton } from './ChartExportButton';
+import { Calendar } from '@phosphor-icons/react';
 
 const CATEGORY_LABELS: Record<string, string> = {
   material: 'Material',

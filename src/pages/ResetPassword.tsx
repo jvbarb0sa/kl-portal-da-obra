@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Lock, CheckCircle2, AlertTriangle } from 'lucide-react';
 import logoDark from '@/assets/logo-dark.svg';
+import { CheckCircle, Lock, Warning } from '@phosphor-icons/react';
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -69,7 +69,7 @@ const ResetPassword = () => {
         {success ? (
           <div className="text-center space-y-4">
             <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-              <CheckCircle2 className="h-8 w-8 text-primary" />
+              <CheckCircle className="h-8 w-8 text-primary" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-foreground">Senha redefinida</h2>
@@ -79,7 +79,7 @@ const ResetPassword = () => {
         ) : !isRecovery ? (
           <div className="text-center space-y-4">
             <div className="mx-auto h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
-              <AlertTriangle className="h-8 w-8 text-destructive" />
+              <Warning className="h-8 w-8 text-destructive" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-foreground">Link inválido ou expirado</h2>

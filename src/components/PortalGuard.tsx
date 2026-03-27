@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ShieldWarning } from '@phosphor-icons/react';
 
 interface PortalGuardProps {
   expectedPortal: 'client' | 'internal';
@@ -16,7 +16,7 @@ export default function PortalGuard({ expectedPortal }: PortalGuardProps) {
       <div className="min-h-screen flex items-center justify-center bg-background p-8">
         <div className="max-w-sm text-center space-y-6">
           <div className="mx-auto h-14 w-14 rounded-2xl bg-muted flex items-center justify-center">
-            <ShieldAlert className="h-7 w-7 text-muted-foreground" />
+            <ShieldWarning className="h-7 w-7 text-muted-foreground" />
           </div>
           <div className="space-y-2">
             <h1 className="font-display text-xl font-semibold text-foreground">Acesso necessário</h1>
@@ -38,7 +38,7 @@ export default function PortalGuard({ expectedPortal }: PortalGuardProps) {
       <div className="min-h-screen flex items-center justify-center bg-background p-8">
         <div className="max-w-sm text-center space-y-6">
           <div className="mx-auto h-14 w-14 rounded-2xl bg-amber-100 flex items-center justify-center">
-            <ShieldAlert className="h-7 w-7 text-amber-600" />
+            <ShieldWarning className="h-7 w-7 text-amber-600" />
           </div>
           <div className="space-y-2">
             <h1 className="font-display text-xl font-semibold text-foreground">Área incorreta</h1>

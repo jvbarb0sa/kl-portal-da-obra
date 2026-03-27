@@ -1,4 +1,3 @@
-import { TrendingUp, TrendingDown, Minus, LayoutDashboard, FolderKanban, FileText, CheckSquare, Settings } from "lucide-react";
 
 const kpis = [
   { label: "Orçamento Previsto", value: "R$ 2.450.000,00", trend: "up" as const, change: "+4.2%" },
@@ -8,7 +7,7 @@ const kpis = [
 ];
 
 const trendIcon = {
-  up: <TrendingUp className="h-4 w-4" />,
+  up: <TrendUp className="h-4 w-4" />,
   down: <TrendingDown className="h-4 w-4" />,
   stable: <Minus className="h-4 w-4" />,
 };
@@ -20,8 +19,8 @@ const trendClass = {
 };
 
 const navItems = [
-  { icon: LayoutDashboard, label: "Dashboard", active: true },
-  { icon: FolderKanban, label: "Pipeline" },
+  { icon: SquaresFour, label: "Dashboard", active: true },
+  { icon: Kanban, label: "Pipeline" },
   { icon: FileText, label: "Contratos" },
   { icon: CheckSquare, label: "Aprovações", badge: 7 },
 ];
@@ -81,7 +80,7 @@ const Index = () => {
         {/* Footer */}
         <div className="px-3 py-3 border-t border-sidebar-border">
           <button className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-150">
-            <Settings className="h-[18px] w-[18px]" />
+            <Gear className="h-[18px] w-[18px]" />
             <span>Configurações</span>
           </button>
         </div>

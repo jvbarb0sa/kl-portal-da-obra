@@ -3,10 +3,10 @@ import { useProjectPhotos, ProjectPhoto } from '@/hooks/useProjectPhotos';
 import { getProjectStages } from '@/stores/projectStore';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Camera, X, Columns2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
+import { Camera, CaretLeft, CaretRight, Columns, X } from '@phosphor-icons/react';
 
 interface ProjectGalleryProps {
   projectId: string;
@@ -142,7 +142,7 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
             onClick={() => compareMode ? exitCompareMode() : setCompareMode(true)}
             className="gap-1.5"
           >
-            <Columns2 className="h-3.5 w-3.5" />
+            <Columns className="h-3.5 w-3.5" />
             {compareMode ? 'Cancelar' : 'Antes × Depois'}
           </Button>
         </div>
@@ -213,12 +213,12 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
               </div>
               {lightboxIndex !== null && lightboxIndex > 0 && (
                 <button onClick={() => navigateLightbox(-1)} className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                  <ChevronLeft className="h-6 w-6 text-white" />
+                  <CaretLeft className="h-6 w-6 text-white" />
                 </button>
               )}
               {lightboxIndex !== null && lightboxIndex < flatPhotos.length - 1 && (
                 <button onClick={() => navigateLightbox(1)} className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                  <ChevronRight className="h-6 w-6 text-white" />
+                  <CaretRight className="h-6 w-6 text-white" />
                 </button>
               )}
             </div>

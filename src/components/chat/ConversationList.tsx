@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Search, SquarePen } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ConversationItem } from './ConversationItem';
 import { ChatConversation } from '@/hooks/useChatData';
-import { Loader2 } from 'lucide-react';
+import { MagnifyingGlass, NotePencil, SpinnerGap } from '@phosphor-icons/react';
 
 type Filter = 'all' | 'unread' | 'groups';
 
@@ -48,7 +47,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
             className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa"
           >
-            <SquarePen className="h-4 w-4" />
+            <NotePencil className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -75,9 +74,9 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
         ))}
       </div>
 
-      {/* Search */}
+      {/* MagnifyingGlass */}
       <div style={{ margin: '0 12px 10px', position: 'relative' }}>
-        <Search className="absolute h-4 w-4 text-muted-foreground" style={{ left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+        <MagnifyingGlass className="absolute h-4 w-4 text-muted-foreground" style={{ left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
         <input
           type="text"
           placeholder="Buscar"
@@ -96,7 +95,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
       <ScrollArea className="flex-1 overflow-x-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            <SpinnerGap className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-4 py-8 text-center">

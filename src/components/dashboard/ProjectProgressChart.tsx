@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { BarChart3, ChevronDown, CheckCircle2, Circle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getProjectStages } from '@/stores/projectStore';
 import type { Project } from '@/types';
 import { cn } from '@/lib/utils';
+import { CaretDown, ChartBar, CheckCircle, Circle } from '@phosphor-icons/react';
 
 interface ProjectProgressChartProps {
   projects: Project[];
@@ -50,7 +50,7 @@ export function ProjectProgressChart({ projects }: ProjectProgressChartProps) {
   return (
     <div className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
-        <BarChart3 className="h-3.5 w-3.5 text-foreground/40" />
+        <ChartBar className="h-3.5 w-3.5 text-foreground/40" />
         <h2 className="text-[14px] font-bold text-foreground">Progresso por Projeto</h2>
       </div>
       <div className="px-5 py-4 space-y-1">
@@ -69,7 +69,7 @@ export function ProjectProgressChart({ projects }: ProjectProgressChartProps) {
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-1.5 min-w-0 max-w-[60%]">
-                    <ChevronDown
+                    <CaretDown
                       className={cn(
                         'h-3 w-3 text-muted-foreground/40 shrink-0 transition-transform duration-200',
                         isExpanded && 'rotate-180'
@@ -118,7 +118,7 @@ export function ProjectProgressChart({ projects }: ProjectProgressChartProps) {
                         className="flex items-center gap-2.5 py-1 group/stage"
                       >
                         {isDone ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                          <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                         ) : (
                           <Circle className="h-3.5 w-3.5 text-muted-foreground/30 shrink-0" />
                         )}

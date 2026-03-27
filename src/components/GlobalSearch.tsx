@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, FolderKanban, Building2 } from 'lucide-react';
 import { useProjectStore } from '@/stores/projectStore';
 import { useClientStore } from '@/stores/clientStore';
+import { Buildings, Kanban, MagnifyingGlass } from '@phosphor-icons/react';
 
 interface GlobalSearchProps {
   basePath: string;
@@ -37,7 +37,7 @@ export function GlobalSearch({ basePath }: GlobalSearchProps) {
 
   return (
     <div ref={ref} className="relative w-full max-w-[240px]">
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+      <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
       <input
         value={query}
         onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
@@ -59,7 +59,7 @@ export function GlobalSearch({ basePath }: GlobalSearchProps) {
                   onClick={() => go(`${basePath}/projects/${p.id}`)}
                   className="w-full flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-accent/60 transition-colors text-left"
                 >
-                  <FolderKanban className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <Kanban className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   <span className="truncate text-foreground">{p.name}</span>
                 </button>
               ))}
@@ -74,7 +74,7 @@ export function GlobalSearch({ basePath }: GlobalSearchProps) {
                   onClick={() => go(`${basePath}/clients`)}
                   className="w-full flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-accent/60 transition-colors text-left"
                 >
-                  <Building2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <Buildings className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   <span className="truncate text-foreground">{c.company}</span>
                 </button>
               ))}

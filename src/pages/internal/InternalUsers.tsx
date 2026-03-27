@@ -15,9 +15,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { UserPlus, MoreHorizontal, Copy, Pencil, Trash2, ShieldCheck, ShieldOff, ShieldAlert, ShieldX, Search, FolderKanban, Send, Mail, Building2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { PageHero } from '@/components/PageHero';
+import { Buildings, Copy, DotsThree, Envelope, Kanban, MagnifyingGlass, PaperPlaneRight, PencilSimple, ShieldCheck, ShieldSlash, ShieldWarning, Trash, UserPlus } from '@phosphor-icons/react';
 
 const statusTabs: { value: string; label: string }[] = [
   { value: 'all', label: 'Todos' },
@@ -136,9 +136,9 @@ export default function InternalUsers() {
         </div>
       </Tabs>
 
-      {/* Search */}
+      {/* MagnifyingGlass */}
       <div className="relative md:max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nome ou email..." className="pl-9" />
       </div>
 
@@ -160,16 +160,16 @@ export default function InternalUsers() {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <MoreHorizontal className="h-4 w-4" />
+                        <DotsThree className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => openEdit(u.id)}>
-                        <Pencil className="h-4 w-4 mr-2" /> Editar
+                        <PencilSimple className="h-4 w-4 mr-2" /> Editar
                       </DropdownMenuItem>
                       {u.status === 'invited' && (
                         <DropdownMenuItem onClick={() => handleResendInvite(u.id)}>
-                          <Send className="h-4 w-4 mr-2" /> Reenviar convite
+                          <PaperPlaneRight className="h-4 w-4 mr-2" /> Reenviar convite
                         </DropdownMenuItem>
                       )}
                       {u.status === 'invited' && (
@@ -178,7 +178,7 @@ export default function InternalUsers() {
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuItem onClick={() => setManageProjectsUser(u.id)}>
-                        <FolderKanban className="h-4 w-4 mr-2" /> Gerenciar obras
+                        <Kanban className="h-4 w-4 mr-2" /> Gerenciar obras
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       {u.status !== 'active' && (
@@ -188,17 +188,17 @@ export default function InternalUsers() {
                       )}
                       {u.status !== 'suspended' && u.status !== 'revoked' && (
                         <DropdownMenuItem onClick={() => handleStatusChange(u.id, 'suspended')}>
-                          <ShieldAlert className="h-4 w-4 mr-2" /> Suspender
+                          <ShieldWarning className="h-4 w-4 mr-2" /> Suspender
                         </DropdownMenuItem>
                       )}
                       {u.status !== 'revoked' && (
                         <DropdownMenuItem onClick={() => handleStatusChange(u.id, 'revoked')}>
-                          <ShieldX className="h-4 w-4 mr-2" /> Revogar
+                          <ShieldSlash className="h-4 w-4 mr-2" /> Revogar
                         </DropdownMenuItem>
                       )}
                       <DropdownMenuSeparator />
                       <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(u.id)}>
-                        <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                        <Trash className="h-4 w-4 mr-2" /> Excluir
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -206,17 +206,17 @@ export default function InternalUsers() {
               </div>
               <div className="space-y-1 text-xs text-muted-foreground">
                 <div className="flex items-center gap-1.5">
-                  <Mail className="h-3 w-3" />
+                  <Envelope className="h-3 w-3" />
                   <span className="font-mono-data">{u.email}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Building2 className="h-3 w-3" />
+                  <Buildings className="h-3 w-3" />
                   <span>{clientMap[u.companyId]?.company || '-'}</span>
                 </div>
                 <div className="flex items-center justify-between mt-2">
                   <span className="text-[10px]">{portalRoleLabels[u.portalRole] || u.portalRole}</span>
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
-                    <FolderKanban className="h-3 w-3" />
+                    <Kanban className="h-3 w-3" />
                     {u.projectIds.length}
                   </span>
                 </div>
@@ -257,7 +257,7 @@ export default function InternalUsers() {
                   <TableCell>{clientMap[u.companyId]?.company || '-'}</TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
-                      <FolderKanban className="h-3 w-3" />
+                      <Kanban className="h-3 w-3" />
                       {u.projectIds.length}
                     </span>
                   </TableCell>
@@ -272,16 +272,16 @@ export default function InternalUsers() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="h-4 w-4" />
+                          <DotsThree className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => openEdit(u.id)}>
-                          <Pencil className="h-4 w-4 mr-2" /> Editar usuário
+                          <PencilSimple className="h-4 w-4 mr-2" /> Editar usuário
                         </DropdownMenuItem>
                         {u.status === 'invited' && (
                           <DropdownMenuItem onClick={() => handleResendInvite(u.id)}>
-                            <Send className="h-4 w-4 mr-2" /> Reenviar convite
+                            <PaperPlaneRight className="h-4 w-4 mr-2" /> Reenviar convite
                           </DropdownMenuItem>
                         )}
                         {u.status === 'invited' && (
@@ -290,7 +290,7 @@ export default function InternalUsers() {
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem onClick={() => setManageProjectsUser(u.id)}>
-                          <FolderKanban className="h-4 w-4 mr-2" /> Gerenciar obras
+                          <Kanban className="h-4 w-4 mr-2" /> Gerenciar obras
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         {u.status !== 'active' && (
@@ -300,17 +300,17 @@ export default function InternalUsers() {
                         )}
                         {u.status !== 'suspended' && u.status !== 'revoked' && (
                           <DropdownMenuItem onClick={() => handleStatusChange(u.id, 'suspended')}>
-                            <ShieldAlert className="h-4 w-4 mr-2" /> Suspender
+                            <ShieldWarning className="h-4 w-4 mr-2" /> Suspender
                           </DropdownMenuItem>
                         )}
                         {u.status !== 'revoked' && (
                           <DropdownMenuItem onClick={() => handleStatusChange(u.id, 'revoked')}>
-                            <ShieldX className="h-4 w-4 mr-2" /> Revogar acesso
+                            <ShieldSlash className="h-4 w-4 mr-2" /> Revogar acesso
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(u.id)}>
-                          <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                          <Trash className="h-4 w-4 mr-2" /> Excluir
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

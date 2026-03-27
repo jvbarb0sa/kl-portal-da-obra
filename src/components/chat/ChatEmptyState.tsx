@@ -1,4 +1,3 @@
-import { Plus } from 'lucide-react';
 
 interface ChatEmptyStateProps {
   type: 'no-selection' | 'no-messages' | 'no-results' | 'no-conversations';

@@ -2,9 +2,9 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import { addDays } from 'date-fns';
-import { ArrowRight } from 'lucide-react';
 import { getProjectStages } from '@/stores/projectStore';
 import type { Stage } from '@/types';
+import { ArrowRight } from '@phosphor-icons/react';
 
 function getGreeting(): string {
   const h = new Date().getHours();

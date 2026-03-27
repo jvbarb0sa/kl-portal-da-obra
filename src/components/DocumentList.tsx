@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import type { ProjectDocument } from '@/types';
 import { StatusBadge } from '@/components/StatusBadge';
-import { FileText, Download, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DownloadSimple, Eye, FileText } from '@phosphor-icons/react';
 
 interface DocumentListProps {
   documents: ProjectDocument[];
@@ -75,7 +75,7 @@ export function DocumentList({ documents, className }: DocumentListProps) {
                     download={doc.name}
                     className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   >
-                    <Download className="h-4 w-4" />
+                    <DownloadSimple className="h-4 w-4" />
                   </a>
                 </TooltipTrigger>
                 <TooltipContent>Baixar</TooltipContent>

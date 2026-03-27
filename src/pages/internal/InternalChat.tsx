@@ -9,10 +9,10 @@ import { ConversationList } from '@/components/chat/ConversationList';
 import { ChatArea } from '@/components/chat/ChatArea';
 import { ChatInfoPanel } from '@/components/chat/ChatInfoPanel';
 import { ChatEmptyState } from '@/components/chat/ChatEmptyState';
-import { ArrowLeft, Users, HardHat, Hash } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { UserAvatar } from '@/components/UserAvatar';
 import { NewConversationDialog } from '@/components/chat/NewConversationDialog';
+import { ArrowLeft, HardHat, Hash, Users } from '@phosphor-icons/react';
 
 export default function InternalChat() {
   const { conversationId } = useParams();

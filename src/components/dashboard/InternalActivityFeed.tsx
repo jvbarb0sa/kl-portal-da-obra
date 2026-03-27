@@ -1,8 +1,8 @@
-import { Activity, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { relativeTime } from '@/lib/relativeTime';
 import type { Update, Project } from '@/types';
+import { ArrowRight, CheckCircle, Pulse } from '@phosphor-icons/react';
 
 interface InternalActivityFeedProps {
   updates: Update[];
@@ -20,7 +20,7 @@ export function InternalActivityFeed({ updates, projects }: InternalActivityFeed
     <div className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <Activity className="h-3.5 w-3.5 text-foreground/40" />
+          <Pulse className="h-3.5 w-3.5 text-foreground/40" />
           <h2 className="text-[14px] font-bold text-foreground">Atividade Recente</h2>
         </div>
         <Link
@@ -34,7 +34,7 @@ export function InternalActivityFeed({ updates, projects }: InternalActivityFeed
 
       {recentUpdates.length === 0 ? (
         <div className="flex items-center gap-2.5 px-5 py-5">
-          <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+          <CheckCircle className="h-4 w-4 text-emerald-500" />
           <p className="text-[12px] text-muted-foreground/50">Nenhuma atividade registrada ainda.</p>
         </div>
       ) : (

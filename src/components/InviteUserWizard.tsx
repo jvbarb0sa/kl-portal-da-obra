@@ -10,12 +10,12 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Building2, FolderKanban, User, ClipboardCheck, ChevronRight, ChevronLeft, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Buildings, CaretLeft, CaretRight, ClipboardCheck, Kanban, User, Warning } from '@phosphor-icons/react';
 
 const steps = [
-  { key: 'company', label: 'Empresa', icon: Building2 },
-  { key: 'projects', label: 'Obras', icon: FolderKanban },
+  { key: 'company', label: 'Empresa', icon: Buildings },
+  { key: 'projects', label: 'Obras', icon: Kanban },
   { key: 'user', label: 'Dados', icon: User },
   { key: 'review', label: 'Revisão', icon: ClipboardCheck },
 ] as const;
@@ -130,7 +130,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden sm:inline">{s.label}</span>
                 </button>
-                {i < steps.length - 1 && <ChevronRight className="h-3 w-3 text-muted-foreground/50 shrink-0" />}
+                {i < steps.length - 1 && <CaretRight className="h-3 w-3 text-muted-foreground/50 shrink-0" />}
               </div>
             );
           })}
@@ -144,7 +144,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                 <Label>Empresa</Label>
                 {clients.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
-                    <AlertTriangle className="h-8 w-8 text-muted-foreground" />
+                    <Warning className="h-8 w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Você precisa criar uma empresa antes de enviar acessos.</p>
                     <Button variant="outline" size="sm" onClick={() => setCreateClientOpen(true)}>Nova empresa</Button>
                   </div>
@@ -163,7 +163,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                         </SelectContent>
                       </Select>
                       <Button type="button" variant="outline" size="icon" onClick={() => setCreateClientOpen(true)} title="Nova empresa">
-                        <Building2 className="h-4 w-4" />
+                        <Buildings className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
@@ -179,7 +179,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                 <Label>Obras vinculadas à {selectedCompany?.company}</Label>
                 {companyProjects.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
-                    <AlertTriangle className="h-8 w-8 text-muted-foreground" />
+                    <Warning className="h-8 w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Essa empresa ainda não possui obras cadastradas.</p>
                     <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)}>Nova obra</Button>
                   </div>
@@ -295,7 +295,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
           <div>
             {step > 0 && (
               <Button variant="outline" onClick={() => setStep((s) => s - 1)} className="gap-1">
-                <ChevronLeft className="h-4 w-4" /> Voltar
+                <CaretLeft className="h-4 w-4" /> Voltar
               </Button>
             )}
           </div>
@@ -303,7 +303,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
             <Button variant="outline" onClick={() => handleOpenChange(false)}>Cancelar</Button>
             {step < steps.length - 1 ? (
               <Button onClick={() => setStep((s) => s + 1)} disabled={!canNext()} className="gap-1">
-                Próximo <ChevronRight className="h-4 w-4" />
+                Próximo <CaretRight className="h-4 w-4" />
               </Button>
             ) : (
               <Button onClick={handleSubmit}>

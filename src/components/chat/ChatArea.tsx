@@ -1,5 +1,4 @@
 import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import { Search, Users, Loader2, Pin, HardHat, X, ChevronDown, ChevronUp, ChevronRight } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ChatConversation, ChatMessage, formatMessageDate } from '@/hooks/useChatData';
 import { MessageBubble, MessageReaction } from './MessageBubble';
@@ -19,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { CaretDown, CaretRight, CaretUp, HardHat, MagnifyingGlass, PushPin, SpinnerGap, Users, X } from '@phosphor-icons/react';
 
 interface ChatAreaProps {
   conversation: ChatConversation;
@@ -178,13 +178,13 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
             <button onClick={() => setPinnedOpen(!pinnedOpen)}
               className="h-8 px-2.5 rounded-full flex items-center gap-1.5 transition-colors"
               style={{ background: pinnedOpen ? 'hsl(var(--accent))' : 'transparent', color: '#ff9f0a' }}>
-              <Pin className="h-3.5 w-3.5" />
+              <PushPin className="h-3.5 w-3.5" />
               <span className="text-[12px] font-semibold">{pinnedMessages.length}</span>
             </button>
           )}
           <button onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) { setSearchQuery(''); setSearchIndex(0); } }}
             className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
-            <Search className="h-[18px] w-[18px]" />
+            <MagnifyingGlass className="h-[18px] w-[18px]" />
           </button>
           <button onClick={onToggleInfo}
             className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
@@ -193,18 +193,18 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         </div>
       </div>
 
-      {/* Search bar */}
+      {/* MagnifyingGlass bar */}
       {searchOpen && (
         <div className="flex items-center gap-2 px-4 py-2 border-b border-border" style={{ background: 'hsl(var(--background) / 0.9)', backdropFilter: 'blur(8px)' }}>
-          <Search className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+          <MagnifyingGlass className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
           <input type="text" placeholder="Buscar nesta conversa..." value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setSearchIndex(0); }}
             className="flex-1 bg-transparent border-none outline-none text-[14px] text-foreground placeholder:text-muted-foreground" autoFocus />
           {searchResults.length > 0 && (
             <div className="flex items-center gap-1">
               <span className="text-[11px] font-medium tabular-nums text-muted-foreground">{searchIndex + 1}/{searchResults.length}</span>
-              <button onClick={() => setSearchIndex((i) => Math.max(0, i - 1))} className="h-5 w-5 rounded flex items-center justify-center hover:bg-muted"><ChevronUp className="h-3.5 w-3.5 text-muted-foreground" /></button>
-              <button onClick={() => setSearchIndex((i) => Math.min(searchResults.length - 1, i + 1))} className="h-5 w-5 rounded flex items-center justify-center hover:bg-muted"><ChevronDown className="h-3.5 w-3.5 text-muted-foreground" /></button>
+              <button onClick={() => setSearchIndex((i) => Math.max(0, i - 1))} className="h-5 w-5 rounded flex items-center justify-center hover:bg-muted"><CaretUp className="h-3.5 w-3.5 text-muted-foreground" /></button>
+              <button onClick={() => setSearchIndex((i) => Math.min(searchResults.length - 1, i + 1))} className="h-5 w-5 rounded flex items-center justify-center hover:bg-muted"><CaretDown className="h-3.5 w-3.5 text-muted-foreground" /></button>
             </div>
           )}
           {searchQuery && searchResults.length === 0 && <span className="text-[11px] text-muted-foreground">Sem resultados</span>}
@@ -227,7 +227,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
                   {pm.type !== 'text' ? (pm.type === 'image' ? '📷 Imagem' : '📎 Arquivo') : pm.content}
                 </p>
               </div>
-              <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+              <CaretRight className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
             </div>
           ))}
         </div>
@@ -239,7 +239,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
           <div className="px-[18px] py-4 min-h-full">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                <SpinnerGap className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
             ) : messages.length === 0 ? (
               <ChatEmptyState type="no-messages" conversationName={otherMember?.profileName || conversation.name || undefined} />
@@ -270,7 +270,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         <button onClick={scrollToBottom}
           className={`absolute bottom-4 right-4 h-9 w-9 rounded-full flex items-center justify-center transition-all duration-200 bg-card border border-border text-muted-foreground ${showScrollBtn ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'}`}
           style={{ boxShadow: '0 2px 12px hsl(var(--foreground) / 0.12)' }}>
-          <ChevronDown className="h-5 w-5" />
+          <CaretDown className="h-5 w-5" />
         </button>
       </div>
 

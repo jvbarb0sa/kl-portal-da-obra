@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { X, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { playPop, playPopBack, playWelcome, playComplete } from '@/lib/tourSounds';
+import { SpeakerHigh, SpeakerSlash, X } from '@phosphor-icons/react';
 
 interface TourStep {
   id: string;
@@ -320,7 +320,7 @@ export default function ClientTour() {
               className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
               title={soundEnabled ? 'Desativar som' : 'Ativar som'}
             >
-              {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              {soundEnabled ? <SpeakerHigh className="h-3.5 w-3.5" /> : <SpeakerSlash className="h-3.5 w-3.5" />}
             </button>
             <button
               onClick={dismiss}
