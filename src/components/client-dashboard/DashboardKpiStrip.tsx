@@ -10,7 +10,7 @@ interface DashboardKpiStripProps {
 function accentColor(type: 'active' | 'progress' | 'deadline' | 'approvals', props: DashboardKpiStripProps) {
   switch (type) {
     case 'active': return '#0f1f3d';
-    case 'progress': return props.avgProgress >= 50 ? '#10b981' : '#f59e0b';
+    case 'progress': return '#0f1f3d';
     case 'deadline': {
       if (!props.nearestDeadline) return '#0f1f3d';
       return props.nearestDeadline.daysLeft < 0 ? '#ef4444'
@@ -18,7 +18,7 @@ function accentColor(type: 'active' | 'progress' | 'deadline' | 'approvals', pro
         : props.nearestDeadline.daysLeft < 30 ? '#f59e0b'
         : '#0f1f3d';
     }
-    case 'approvals': return props.pendingApprovals > 0 ? '#f59e0b' : '#10b981';
+    case 'approvals': return props.pendingApprovals > 0 ? '#f59e0b' : '#0f1f3d';
   }
 }
 
@@ -89,7 +89,7 @@ export function DashboardKpiStrip({ activeCount, avgProgress, nearestDeadline, p
       : '#0d1829'
     : '#0d1829';
 
-  const progressColor = avgProgress >= 50 ? '#10b981' : '#f59e0b';
+  const progressColor = '#0d1829';
 
   return (
     <div className="grid gap-3 w-full max-w-full" style={{ width: '100%', maxWidth: '100%', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
@@ -118,7 +118,7 @@ export function DashboardKpiStrip({ activeCount, avgProgress, nearestDeadline, p
         accent={accentColor('approvals', props)}
         label="Aprovações"
         value={String(pendingApprovals)}
-        valueColor={pendingApprovals > 0 ? '#f59e0b' : '#10b981'}
+        valueColor={pendingApprovals > 0 ? '#f59e0b' : '#0d1829'}
         detail={pendingApprovals > 0 ? 'aguardando' : 'em dia'}
       />
     </div>
