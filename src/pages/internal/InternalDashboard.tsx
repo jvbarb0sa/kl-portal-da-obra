@@ -13,6 +13,7 @@ import { lazy, Suspense } from 'react';
 import { InternalDashboardHero } from '@/components/dashboard/InternalDashboardHero';
 import { InternalActivityFeed } from '@/components/dashboard/InternalActivityFeed';
 import { SystemAlertPanel } from '@/components/dashboard/SystemAlertPanel';
+import { ProjectProgressChart } from '@/components/dashboard/ProjectProgressChart';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { NextActionBlock } from '@/components/dashboard/NextActionBlock';
 import { ProjectDecisionCard } from '@/components/dashboard/ProjectDecisionCard';
