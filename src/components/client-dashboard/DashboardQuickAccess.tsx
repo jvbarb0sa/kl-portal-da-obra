@@ -28,7 +28,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
 
   const actions: QuickAction[] = [
     { icon: ShieldCheck, label: `Aprovações${totalPendingApprovals > 0 ? ` (${totalPendingApprovals})` : ''}`, description: 'Revisar pendências', href: approvalsHref, show: totalPendingApprovals > 0 },
-    { icon: Camera, label: 'Galeria', description: 'Fotos da obra', href: galleryHref, show: true },
+    
     { icon: Phone, label: 'Chamadas', description: 'Agendar e ver', href: '/client/calls', show: true },
     { icon: Calendar, label: 'Cronograma', description: 'Timeline completa', href: '/client/timeline', show: true },
   ];
