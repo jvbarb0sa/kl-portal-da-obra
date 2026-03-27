@@ -113,7 +113,7 @@ export default function InternalUsers() {
   const managingUser = manageProjectsUser ? users.find((u) => u.id === manageProjectsUser) : null;
 
   return (
-    <div className="p-4 md:p-7 max-w-[1200px] space-y-5">
+    <div className="p-4 md:p-7 space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

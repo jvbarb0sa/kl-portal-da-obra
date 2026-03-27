@@ -106,7 +106,7 @@ const InternalProjects = () => {
   };
 
   return (
-    <div className="p-4 md:p-7 max-w-[1200px]">
+    <div className="p-4 md:p-7">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-[22px] font-bold text-foreground" style={{ letterSpacing: '-0.3px' }}>Projetos</h1>

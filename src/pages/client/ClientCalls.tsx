@@ -50,7 +50,7 @@ const ClientCalls = () => {
   };
 
   return (
-    <div className="p-5 md:p-8 max-w-[1100px] space-y-5">
+    <div className="p-5 md:p-8 space-y-5">
       {/* Hero */}
       <PageHero title="Chamadas" subtitle="Agenda de alinhamento e acompanhamento">
         <div className="flex items-center gap-3">
