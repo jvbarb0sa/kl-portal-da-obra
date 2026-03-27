@@ -117,7 +117,7 @@ const ClientDashboard = () => {
 
   return (
     <div style={{ background: '#f4f6f9', minHeight: '100%' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '28px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ padding: '28px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Hero */}
         <motion.div {...heroFade}>
           <DashboardHero
