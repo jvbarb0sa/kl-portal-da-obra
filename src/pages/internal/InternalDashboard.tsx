@@ -311,35 +311,9 @@ const InternalDashboard = () => {
         </div>
       </div>
 
-      {/* Alerts + Meetings */}
+      {/* Activity Feed + Meetings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {riskProjects.length > 0 && (
-          <div className="panel overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
-              <AlertTriangle className="h-3.5 w-3.5 text-destructive/70" />
-              <h2 className="text-[14px] font-bold text-foreground">Alertas</h2>
-              <span className="text-[10px] font-bold text-destructive bg-red-50 dark:bg-red-500/10 px-2 py-0.5 rounded-md">
-                {riskProjects.length}
-              </span>
-            </div>
-            <div className="divide-y divide-border/60">
-              {riskProjects.map((p) => (
-                <Link
-                  key={p.id}
-                  to={`/internal/projects/${p.id}`}
-                  className="flex items-center gap-3 px-5 py-3 hover:bg-accent/30 transition-colors"
-                >
-                  <div className="w-[3px] h-7 rounded-full bg-destructive" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
-                    <p className="text-[11.5px] text-destructive/80">Requer atenção imediata</p>
-                  </div>
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/40" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
+        <InternalActivityFeed updates={updates} projects={projects} />
 
         <div className="panel overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
