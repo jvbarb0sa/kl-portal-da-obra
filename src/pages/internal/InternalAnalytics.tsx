@@ -104,7 +104,7 @@ const InternalAnalytics = () => {
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className={cn("h-8 text-[12px] gap-1.5", !dateFrom && "text-muted-foreground")}>
-                <Calendar className="h-3.5 w-3.5" />
+                <CalendarIcon className="h-3.5 w-3.5" />
                 {dateFrom ? format(dateFrom, "dd/MM/yyyy") : "Data início"}
               </Button>
             </PopoverTrigger>
@@ -116,7 +116,7 @@ const InternalAnalytics = () => {
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className={cn("h-8 text-[12px] gap-1.5", !dateTo && "text-muted-foreground")}>
-                <Calendar className="h-3.5 w-3.5" />
+                <CalendarIcon className="h-3.5 w-3.5" />
                 {dateTo ? format(dateTo, "dd/MM/yyyy") : "Data fim"}
               </Button>
             </PopoverTrigger>
