@@ -20,6 +20,7 @@ import { ABCDetailTable } from '@/components/dashboard/ABCDetailTable';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { EmptyState } from '@/components/EmptyState';
 import { cn } from '@/lib/utils';
+import { PageHero } from '@/components/PageHero';
 
 const InternalAnalytics = () => {
   useChecklistStore();
