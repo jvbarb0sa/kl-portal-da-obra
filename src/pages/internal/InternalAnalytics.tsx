@@ -47,7 +47,7 @@ const InternalAnalytics = () => {
 
   if (projects.length === 0) {
     return (
-      <div className="p-7 max-w-[1200px]">
+      <div className="p-7">
         <EmptyState
           icon={BarChart3}
           title="Sem dados para análise"
