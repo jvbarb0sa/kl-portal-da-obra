@@ -6,6 +6,7 @@ import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore'
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { useAddDocument, useAddStage, useAddCall, useAddCost, useUpdateStage } from '@/hooks/useSupabaseMutations';
+import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -28,7 +29,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { DocumentType, CostCategory, CostStatus } from '@/types';
@@ -44,11 +45,6 @@ const InternalProjectDetail = () => {
   const addCallMutation = useAddCall();
   const addCostMutation = useAddCost();
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [uploadFile, setUploadFile] = useState<File | null>(null);
-  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
-  const [uploadName, setUploadName] = useState('');
-  const [uploadType, setUploadType] = useState<DocumentType>('technical');
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const project = projects.find((p) => p.id === id);
 
@@ -73,28 +69,7 @@ const InternalProjectDetail = () => {
   const currentStage = stages.find((s) => s.id === project.currentStageId);
   const nextStage = stages.find((s) => s.status === 'pending');
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    setUploadFile(f);
-    setUploadName(f.name);
-    setUploadPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
-  }
-
-  function handleUploadSubmit() {
-    if (!uploadFile || !uploadName) return;
-    addDocumentMutation.mutate({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
-    toast({ title: 'Documento enviado', description: uploadName });
-    resetUpload();
-  }
-
-  function resetUpload() {
-    setUploadFile(null);
-    setUploadPreview(null);
-    setUploadName('');
-    setUploadType('technical');
-    setUploadOpen(false);
-  }
+  // document upload handled by AddDocumentDialog
 
   return (
     <div className="p-8">
@@ -194,53 +169,11 @@ const InternalProjectDetail = () => {
       </Tabs>
 
       {/* Upload Dialog */}
-      <Dialog open={uploadOpen} onOpenChange={(open) => { if (!open) resetUpload(); setUploadOpen(open); }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Enviar Documento</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div
-              className="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary/50 transition-colors"
-              onClick={() => fileRef.current?.click()}
-            >
-              <input ref={fileRef} type="file" className="hidden" onChange={handleFileChange} />
-              {uploadPreview ? (
-                <img src={uploadPreview} alt="Preview" className="mx-auto h-24 rounded-md object-cover mb-2" />
-              ) : uploadFile ? (
-                <div className="flex flex-col items-center gap-2">
-                  <FileText className="h-10 w-10 text-muted-foreground" />
-                  <span className="text-sm text-foreground">{uploadFile.name}</span>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2">
-                  <Upload className="h-8 w-8 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">Clique para selecionar um arquivo</span>
-                </div>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Nome do documento</Label>
-              <Input value={uploadName} onChange={(e) => setUploadName(e.target.value)} placeholder="Nome do arquivo" />
-            </div>
-            <div className="space-y-2">
-              <Label>Tipo</Label>
-              <Select value={uploadType} onValueChange={(v) => setUploadType(v as DocumentType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="technical">Técnico</SelectItem>
-                  <SelectItem value="contract">Contrato</SelectItem>
-                  <SelectItem value="report">Relatório</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={resetUpload}>Cancelar</Button>
-            <Button onClick={handleUploadSubmit} disabled={!uploadFile || !uploadName}>Enviar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AddDocumentDialog
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        projectId={project.id}
+      />
     </div>
   );
 };
