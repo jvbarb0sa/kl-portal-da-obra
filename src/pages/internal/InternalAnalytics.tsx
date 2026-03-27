@@ -20,7 +20,7 @@ import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { EmptyState } from '@/components/EmptyState';
 import { cn } from '@/lib/utils';
 import { PageHero } from '@/components/PageHero';
-import { Calendar, ChartBar, CheckCircle, Clock, Scales, TrendUp, Wallet, Warning, X } from '@phosphor-icons/react';
+import { Calendar as CalendarIcon, ChartBar, CheckCircle, Clock, Scales, TrendUp, Wallet, Warning, X } from '@phosphor-icons/react';
 
 const InternalAnalytics = () => {
   useChecklistStore();
