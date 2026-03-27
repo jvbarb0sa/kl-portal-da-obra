@@ -1,22 +1,47 @@
 
 
-# Plano: Redirecionar cliente para Início após login
+# Plano: Elevar KPI Strip do Dashboard do Cliente
 
 ## Problema
 
-Dois locais redirecionam o cliente para `/client/projects` em vez de `/client/dashboard` (Início):
+Os 4 KPIs estão visualmente planos — sem ícones, sem micro-barra de progresso, sem hierarquia visual clara. São apenas label + número em cards genéricos.
 
-1. **Login.tsx (linha 134)**: Após login bem-sucedido, clientes vão para `/client/projects`
-2. **Activate.tsx (linha 145)**: Após ativação de conta, clientes vão para `/client/projects`
+## Melhorias
 
-## Correção
+### 1. Ícones semânticos por KPI
+Cada card ganha um ícone em círculo colorido (`bg-{color}/10`) à esquerda do conteúdo:
+- Obras ativas: `Building2` com fundo navy/10
+- Progresso médio: `TrendingUp` com fundo baseado no tone
+- Próximo prazo: `Calendar` com fundo baseado no tone
+- Aprovações: `ClipboardCheck` com fundo baseado no tone
 
-Alterar ambos os redirects para `/client/dashboard`:
+### 2. Mini barra de progresso no card de "Progresso médio"
+Barra horizontal fina (4px) abaixo do valor mostrando o percentual visualmente, com cor semântica.
 
-| Arquivo | Linha | De | Para |
-|---|---|---|---|
-| `src/pages/Login.tsx` | 134 | `'/client/projects'` | `'/client/dashboard'` |
-| `src/pages/Activate.tsx` | 145 | `'/client/projects'` | `'/client/dashboard'` |
+### 3. Subtítulo contextual
+- Obras ativas: sem subtítulo
+- Progresso médio: "média geral"
+- Próximo prazo: nome do projeto com prazo mais próximo (já disponível via `nearestDeadline.name`)
+- Aprovações: "pendentes" quando > 0, "em dia" quando 0
 
-Duas linhas alteradas, zero risco de side effects.
+### 4. Tipografia e espaçamento refinados
+- Valor em `text-2xl font-bold` para maior destaque
+- Label em `text-[11px] uppercase tracking-wider` mais discreto
+- Padding aumentado para `px-5 py-4`
+- Layout flex horizontal: ícone | bloco texto
+
+### 5. Hover sutil
+`hover:border-border hover:shadow-sm transition-all` para feedback tátil.
+
+## Arquivo editado
+
+| Arquivo | Ação |
+|---|---|
+| `src/components/client-dashboard/DashboardKpiStrip.tsx` | Reescrever com ícones, mini-barra e subtítulos |
+
+## Detalhes técnicos
+
+- Props permanecem idênticas (retrocompatível)
+- Ícones do lucide-react (já disponível)
+- Sem novas dependências
 
