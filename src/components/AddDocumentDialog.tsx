@@ -278,6 +278,8 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
         </div>
       </DialogContent>
     </Dialog>
+    <KliaDocumentWizard open={kliaOpen} onOpenChange={setKliaOpen} projectId={projectId} />
+    </>
   );
 }
 
