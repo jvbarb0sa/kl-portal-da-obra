@@ -69,28 +69,7 @@ const InternalProjectDetail = () => {
   const currentStage = stages.find((s) => s.id === project.currentStageId);
   const nextStage = stages.find((s) => s.status === 'pending');
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    setUploadFile(f);
-    setUploadName(f.name);
-    setUploadPreview(f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
-  }
-
-  function handleUploadSubmit() {
-    if (!uploadFile || !uploadName) return;
-    addDocumentMutation.mutate({ projectId: project.id, name: uploadName, type: uploadType, file: uploadFile });
-    toast({ title: 'Documento enviado', description: uploadName });
-    resetUpload();
-  }
-
-  function resetUpload() {
-    setUploadFile(null);
-    setUploadPreview(null);
-    setUploadName('');
-    setUploadType('technical');
-    setUploadOpen(false);
-  }
+  // document upload handled by AddDocumentDialog
 
   return (
     <div className="p-8">
