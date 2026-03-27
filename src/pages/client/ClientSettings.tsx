@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Building2, Bell, Palette, Globe, Clock, MessageSquare, FileText, Phone, AlertTriangle, Sun, Moon, Monitor } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
 
 export default function ClientSettings() {
   const { toast } = useToast();
@@ -39,11 +40,8 @@ export default function ClientSettings() {
   };
 
   return (
-    <div className="p-8 max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Configurações</h1>
-        <p className="text-sm text-muted-foreground mt-1">Gerencie suas preferências pessoais.</p>
-      </div>
+    <div className="p-5 md:p-8 space-y-6">
+      <PageHero title="Configurações" subtitle="Gerencie suas preferências pessoais" />
 
       <Tabs defaultValue="geral" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
