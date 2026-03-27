@@ -157,8 +157,8 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
             {/* AI Banner */}
             <div className="rounded-xl p-4 flex items-center justify-between gap-4"
               style={{
-                background: 'rgba(232, 71, 42, 0.08)',
-                border: '1px solid rgba(232, 71, 42, 0.25)',
+                background: '#e8472a',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
               }}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -168,12 +168,11 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                   <img src={klAiStar} alt="KLia" className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-[#1e2a3a]">Crie documentos com o KLia</p>
-                  <p className="text-[11px] text-[#718096] mt-0.5">Gere documentos automaticamente<br />com inteligência artificial</p>
+                  <p className="text-[13px] font-semibold text-white">Crie documentos com o KLia</p>
+                  <p className="text-[11px] text-white/70 mt-0.5">Gere documentos automaticamente<br />com inteligência artificial</p>
                 </div>
               </div>
-              <Button size="sm" className="shrink-0 text-[12px] h-8 gap-1.5 rounded-lg"
-                style={{ background: 'linear-gradient(135deg, #ec4899, #8b5cf6)', border: 'none' }}
+              <Button size="sm" className="shrink-0 text-[12px] h-8 gap-1.5 rounded-lg bg-white hover:bg-white/90 text-[#1e2a3a] font-semibold border-none"
               >
                 <img src={klAiStar} alt="KLia" className="h-3 w-3" />
                 Criar documento
