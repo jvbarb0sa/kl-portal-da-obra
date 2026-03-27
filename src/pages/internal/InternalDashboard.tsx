@@ -6,11 +6,12 @@ import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { EmptyState } from '@/components/EmptyState';
 import { Link, useNavigate } from 'react-router-dom';
-import { FolderKanban, Activity, Clock, AlertTriangle, ArrowRight, Video, Calendar } from 'lucide-react';
+import { FolderKanban, Activity, Clock, ArrowRight, Video, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { lazy, Suspense } from 'react';
-import { PageHero } from '@/components/PageHero';
 
+import { InternalDashboardHero } from '@/components/dashboard/InternalDashboardHero';
+import { InternalActivityFeed } from '@/components/dashboard/InternalActivityFeed';
 import { SystemAlertPanel } from '@/components/dashboard/SystemAlertPanel';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { NextActionBlock } from '@/components/dashboard/NextActionBlock';
@@ -126,6 +127,7 @@ const InternalDashboard = () => {
   const pendingTotal = pendingCosts.reduce((s, c) => s + c.amount, 0);
   const riskProjects = projects.filter(p => p.status === 'risk');
   const upcomingCalls = calls.filter(c => c.status === 'scheduled').slice(0, 3);
+  const { updates } = useProjectStore();
 
   const projectDeadlines = activeProjects
     .map(p => ({ ...p, daysLeft: differenceInDays(new Date(p.deadline), today) }))
@@ -134,6 +136,12 @@ const InternalDashboard = () => {
 
   const lateProjects = projectDeadlines.filter(p => p.daysLeft < 0);
   const allZeroProgress = projects.every(p => getProjectProgressWithChecklist(p.id) === 0);
+
+  // New KPIs
+  const avgProgress = activeCount > 0
+    ? activeProjects.reduce((s, p) => s + getProjectProgressWithChecklist(p.id), 0) / activeCount
+    : 0;
+  const delayIndex = activeCount > 0 ? lateProjects.length : 0;
 
   // ── Smart Alerts ──
   const systemAlerts: { message: string; context: string; action?: string; href?: string }[] = [];
@@ -200,13 +208,18 @@ const InternalDashboard = () => {
 
   return (
     <div className="p-4 md:p-7 space-y-5">
-      <PageHero title="Dashboard" subtitle={dayOfWeek} />
+      <InternalDashboardHero
+        pendingApprovalsCount={pendingCosts.length}
+        riskProjectsCount={riskProjects.length}
+        activeProjectsCount={activeCount}
+        avgProgress={avgProgress}
+      />
 
       {/* Command Strip: alerts + next action unified */}
       <SystemAlertPanel alerts={systemAlerts} nextAction={nextAction} />
 
       {/* Smart KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-7">
         <SmartKpiCard
           label="Orçamento Total"
           value={formatCurrency(totalBudget)}
@@ -232,6 +245,18 @@ const InternalDashboard = () => {
           interpretationTone={pendingCosts.length > 0 ? 'warning' : 'positive'}
           href="/internal/costs"
           alert={pendingCosts.length > 0}
+        />
+        <SmartKpiCard
+          label="Progresso Médio"
+          value={`${Math.round(avgProgress)}%`}
+          interpretation={avgProgress === 0 ? 'Nenhuma obra iniciada' : avgProgress > 60 ? 'Bom ritmo de execução' : 'Atenção, obras com baixo avanço'}
+          interpretationTone={avgProgress === 0 ? 'neutral' : avgProgress > 60 ? 'positive' : 'warning'}
+        />
+        <SmartKpiCard
+          label="Índice de Atraso"
+          value={String(delayIndex)}
+          interpretation={delayIndex === 0 ? 'Todos os prazos em dia' : `${delayIndex} ${delayIndex === 1 ? 'projeto atrasado' : 'projetos atrasados'}`}
+          interpretationTone={delayIndex > 0 ? 'warning' : 'positive'}
         />
       </div>
 
@@ -286,35 +311,9 @@ const InternalDashboard = () => {
         </div>
       </div>
 
-      {/* Alerts + Meetings */}
+      {/* Activity Feed + Meetings */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {riskProjects.length > 0 && (
-          <div className="panel overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
-              <AlertTriangle className="h-3.5 w-3.5 text-destructive/70" />
-              <h2 className="text-[14px] font-bold text-foreground">Alertas</h2>
-              <span className="text-[10px] font-bold text-destructive bg-red-50 dark:bg-red-500/10 px-2 py-0.5 rounded-md">
-                {riskProjects.length}
-              </span>
-            </div>
-            <div className="divide-y divide-border/60">
-              {riskProjects.map((p) => (
-                <Link
-                  key={p.id}
-                  to={`/internal/projects/${p.id}`}
-                  className="flex items-center gap-3 px-5 py-3 hover:bg-accent/30 transition-colors"
-                >
-                  <div className="w-[3px] h-7 rounded-full bg-destructive" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
-                    <p className="text-[11.5px] text-destructive/80">Requer atenção imediata</p>
-                  </div>
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/40" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
+        <InternalActivityFeed updates={updates} projects={projects} />
 
         <div className="panel overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
