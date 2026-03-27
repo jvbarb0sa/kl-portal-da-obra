@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Camera, Phone, Calendar, ShieldCheck } from 'lucide-react';
+import { Phone, Calendar, CheckSquare, ChevronRight } from 'lucide-react';
 import type { Project } from '@/types';
 
 interface DashboardQuickAccessProps {
@@ -7,51 +7,73 @@ interface DashboardQuickAccessProps {
   totalPendingApprovals: number;
 }
 
-interface QuickAction {
-  icon: typeof Camera;
-  label: string;
-  description: string;
-  href: string;
-  show: boolean;
-}
-
 export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: DashboardQuickAccessProps) {
   if (activeProjects.length === 0) return null;
-
-  const galleryHref = activeProjects.length === 1
-    ? `/client/projects/${activeProjects[0].id}?tab=gallery`
-    : '/client/projects';
 
   const approvalsHref = activeProjects.length === 1
     ? `/client/projects/${activeProjects[0].id}?tab=approvals`
     : '/client/projects';
 
-  const actions: QuickAction[] = [
-    { icon: ShieldCheck, label: `Aprovações${totalPendingApprovals > 0 ? ` (${totalPendingApprovals})` : ''}`, description: 'Revisar pendências', href: approvalsHref, show: totalPendingApprovals > 0 },
-    
-    { icon: Phone, label: 'Chamadas', description: 'Agendar e ver', href: '/client/calls', show: true },
-    { icon: Calendar, label: 'Cronograma', description: 'Timeline completa', href: '/client/timeline', show: true },
-  ];
-
-  const visibleActions = actions.filter(a => a.show);
+  const actions = [
+    {
+      icon: CheckSquare, label: 'Aprovações', href: approvalsHref,
+      bg: '#fffbeb', color: '#f59e0b',
+      badge: totalPendingApprovals > 0 ? totalPendingApprovals : null,
+      show: true,
+    },
+    {
+      icon: Phone, label: 'Chamadas', href: '/client/calls',
+      bg: '#eff6ff', color: '#3b82f6',
+      badge: null, show: true,
+    },
+    {
+      icon: Calendar, label: 'Cronograma', href: '/client/timeline',
+      bg: '#f0fdf4', color: '#10b981',
+      badge: null, show: true,
+    },
+  ].filter(a => a.show);
 
   return (
-    <div className="surface-support p-5">
-      <p className="section-label mb-4">Acesso rápido</p>
-      <div className="grid grid-cols-2 gap-2">
-        {visibleActions.map(action => (
+    <div className="bg-white overflow-hidden" style={{ border: '1px solid #e2e8f0', borderRadius: 14 }}>
+      {/* Header */}
+      <div style={{ padding: '16px 20px 14px', borderBottom: '1px solid #f1f5f9' }}>
+        <p style={{ fontSize: 14, fontWeight: 600, color: '#0d1829' }}>Acesso rápido</p>
+      </div>
+
+      {/* List */}
+      <div style={{ padding: 6 }}>
+        {actions.map(action => (
           <Link
             key={action.label}
             to={action.href}
-            className="group flex flex-col items-center gap-2 px-3 py-3.5 rounded-lg border border-border/40 hover:border-primary/25 transition-colors text-center"
+            className="flex items-center gap-3 transition-colors duration-100"
+            style={{ padding: '11px 14px', borderRadius: 10 }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#f4f6f9'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'transparent'; }}
           >
-            <div className="h-9 w-9 rounded-lg bg-muted/40 flex items-center justify-center">
-              <action.icon className="h-4 w-4 text-muted-foreground/50 group-hover:text-primary transition-colors" />
+            <div
+              className="flex items-center justify-center shrink-0"
+              style={{ width: 36, height: 36, borderRadius: 10, background: action.bg }}
+            >
+              <action.icon style={{ width: 16, height: 16, color: action.color }} />
             </div>
-            <div>
-              <p className="text-[11px] font-semibold text-foreground">{action.label}</p>
-              <p className="text-[10px] text-muted-foreground/40">{action.description}</p>
-            </div>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#0d1829', flex: 1 }}>
+              {action.label}
+            </span>
+            {action.badge ? (
+              <span
+                className="flex items-center justify-center"
+                style={{
+                  minWidth: 20, height: 20, borderRadius: 10,
+                  background: '#f59e0b', color: '#fff',
+                  fontSize: 11, fontWeight: 700, padding: '0 5px',
+                }}
+              >
+                {action.badge}
+              </span>
+            ) : (
+              <ChevronRight style={{ width: 14, height: 14, color: '#cbd5e1' }} />
+            )}
           </Link>
         ))}
       </div>

@@ -7,89 +7,120 @@ interface DashboardKpiStripProps {
   pendingApprovals: number;
 }
 
+function accentColor(type: 'active' | 'progress' | 'deadline' | 'approvals', props: DashboardKpiStripProps) {
+  switch (type) {
+    case 'active': return '#0f1f3d';
+    case 'progress': return props.avgProgress >= 50 ? '#10b981' : '#f59e0b';
+    case 'deadline': {
+      if (!props.nearestDeadline) return '#0f1f3d';
+      return props.nearestDeadline.daysLeft < 0 ? '#ef4444'
+        : props.nearestDeadline.daysLeft < 7 ? '#ef4444'
+        : props.nearestDeadline.daysLeft < 30 ? '#f59e0b'
+        : '#0f1f3d';
+    }
+    case 'approvals': return props.pendingApprovals > 0 ? '#f59e0b' : '#10b981';
+  }
+}
+
+function KpiCard({ accent, label, value, valueColor, detail, progress }: {
+  accent: string;
+  label: string;
+  value: string;
+  valueColor?: string;
+  detail: string;
+  progress?: { pct: number; color: string };
+}) {
+  return (
+    <div
+      className="relative overflow-hidden bg-white transition-all duration-[180ms]"
+      style={{
+        border: '1px solid #e2e8f0',
+        borderRadius: 14,
+        padding: '18px 20px',
+      }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLDivElement).style.boxShadow = '0 4px 16px rgba(0,0,0,0.07)';
+        (e.currentTarget as HTMLDivElement).style.borderColor = '#cbd5e1';
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLDivElement).style.boxShadow = 'none';
+        (e.currentTarget as HTMLDivElement).style.borderColor = '#e2e8f0';
+      }}
+    >
+      {/* Top accent bar */}
+      <div
+        className="absolute top-0 left-0 right-0"
+        style={{ height: 3, background: accent, borderRadius: '14px 14px 0 0' }}
+      />
+
+      <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: '#a0aec0', letterSpacing: '0.07em', marginBottom: 8 }}>
+        {label}
+      </p>
+      <p style={{
+        fontSize: 28, fontWeight: 700, color: valueColor || '#0d1829',
+        letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6,
+      }}>
+        {value}
+      </p>
+
+      {progress && (
+        <div style={{ height: 4, borderRadius: 2, background: '#f1f5f9', marginTop: 8, marginBottom: 4, overflow: 'hidden' }}>
+          <div style={{ height: '100%', borderRadius: 2, width: `${Math.min(progress.pct, 100)}%`, background: progress.color, transition: 'width 600ms ease-out' }} />
+        </div>
+      )}
+
+      <p style={{ fontSize: 12, color: '#718096' }}>{detail}</p>
+    </div>
+  );
+}
+
 export function DashboardKpiStrip({ activeCount, avgProgress, nearestDeadline, pendingApprovals }: DashboardKpiStripProps) {
+  const props = { activeCount, avgProgress, nearestDeadline, pendingApprovals };
+
   const deadlineValue = nearestDeadline
     ? nearestDeadline.daysLeft < 0
-      ? `${Math.abs(nearestDeadline.daysLeft)}d atraso`
+      ? `${Math.abs(nearestDeadline.daysLeft)}d`
       : `${nearestDeadline.daysLeft}d`
     : '—';
 
-  const deadlineTone = nearestDeadline
-    ? nearestDeadline.daysLeft < 0 ? 'destructive' as const
-      : nearestDeadline.daysLeft < 30 ? 'warning' as const
-      : 'neutral' as const
-    : 'neutral' as const;
+  const deadlineColor = nearestDeadline
+    ? nearestDeadline.daysLeft < 0 ? '#ef4444'
+      : nearestDeadline.daysLeft < 30 ? '#f59e0b'
+      : '#0d1829'
+    : '#0d1829';
 
-  const progressTone = avgProgress >= 70 ? 'positive' as const
-    : avgProgress >= 30 ? 'neutral' as const
-    : 'warning' as const;
+  const progressColor = avgProgress >= 50 ? '#10b981' : '#f59e0b';
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border/50 surface-support overflow-hidden">
-      {/* Obras ativas */}
-      <div className="bg-card px-5 py-4">
-        <p className="section-label mb-2">Obras ativas</p>
-        <p className="text-[28px] font-bold font-mono-data tracking-tight leading-none text-foreground">
-          {activeCount}
-        </p>
-      </div>
-
-      {/* Progresso médio */}
-      <div className="bg-card px-5 py-4">
-        <p className="section-label mb-2">Progresso médio</p>
-        <div className="flex items-baseline gap-1.5">
-          <p className={cn(
-            'text-[28px] font-bold font-mono-data tracking-tight leading-none',
-            progressTone === 'positive' && 'text-status-success',
-            progressTone === 'warning' && 'text-status-warning',
-            progressTone === 'neutral' && 'text-foreground',
-          )}>
-            {avgProgress}%
-          </p>
-        </div>
-        <div className="mt-2.5 h-[3px] rounded-full bg-border/60 overflow-hidden">
-          <div
-            className={cn(
-              'h-full rounded-full transition-all duration-700 ease-out',
-              progressTone === 'positive' && 'bg-status-success',
-              progressTone === 'warning' && 'bg-status-warning',
-              progressTone === 'neutral' && 'bg-foreground/40',
-            )}
-            style={{ width: `${Math.min(avgProgress, 100)}%` }}
-          />
-        </div>
-        <p className="text-[10px] text-muted-foreground/40 mt-1.5 font-medium">média geral</p>
-      </div>
-
-      {/* Próximo prazo */}
-      <div className="bg-card px-5 py-4">
-        <p className="section-label mb-2">Próximo prazo</p>
-        <p className={cn(
-          'text-[28px] font-bold font-mono-data tracking-tight leading-none',
-          deadlineTone === 'destructive' && 'text-destructive',
-          deadlineTone === 'warning' && 'text-status-warning',
-          deadlineTone === 'neutral' && 'text-foreground',
-        )}>
-          {deadlineValue}
-        </p>
-        {nearestDeadline?.name && (
-          <p className="text-[10px] text-muted-foreground/40 mt-1.5 font-medium truncate">{nearestDeadline.name}</p>
-        )}
-      </div>
-
-      {/* Aprovações */}
-      <div className="bg-card px-5 py-4">
-        <p className="section-label mb-2">Aprovações</p>
-        <p className={cn(
-          'text-[28px] font-bold font-mono-data tracking-tight leading-none',
-          pendingApprovals > 0 ? 'text-status-warning' : 'text-status-success',
-        )}>
-          {pendingApprovals}
-        </p>
-        <p className="text-[10px] text-muted-foreground/40 mt-1.5 font-medium">
-          {pendingApprovals > 0 ? 'pendentes' : 'em dia'}
-        </p>
-      </div>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <KpiCard
+        accent={accentColor('active', props)}
+        label="Obras ativas"
+        value={String(activeCount)}
+        detail="em andamento"
+      />
+      <KpiCard
+        accent={accentColor('progress', props)}
+        label="Progresso médio"
+        value={`${avgProgress}%`}
+        valueColor={progressColor}
+        detail="média geral"
+        progress={{ pct: avgProgress, color: progressColor }}
+      />
+      <KpiCard
+        accent={accentColor('deadline', props)}
+        label="Próximo prazo"
+        value={deadlineValue}
+        valueColor={deadlineColor}
+        detail={nearestDeadline?.name || '—'}
+      />
+      <KpiCard
+        accent={accentColor('approvals', props)}
+        label="Aprovações"
+        value={String(pendingApprovals)}
+        valueColor={pendingApprovals > 0 ? '#f59e0b' : '#10b981'}
+        detail={pendingApprovals > 0 ? 'aguardando' : 'em dia'}
+      />
     </div>
   );
 }

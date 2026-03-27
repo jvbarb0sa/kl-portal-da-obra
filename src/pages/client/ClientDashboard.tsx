@@ -1,21 +1,28 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '@/components/AuthProvider';
 import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
-import { OperationalInsight } from '@/components/OperationalInsight';
-import { StageProgress } from '@/components/StageProgress';
-import { StatusBadge } from '@/components/StatusBadge';
 import { DashboardHero } from '@/components/client-dashboard/DashboardHero';
 import { DashboardKpiStrip } from '@/components/client-dashboard/DashboardKpiStrip';
 import { DashboardCommandStrip } from '@/components/client-dashboard/DashboardCommandStrip';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
-import { differenceInCalendarDays, isAfter, addDays } from 'date-fns';
-import { format } from 'date-fns';
+import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+
+const fade = (delay: number) => ({
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay, ease: 'easeOut' } },
+});
+
+const heroFade = {
+  initial: { opacity: 0, y: -12 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
+};
 
 const ClientDashboard = () => {
   useProjectStore();
@@ -104,52 +111,69 @@ const ClientDashboard = () => {
 
   const isAllCalm = recentUpdates.length === 0 && upcomingCalls.length === 0 && deadlines.every(d => d.daysLeft > 30) && totalPendingApprovals === 0;
 
+  const approvalsHref = activeProjects.length === 1
+    ? `/client/projects/${activeProjects[0]?.id}?tab=approvals`
+    : '/client/projects';
+
   return (
-    <div className="p-5 md:p-8 space-y-5">
-      {/* Hero */}
-      <DashboardHero
-        firstName={firstName}
-        activeProjectsCount={activeProjects.length}
-        totalPendingApprovals={totalPendingApprovals}
-        recentUpdatesCount={recentUpdates.length}
-        allStages={allStages}
-        activeProjects={activeProjects}
-        onlineCount={onlineCount}
-      />
+    <div style={{ background: '#f4f6f9', minHeight: '100%' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '28px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        {/* Hero */}
+        <motion.div {...heroFade}>
+          <DashboardHero
+            firstName={firstName}
+            activeProjectsCount={activeProjects.length}
+            totalPendingApprovals={totalPendingApprovals}
+            recentUpdatesCount={recentUpdates.length}
+            allStages={allStages}
+            activeProjects={activeProjects}
+            onlineCount={onlineCount}
+            avgProgress={avgProgress}
+            nearestDeadlineDays={nearestDeadline?.daysLeft}
+            approvalsHref={approvalsHref}
+          />
+        </motion.div>
 
-      {/* KPIs */}
-      {activeProjects.length > 0 && (
-        <DashboardKpiStrip
-          activeCount={activeProjects.length}
-          avgProgress={avgProgress}
-          nearestDeadline={nearestDeadline}
-          pendingApprovals={totalPendingApprovals}
-        />
-      )}
+        {/* KPIs */}
+        {activeProjects.length > 0 && (
+          <motion.div {...fade(0.08)}>
+            <DashboardKpiStrip
+              activeCount={activeProjects.length}
+              avgProgress={avgProgress}
+              nearestDeadline={nearestDeadline}
+              pendingApprovals={totalPendingApprovals}
+            />
+          </motion.div>
+        )}
 
-      {/* Command */}
-      <DashboardCommandStrip
-        totalPendingApprovals={totalPendingApprovals}
-        isAllCalm={isAllCalm}
-        activeProjects={activeProjects}
-      />
+        {/* Command */}
+        <motion.div {...fade(0.18)}>
+          <DashboardCommandStrip
+            totalPendingApprovals={totalPendingApprovals}
+            isAllCalm={isAllCalm}
+            activeProjects={activeProjects}
+          />
+        </motion.div>
 
-      {/* Spotlight */}
-      {spotlightProject && (
-        <DashboardProjectSpotlight
-          project={spotlightProject}
-          otherProjects={otherProjects}
-          now={now}
-        />
-      )}
+        {/* Spotlight */}
+        {spotlightProject && (
+          <motion.div {...fade(0.3)}>
+            <DashboardProjectSpotlight
+              project={spotlightProject}
+              otherProjects={otherProjects}
+              now={now}
+            />
+          </motion.div>
+        )}
 
-      {/* Activity + Quick Access */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5">
-        <DashboardActivityFeed items={sortedActivity} />
-        <DashboardQuickAccess
-          activeProjects={activeProjects}
-          totalPendingApprovals={totalPendingApprovals}
-        />
+        {/* Activity + Quick Access */}
+        <motion.div {...fade(0.4)} className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4">
+          <DashboardActivityFeed items={sortedActivity} />
+          <DashboardQuickAccess
+            activeProjects={activeProjects}
+            totalPendingApprovals={totalPendingApprovals}
+          />
+        </motion.div>
       </div>
     </div>
   );
