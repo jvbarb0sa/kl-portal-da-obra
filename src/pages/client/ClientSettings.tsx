@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Building2, Bell, Palette, Globe, Clock, MessageSquare, FileText, Phone, AlertTriangle, Sun, Moon, Monitor } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
 
 export default function ClientSettings() {
   const { toast } = useToast();
