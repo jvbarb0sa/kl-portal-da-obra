@@ -1,48 +1,24 @@
 
 
-# Plano: Padronizar PageHero em todas as paginas internas
+# Plano: Remover nomes de página duplicados do header
 
 ## Problema
-Cada pagina interna tem um header diferente: algumas usam `<h1>` solto, outras tem tamanhos diferentes, e apenas Equipe usa o componente `PageHero`. Nao ha consistencia visual.
+Na barra superior (header) de ambos os portais, o componente `Breadcrumbs` exibe o nome da página (ex: "Dashboard", "Projetos", "Timeline"). Logo abaixo, o `PageHero` repete esse mesmo nome. Isso é redundante.
 
-## Solucao
-Substituir todos os headers manuais pelo componente `PageHero` (card branco com faixa gradiente Navy-Laranja) em 8 paginas internas. O Chat fica de fora.
+## Solução
+Remover o componente `Breadcrumbs` do header desktop e do header mobile em ambos os layouts.
 
-## Alteracoes por arquivo
+### Arquivos a editar
 
-### 1. `InternalDashboard.tsx` (linha ~200-203)
-- Substituir a data solta por `PageHero` com title="Dashboard" e subtitle com a data formatizada
-- Manter a data como subtitle do hero
+**1. `src/layouts/InternalLayout.tsx`**
+- Desktop header (linha 187-189): remover `<Breadcrumbs />` do bloco esquerdo
+- Mobile header (linha 170): remover `<Breadcrumbs />`
+- Manter o espaço do header apenas com search + notifications + avatar
 
-### 2. `InternalProjects.tsx` (linha ~108-120)
-- Substituir o bloco `<div>` com `<h1>Projetos</h1>` por `<PageHero title="Projetos" subtitle="X projetos cadastrados">`
-- Mover o botao "Novo Projeto" para dentro do `children` do PageHero
+**2. `src/layouts/ClientLayout.tsx`**
+- Desktop header (linha 183-185): remover `<Breadcrumbs />` do bloco esquerdo
+- Mobile header (linha 172): remover `<Breadcrumbs />`
 
-### 3. `InternalCosts.tsx` (linha ~152-168)
-- Substituir header manual por `<PageHero title="Custos e Compras" subtitle="Controle financeiro consolidado">`
-- Mover botao "Exportar CSV" para children do PageHero
-
-### 4. `InternalTeam.tsx` — ja usa PageHero, nenhuma alteracao
-
-### 5. `InternalTimeline.tsx` (linha ~45-52)
-- Envolver o GanttChart com um wrapper que tem o PageHero no topo
-- `<PageHero title="Timeline" subtitle="Visao geral dos cronogramas">` com o select de filtro como children
-- Remover title/subtitle do GanttChart (usar `hideHeader`)
-
-### 6. `InternalUsers.tsx` (linha ~115-128)
-- Substituir `<h1>Gestao de Usuarios</h1>` por `<PageHero title="Gestao de Usuarios" subtitle="X usuarios cadastrados">`
-- Mover botao "Convidar Usuario" para children
-
-### 7. `InternalClients.tsx` (linha ~75-87)
-- Substituir header manual por `<PageHero title="Gestao de Empresas" subtitle="X empresas cadastradas">`
-- Mover botao "Nova Empresa" para children
-
-### 8. `InternalAnalytics.tsx` (linha ~81-88)
-- Substituir header manual por `<PageHero title="Analises Avancadas" subtitle="Painel analitico operacional...">`
-- Mover select de projeto para children
-
-## Resumo tecnico
-- Componente `PageHero` ja existe e nao precisa de alteracao
-- Apenas imports e substituicao de JSX em 7 arquivos (Equipe ja esta pronta)
-- Nenhuma migration necessaria
+### Nota
+O componente `Breadcrumbs.tsx` continuará existindo no código, pois ele pode ser útil futuramente em páginas de detalhe (ex: "Projetos > Ed. Lotus Tower"). Apenas será removido dos headers dos layouts.
 
