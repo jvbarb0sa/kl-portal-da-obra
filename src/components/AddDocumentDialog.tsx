@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { DocumentType } from '@/types';
 import { DotsThreeVertical, FileText, PencilSimple, UploadSimple, X } from '@phosphor-icons/react';
 import klAiStar from '@/assets/kl-ai-star.webp';
+import { KliaDocumentWizard } from '@/components/KliaDocumentWizard';
 
 interface AddDocumentDialogProps {
   open: boolean;
@@ -26,6 +27,7 @@ const documentModels = [
 
 export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocumentDialogProps) {
   const [tab, setTab] = useState('use');
+  const [kliaOpen, setKliaOpen] = useState(false);
   const [model, setModel] = useState('');
   const [docName, setDocName] = useState('');
   const [uploadName, setUploadName] = useState('');
@@ -98,6 +100,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
       : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
   return (
+    <>
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); else onOpenChange(true); }}>
       <DialogContent className="sm:max-w-[560px] p-0 gap-0 overflow-hidden">
         {/* Header */}
@@ -171,6 +174,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 </div>
               </div>
               <Button size="sm" className="shrink-0 text-[12px] h-8 gap-1.5 rounded-lg bg-white hover:bg-white/90 text-[#1e2a3a] font-semibold border-none"
+                onClick={() => setKliaOpen(true)}
               >
                 <img src={klAiStar} alt="KLia" className="h-3 w-3" />
                 Criar documento
@@ -275,6 +279,8 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
         </div>
       </DialogContent>
     </Dialog>
+    <KliaDocumentWizard open={kliaOpen} onOpenChange={setKliaOpen} projectId={projectId} />
+    </>
   );
 }
 
