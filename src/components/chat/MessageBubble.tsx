@@ -3,6 +3,9 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { EmojiPicker } from './EmojiPicker';
+import { QuickReactionBar } from './QuickReactionBar';
+import { LinkPreview, extractUrls } from './LinkPreview';
+import { SwipeableMessage } from './SwipeableMessage';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -213,17 +216,25 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   const [hovered, setHovered] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState('');
+  const [quickReaction, setQuickReaction] = useState(false);
   const editRef = useRef<HTMLTextAreaElement>(null);
+  const longPressTimer = useRef<ReturnType<typeof setTimeout>>();
   const isMine = message.senderId === currentUserId;
   const time = formatMessageTime(message.createdAt);
   const isEdited = !!message.updatedAt;
   const isRead = message.readBy.length > 1;
   const isReadByAll = message.readBy.length >= 2;
   const isPinned = (message as any).isPinned;
+  const linkUrls = message.type === 'text' ? extractUrls(message.content) : [];
 
   const startEdit = useCallback(() => { setEditText(message.content); setEditing(true); setTimeout(() => editRef.current?.focus(), 50); }, [message.content]);
   const saveEdit = useCallback(() => { const t = editText.trim(); if (t && t !== message.content) onEdit?.(message.id, t); setEditing(false); }, [editText, message.content, message.id, onEdit]);
   const cancelEdit = useCallback(() => setEditing(false), []);
+
+  const handleDoubleClick = useCallback(() => { setQuickReaction(true); }, []);
+  const handleTouchStart = useCallback(() => { longPressTimer.current = setTimeout(() => setQuickReaction(true), 500); }, []);
+  const handleTouchEnd = useCallback(() => { if (longPressTimer.current) clearTimeout(longPressTimer.current); }, []);
+  const handleTouchMove = useCallback(() => { if (longPressTimer.current) clearTimeout(longPressTimer.current); }, []);
 
   if (message.type === 'system') {
     return (
@@ -247,13 +258,18 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
   return (
     <>
+      <SwipeableMessage onSwipeReply={() => onReply?.(message)} enabled={!isMine}>
       <motion.div
         variants={isMine ? sentBubbleVariants : receivedBubbleVariants}
         initial="hidden"
         animate="visible"
         className={`flex ${isMine ? 'justify-end' : 'justify-start'} ${isConsecutive ? 'mt-[3px]' : 'mt-4'} group relative`}
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseLeave={() => { setHovered(false); setQuickReaction(false); }}
+        onDoubleClick={handleDoubleClick}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchMove={handleTouchMove}
         data-message-id={message.id}
       >
         <div className={`flex gap-1.5 max-w-[65%] ${isMine ? 'flex-row-reverse' : ''}`}>
@@ -362,6 +378,11 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   </p>
                 ) : null}
 
+                {/* Link Previews */}
+                {linkUrls.length > 0 && linkUrls.slice(0, 2).map((url) => (
+                  <LinkPreview key={url} url={url} isMine={isMine} />
+                ))}
+
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
                   {isEdited && (
@@ -397,6 +418,14 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 ))}
               </div>
             )}
+
+            {/* Quick Reaction Bar (double-click / long-press) */}
+            <QuickReactionBar
+              visible={quickReaction}
+              onSelect={(emoji) => onReact?.(message.id, emoji)}
+              onClose={() => setQuickReaction(false)}
+              isMine={isMine}
+            />
 
             {/* Hover toolbar */}
             {hovered && (
@@ -445,6 +474,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
           </div>
         </div>
       </motion.div>
+      </SwipeableMessage>
 
       {/* Lightbox */}
       {lightbox && message.fileUrl && (
