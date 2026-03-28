@@ -87,7 +87,7 @@ function isEmojiOnly(text: string): boolean {
 }
 
 /* ── Audio Player ── */
-function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
+function AudioPlayer({ src, isMine, transcription }: { src: string; isMine: boolean; transcription?: string }) {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const progressRef = useRef(0);
