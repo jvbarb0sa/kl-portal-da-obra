@@ -47,11 +47,26 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [threadMessage, setThreadMessage] = useState<ChatMessage | null>(null);
+  const [readByProfiles, setReadByProfiles] = useState<Record<string, { name: string; avatar: string | null }>>({});
   const messageIdsRef = useRef<string[]>([]);
 
   // Filter: only show top-level messages (no reply_to_id) in the main view
   const topLevelMessages = useMemo(() => messages.filter(m => !m.replyToId), [messages]);
   const threadInfoMap = useThreadInfoMap(messages);
+
+  // Fetch profiles for readBy user IDs
+  useEffect(() => {
+    const allReaderIds = [...new Set(messages.flatMap(m => m.readBy).filter(id => id !== currentUserId && !readByProfiles[id]))];
+    if (allReaderIds.length === 0) return;
+    supabase.from('profiles').select('id, full_name, avatar_url').in('id', allReaderIds).then(({ data }) => {
+      if (!data) return;
+      setReadByProfiles(prev => {
+        const next = { ...prev };
+        for (const p of data) next[p.id] = { name: p.full_name, avatar: p.avatar_url };
+        return next;
+      });
+    });
+  }, [messages, currentUserId]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length]);
   useEffect(() => { messageIdsRef.current = messages.map((m) => m.id); }, [messages]);
@@ -285,6 +300,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
                         onReply={setReplyingTo} onPin={handlePin} onReact={handleReact} onEdit={handleEdit} onDelete={handleDelete}
                         threadInfo={threadInfoMap[msg.id] || null}
                         onOpenThread={setThreadMessage}
+                        readByProfiles={readByProfiles}
                       />
                     );
                   })}
