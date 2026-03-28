@@ -6,13 +6,14 @@ import { EmojiPicker } from './EmojiPicker';
 import { QuickReactionBar } from './QuickReactionBar';
 import { LinkPreview, extractUrls } from './LinkPreview';
 import { SwipeableMessage } from './SwipeableMessage';
+import { ThreadInfo } from '@/hooks/useThreadData';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Reply, Check, CheckCheck, MoreHorizontal, Download, FileText, Pause, Pencil, Play, Pin, Smile, Loader2, Trash2 } from 'lucide-react';
+import { Reply, Check, CheckCheck, MoreHorizontal, Download, FileText, MessageSquare, Pause, Pencil, Play, Pin, Smile, Loader2, Trash2 } from 'lucide-react';
 
 export interface MessageReaction {
   emoji: string;
@@ -33,6 +34,8 @@ interface MessageBubbleProps {
   onReact?: (messageId: string, emoji: string) => void;
   onEdit?: (messageId: string, newContent: string) => void;
   onDelete?: (messageId: string) => void;
+  threadInfo?: ThreadInfo | null;
+  onOpenThread?: (message: ChatMessage) => void;
 }
 
 function getFileIcon(fileName: string | null) {
@@ -211,7 +214,7 @@ const toolbarVariants = {
 };
 
 /* ── Main MessageBubble ── */
-export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete }: MessageBubbleProps) {
+export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -419,7 +422,26 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               </div>
             )}
 
-            {/* Quick Reaction Bar (double-click / long-press) */}
+            {/* Thread indicator */}
+            {threadInfo && threadInfo.replyCount > 0 && (
+              <button
+                onClick={() => onOpenThread?.(message)}
+                className={`flex items-center gap-2 mt-1 px-2 py-1.5 rounded-lg transition-colors hover:bg-muted/60 ${isMine ? 'ml-auto' : ''}`}
+              >
+                <div className="flex -space-x-1.5">
+                  {threadInfo.participants.slice(0, 3).map((p) => (
+                    <UserAvatar key={p.id} avatarUrl={p.avatar} name={p.name} className="h-5 w-5 rounded-full ring-2 ring-background" initialsClassName="text-[7px]" />
+                  ))}
+                </div>
+                <span className="text-[12px] font-semibold" style={{ color: '#007aff' }}>
+                  {threadInfo.replyCount} {threadInfo.replyCount === 1 ? 'resposta' : 'respostas'}
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  {new Date(threadInfo.lastReplyAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </button>
+            )}
+
             <QuickReactionBar
               visible={quickReaction}
               onSelect={(emoji) => onReact?.(message.id, emoji)}
@@ -441,9 +463,14 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     <Smile className="h-3.5 w-3.5" />
                   </button>
                 </EmojiPicker>
-                <button onClick={() => onReply?.(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
+                <button onClick={() => onReply?.(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Responder">
                   <Reply className="h-3.5 w-3.5" />
                 </button>
+                {onOpenThread && (
+                  <button onClick={() => onOpenThread(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Abrir thread">
+                    <MessageSquare className="h-3.5 w-3.5" />
+                  </button>
+                )}
                 <button onClick={() => onPin?.(message.id)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors hover:bg-muted"
                   style={{ color: isPinned ? '#ff9f0a' : 'hsl(var(--muted-foreground))' }}>
                   <Pin className="h-3.5 w-3.5" />
