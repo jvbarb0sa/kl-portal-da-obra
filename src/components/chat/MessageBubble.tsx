@@ -3,6 +3,9 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { EmojiPicker } from './EmojiPicker';
+import { QuickReactionBar } from './QuickReactionBar';
+import { LinkPreview, extractUrls } from './LinkPreview';
+import { SwipeableMessage } from './SwipeableMessage';
 import {
   DropdownMenu,
   DropdownMenuContent,
