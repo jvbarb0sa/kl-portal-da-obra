@@ -174,7 +174,9 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
   const subtitle = isGroup ? `${conversation.members.length} membros` : undefined;
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 h-full">
+    <div className="flex-1 flex min-w-0 h-full">
+      {/* Main chat column */}
+      <div className={`flex-1 flex flex-col min-w-0 h-full ${threadMessage ? 'max-w-[calc(100%-340px)]' : ''}`}>
       {/* Header, frosted glass */}
       <div
         className="flex items-center justify-between px-[18px] shrink-0 sticky top-0 z-10 border-b border-border"
@@ -217,7 +219,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         </div>
       </div>
 
-      {/* MagnifyingGlass bar */}
+      {/* Search bar */}
       {searchOpen && (
         <div className="flex items-center gap-2 px-4 py-2 border-b border-border" style={{ background: 'hsl(var(--background) / 0.9)', backdropFilter: 'blur(8px)' }}>
           <Search className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
@@ -265,7 +267,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
-            ) : messages.length === 0 ? (
+            ) : topLevelMessages.length === 0 ? (
               <ChatEmptyState type="no-messages" conversationName={otherMember?.profileName || conversation.name || undefined} />
             ) : (
               groupedMessages.map((group) => (
@@ -281,6 +283,8 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
                         currentUserId={currentUserId} replyMessage={replyMsg} reactions={reactions[msg.id]}
                         highlightQuery={searchQuery.length >= 2 ? searchQuery : undefined}
                         onReply={setReplyingTo} onPin={handlePin} onReact={handleReact} onEdit={handleEdit} onDelete={handleDelete}
+                        threadInfo={threadInfoMap[msg.id] || null}
+                        onOpenThread={setThreadMessage}
                       />
                     );
                   })}
@@ -329,6 +333,22 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </div>
+
+      {/* Thread Panel */}
+      {threadMessage && (
+        <div className="w-[340px] flex-shrink-0 h-full">
+          <ThreadPanel
+            parentMessage={threadMessage}
+            conversationId={conversation.id}
+            currentUserId={currentUserId}
+            currentUserName={currentUserName}
+            onClose={() => setThreadMessage(null)}
+            onSendFile={onSendFile}
+            onSendAudio={onSendAudio}
+          />
+        </div>
+      )}
     </div>
   );
 }
