@@ -101,8 +101,37 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 140) + 'px';
+
+      // Detect @mention trigger
+      const cursor = textareaRef.current.selectionStart ?? value.length;
+      const textBefore = value.slice(0, cursor);
+      const atIndex = textBefore.lastIndexOf('@');
+      if (atIndex >= 0 && (atIndex === 0 || /\s/.test(value[atIndex - 1]))) {
+        const afterAt = textBefore.slice(atIndex + 1);
+        if (afterAt.length <= 25 && !/\n/.test(afterAt)) {
+          setMentionStart(atIndex);
+          setMentionQuery(afterAt);
+          setMentionOpen(true);
+          setMentionIndex(0);
+          return;
+        }
+      }
+      setMentionOpen(false);
     }
   };
+
+  const insertMention = useCallback((member: MentionableMember) => {
+    const before = text.slice(0, mentionStart);
+    const after = text.slice(mentionStart + 1 + mentionQuery.length);
+    const newText = `${before}@${member.name} ${after}`;
+    setText(newText);
+    setMentionOpen(false);
+    setTimeout(() => {
+      const pos = mentionStart + member.name.length + 2;
+      textareaRef.current?.focus();
+      textareaRef.current?.setSelectionRange(pos, pos);
+    }, 0);
+  }, [text, mentionStart, mentionQuery]);
 
   const triggerFileInput = (type: 'image' | 'doc') => {
     setFileType(type);
