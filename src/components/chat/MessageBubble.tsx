@@ -87,7 +87,7 @@ function isEmojiOnly(text: string): boolean {
 }
 
 /* ── Audio Player ── */
-function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
+function AudioPlayer({ src, isMine, transcription }: { src: string; isMine: boolean; transcription?: string }) {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const progressRef = useRef(0);
@@ -163,6 +163,7 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
   const barVariants = { hidden: { scaleY: 0, opacity: 0 }, visible: (i: number) => ({ scaleY: 1, opacity: 1, transition: { delay: 0.1 + i * 0.008, type: 'spring', stiffness: 500, damping: 25 } }) };
 
   return (
+    <div>
     <motion.div className="flex items-center gap-3 py-1.5 min-w-[240px]" variants={containerVariants} initial="hidden" animate="visible">
       <audio ref={audioRef} src={src} preload="auto"
         onLoadedMetadata={() => { setDuration(audioRef.current?.duration || 0); if (audioRef.current) audioRef.current.playbackRate = playbackRate; }}
@@ -198,6 +199,20 @@ function AudioPlayer({ src, isMine }: { src: string; isMine: boolean }) {
         {formatDur(playing ? currentTime : duration)}
       </motion.span>
     </motion.div>
+    {transcription && (
+      <motion.div
+        initial={{ opacity: 0, height: 0 }}
+        animate={{ opacity: 1, height: 'auto' }}
+        transition={{ delay: 0.2, duration: 0.25 }}
+        className="mt-1.5 pt-1.5"
+        style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}
+      >
+        <p className="text-[12px] italic leading-relaxed" style={{ color: 'rgba(255,255,255,0.8)' }}>
+          "{transcription}"
+        </p>
+      </motion.div>
+    )}
+    </div>
   );
 }
 
@@ -396,7 +411,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
                 {/* Audio */}
                 {message.type === 'audio' && message.fileUrl && (
-                  <AudioPlayer src={message.fileUrl} isMine={isMine} />
+                  <AudioPlayer src={message.fileUrl} isMine={isMine} transcription={message.content || undefined} />
                 )}
 
                 {/* File */}

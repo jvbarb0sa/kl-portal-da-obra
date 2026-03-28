@@ -147,7 +147,7 @@ export default function InternalChat() {
       const fileUrl = urlData?.signedUrl || '';
       const sizeKb = blob.size / 1024;
       const fileSize = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${Math.round(sizeKb)} KB`;
-      const { error: insertErr } = await supabase.from('messages').insert({
+      const { data: insertData, error: insertErr } = await supabase.from('messages').insert({
         conversation_id: activeId,
         sender_id: user.id,
         type: 'audio',
@@ -155,10 +155,19 @@ export default function InternalChat() {
         file_url: fileUrl,
         file_name: fileName,
         file_size: fileSize,
-      });
+      }).select('id').single();
       if (insertErr) {
         removeOptimisticMessage(tempId);
         toast({ title: 'Erro ao salvar mensagem de áudio', description: insertErr.message, variant: 'destructive' });
+        return;
+      }
+      // Trigger AI transcription in background
+      if (insertData?.id && fileUrl) {
+        supabase.functions.invoke('transcribe-audio', {
+          body: { messageId: insertData.id, fileUrl },
+        }).then(({ error: fnErr }) => {
+          if (fnErr) console.error('Transcription error:', fnErr);
+        });
       }
     } catch (err) {
       removeOptimisticMessage(tempId);
