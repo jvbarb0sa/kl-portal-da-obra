@@ -411,7 +411,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
                 {/* Audio */}
                 {message.type === 'audio' && message.fileUrl && (
-                  <AudioPlayer src={message.fileUrl} isMine={isMine} />
+                  <AudioPlayer src={message.fileUrl} isMine={isMine} transcription={message.content || undefined} />
                 )}
 
                 {/* File */}
