@@ -7,6 +7,7 @@ import { QuickReactionBar } from './QuickReactionBar';
 import { LinkPreview, extractUrls } from './LinkPreview';
 import { SwipeableMessage } from './SwipeableMessage';
 import { ThreadInfo } from '@/hooks/useThreadData';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   DropdownMenu,
   DropdownMenuContent,
