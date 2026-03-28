@@ -46,7 +46,12 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [threadMessage, setThreadMessage] = useState<ChatMessage | null>(null);
   const messageIdsRef = useRef<string[]>([]);
+
+  // Filter: only show top-level messages (no reply_to_id) in the main view
+  const topLevelMessages = useMemo(() => messages.filter(m => !m.replyToId), [messages]);
+  const threadInfoMap = useThreadInfoMap(messages);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length]);
   useEffect(() => { messageIdsRef.current = messages.map((m) => m.id); }, [messages]);
