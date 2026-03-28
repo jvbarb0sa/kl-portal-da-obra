@@ -300,6 +300,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
                         onReply={setReplyingTo} onPin={handlePin} onReact={handleReact} onEdit={handleEdit} onDelete={handleDelete}
                         threadInfo={threadInfoMap[msg.id] || null}
                         onOpenThread={setThreadMessage}
+                        readByProfiles={readByProfiles}
                       />
                     );
                   })}
