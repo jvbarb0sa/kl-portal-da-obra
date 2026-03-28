@@ -6,6 +6,8 @@ import { EmojiPicker } from './EmojiPicker';
 import { QuickReactionBar } from './QuickReactionBar';
 import { LinkPreview, extractUrls } from './LinkPreview';
 import { SwipeableMessage } from './SwipeableMessage';
+import { ThreadInfo } from '@/hooks/useThreadData';
+import { UserAvatar } from '@/components/UserAvatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
