@@ -422,7 +422,26 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               </div>
             )}
 
-            {/* Quick Reaction Bar (double-click / long-press) */}
+            {/* Thread indicator */}
+            {threadInfo && threadInfo.replyCount > 0 && (
+              <button
+                onClick={() => onOpenThread?.(message)}
+                className={`flex items-center gap-2 mt-1 px-2 py-1.5 rounded-lg transition-colors hover:bg-muted/60 ${isMine ? 'ml-auto' : ''}`}
+              >
+                <div className="flex -space-x-1.5">
+                  {threadInfo.participants.slice(0, 3).map((p) => (
+                    <UserAvatar key={p.id} avatarUrl={p.avatar} name={p.name} className="h-5 w-5 rounded-full ring-2 ring-background" initialsClassName="text-[7px]" />
+                  ))}
+                </div>
+                <span className="text-[12px] font-semibold" style={{ color: '#007aff' }}>
+                  {threadInfo.replyCount} {threadInfo.replyCount === 1 ? 'resposta' : 'respostas'}
+                </span>
+                <span className="text-[11px] text-muted-foreground">
+                  {new Date(threadInfo.lastReplyAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </button>
+            )}
+
             <QuickReactionBar
               visible={quickReaction}
               onSelect={(emoji) => onReact?.(message.id, emoji)}
