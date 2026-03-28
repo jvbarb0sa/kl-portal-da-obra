@@ -461,6 +461,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
           </div>
         </div>
       </motion.div>
+      </SwipeableMessage>
 
       {/* Lightbox */}
       {lightbox && message.fileUrl && (
