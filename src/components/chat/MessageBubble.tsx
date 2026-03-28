@@ -258,13 +258,18 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
   return (
     <>
+      <SwipeableMessage onSwipeReply={() => onReply?.(message)} enabled={!isMine}>
       <motion.div
         variants={isMine ? sentBubbleVariants : receivedBubbleVariants}
         initial="hidden"
         animate="visible"
         className={`flex ${isMine ? 'justify-end' : 'justify-start'} ${isConsecutive ? 'mt-[3px]' : 'mt-4'} group relative`}
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseLeave={() => { setHovered(false); setQuickReaction(false); }}
+        onDoubleClick={handleDoubleClick}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchMove={handleTouchMove}
         data-message-id={message.id}
       >
         <div className={`flex gap-1.5 max-w-[65%] ${isMine ? 'flex-row-reverse' : ''}`}>
