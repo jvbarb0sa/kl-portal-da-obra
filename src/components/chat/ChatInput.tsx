@@ -7,6 +7,13 @@ import { ChatMessage } from '@/hooks/useChatData';
 import { supabase } from '@/integrations/supabase/client';
 import { Archive, ArrowUp, Camera, FileText, Mic, Paperclip, Smile, X } from 'lucide-react';
 
+export interface MentionableMember {
+  id: string;
+  name: string;
+  avatar: string | null;
+  title?: string;
+}
+
 interface ChatInputProps {
   onSend: (content: string, replyToId?: string) => void;
   onSendFile: (file: File, caption?: string) => void;
@@ -17,6 +24,7 @@ interface ChatInputProps {
   conversationId?: string;
   currentUserId?: string;
   currentUserName?: string;
+  members?: MentionableMember[];
 }
 
 const MAX_CHARS = 1000;
