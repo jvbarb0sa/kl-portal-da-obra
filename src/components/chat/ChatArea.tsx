@@ -334,7 +334,8 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       <ChatInput onSend={onSendMessage} onSendFile={onSendFile} onSendAudio={onSendAudio}
         replyingTo={replyingTo} onCancelReply={() => setReplyingTo(null)}
-        conversationId={conversation.id} currentUserId={currentUserId} currentUserName={currentUserName} />
+        conversationId={conversation.id} currentUserId={currentUserId} currentUserName={currentUserName}
+        members={conversation.members.map(m => ({ id: m.userId, name: m.profileName, avatar: m.avatarUrl, title: m.profileTitle }))} />
 
       {/* Delete confirmation */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
