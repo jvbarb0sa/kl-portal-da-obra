@@ -5,9 +5,11 @@ import { MessageBubble, MessageReaction } from './MessageBubble';
 import { DateSeparator } from './DateSeparator';
 import { ChatInput } from './ChatInput';
 import { ChatEmptyState } from './ChatEmptyState';
+import { ThreadPanel } from './ThreadPanel';
 import { UserAvatar } from '@/components/UserAvatar';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { useThreadInfoMap } from '@/hooks/useThreadData';
 import {
   AlertDialog,
   AlertDialogAction,
