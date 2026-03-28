@@ -88,6 +88,13 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Mention navigation
+    if (mentionOpen && filteredMembers.length > 0) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setMentionIndex(i => (i + 1) % filteredMembers.length); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setMentionIndex(i => (i - 1 + filteredMembers.length) % filteredMembers.length); return; }
+      if (e.key === 'Enter') { e.preventDefault(); insertMention(filteredMembers[mentionIndex]); return; }
+      if (e.key === 'Escape') { setMentionOpen(false); return; }
+    }
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
