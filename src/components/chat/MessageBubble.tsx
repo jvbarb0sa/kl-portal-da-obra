@@ -13,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Reply, Check, CheckCheck, MoreHorizontal, Download, FileText, Pause, Pencil, Play, Pin, Smile, Loader2, Trash2 } from 'lucide-react';
+import { Reply, Check, CheckCheck, MoreHorizontal, Download, FileText, MessageSquare, Pause, Pencil, Play, Pin, Smile, Loader2, Trash2 } from 'lucide-react';
 
 export interface MessageReaction {
   emoji: string;
