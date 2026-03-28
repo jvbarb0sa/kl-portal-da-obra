@@ -31,7 +31,7 @@ const MAX_CHARS = 1000;
 const ACCEPTED_IMAGE = 'image/jpeg,image/png,image/webp';
 const ACCEPTED_DOC = '.pdf,.dwg,.dxf,.xlsx,.xls,.docx,.pptx,.png,.jpg,.zip,.rar,.7z,.md,.txt,.csv,.json,.xml,.html,.svg';
 
-export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName }: ChatInputProps) {
+export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName, members = [] }: ChatInputProps) {
   const [text, setText] = useState('');
   const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string | null }[]>([]);
   const [recording, setRecording] = useState(false);
@@ -39,6 +39,16 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileType, setFileType] = useState<'image' | 'doc'>('image');
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  // Mention autocomplete state
+  const [mentionOpen, setMentionOpen] = useState(false);
+  const [mentionQuery, setMentionQuery] = useState('');
+  const [mentionStart, setMentionStart] = useState(-1);
+  const [mentionIndex, setMentionIndex] = useState(0);
+
+  const filteredMembers = members.filter(m =>
+    m.name.toLowerCase().includes(mentionQuery.toLowerCase())
+  ).slice(0, 6);
 
   // Broadcast typing indicator (debounced)
   const broadcastTyping = useCallback(() => {
