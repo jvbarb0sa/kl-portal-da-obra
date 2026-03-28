@@ -34,6 +34,8 @@ interface MessageBubbleProps {
   onReact?: (messageId: string, emoji: string) => void;
   onEdit?: (messageId: string, newContent: string) => void;
   onDelete?: (messageId: string) => void;
+  threadInfo?: ThreadInfo | null;
+  onOpenThread?: (message: ChatMessage) => void;
 }
 
 function getFileIcon(fileName: string | null) {
