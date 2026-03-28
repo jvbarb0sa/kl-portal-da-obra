@@ -402,9 +402,15 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   )}
                   <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.75)' }}>{time}</span>
                   {isMine && (
-                    isReadByAll ? <CheckCheck className="h-3.5 w-3.5" style={{ color: '#64b5f6' }} />
-                    : isRead ? <CheckCheck className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.7)' }} />
-                    : <Check className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.7)' }} />
+                    <ReadReceiptIndicator
+                      readBy={message.readBy}
+                      currentUserId={currentUserId}
+                      isReadByAll={isReadByAll}
+                      isRead={isRead}
+                      profiles={readByProfiles}
+                      checkColor="#64b5f6"
+                      unreadColor="rgba(255,255,255,0.7)"
+                    />
                   )}
                 </div>
               </div>
