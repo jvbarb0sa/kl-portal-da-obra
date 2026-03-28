@@ -67,15 +67,37 @@ function generateWaveform(seed: string, count: number): number[] {
 }
 
 function HighlightedText({ text, query }: { text: string; query?: string }) {
-  if (!query || query.length < 2) return <>{text}</>;
-  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-  const parts = text.split(regex);
+  // First split by @mentions
+  const mentionRegex = /@([\p{L}\p{N}][\p{L}\p{N} ]{0,30}?)(?=\s|$|[.,!?;:])/gu;
+  const parts: { type: 'text' | 'mention'; value: string }[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = mentionRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) parts.push({ type: 'text', value: text.slice(lastIndex, match.index) });
+    parts.push({ type: 'mention', value: match[0] });
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) parts.push({ type: 'text', value: text.slice(lastIndex) });
+
+  const renderText = (t: string, key?: number) => {
+    if (!query || query.length < 2) return t;
+    const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    const subParts = t.split(regex);
+    return subParts.map((part, i) =>
+      regex.test(part)
+        ? <mark key={`${key}-${i}`} className="rounded-sm px-0.5" style={{ background: '#fde68a', color: '#0d0d0f' }}>{part}</mark>
+        : part
+    );
+  };
+
   return (
     <>
       {parts.map((part, i) =>
-        regex.test(part)
-          ? <mark key={i} className="rounded-sm px-0.5" style={{ background: '#fde68a', color: '#0d0d0f' }}>{part}</mark>
-          : part
+        part.type === 'mention' ? (
+          <span key={i} className="font-semibold cursor-pointer" style={{ color: '#64b5f6' }}>{part.value}</span>
+        ) : (
+          <span key={i}>{renderText(part.value, i)}</span>
+        )
       )}
     </>
   );

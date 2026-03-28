@@ -7,6 +7,13 @@ import { ChatMessage } from '@/hooks/useChatData';
 import { supabase } from '@/integrations/supabase/client';
 import { Archive, ArrowUp, Camera, FileText, Mic, Paperclip, Smile, X } from 'lucide-react';
 
+export interface MentionableMember {
+  id: string;
+  name: string;
+  avatar: string | null;
+  title?: string;
+}
+
 interface ChatInputProps {
   onSend: (content: string, replyToId?: string) => void;
   onSendFile: (file: File, caption?: string) => void;
@@ -17,13 +24,14 @@ interface ChatInputProps {
   conversationId?: string;
   currentUserId?: string;
   currentUserName?: string;
+  members?: MentionableMember[];
 }
 
 const MAX_CHARS = 1000;
 const ACCEPTED_IMAGE = 'image/jpeg,image/png,image/webp';
 const ACCEPTED_DOC = '.pdf,.dwg,.dxf,.xlsx,.xls,.docx,.pptx,.png,.jpg,.zip,.rar,.7z,.md,.txt,.csv,.json,.xml,.html,.svg';
 
-export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName }: ChatInputProps) {
+export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName, members = [] }: ChatInputProps) {
   const [text, setText] = useState('');
   const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string | null }[]>([]);
   const [recording, setRecording] = useState(false);
@@ -31,6 +39,16 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fileType, setFileType] = useState<'image' | 'doc'>('image');
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  // Mention autocomplete state
+  const [mentionOpen, setMentionOpen] = useState(false);
+  const [mentionQuery, setMentionQuery] = useState('');
+  const [mentionStart, setMentionStart] = useState(-1);
+  const [mentionIndex, setMentionIndex] = useState(0);
+
+  const filteredMembers = members.filter(m =>
+    m.name.toLowerCase().includes(mentionQuery.toLowerCase())
+  ).slice(0, 6);
 
   // Broadcast typing indicator (debounced)
   const broadcastTyping = useCallback(() => {
@@ -70,6 +88,13 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Mention navigation
+    if (mentionOpen && filteredMembers.length > 0) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setMentionIndex(i => (i + 1) % filteredMembers.length); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setMentionIndex(i => (i - 1 + filteredMembers.length) % filteredMembers.length); return; }
+      if (e.key === 'Enter') { e.preventDefault(); insertMention(filteredMembers[mentionIndex]); return; }
+      if (e.key === 'Escape') { setMentionOpen(false); return; }
+    }
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -83,8 +108,37 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 140) + 'px';
+
+      // Detect @mention trigger
+      const cursor = textareaRef.current.selectionStart ?? value.length;
+      const textBefore = value.slice(0, cursor);
+      const atIndex = textBefore.lastIndexOf('@');
+      if (atIndex >= 0 && (atIndex === 0 || /\s/.test(value[atIndex - 1]))) {
+        const afterAt = textBefore.slice(atIndex + 1);
+        if (afterAt.length <= 25 && !/\n/.test(afterAt)) {
+          setMentionStart(atIndex);
+          setMentionQuery(afterAt);
+          setMentionOpen(true);
+          setMentionIndex(0);
+          return;
+        }
+      }
+      setMentionOpen(false);
     }
   };
+
+  const insertMention = useCallback((member: MentionableMember) => {
+    const before = text.slice(0, mentionStart);
+    const after = text.slice(mentionStart + 1 + mentionQuery.length);
+    const newText = `${before}@${member.name} ${after}`;
+    setText(newText);
+    setMentionOpen(false);
+    setTimeout(() => {
+      const pos = mentionStart + member.name.length + 2;
+      textareaRef.current?.focus();
+      textareaRef.current?.setSelectionRange(pos, pos);
+    }, 0);
+  }, [text, mentionStart, mentionQuery]);
 
   const triggerFileInput = (type: 'image' | 'doc') => {
     setFileType(type);
@@ -185,6 +239,34 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Mention autocomplete */}
+        {mentionOpen && filteredMembers.length > 0 && (
+          <div className="mx-3 mt-2 rounded-xl border border-border bg-popover shadow-lg overflow-hidden max-h-[200px] overflow-y-auto">
+            {filteredMembers.map((member, i) => (
+              <button
+                key={member.id}
+                type="button"
+                onMouseDown={(e) => { e.preventDefault(); insertMention(member); }}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors ${
+                  i === mentionIndex ? 'bg-accent text-accent-foreground' : 'text-popover-foreground hover:bg-accent/50'
+                }`}
+              >
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-medium shrink-0">
+                  {member.avatar ? (
+                    <img src={member.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
+                  ) : (
+                    member.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{member.name}</p>
+                  {member.title && <p className="text-xs text-muted-foreground truncate">{member.title}</p>}
+                </div>
+              </button>
+            ))}
           </div>
         )}
 
