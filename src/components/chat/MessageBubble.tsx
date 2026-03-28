@@ -163,6 +163,7 @@ function AudioPlayer({ src, isMine, transcription }: { src: string; isMine: bool
   const barVariants = { hidden: { scaleY: 0, opacity: 0 }, visible: (i: number) => ({ scaleY: 1, opacity: 1, transition: { delay: 0.1 + i * 0.008, type: 'spring', stiffness: 500, damping: 25 } }) };
 
   return (
+    <div>
     <motion.div className="flex items-center gap-3 py-1.5 min-w-[240px]" variants={containerVariants} initial="hidden" animate="visible">
       <audio ref={audioRef} src={src} preload="auto"
         onLoadedMetadata={() => { setDuration(audioRef.current?.duration || 0); if (audioRef.current) audioRef.current.playbackRate = playbackRate; }}
@@ -198,20 +199,20 @@ function AudioPlayer({ src, isMine, transcription }: { src: string; isMine: bool
         {formatDur(playing ? currentTime : duration)}
       </motion.span>
     </motion.div>
-      {transcription && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          transition={{ delay: 0.2, duration: 0.25 }}
-          className="mt-1.5 pt-1.5"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}
-        >
-          <p className="text-[12px] italic leading-relaxed" style={{ color: 'rgba(255,255,255,0.8)' }}>
-            "{transcription}"
-          </p>
-        </motion.div>
-      )}
-    </>
+    {transcription && (
+      <motion.div
+        initial={{ opacity: 0, height: 0 }}
+        animate={{ opacity: 1, height: 'auto' }}
+        transition={{ delay: 0.2, duration: 0.25 }}
+        className="mt-1.5 pt-1.5"
+        style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}
+      >
+        <p className="text-[12px] italic leading-relaxed" style={{ color: 'rgba(255,255,255,0.8)' }}>
+          "{transcription}"
+        </p>
+      </motion.div>
+    )}
+    </div>
   );
 }
 
