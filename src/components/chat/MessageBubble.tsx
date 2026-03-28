@@ -419,6 +419,14 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               </div>
             )}
 
+            {/* Quick Reaction Bar (double-click / long-press) */}
+            <QuickReactionBar
+              visible={quickReaction}
+              onSelect={(emoji) => onReact?.(message.id, emoji)}
+              onClose={() => setQuickReaction(false)}
+              isMine={isMine}
+            />
+
             {/* Hover toolbar */}
             {hovered && (
               <motion.div
