@@ -463,9 +463,14 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     <Smile className="h-3.5 w-3.5" />
                   </button>
                 </EmojiPicker>
-                <button onClick={() => onReply?.(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
+                <button onClick={() => onReply?.(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Responder">
                   <Reply className="h-3.5 w-3.5" />
                 </button>
+                {onOpenThread && (
+                  <button onClick={() => onOpenThread(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Abrir thread">
+                    <MessageSquare className="h-3.5 w-3.5" />
+                  </button>
+                )}
                 <button onClick={() => onPin?.(message.id)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors hover:bg-muted"
                   style={{ color: isPinned ? '#ff9f0a' : 'hsl(var(--muted-foreground))' }}>
                   <Pin className="h-3.5 w-3.5" />
