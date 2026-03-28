@@ -212,25 +212,29 @@ const toolbarVariants = {
 
 /* ── Main MessageBubble ── */
 export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete }: MessageBubbleProps) {
+  const [lightbox, setLightbox] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editText, setEditText] = useState('');
   const [quickReaction, setQuickReaction] = useState(false);
+  const editRef = useRef<HTMLTextAreaElement>(null);
   const longPressTimer = useRef<ReturnType<typeof setTimeout>>();
+  const isMine = message.senderId === currentUserId;
+  const time = formatMessageTime(message.createdAt);
+  const isEdited = !!message.updatedAt;
+  const isRead = message.readBy.length > 1;
+  const isReadByAll = message.readBy.length >= 2;
+  const isPinned = (message as any).isPinned;
   const linkUrls = message.type === 'text' ? extractUrls(message.content) : [];
 
-  const handleDoubleClick = useCallback(() => {
-    setQuickReaction(true);
-  }, []);
+  const startEdit = useCallback(() => { setEditText(message.content); setEditing(true); setTimeout(() => editRef.current?.focus(), 50); }, [message.content]);
+  const saveEdit = useCallback(() => { const t = editText.trim(); if (t && t !== message.content) onEdit?.(message.id, t); setEditing(false); }, [editText, message.content, message.id, onEdit]);
+  const cancelEdit = useCallback(() => setEditing(false), []);
 
-  const handleTouchStart = useCallback(() => {
-    longPressTimer.current = setTimeout(() => setQuickReaction(true), 500);
-  }, []);
-
-  const handleTouchEnd = useCallback(() => {
-    if (longPressTimer.current) clearTimeout(longPressTimer.current);
-  }, []);
-
-  const handleTouchMove = useCallback(() => {
-    if (longPressTimer.current) clearTimeout(longPressTimer.current);
-  }, []);
+  const handleDoubleClick = useCallback(() => { setQuickReaction(true); }, []);
+  const handleTouchStart = useCallback(() => { longPressTimer.current = setTimeout(() => setQuickReaction(true), 500); }, []);
+  const handleTouchEnd = useCallback(() => { if (longPressTimer.current) clearTimeout(longPressTimer.current); }, []);
+  const handleTouchMove = useCallback(() => { if (longPressTimer.current) clearTimeout(longPressTimer.current); }, []);
 
   if (message.type === 'system') {
     return (
