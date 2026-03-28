@@ -215,7 +215,55 @@ const toolbarVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.12, ease: 'easeOut' } },
 };
 
-/* ── Main MessageBubble ── */
+/* ── Read Receipt Indicator with Popover ── */
+function ReadReceiptIndicator({ readBy, currentUserId, isReadByAll, isRead, profiles, checkColor, unreadColor }: {
+  readBy: string[];
+  currentUserId: string;
+  isReadByAll: boolean;
+  isRead: boolean;
+  profiles?: Record<string, { name: string; avatar: string | null }>;
+  checkColor: string;
+  unreadColor: string;
+}) {
+  const readers = readBy.filter(id => id !== currentUserId);
+  const hasReaders = readers.length > 0;
+
+  if (!isRead && !isReadByAll) {
+    return <Check className="h-3.5 w-3.5" style={{ color: unreadColor }} />;
+  }
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button className="inline-flex items-center cursor-pointer hover:scale-110 transition-transform" type="button">
+          <CheckCheck className="h-3.5 w-3.5" style={{ color: isReadByAll ? checkColor : unreadColor }} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="top" align="end" className="w-auto min-w-[160px] max-w-[240px] p-3" sideOffset={4}>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+          Lido por {readers.length}
+        </p>
+        {hasReaders ? (
+          <div className="space-y-2">
+            {readers.map(id => {
+              const prof = profiles?.[id];
+              return (
+                <div key={id} className="flex items-center gap-2">
+                  <UserAvatar avatarUrl={prof?.avatar} name={prof?.name || 'Usuário'} className="h-6 w-6 rounded-full" initialsClassName="text-[8px]" />
+                  <span className="text-[13px] font-medium text-foreground truncate">{prof?.name || 'Usuário'}</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-[12px] text-muted-foreground">Nenhum leitor identificado</p>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+
 export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread, readByProfiles }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
