@@ -378,6 +378,11 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   </p>
                 ) : null}
 
+                {/* Link Previews */}
+                {linkUrls.length > 0 && linkUrls.slice(0, 2).map((url) => (
+                  <LinkPreview key={url} url={url} isMine={isMine} />
+                ))}
+
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
                   {isEdited && (
