@@ -162,7 +162,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
   const messageMap = new Map(messages.map((m) => [m.id, m]));
   const groupedMessages: { date: string; messages: ChatMessage[] }[] = [];
   let currentDate = '';
-  for (const msg of messages) {
+  for (const msg of topLevelMessages) {
     const msgDate = new Date(msg.createdAt).toDateString();
     if (msgDate !== currentDate) { currentDate = msgDate; groupedMessages.push({ date: msg.createdAt, messages: [msg] }); }
     else { groupedMessages[groupedMessages.length - 1].messages.push(msg); }
