@@ -214,7 +214,7 @@ const toolbarVariants = {
 };
 
 /* ── Main MessageBubble ── */
-export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete }: MessageBubbleProps) {
+export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [editing, setEditing] = useState(false);
