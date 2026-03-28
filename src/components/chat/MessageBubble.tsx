@@ -36,6 +36,7 @@ interface MessageBubbleProps {
   onDelete?: (messageId: string) => void;
   threadInfo?: ThreadInfo | null;
   onOpenThread?: (message: ChatMessage) => void;
+  readByProfiles?: Record<string, { name: string; avatar: string | null }>;
 }
 
 function getFileIcon(fileName: string | null) {
