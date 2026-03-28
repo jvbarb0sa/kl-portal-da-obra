@@ -242,6 +242,34 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
           </div>
         )}
 
+        {/* Mention autocomplete */}
+        {mentionOpen && filteredMembers.length > 0 && (
+          <div className="mx-3 mt-2 rounded-xl border border-border bg-popover shadow-lg overflow-hidden max-h-[200px] overflow-y-auto">
+            {filteredMembers.map((member, i) => (
+              <button
+                key={member.id}
+                type="button"
+                onMouseDown={(e) => { e.preventDefault(); insertMention(member); }}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors ${
+                  i === mentionIndex ? 'bg-accent text-accent-foreground' : 'text-popover-foreground hover:bg-accent/50'
+                }`}
+              >
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-medium shrink-0">
+                  {member.avatar ? (
+                    <img src={member.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
+                  ) : (
+                    member.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{member.name}</p>
+                  {member.title && <p className="text-xs text-muted-foreground truncate">{member.title}</p>}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Textarea */}
         <div className="relative px-3 pt-3 pb-1">
           <textarea
