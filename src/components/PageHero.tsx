@@ -8,7 +8,7 @@ interface PageHeroProps {
   icon?: ReactNode;
 }
 
-export function PageHero({ title, subtitle, children, variant = 'default', icon, watermarkIcon }: PageHeroProps) {
+export function PageHero({ title, subtitle, children, variant = 'default', icon }: PageHeroProps) {
   if (variant === 'orange') {
     return (
       <div
