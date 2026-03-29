@@ -184,7 +184,7 @@ export function DashboardHero({
 
           {/* Greeting */}
           <motion.h1
-            style={{ fontSize: 34, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
+            style={{ fontSize: 34, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
             custom={1}
             initial="hidden"
             animate="visible"
