@@ -156,10 +156,10 @@ const ClientDashboard = () => {
         {/* ZONA 3 — Feed + Quick Access */}
         <motion.div
           {...zone3Motion}
+          className="w-full"
           style={{
-            width: '100%',
             display: 'grid',
-            gridTemplateColumns: '1fr 300px',
+            gridTemplateColumns: 'minmax(0, 1fr) 320px',
             gap: 16,
           }}
         >

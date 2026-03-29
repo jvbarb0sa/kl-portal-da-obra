@@ -84,32 +84,33 @@ export function DashboardHero({
         width: '100%',
         background: 'linear-gradient(135deg, #e8472a 0%, #c73a22 100%)',
         borderRadius: 16,
-        padding: '32px 36px',
+        padding: '34px 38px',
       }}
     >
-      {/* Decorative elements */}
+      {/* Geometric pattern overlay */}
       <div
-        className="pointer-events-none absolute"
+        className="pointer-events-none absolute inset-0"
         style={{
-          top: -100, right: -80,
-          width: 400, height: 400,
-          background: 'radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%)',
+          backgroundImage: `
+            radial-gradient(circle at 20% 80%, rgba(255,255,255,0.06) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%),
+            linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.02) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.02) 75%)
+          `,
+          backgroundSize: '100% 100%, 100% 100%, 40px 40px',
         }}
       />
+
+      {/* Bottom edge highlight */}
       <div
-        className="pointer-events-none absolute"
-        style={{
-          bottom: -60, left: -40,
-          width: 300, height: 300,
-          background: 'radial-gradient(circle, rgba(0,0,0,0.08) 0%, transparent 60%)',
-        }}
+        className="pointer-events-none absolute bottom-0 left-0 right-0"
+        style={{ height: 1, background: 'rgba(255,255,255,0.10)' }}
       />
 
       <div className="relative flex items-center justify-between gap-8 w-full">
         {/* Left — text */}
         <div className="min-w-0 flex-1">
           {/* Date + online */}
-          <div className="flex items-center gap-3" style={{ marginBottom: 10 }}>
+          <div className="flex items-center gap-3" style={{ marginBottom: 12 }}>
             <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
               {today}
             </span>
@@ -130,12 +131,12 @@ export function DashboardHero({
           </div>
 
           {/* Greeting */}
-          <h1 style={{ fontSize: 28, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', marginBottom: 8 }}>
+          <h1 style={{ fontSize: 30, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', marginBottom: 8 }}>
             {getGreeting()}, {firstName}
           </h1>
 
           {/* Subtitle */}
-          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, maxWidth: 500 }}>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, maxWidth: 500 }}>
             {subtitle}
           </p>
 
@@ -166,43 +167,43 @@ export function DashboardHero({
           className="hidden md:flex items-center shrink-0"
           style={{
             background: 'rgba(255,255,255,0.12)',
-            border: '1px solid rgba(255,255,255,0.20)',
+            border: '1px solid rgba(255,255,255,0.18)',
             borderRadius: 14,
-            padding: '20px 24px',
-            backdropFilter: 'blur(8px)',
+            padding: '22px 28px',
+            backdropFilter: 'blur(12px)',
             alignSelf: 'center',
           }}
         >
           {/* Obras */}
-          <div className="text-center relative" style={{ padding: '0 24px' }}>
-            <p style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6 }}>
+          <div className="text-center relative" style={{ padding: '0 28px' }}>
+            <p style={{ fontSize: 28, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
               {activeProjectsCount}
             </p>
             <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
               Obras
             </p>
-            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.20)' }} />
+            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.18)' }} />
           </div>
 
           {/* Progresso */}
-          <div className="text-center relative" style={{ padding: '0 24px' }}>
-            <p style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6 }}>
+          <div className="text-center relative" style={{ padding: '0 28px' }}>
+            <p style={{ fontSize: 28, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
               {avgProgress}%
             </p>
             <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
               Progresso
             </p>
             {nearestDeadlineDays !== undefined && (
-              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.20)' }} />
+              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.18)' }} />
             )}
           </div>
 
           {/* Prazo */}
           {nearestDeadlineDays !== undefined && (
-            <div className="text-center" style={{ padding: '0 24px' }}>
+            <div className="text-center" style={{ padding: '0 28px' }}>
               <p style={{
-                fontSize: 26, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6,
-                letterSpacing: '-0.4px',
+                fontSize: 28, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7,
+                letterSpacing: '-0.5px',
                 color: nearestDeadlineDays < 0 ? '#fecaca' : nearestDeadlineDays < 30 ? '#fef08a' : '#ffffff',
               }}>
                 {nearestDeadlineDays < 0 ? `${Math.abs(nearestDeadlineDays)}d` : `${nearestDeadlineDays}d`}

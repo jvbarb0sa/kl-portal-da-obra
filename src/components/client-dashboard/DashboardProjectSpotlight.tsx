@@ -160,6 +160,11 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
       className="bg-white overflow-hidden w-full"
       style={{ border: '1px solid #e2e8f0', borderRadius: 16 }}
     >
+      {/* Top gradient stripe */}
+      <div
+        className="h-[1.5px]"
+        style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
+      />
       {/* Header */}
       <div
         className="flex items-center justify-between"
@@ -238,7 +243,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
       {/* Footer */}
       <div
         className="flex items-center justify-between"
-        style={{ padding: '16px 28px', background: '#f9fafb', borderTop: '1px solid #f1f5f9' }}
+        style={{ padding: '18px 28px', background: '#f9fafb', borderTop: '1px solid #f1f5f9' }}
       >
         <InsightLine stages={stages} progress={progress} project={project} />
         <span style={{
