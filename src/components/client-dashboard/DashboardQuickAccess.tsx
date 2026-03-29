@@ -95,14 +95,6 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 (e.currentTarget as HTMLElement).style.boxShadow = 'none';
               }}
             >
-              {/* Diagonal stripe texture */}
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  backgroundImage: `linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.08) 75%)`,
-                  backgroundSize: '40px 40px',
-                }}
-              />
               {/* Hover lighten overlay */}
               <div
                 className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
