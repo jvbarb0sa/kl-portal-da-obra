@@ -99,10 +99,6 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
       animate={{ opacity: 1, y: 0 }}
       transition={heroTransition}
     >
-      <div
-        className="h-[1.5px]"
-        style={{ background: '#e8472a' }}
-      />
       <div className="px-6 py-5 flex items-center justify-between">
         <div className="flex items-center gap-4">
           {icon && (
