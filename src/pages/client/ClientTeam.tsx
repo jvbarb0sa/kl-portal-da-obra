@@ -33,7 +33,6 @@ const ClientTeam = () => {
 
   return (
     <div className="p-5 md:p-8 space-y-6">
-      {/* Hero */}
       <PageHero variant="orange" title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
@@ -56,7 +55,6 @@ const ClientTeam = () => {
         </div>
       </PageHero>
 
-      {/* Active now */}
       {activeMembers.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-3">
@@ -67,56 +65,34 @@ const ClientTeam = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {activeMembers.map(member => (
-              <TeamCard
-                key={member.id}
-                member={member}
-                stages={clientStages}
-                projects={projects}
-                isActive
-                isOnline={onlineUsers.has(member.id)}
-              />
+              <TeamCard key={member.id} member={member} stages={clientStages} projects={projects} isActive isOnline={onlineUsers.has(member.id)} />
             ))}
           </div>
         </section>
       )}
 
-      {/* Others — Support */}
       {otherMembers.length > 0 && (
         <section>
-          <p className="mb-3" style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#a0aec0' }}>
+          <p className="mb-3 text-muted-foreground" style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             Demais profissionais
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {otherMembers.map(member => (
-              <TeamCard
-                key={member.id}
-                member={member}
-                stages={clientStages}
-                projects={projects}
-                isActive={false}
-                isOnline={onlineUsers.has(member.id)}
-              />
+              <TeamCard key={member.id} member={member} stages={clientStages} projects={projects} isActive={false} isOnline={onlineUsers.has(member.id)} />
             ))}
           </div>
         </section>
       )}
 
-      {/* Empty */}
       {clientTeam.length === 0 && (
-        <div
-          className="bg-card border border-border flex flex-col items-center justify-center py-20 text-center"
-          style={{ borderRadius: 16 }}
-        >
-          <div
-            className="h-14 w-14 flex items-center justify-center mb-4"
-            style={{ borderRadius: 14, background: '#f1f5f9' }}
-          >
-            <Briefcase className="h-6 w-6" style={{ color: '#a0aec0' }} />
+        <div className="bg-card border border-border flex flex-col items-center justify-center py-20 text-center" style={{ borderRadius: 16 }}>
+          <div className="h-14 w-14 flex items-center justify-center mb-4 bg-muted" style={{ borderRadius: 14 }}>
+            <Briefcase className="h-6 w-6 text-muted-foreground" />
           </div>
-          <h3 style={{ fontSize: 15, fontWeight: 700, color: '#0d1829', marginBottom: 4 }}>
+          <h3 className="text-foreground" style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>
             Nenhum técnico atribuído
           </h3>
-          <p style={{ fontSize: 13, color: '#a0aec0', maxWidth: 340 }}>
+          <p className="text-muted-foreground" style={{ fontSize: 13, maxWidth: 340 }}>
             Os profissionais aparecerão aqui quando forem atribuídos às etapas dos seus projetos.
           </p>
         </div>
@@ -141,9 +117,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
       className="bg-card border border-border transition-all duration-200 hover:shadow-md group relative flex flex-col"
       style={{ borderRadius: 14, padding: '20px 20px 16px' }}
     >
-      {/* Top row: avatar + info */}
       <div className="flex items-start gap-3.5 mb-3">
-        {/* Avatar */}
         <div className="relative shrink-0">
           <div
             className="flex items-center justify-center"
@@ -151,7 +125,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
               width: 56,
               height: 56,
               borderRadius: 14,
-              background: isActive ? 'rgba(16,185,129,0.08)' : 'rgba(15,31,61,0.06)',
+              background: isActive ? 'rgba(16,185,129,0.08)' : 'hsl(var(--muted))',
             }}
           >
             <span
@@ -159,7 +133,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
               style={{
                 fontSize: 16,
                 fontWeight: 800,
-                color: isActive ? '#10b981' : '#0f1f3d',
+                color: isActive ? '#10b981' : 'hsl(var(--foreground))',
               }}
             >
               {member.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
@@ -175,23 +149,22 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
                 height: 12,
                 borderRadius: '50%',
                 background: '#10b981',
-                border: '2.5px solid white',
+                border: '2.5px solid hsl(var(--card))',
               }}
             />
           )}
         </div>
 
-        {/* Name + role */}
         <div className="flex-1 min-w-0 pt-0.5">
           <div className="flex items-center gap-2">
-            <p className="truncate" style={{ fontSize: 15, fontWeight: 700, color: '#0d1829' }}>
+            <p className="truncate text-foreground" style={{ fontSize: 15, fontWeight: 700 }}>
               {member.name}
             </p>
             {isOnline && (
               <span style={{ fontSize: 10, fontWeight: 600, color: '#10b981' }}>online</span>
             )}
           </div>
-          <p className="truncate" style={{ fontSize: 13, fontWeight: 500, color: '#4a5568', marginTop: 1 }}>
+          <p className="truncate text-muted-foreground" style={{ fontSize: 13, fontWeight: 500, marginTop: 1 }}>
             {member.role}
           </p>
           {isActive && activeStage && activeProject && (
@@ -202,39 +175,32 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
         </div>
       </div>
 
-      {/* Stage badges */}
       {memberStages.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 mb-3">
           {memberStages.slice(0, 3).map(stage => (
             <StatusBadge key={stage.id} status={stage.status} className="text-[10px]" />
           ))}
           {memberStages.length > 3 && (
-            <span style={{ fontSize: 11, color: '#a0aec0', fontWeight: 500 }}>
+            <span className="text-muted-foreground" style={{ fontSize: 11, fontWeight: 500 }}>
               +{memberStages.length - 3}
             </span>
           )}
         </div>
       )}
 
-      {/* Divider + email */}
-      <div className="mt-auto pt-3" style={{ borderTop: '1px solid #f1f5f9' }}>
+      <div className="mt-auto pt-3 border-t border-border">
         <a
           href={`mailto:${member.email}`}
           className="flex items-center gap-2 transition-colors group/email"
           style={{ textDecoration: 'none' }}
         >
           <div
-            className="flex items-center justify-center shrink-0 transition-colors"
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              background: '#f8fafc',
-            }}
+            className="flex items-center justify-center shrink-0 transition-colors bg-muted"
+            style={{ width: 32, height: 32, borderRadius: 8 }}
           >
-            <Mail className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+            <Mail className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
-          <span className="truncate" style={{ fontSize: 12, color: '#a0aec0' }}>
+          <span className="truncate text-muted-foreground" style={{ fontSize: 12 }}>
             {member.email}
           </span>
         </a>
