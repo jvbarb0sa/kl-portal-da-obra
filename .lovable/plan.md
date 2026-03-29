@@ -1,22 +1,49 @@
 
+# Refatorar menu lateral interno com seções categorizadas e badges dinâmicos
 
-## Adicionar animação framer-motion ao PageHero
+## Objetivo
+Aplicar no portal interno (`InternalLayout.tsx`) a mesma estrutura visual já implementada no portal cliente: seções categorizadas com labels, badges dinâmicos, barra coral ativa e componente `MenuBadge` reutilizado.
 
-Framer-motion já está instalado. A mudança é simples e localizada.
+## Estrutura de seções proposta
 
-### Abordagem
+```text
+PRINCIPAL
+  Dashboard        
+  Projetos          [badge: total projetos]
+  Custos           
 
-Wrappear ambas as variantes (orange e default) do `PageHero` com `motion.div`, aplicando uma animação sutil de fade-in + slide-up na montagem.
+OPERACIONAL
+  Equipe           
+  Timeline         
+  Usuários         
 
-### Mudanças em `src/components/PageHero.tsx`
+COMUNICAÇÃO
+  Empresas         
+  Chat             [badge: unread, coral accent]
+  Análises         
+```
 
-1. Importar `motion` de `framer-motion`
-2. Substituir a `<div>` raiz de ambas as variantes por `<motion.div>` com:
-   - `initial={{ opacity: 0, y: 12 }}`
-   - `animate={{ opacity: 1, y: 0 }}`
-   - `transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}` (ease-out suave)
-3. Adicionar staggered children nos elementos internos (icon, título, stats) usando `motion.div` com delays incrementais de `0.07s` para reforçar o efeito premium
+## Alterações no arquivo `src/layouts/InternalLayout.tsx`
 
-### Resultado
-O hero aparece com um slide-up sutil de 12px + fade-in em 400ms, com os elementos internos (ícone, texto, chips) entrando sequencialmente com micro-delay, criando uma sensação de profundidade e polimento.
+1. **Substituir `baseNavItems` por 3 arrays categorizados** (`principalItems`, `operacionalItems`, `comunicacaoItems`), cada um com `badgeKey` opcional.
 
+2. **Extrair componente `MenuBadge`** — reutilizar a mesma implementação do `ClientLayout` (frosted glass neutral + coral accent).
+
+3. **Extrair componente `SidebarNavItem`** — mesmo padrão do `ClientLayout` com:
+   - Barra coral vertical ativa (3px, glow)
+   - Gradient de fundo no item ativo
+   - Suporte a `badgeCount` e `badgeAccent`
+
+4. **Substituir `ChatUnreadBadge` inline** pelo sistema de `MenuBadge` com `accent=true`, usando `useChatUnreadCount` como fonte do badge count.
+
+5. **Adicionar badges dinâmicos**:
+   - **Projetos**: usar `useProjectStore` / `getStoreProjects` para contar projetos
+   - **Chat**: usar `useChatUnreadCount` com `accent=true` (coral)
+
+6. **Renderizar 3 `SidebarGroup`** com `SidebarGroupLabel` (PRINCIPAL / OPERACIONAL / COMUNICAÇÃO), cada um com seus itens — replicando o padrão visual do cliente (label `9px`, uppercase, `tracking-[0.1em]`, `rgba(255,255,255,0.4)`).
+
+7. **Manter footer inalterado** (profile block, PortalSwitcher, Configurações, Sair).
+
+## Escopo
+- Apenas 1 arquivo editado: `src/layouts/InternalLayout.tsx`
+- Sem mudanças no banco de dados ou novas dependências
