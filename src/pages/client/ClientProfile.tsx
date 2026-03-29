@@ -124,7 +124,7 @@ export default function ClientProfile() {
                             <img src={profileAvatar} alt={profileName} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-navy">
-                              <span className="font-mono text-base font-bold text-white">{initials}</span>
+                              <span className="font-mono text-base font-semibold text-white">{initials}</span>
                             </div>
                           )}
                         </div>
@@ -421,7 +421,7 @@ function SectionCard({ children }: { children: React.ReactNode }) {
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <p className="text-base font-bold text-foreground">{children}</p>;
+  return <p className="text-base font-semibold text-foreground">{children}</p>;
 }
 
 function SectionRow({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {

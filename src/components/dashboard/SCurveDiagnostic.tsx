@@ -65,13 +65,13 @@ export function SCurveDiagnostic({ project, costs }: SCurveDiagnosticProps) {
     <div className={`panel border-l-[3px] ${toneStyles[diagnosis.tone]} px-5 py-4`}>
       <div className="flex items-center gap-2 mb-3">
         <Activity className="h-3.5 w-3.5 text-foreground/50" />
-        <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider">Diagnóstico de Performance</h3>
+        <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Diagnóstico de Performance</h3>
       </div>
 
       <div className="flex gap-6 mb-3">
         <div>
           <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider">IDP (Prazo)</p>
-          <p className={`text-[20px] font-bold tabular-nums leading-tight ${
+          <p className={`text-[20px] font-semibold tabular-nums leading-tight ${
             diagnosis.idp >= 1 ? 'text-[hsl(var(--status-success))]' :
             diagnosis.idp >= 0.85 ? 'text-[hsl(var(--status-warning))]' :
             'text-destructive'
@@ -81,7 +81,7 @@ export function SCurveDiagnostic({ project, costs }: SCurveDiagnosticProps) {
         </div>
         <div>
           <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider">IDC (Custo)</p>
-          <p className={`text-[20px] font-bold tabular-nums leading-tight ${
+          <p className={`text-[20px] font-semibold tabular-nums leading-tight ${
             diagnosis.idc >= 1 ? 'text-[hsl(var(--status-success))]' :
             diagnosis.idc >= 0.85 ? 'text-[hsl(var(--status-warning))]' :
             'text-destructive'
@@ -91,7 +91,7 @@ export function SCurveDiagnostic({ project, costs }: SCurveDiagnosticProps) {
         </div>
         <div>
           <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider">Tempo Decorrido</p>
-          <p className="text-[20px] font-bold tabular-nums leading-tight text-foreground">{diagnosis.temporalProgress}%</p>
+          <p className="text-[20px] font-semibold tabular-nums leading-tight text-foreground">{diagnosis.temporalProgress}%</p>
         </div>
       </div>
 

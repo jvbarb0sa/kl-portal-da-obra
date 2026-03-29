@@ -112,7 +112,7 @@ export default function ProfileEditDrawer({ open, onOpenChange, storageBucket = 
               {currentPreview ? (
                 <img src={currentPreview} alt="" className="h-full w-full object-cover" />
               ) : (
-                <span className="font-mono text-lg font-bold text-muted-foreground">{initials}</span>
+                <span className="font-mono text-lg font-semibold text-muted-foreground">{initials}</span>
               )}
               <div className="absolute inset-0 bg-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-full">
                 <Camera className="h-4 w-4 text-background" />

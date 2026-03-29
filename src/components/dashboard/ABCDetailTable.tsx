@@ -64,7 +64,7 @@ export function ABCDetailTable({ costs }: ABCDetailTableProps) {
       C: 'bg-muted text-muted-foreground',
     }[zone] || '';
     return (
-      <span className={`inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-bold ${styles}`}>
+      <span className={`inline-flex items-center justify-center w-6 h-5 rounded text-[10px] font-semibold ${styles}`}>
         {zone}
       </span>
     );
@@ -75,7 +75,7 @@ export function ABCDetailTable({ costs }: ABCDetailTableProps) {
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <ListOrdered className="h-3.5 w-3.5 text-foreground/40" />
-          <h3 className="text-[13px] font-bold text-foreground">Detalhamento ABC</h3>
+          <h3 className="text-[13px] font-semibold text-foreground">Detalhamento ABC</h3>
         </div>
         <div className="flex items-center gap-3 text-[10px] text-muted-foreground/70 font-medium">
           <span>Classe A: {summary.a} itens ({summary.aPercent}%)</span>

@@ -160,7 +160,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                     className="absolute top-0 h-full z-10 flex flex-col items-center pointer-events-none"
                     style={{ left: `${todayOffset}%` }}
                   >
-                    <div className="text-[9px] font-mono-data font-bold text-primary-foreground bg-primary rounded px-1.5 py-0.5 -translate-x-1/2 mt-0.5 whitespace-nowrap">
+                    <div className="text-[9px] font-mono-data font-semibold text-primary-foreground bg-primary rounded px-1.5 py-0.5 -translate-x-1/2 mt-0.5 whitespace-nowrap">
                       {format(today, 'dd MMM', { locale: ptBR })}
                     </div>
                     <div className="w-px flex-1 bg-primary opacity-60" />
@@ -262,7 +262,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                         />
                         {projectWidth > 6 && (
                           <div className="absolute inset-0 flex items-center px-2">
-                            <span className="text-[10px] font-mono-data font-bold text-primary-foreground drop-shadow-sm">
+                            <span className="text-[10px] font-mono-data font-semibold text-primary-foreground drop-shadow-sm">
                               {progress}%
                             </span>
                           </div>

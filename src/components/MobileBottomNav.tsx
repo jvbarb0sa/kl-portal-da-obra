@@ -66,7 +66,7 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
               </div>
               <span className={cn(
                 'text-[10px] leading-none',
-                isActive ? 'font-bold' : 'font-medium'
+                isActive ? 'font-semibold' : 'font-medium'
               )}>
                 {item.label}
               </span>

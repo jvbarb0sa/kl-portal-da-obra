@@ -153,7 +153,7 @@ export default function InternalProfile() {
                             <img src={profileAvatar} alt={profileName} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-navy">
-                              <span className="font-mono text-base font-bold text-white">{initials}</span>
+                              <span className="font-mono text-base font-semibold text-white">{initials}</span>
                             </div>
                           )}
                         </div>
@@ -201,7 +201,7 @@ export default function InternalProfile() {
                         {logoUrl ? (
                           <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" />
                         ) : (
-                          <span className="text-[11px] font-bold text-muted-foreground">KL</span>
+                          <span className="text-[11px] font-semibold text-muted-foreground">KL</span>
                         )}
                       </div>
                       <input ref={logoFileRef} type="file" accept="image/*" hidden onChange={handleLogoUpload} />
@@ -459,7 +459,7 @@ function SectionCard({ children }: { children: React.ReactNode }) {
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <p className="text-base font-bold text-foreground">{children}</p>;
+  return <p className="text-base font-semibold text-foreground">{children}</p>;
 }
 
 function SectionRow({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {

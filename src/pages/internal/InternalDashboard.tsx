@@ -278,7 +278,7 @@ const InternalDashboard = () => {
           <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Activity className="h-3.5 w-3.5 text-foreground/40" />
-              <h2 className="text-[14px] font-bold text-foreground">Projetos Ativos</h2>
+              <h2 className="text-[14px] font-semibold text-foreground">Projetos Ativos</h2>
             </div>
             <Link
               to="/internal/projects"
@@ -299,7 +299,7 @@ const InternalDashboard = () => {
         <div className="panel overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
             <Clock className="h-3.5 w-3.5 text-foreground/40" />
-            <h2 className="text-[14px] font-bold text-foreground">Prazos</h2>
+            <h2 className="text-[14px] font-semibold text-foreground">Prazos</h2>
             {projectDeadlines.some(p => p.daysLeft < 7) && (
               <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
             )}
@@ -322,7 +322,7 @@ const InternalDashboard = () => {
         <div className="panel overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
             <Video className="h-3.5 w-3.5 text-foreground/40" />
-            <h2 className="text-[14px] font-bold text-foreground">Reuniões</h2>
+            <h2 className="text-[14px] font-semibold text-foreground">Reuniões</h2>
           </div>
           {upcomingCalls.length === 0 ? (
             <div className="px-5 py-6 text-center">
@@ -351,7 +351,7 @@ const InternalDashboard = () => {
                       </p>
                     </div>
                     {callIsToday && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-md">
                         Hoje
                       </span>
                     )}

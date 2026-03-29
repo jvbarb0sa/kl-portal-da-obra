@@ -106,7 +106,7 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
                   padding: '0 5px',
                 }}
               >
-                <span className="text-[11px] font-bold text-card">{conversation.unreadCount}</span>
+                <span className="text-[11px] font-semibold text-card">{conversation.unreadCount}</span>
               </div>
             )}
           </div>

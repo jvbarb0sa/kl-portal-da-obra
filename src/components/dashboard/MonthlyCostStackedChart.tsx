@@ -92,7 +92,7 @@ export function MonthlyCostStackedChart({ costs }: MonthlyCostStackedChartProps)
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Calendar className="h-3.5 w-3.5 text-foreground/40" />
-          <h3 className="text-[13px] font-bold text-foreground">Evolução Mensal de Custos</h3>
+          <h3 className="text-[13px] font-semibold text-foreground">Evolução Mensal de Custos</h3>
         </div>
         <ChartExportButton chartRef={chartRef} filename="custos-mensais" title="Evolução Mensal de Custos" />
       </div>

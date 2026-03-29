@@ -51,7 +51,7 @@ export function ProjectProgressChart({ projects }: ProjectProgressChartProps) {
     <div className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
         <BarChart3 className="h-3.5 w-3.5 text-foreground/40" />
-        <h2 className="text-[14px] font-bold text-foreground">Progresso por Projeto</h2>
+        <h2 className="text-[14px] font-semibold text-foreground">Progresso por Projeto</h2>
       </div>
       <div className="px-5 py-4 space-y-1">
         {data.map((item) => {
@@ -88,7 +88,7 @@ export function ProjectProgressChart({ projects }: ProjectProgressChartProps) {
                     <span className="text-[10px] text-muted-foreground/50">
                       {getProgressLabel(item.progress)}
                     </span>
-                    <span className="text-[12px] font-bold font-mono-data tabular-nums text-foreground min-w-[32px] text-right">
+                    <span className="text-[12px] font-semibold font-mono-data tabular-nums text-foreground min-w-[32px] text-right">
                       {item.progress}%
                     </span>
                   </div>

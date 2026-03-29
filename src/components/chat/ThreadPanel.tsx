@@ -102,7 +102,7 @@ export function ThreadPanel({ parentMessage, conversationId, currentUserId, curr
               <MessageSquare className="h-4 w-4 text-white" />
             </div>
             <div>
-              <h3 className="text-[14px] font-bold text-foreground">Thread</h3>
+              <h3 className="text-[14px] font-semibold text-foreground">Thread</h3>
               <p className="text-[11px] text-muted-foreground">
                 {replies.length} {replies.length === 1 ? 'resposta' : 'respostas'}
               </p>
@@ -130,7 +130,7 @@ export function ThreadPanel({ parentMessage, conversationId, currentUserId, curr
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-[13px] font-bold text-foreground">{parentMessage.senderName}</span>
+                    <span className="text-[13px] font-semibold text-foreground">{parentMessage.senderName}</span>
                     <span className="text-[11px] text-muted-foreground">{parentTime}</span>
                   </div>
                   {parentMessage.type === 'text' && (

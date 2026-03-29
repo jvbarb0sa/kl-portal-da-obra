@@ -41,7 +41,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
       {/* Header */}
       <div style={{ padding: '16px 16px 12px' }}>
         <div className="flex items-center justify-between">
-          <h2 className="text-[18px] font-bold text-foreground">Mensagens</h2>
+          <h2 className="text-[18px] font-semibold text-foreground">Mensagens</h2>
           <button
             onClick={onNewConversation}
             className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"

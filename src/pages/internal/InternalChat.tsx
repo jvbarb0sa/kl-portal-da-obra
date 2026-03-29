@@ -212,7 +212,7 @@ export default function InternalChat() {
                 <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-8 w-8 rounded-full" initialsClassName="text-[10px]" />
               )}
               <div className="min-w-0 flex-1">
-                <h3 className="text-[14px] font-bold truncate text-foreground">
+                <h3 className="text-[14px] font-semibold truncate text-foreground">
                   {activeConversation.name}
                 </h3>
               </div>
@@ -245,7 +245,7 @@ export default function InternalChat() {
               <button onClick={() => setMobileView('chat')} className="h-8 w-8 rounded-lg flex items-center justify-center text-foreground">
                 <ArrowLeft className="h-5 w-5" />
               </button>
-              <h3 className="text-[14px] font-bold text-foreground">Detalhes</h3>
+              <h3 className="text-[14px] font-semibold text-foreground">Detalhes</h3>
             </div>
             <ChatInfoPanel conversation={activeConversation} onClose={() => setMobileView('chat')} currentUserId={currentUserId} />
           </div>

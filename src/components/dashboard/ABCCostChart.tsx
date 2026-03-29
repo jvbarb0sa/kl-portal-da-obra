@@ -88,7 +88,7 @@ export function ABCCostChart({ costs }: ABCCostChartProps) {
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <BarChart3 className="h-3.5 w-3.5 text-foreground/40" />
-          <h2 className="text-[14px] font-bold text-foreground">Curva ABC de Custos</h2>
+          <h2 className="text-[14px] font-semibold text-foreground">Curva ABC de Custos</h2>
         </div>
         <div className="flex items-center gap-3">
           <ChartExportButton chartRef={chartRef} filename="curva-abc" title="Curva ABC de Custos" />

@@ -179,7 +179,7 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
               animation: isRecording ? 'pulse 1.5s ease-in-out infinite' : 'none',
             }}
           />
-          <span className="text-[14px] font-mono font-bold tabular-nums text-foreground">
+          <span className="text-[14px] font-mono font-semibold tabular-nums text-foreground">
             {formatTime(elapsed)}
           </span>
         </div>

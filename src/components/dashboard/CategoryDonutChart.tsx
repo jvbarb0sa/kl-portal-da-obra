@@ -65,7 +65,7 @@ export function CategoryDonutChart({ costs }: CategoryDonutChartProps) {
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <PieChartIcon className="h-3.5 w-3.5 text-foreground/40" />
-          <h3 className="text-[13px] font-bold text-foreground">Distribuição por Categoria</h3>
+          <h3 className="text-[13px] font-semibold text-foreground">Distribuição por Categoria</h3>
         </div>
         <ChartExportButton chartRef={chartRef} filename="distribuicao-categoria" title="Distribuição por Categoria" />
       </div>

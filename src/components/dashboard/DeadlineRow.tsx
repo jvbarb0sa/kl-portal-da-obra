@@ -57,7 +57,7 @@ export function DeadlineRow({ project, daysLeft }: DeadlineRowProps) {
           <span className={contextClass}>{contextLabel}</span>
         </p>
       </div>
-      <span className={`text-[11px] font-bold whitespace-nowrap ${daysClass}`}>
+      <span className={`text-[11px] font-semibold whitespace-nowrap ${daysClass}`}>
         {label}
       </span>
     </Link>
