@@ -1,41 +1,43 @@
 
 
-## Fix Dark Mode on "Minha Conta" Pages
+## Apply Orange Hero Header to All Client Portal Pages
 
-### Problem
-Both `ClientProfile.tsx` and `InternalProfile.tsx` use **hardcoded hex colors** in inline styles everywhere -- backgrounds (`#f4f6f9`, `#ffffff`), text (`#0d1829`, `#718096`, `#a0aec0`), borders (`#e2e8f0`, `#f1f5f9`). These never change when dark mode is active.
+### Current State
+- **Dashboard** (`ClientDashboard.tsx`): Uses `DashboardHero` — full orange gradient with KPIs
+- **5 other pages** (Projects, Timeline, Documents, Team, Calls): Use `PageHero` — white card with thin Navy-to-Orange gradient stripe
+- **Profile**: Has its own layout (no hero)
+- **Settings**: Redirects to Profile
+- **ProjectDetail**: Has its own custom header
 
-### Solution
-Replace all hardcoded colors with Tailwind CSS classes that respond to dark mode, using the project's existing HSL token system.
+### Plan
+Update the shared `PageHero` component to use the orange gradient background (matching the DashboardHero pattern), so all 5 pages using it automatically get the new style. Then apply the same pattern to `ClientProjectDetail`.
 
-### Mapping
+### Changes
 
-| Hardcoded | Tailwind replacement |
-|-----------|---------------------|
-| `background: '#f4f6f9'` (page) | `className="bg-background"` |
-| `background: '#ffffff'` (cards) | `className="bg-card"` |
-| `color: '#0d1829'` (titles) | `className="text-foreground"` |
-| `color: '#718096'` (muted) | `className="text-muted-foreground"` |
-| `color: '#a0aec0'` (subtle) | `className="text-muted-foreground/70"` |
-| `border: '#e2e8f0'` | `className="border border-border"` |
-| `border-bottom: '#f1f5f9'` (dividers) | `className="border-b border-border/50"` |
-| Theme selector `background: '#ffffff'` | `className="bg-card"` |
-| Theme selector active bg | `className="bg-primary/5"` |
+**1. `src/components/PageHero.tsx`** — Restyle to orange gradient
+- Background: `linear-gradient(135deg, #e8472a 0%, #c73a22 100%)` with geometric pattern overlay (same as DashboardHero)
+- Title: white, 20px bold
+- Subtitle: `rgba(255,255,255,0.75)`, 13px
+- Children slot: keep as-is but ensure white text/icons
+- Border-radius: 16px, no top stripe (the whole card IS the accent now)
+- Add subtle bottom border for separation
 
-### Files to Edit (2)
+This single change will automatically update: ClientProjects, ClientTimeline, ClientDocuments, ClientTeam, ClientCalls.
 
-1. **`src/pages/client/ClientProfile.tsx`** — Replace inline style colors with Tailwind classes throughout the component + sub-components (`SectionCard`, `SectionTitle`, `InfoRow`).
+**2. `src/pages/client/ClientProjectDetail.tsx`** — Add orange PageHero
+- Import and use `PageHero` for the project detail header with project name and status info
 
-2. **`src/pages/internal/InternalProfile.tsx`** — Same treatment. Both files share identical sub-components, so the fix is mirrored.
+**3. Contrast fixes in page children**
+- Review the `children` passed to `PageHero` on each page (stat counters, buttons) and ensure they use white/translucent-white colors instead of dark colors, since the background is now orange.
+- Files to touch: `ClientProjects.tsx`, `ClientDocuments.tsx`, `ClientTeam.tsx`, `ClientCalls.tsx`
 
-### Key Changes Per File
-- **Page wrapper**: `style={{ background: '#f4f6f9' }}` → `className="bg-background"`
-- **Title h1**: hardcoded color → `className="text-foreground"`
-- **Tab buttons**: hardcoded colors → `className="text-primary"` / `className="text-muted-foreground"` + `border-primary` / `border-transparent`
-- **SectionCard**: hardcoded white bg/border → `className="bg-card border border-border rounded-[14px] p-6"`
-- **SectionTitle**: hardcoded color → `className="text-foreground"`
-- **InfoRow**: hardcoded border/colors → Tailwind border + text classes
-- **All text instances** using inline `color:` → appropriate Tailwind text class
-- **Dividers**: `background: '#f1f5f9'` → `className="bg-border/50"`
-- **Appearance theme buttons**: hardcoded bg/border → dark-aware classes
+### Files to Edit (6)
+1. `src/components/PageHero.tsx` — Orange gradient + pattern overlay + white typography
+2. `src/pages/client/ClientProjects.tsx` — White contrast for children stats
+3. `src/pages/client/ClientDocuments.tsx` — White contrast for children stats/buttons
+4. `src/pages/client/ClientTeam.tsx` — White contrast for children stats
+5. `src/pages/client/ClientCalls.tsx` — White contrast for children stats/buttons
+6. `src/pages/client/ClientProjectDetail.tsx` — Add PageHero usage
+
+> **Note**: The internal portal also uses `PageHero`. To avoid breaking it, we'll add a `variant` prop (`"default" | "orange"`) so internal pages keep the current white style while client pages use the orange variant.
 
