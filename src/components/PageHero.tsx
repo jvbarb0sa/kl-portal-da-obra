@@ -75,7 +75,7 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
               <h1 style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                 {title}
               </h1>
-              <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 3 }}>
+              <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 3 }}>
                 {subtitle}
               </p>
             </motion.div>
