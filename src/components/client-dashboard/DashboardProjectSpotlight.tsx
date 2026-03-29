@@ -7,8 +7,6 @@ import { getOperationalInsight } from '@/components/OperationalInsight';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Project, Stage } from '@/types';
 import { ArrowRight, ChevronRight, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { motion, useMotionValue, useTransform, animate as motionAnimate } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
 
 interface DashboardProjectSpotlightProps {
   project: Project;
@@ -16,14 +14,14 @@ interface DashboardProjectSpotlightProps {
   now: Date;
 }
 
-/* ── Status badge — coral for active, no teal ── */
+/* ── Status badge ── */
 const statusMap: Record<string, { label: string; border: string; text: string; bg: string }> = {
-  active:    { label: 'Em andamento', border: '#e8472a', text: '#e8472a', bg: 'rgba(232,71,42,0.1)' },
+  active:    { label: 'Em andamento', border: '#10b981', text: '#10b981', bg: 'rgba(16,185,129,0.1)' },
   cooling:   { label: 'Aguardando',   border: '#f59e0b', text: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
-  risk:      { label: 'Atenção',      border: '#DC2626', text: '#DC2626', bg: 'rgba(220,38,38,0.12)' },
+  risk:      { label: 'Atenção',      border: '#ef4444', text: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
   completed: { label: 'Concluído',    border: '#10b981', text: '#10b981', bg: 'rgba(16,185,129,0.1)' },
   paused:    { label: 'Pausado',      border: '#a0aec0', text: '#718096', bg: 'rgba(160,174,192,0.1)' },
-  lost:      { label: 'Cancelado',    border: '#DC2626', text: '#DC2626', bg: 'rgba(220,38,38,0.12)' },
+  lost:      { label: 'Cancelado',    border: '#ef4444', text: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
 };
 
 function OutlineBadge({ status }: { status: string }) {
@@ -43,42 +41,6 @@ function OutlineBadge({ status }: { status: string }) {
     >
       {s.label}
     </span>
-  );
-}
-
-/* ── Animated progress bar ── */
-function AnimatedProgressBar({ value, height = 6, delay = 350 }: { value: number; height?: number; delay?: number }) {
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const t = setTimeout(() => setWidth(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-
-  return (
-    <div className="bg-muted" style={{ width: '100%', height, borderRadius: height / 2, overflow: 'hidden' }}>
-      <div
-        style={{
-          height: '100%',
-          width: `${width}%`,
-          background: '#e8472a',
-          borderRadius: height / 2,
-          transition: `width 900ms cubic-bezier(0.4, 0, 0.2, 1)`,
-          position: 'relative',
-        }}
-      >
-        {value > 0 && value < 100 && (
-          <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: height / 2 }}>
-            <div
-              style={{
-                position: 'absolute', inset: 0,
-                background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%)',
-                animation: 'shimmer 2.5s ease infinite',
-              }}
-            />
-          </div>
-        )}
-      </div>
-    </div>
   );
 }
 
@@ -196,43 +158,60 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
     <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 16 }}>
       {/* Header */}
       <div
-        className="flex items-start justify-between border-b border-border/50"
+        className="flex items-center justify-between border-b border-border/50"
         style={{ padding: '24px 28px 20px' }}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-3">
-            <h3 className="truncate text-foreground" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.3px' }}>
-              {project.name}
-            </h3>
-            <OutlineBadge status={project.status} />
-          </div>
-          {/* Contextual subtitle */}
-          <p className="text-muted-foreground mt-1" style={{ fontSize: 13 }}>
-            {project.address || 'Projeto em andamento'}
-          </p>
+        <h3 className="truncate min-w-0 text-foreground" style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px' }}>
+          {project.name}
+        </h3>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <OutlineBadge status={project.status} />
+          <Link
+            to={`/client/projects/${project.id}`}
+            className="flex items-center justify-center transition-colors duration-150 bg-accent border border-border hover:bg-accent/80"
+            style={{ width: 32, height: 32, borderRadius: 8 }}
+          >
+            <ChevronRight className="text-muted-foreground" style={{ width: 16, height: 16 }} />
+          </Link>
         </div>
-        <Link
-          to={`/client/projects/${project.id}`}
-          className="flex items-center justify-center transition-colors duration-150 bg-accent border border-border hover:bg-accent/80 shrink-0 ml-3"
-          style={{ width: 32, height: 32, borderRadius: 8 }}
-        >
-          <ChevronRight className="text-muted-foreground" style={{ width: 16, height: 16 }} />
-        </Link>
       </div>
 
       {/* Body — progress */}
       <div style={{ padding: '24px 28px' }}>
         <div className="flex items-baseline justify-between" style={{ marginBottom: 12 }}>
-          <span className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+          <span className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
             Progresso
           </span>
-          <span className="text-foreground" style={{ fontSize: 20, fontWeight: 700, fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace', fontVariantNumeric: 'tabular-nums' }}>
+          <span className="text-foreground" style={{ fontSize: 20, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
             {progress}%
           </span>
         </div>
 
-        {/* Solid coral progress bar — 6px, animated */}
-        <AnimatedProgressBar value={progress} height={6} delay={400} />
+        {/* SINGLE progress bar */}
+        <div className="bg-muted" style={{ width: '100%', height: 10, borderRadius: 5, overflow: 'hidden', marginBottom: 0 }}>
+          <div
+            style={{
+              height: '100%',
+              width: `${progress}%`,
+              background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)',
+              borderRadius: 5,
+              transition: 'width 700ms cubic-bezier(0.4, 0, 0.2, 1)',
+              position: 'relative',
+            }}
+          >
+            {progress > 0 && progress < 100 && (
+              <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 5 }}>
+                <div
+                  style={{
+                    position: 'absolute', inset: 0,
+                    background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%)',
+                    animation: 'shimmer 2.5s ease infinite',
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        </div>
 
         <StageSegments stages={stages} />
         <TimelineMini startDate={project.startDate} deadline={project.deadline} now={now} />
@@ -256,77 +235,45 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
 }
 
 /* ── Compact card ── */
-const compactCardVariants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { duration: 0.38, ease: [0.4, 0, 0.2, 1], delay: 0.07 + i * 0.055 },
-  }),
-};
-
-function CompactProjectCard({ project, now, index }: { project: Project; now: Date; index: number }) {
+function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
   const progress = getProjectProgressWithChecklist(project.id);
   const daysLeft = differenceInCalendarDays(new Date(project.deadline), now);
 
   return (
-    <motion.div
-      custom={index}
-      initial="hidden"
-      animate="visible"
-      variants={compactCardVariants}
+    <Link
+      to={`/client/projects/${project.id}`}
+      className="group block bg-card border border-border transition-all duration-200 hover:shadow-md hover:border-border/80"
+      style={{ borderRadius: 12, padding: '16px 20px' }}
     >
-      <Link
-        to={`/client/projects/${project.id}`}
-        className="group block bg-card border border-border"
-        style={{
-          borderRadius: 12,
-          padding: '16px 20px',
-          transition: 'all 0.18s cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-        onMouseEnter={e => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.transform = 'translateY(-2px)';
-          el.style.boxShadow = '0 4px 14px rgba(0,0,0,0.08)';
-          el.style.borderColor = 'hsl(var(--foreground) / 0.15)';
-        }}
-        onMouseLeave={e => {
-          const el = e.currentTarget as HTMLElement;
-          el.style.transform = 'translateY(0)';
-          el.style.boxShadow = 'none';
-          el.style.borderColor = '';
-        }}
-      >
-        <div className="flex items-center justify-between mb-1">
-          <h4 className="truncate text-foreground" style={{ fontSize: 14, fontWeight: 600 }}>{project.name}</h4>
-          <OutlineBadge status={project.status} />
+      <div className="flex items-center justify-between mb-2.5">
+        <h4 className="truncate text-foreground" style={{ fontSize: 14, fontWeight: 600 }}>{project.name}</h4>
+        <OutlineBadge status={project.status} />
+      </div>
+      <div className="flex items-center gap-3">
+        <div className="flex-1 overflow-hidden bg-muted" style={{ height: 5, borderRadius: 3 }}>
+          <div
+            className="h-full transition-all duration-500"
+            style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)', borderRadius: 3 }}
+          />
         </div>
-        {/* Contextual subtitle */}
-        <p className="text-muted-foreground mb-2.5 truncate" style={{ fontSize: 13 }}>
-          {project.address || 'Projeto em andamento'}
-        </p>
-        <div className="flex items-center gap-3">
-          <div className="flex-1 overflow-hidden">
-            <AnimatedProgressBar value={progress} height={4} delay={350 + index * 100} />
-          </div>
-          <span className="text-foreground" style={{ fontSize: 13, fontWeight: 700, fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace', fontVariantNumeric: 'tabular-nums', minWidth: 32, textAlign: 'right' }}>
-            {progress}%
-          </span>
-          <span
-            className="shrink-0"
-            style={{
-              fontSize: 11, fontWeight: 600,
-              ...(daysLeft < 0
-                ? { background: 'rgba(220,38,38,0.1)', color: '#DC2626', padding: '2px 8px', borderRadius: 10 }
-                : daysLeft < 30
-                  ? { color: '#f59e0b' }
-                  : { color: 'hsl(var(--muted-foreground) / 0.6)' }),
-            }}
-          >
-            {daysLeft < 0 ? `${Math.abs(daysLeft)}d` : `${daysLeft}d`}
-          </span>
-        </div>
-      </Link>
-    </motion.div>
+        <span className="text-foreground" style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums', minWidth: 32, textAlign: 'right' }}>
+          {progress}%
+        </span>
+        <span
+          className="shrink-0"
+          style={{
+            fontSize: 11, fontWeight: 600,
+            ...(daysLeft < 0
+              ? { background: 'rgba(239,68,68,0.1)', color: '#ef4444', padding: '2px 8px', borderRadius: 10 }
+              : daysLeft < 30
+                ? { color: '#f59e0b' }
+                : { color: 'hsl(var(--muted-foreground) / 0.6)' }),
+          }}
+        >
+          {daysLeft < 0 ? `${Math.abs(daysLeft)}d` : `${daysLeft}d`}
+        </span>
+      </div>
+    </Link>
   );
 }
 
@@ -353,8 +300,8 @@ export function DashboardProjectSpotlight({ project, otherProjects, now }: Dashb
 
       {otherProjects.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
-          {otherProjects.map((p, i) => (
-            <CompactProjectCard key={p.id} project={p} now={now} index={i} />
+          {otherProjects.map(p => (
+            <CompactProjectCard key={p.id} project={p} now={now} />
           ))}
         </div>
       )}

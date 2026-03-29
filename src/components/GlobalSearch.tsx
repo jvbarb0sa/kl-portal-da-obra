@@ -42,27 +42,9 @@ export function GlobalSearch({ basePath }: GlobalSearchProps) {
         value={query}
         onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
-        placeholder="Buscar obras, documentos, equipe..."
-        className="w-full h-[34px] pl-[34px] pr-14 text-[13px] rounded-lg border transition-all duration-150 outline-none bg-accent border-border text-foreground"
-        style={{}}
-        onFocusCapture={e => {
-          (e.currentTarget as HTMLElement).style.borderColor = '#e8472a';
-          (e.currentTarget as HTMLElement).style.boxShadow = '0 0 0 3px rgba(232,71,42,0.15)';
-          (e.currentTarget as HTMLElement).style.background = 'hsl(var(--card))';
-        }}
-        onBlurCapture={e => {
-          (e.currentTarget as HTMLElement).style.borderColor = '';
-          (e.currentTarget as HTMLElement).style.boxShadow = 'none';
-          (e.currentTarget as HTMLElement).style.background = '';
-        }}
+        placeholder="Buscar..."
+        className="w-full h-[34px] pl-[34px] pr-3 text-[13px] rounded-lg border transition-all duration-150 outline-none bg-accent border-border text-foreground focus:border-foreground focus:bg-card focus:ring-2 focus:ring-foreground/5"
       />
-      {/* ⌘K hint */}
-      <span
-        className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none select-none text-muted-foreground/50"
-        style={{ fontSize: 11, fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace' }}
-      >
-        ⌘K
-      </span>
       {open && q && (
         <div className="absolute top-full left-0 right-0 mt-1 bg-popover border border-border rounded-lg shadow-lg z-50 overflow-hidden">
           {!hasResults && (

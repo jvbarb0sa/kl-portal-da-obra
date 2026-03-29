@@ -60,7 +60,7 @@ const childVariants = {
   }),
 };
 
-/** Animated counter — counts from 0 to target, 750ms easeOutExpo, 250ms delay */
+/** Animated counter that counts up from 0 to `target` over `duration` ms */
 function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const motionVal = useMotionValue(0);
@@ -68,9 +68,8 @@ function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string
 
   useEffect(() => {
     const controls = animate(motionVal, value, {
-      duration: 0.75,
-      ease: [0.16, 1, 0.3, 1], // easeOutExpo
-      delay: 0.25,
+      duration: 0.8,
+      ease: [0.25, 0.46, 0.45, 0.94],
     });
     const unsub = rounded.on('change', v => {
       if (ref.current) ref.current.textContent = `${v}${suffix}`;
@@ -127,23 +126,23 @@ export function DashboardHero({
         transition: { duration: 0.25, ease: 'easeOut' },
       }}
     >
-      {/* Geometric pattern overlay — opacity 0.06 */}
+      {/* Geometric pattern overlay */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 20% 80%, rgba(255,255,255,0.04) 0%, transparent 50%),
-            radial-gradient(circle at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 50%),
-            linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.015) 25%, rgba(255,255,255,0.015) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.015) 75%)
+            radial-gradient(circle at 20% 80%, rgba(255,255,255,0.06) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%),
+            linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.02) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.02) 75%)
           `,
           backgroundSize: '100% 100%, 100% 100%, 40px 40px',
         }}
       />
 
-      {/* Depth gradient overlay */}
+      {/* Right-edge darker gradient overlay */}
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: 'linear-gradient(135deg, transparent 60%, rgba(0,0,0,0.12) 100%)' }}
+        style={{ background: 'linear-gradient(to right, transparent 50%, rgba(0,0,0,0.12) 100%)' }}
       />
 
       {/* Bottom edge highlight */}
@@ -183,9 +182,9 @@ export function DashboardHero({
             )}
           </motion.div>
 
-          {/* Greeting — 36px, weight 800 */}
+          {/* Greeting */}
           <motion.h1
-            style={{ fontSize: 36, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
+            style={{ fontSize: 34, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
             custom={1}
             initial="hidden"
             animate="visible"
@@ -194,24 +193,14 @@ export function DashboardHero({
             {getGreeting()}, {firstName}
           </motion.h1>
 
-          {/* Subtitle with pulsing dot */}
+          {/* Subtitle */}
           <motion.p
-            className="flex items-center gap-2"
             style={{ fontSize: 14, color: 'rgba(255,255,255,0.90)', lineHeight: 1.6, maxWidth: 500 }}
             custom={2}
             initial="hidden"
             animate="visible"
             variants={childVariants}
           >
-            <span
-              className="shrink-0 rounded-full"
-              style={{
-                width: 6,
-                height: 6,
-                background: '#ffffff',
-                animation: 'heroSubtitlePulse 2s ease-in-out infinite',
-              }}
-            />
             {subtitle}
           </motion.p>
 
@@ -243,12 +232,12 @@ export function DashboardHero({
         <motion.div
           className="hidden md:flex items-center shrink-0"
           style={{
-            background: 'rgba(0,0,0,0.18)',
-            border: '1px solid rgba(255,255,255,0.15)',
+            background: 'rgba(255,255,255,0.12)',
+            border: '1px solid rgba(255,255,255,0.18)',
             borderRadius: 14,
             padding: '22px 28px',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
             alignSelf: 'center',
           }}
           custom={2}
@@ -258,25 +247,25 @@ export function DashboardHero({
         >
           {/* Obras */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
-            <p style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.5px', fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
+            <p style={{ fontSize: 28, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
               <AnimatedNumber value={activeProjectsCount} />
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
+            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
               Obras
             </p>
-            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.15)' }} />
+            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.22)' }} />
           </div>
 
           {/* Progresso */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
-            <p style={{ fontSize: 32, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.5px', fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
+            <p style={{ fontSize: 28, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
               <AnimatedNumber value={avgProgress} suffix="%" />
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
+            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
               Progresso
             </p>
             {nearestDeadlineDays !== undefined && (
-              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.15)' }} />
+              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.22)' }} />
             )}
           </div>
 
@@ -284,27 +273,19 @@ export function DashboardHero({
           {nearestDeadlineDays !== undefined && (
             <div className="text-center" style={{ padding: '0 28px' }}>
               <p style={{
-                fontSize: 32, fontWeight: 800, fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7,
+                fontSize: 28, fontWeight: 600, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7,
                 letterSpacing: '-0.5px',
                 color: nearestDeadlineDays < 0 ? '#fecaca' : nearestDeadlineDays < 30 ? '#fef08a' : '#ffffff',
               }}>
                 <AnimatedNumber value={Math.abs(nearestDeadlineDays)} suffix="d" />
               </p>
-              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
+              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
                 {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
               </p>
             </div>
           )}
         </motion.div>
       </div>
-
-      {/* Pulsing dot keyframe */}
-      <style>{`
-        @keyframes heroSubtitlePulse {
-          0%, 100% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(1.4); opacity: 0.4; }
-        }
-      `}</style>
     </motion.div>
   );
 }

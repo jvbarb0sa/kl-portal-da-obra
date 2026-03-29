@@ -1,69 +1,36 @@
 
 
-# Refinamento do Client Dashboard — Craft 2x
+# Substituir linhas gradiente Navy→Laranja por Laranja sólido + melhorar legibilidade
 
-## Resumo
-Refinar visual hierarchy, status colors, progress bars, animations e hover states no dashboard do cliente, mantendo 100% da identidade KL (fontes, cores, sidebar, hero coral).
+## O que muda
 
-## Arquivos a editar
+### 1. Trocar faixa gradiente por laranja sólido
+Em 3 componentes, a faixa superior `h-[1.5px]` usa `linear-gradient(90deg, #0f1f3d, #e8472a)`. Será substituída por **laranja sólido `#e8472a`**.
 
-### 1. `DashboardHero.tsx` — Hero refinado
-- Greeting: `fontSize: 36`, `fontWeight: 800`
-- Texture SVG: reduzir opacidade para `0.06`
-- Adicionar overlay gradiente: `linear-gradient(135deg, transparent 60%, rgba(0,0,0,0.12))`
-- Pulsing dot antes do subtitle (keyframe scale 1→1.4→1, 2s infinite)
-- KPI chips: `backdropFilter: blur(12px)`, `background: rgba(0,0,0,0.18)`
-- Separadores verticais KPI: `rgba(255,255,255,0.15)` (ja existem, ajustar)
-- KPI values: `fontSize: 32`, `fontWeight: 800`, font monospace
-- KPI labels: `fontSize: 10`, `letterSpacing: 0.1em`, `color: rgba(255,255,255,0.55)`
-- Counter animation: delay 250ms, duration 750ms easeOutExpo
+**Arquivos:**
+- `src/components/PageHero.tsx` (linha 104) — variante default
+- `src/components/dashboard/InternalDashboardHero.tsx` (linha 51)
+- `src/components/client-dashboard/DashboardProjectSpotlight.tsx` (linha 162) — apenas a faixa do header (as barras de progresso mantêm o gradiente, pois são dados visuais)
 
-### 2. `DashboardProjectSpotlight.tsx` — Status + Progress bar + Hierarchy
-- **Status badges** — novo sistema sem teal:
-  - `active`: `bg: rgba(232,71,42,0.1)`, `color/border: #e8472a` (coral da marca)
-  - `completed`: green fica
-  - `risk/lost`: red fica
-  - Remover verde do "Em andamento" — usar coral
-- **Progress bar principal**: solid `#e8472a` (sem gradiente navy→coral), height 6px
-- Shimmer mantém
-- **Progress bar compact cards**: solid `#e8472a`, height 4px
-- Percentage: `fontWeight: 700`, monospace
-- "PROGRESSO" label: `fontSize: 10`, `letterSpacing: 0.1em`
-- **Project name**: `fontSize: 20`, `fontWeight: 700`
-- Adicionar subtitle placeholder: `"Av. Paulista, 1000 · Residencial"` em 13px muted
-- Footer: insight + dias restantes (ja existe, manter)
-- **Compact cards**: hover `translateY(-2px)` + `boxShadow: 0 4px 14px rgba(0,0,0,0.08)` + `border` darker, transition 0.18s
-- Progress bar animation: width 0→value, 900ms, delay 350ms
-- Stagger animation: featured delay 70ms, each grid card +55ms
+### 2. Melhorar legibilidade no DashboardHero (laranja)
+Na imagem enviada, o subtítulo e a data têm contraste fraco sobre o fundo laranja.
 
-### 3. `DashboardQuickAccess.tsx` — Limpar hierarchy interna
-- Texture diagonal: opacidade reduzida para `0.05`
-- Badge chip: `background: #ffffff`, `color: #e8472a`, `borderRadius: 20`
-- Icon container: `background: rgba(255,255,255,0.15)`, `borderRadius: 10`
+**`src/components/client-dashboard/DashboardHero.tsx`:**
+- Subtítulo: `rgba(255,255,255,0.78)` → `rgba(255,255,255,0.90)` (mais legível)
+- Data: `rgba(255,255,255,0.55)` → `rgba(255,255,255,0.70)`
+- Labels dos KPIs ("OBRAS", "PROGRESSO", "RESTANTES"): `rgba(255,255,255,0.55)` → `rgba(255,255,255,0.70)`
 
-### 4. `DashboardActivityFeed.tsx` — Sem mudancas significativas (ja esta limpo)
+**`src/components/PageHero.tsx` (variante orange):**
+- Subtítulo: `rgba(255,255,255,0.65)` → `rgba(255,255,255,0.85)`
 
-### 5. `ClientDashboard.tsx` — Stagger animations
-- Hero: delay 0ms
-- Spotlight: delay 70ms
-- Zone 3: delay com stagger de +55ms por card
-- `duration: 380ms`, `easing: cubic-bezier(0.4, 0, 0.2, 1)`
+**`src/components/dashboard/InternalDashboardHero.tsx`:**
+- Nenhuma mudança de legibilidade (usa fundo branco com texto escuro)
 
-### 6. `ClientLayout.tsx` — Sidebar ajustes
-- Hover transition: `100ms` (mais responsivo, ja esta 200ms → mudar para 150ms)
-- Section labels ("PRINCIPAL", "OPERACIONAL"): `letterSpacing: 0.12em`
+### 3. Atualizar fontWeight de 700/800 para 600
+Os heroes ainda tinham `fontWeight: 700` e `800` inline (não eram classes Tailwind, então escaparam da substituição anterior). Serão corrigidos para `600`.
 
-### 7. `GlobalSearch.tsx` — Search focus
-- Focus: `border-color: #e8472a`, `boxShadow: 0 0 0 3px rgba(232,71,42,0.15)`
-- Placeholder: "Buscar obras, documentos, equipe..."
-- Hint `⌘K` no input (11px, monospace, muted)
-
-## Detalhes tecnicos
-
-- Nenhum import de fonte nova
-- Nenhuma cor nova fora da paleta existente
-- Status "Em andamento" muda de verde/teal para coral (marca)
-- Progress bars: solid coral, sem gradiente
-- Todas as animacoes usam framer-motion (ja importado)
-- Nomes placeholder: "Ed. Lotus Tower", "Residencial Canopus" virao do mock data — nao alterar nomes reais vindos do banco
+## Resultado
+- Headers com faixa laranja sólida, sem o navy escuro
+- Texto sobre fundo laranja mais legível com contraste melhorado
+- Consistência tipográfica com semi-bold em todo o projeto
 
