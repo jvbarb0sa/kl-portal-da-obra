@@ -33,18 +33,6 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
         animate={{ opacity: 1, y: 0 }}
         transition={heroTransition}
       >
-        {/* Geometric pattern overlay */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage: `
-              radial-gradient(circle at 20% 80%, rgba(255,255,255,0.06) 0%, transparent 50%),
-              radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%),
-              linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.02) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.02) 75%)
-            `,
-            backgroundSize: '100% 100%, 100% 100%, 40px 40px',
-          }}
-        />
 
         {/* Bottom edge highlight */}
         <div
