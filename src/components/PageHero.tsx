@@ -72,7 +72,7 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
               </motion.div>
             )}
             <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
-              <h1 style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                 {title}
               </h1>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 3 }}>

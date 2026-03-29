@@ -166,7 +166,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
         className="flex items-center justify-between border-b border-border/50"
         style={{ padding: '24px 28px 20px' }}
       >
-        <h3 className="truncate min-w-0 text-foreground" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.3px' }}>
+        <h3 className="truncate min-w-0 text-foreground" style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px' }}>
           {project.name}
         </h3>
         <div className="flex items-center gap-2.5 shrink-0">

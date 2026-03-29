@@ -279,7 +279,7 @@ export function DashboardHero({
               }}>
                 <AnimatedNumber value={Math.abs(nearestDeadlineDays)} suffix="d" />
               </p>
-              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
+              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
                 {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
               </p>
             </div>
