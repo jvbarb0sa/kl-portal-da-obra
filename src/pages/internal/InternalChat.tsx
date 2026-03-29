@@ -216,7 +216,7 @@ export default function InternalChat() {
                   {activeConversation.name}
                 </h3>
               </div>
-              <button onClick={() => setMobileView('info')} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#4a5568' }}>
+              <button onClick={() => setMobileView('info')} className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground">
                 <Users className="h-4 w-4" />
               </button>
             </div>
