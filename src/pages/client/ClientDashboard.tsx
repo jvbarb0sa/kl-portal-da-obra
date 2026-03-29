@@ -11,19 +11,21 @@ import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQui
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
+const staggerEase = [0.4, 0, 0.2, 1];
+
 const heroMotion = {
-  initial: { opacity: 0, y: -10 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.38, ease: staggerEase } },
 };
 
 const zone2Motion = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.28, delay: 0.15, ease: 'easeOut' } },
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.38, delay: 0.07, ease: staggerEase } },
 };
 
 const zone3Motion = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.28, ease: 'easeOut' } },
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.38, delay: 0.125, ease: staggerEase } },
 };
 
 const ClientDashboard = () => {

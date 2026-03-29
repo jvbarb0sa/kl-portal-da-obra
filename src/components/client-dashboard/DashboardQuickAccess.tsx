@@ -95,11 +95,11 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 (e.currentTarget as HTMLElement).style.boxShadow = 'none';
               }}
             >
-              {/* Diagonal stripe texture */}
+              {/* Diagonal stripe texture — opacity 0.05 */}
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
-                  backgroundImage: `linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.08) 75%)`,
+                  backgroundImage: `linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.05) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.05) 75%)`,
                   backgroundSize: '40px 40px',
                 }}
               />
@@ -109,14 +109,14 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 style={{ background: 'rgba(255,255,255,0.08)' }}
               />
 
-              {/* Icon — larger icon, perfectly centered */}
+              {/* Icon — white 15% bg, borderRadius 10 */}
               <div
                 className="flex items-center justify-center shrink-0"
                 style={{
                   width: 42,
                   height: 42,
-                  borderRadius: 12,
-                  background: 'rgba(255,255,255,0.20)',
+                  borderRadius: 10,
+                  background: 'rgba(255,255,255,0.15)',
                 }}
               >
                 <action.icon style={{ width: 20, height: 20, color: '#ffffff', strokeWidth: 1.8 }} />
@@ -129,23 +129,20 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 </span>
               </div>
 
-              {/* Badge chip */}
+              {/* Badge chip — white bg, coral text */}
               {action.badge && (
                 <div
                   className="shrink-0 flex items-center gap-1.5 relative"
                   style={{
-                    background: 'rgba(255,255,255,0.15)',
-                    border: '1px solid rgba(255,255,255,0.20)',
-                    borderRadius: 12,
+                    background: '#ffffff',
+                    borderRadius: 20,
                     padding: '5px 12px',
-                    backdropFilter: 'blur(12px)',
-                    WebkitBackdropFilter: 'blur(12px)',
                   }}
                 >
-                  <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.6)' }}>
+                  <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(232,71,42,0.6)' }}>
                     {action.badge.text}
                   </span>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#e8472a' }}>
                     {action.badge.value}
                   </span>
                 </div>
