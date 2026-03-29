@@ -1,4 +1,14 @@
 import type { ReactNode } from 'react';
+import { motion } from 'framer-motion';
+
+const heroTransition = { duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] as const };
+const childVariants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: (i: number) => ({
+    opacity: 1, y: 0,
+    transition: { ...heroTransition, delay: i * 0.07 },
+  }),
+};
 
 interface PageHeroProps {
   title: string;
@@ -11,7 +21,7 @@ interface PageHeroProps {
 export function PageHero({ title, subtitle, children, variant = 'default', icon }: PageHeroProps) {
   if (variant === 'orange') {
     return (
-      <div
+      <motion.div
         className="relative overflow-hidden"
         style={{
           width: '100%',
@@ -19,6 +29,9 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
           borderRadius: 16,
           padding: '32px 36px',
         }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={heroTransition}
       >
         {/* Geometric pattern overlay */}
         <div
@@ -33,7 +46,6 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
           }}
         />
 
-
         {/* Bottom edge highlight */}
         <div
           className="pointer-events-none absolute bottom-0 left-0 right-0"
@@ -42,48 +54,50 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
 
         <div className="relative flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            {/* Contextual icon */}
             {icon && (
-              <div
+              <motion.div
                 className="shrink-0 flex items-center justify-center"
                 style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 14,
+                  width: 48, height: 48, borderRadius: 14,
                   background: 'rgba(255,255,255,0.12)',
                   backdropFilter: 'blur(8px)',
                   border: '1px solid rgba(255,255,255,0.10)',
                 }}
+                custom={0}
+                initial="hidden"
+                animate="visible"
+                variants={childVariants}
               >
-                <div className="text-white [&>svg]:h-5 [&>svg]:w-5">
-                  {icon}
-                </div>
-              </div>
+                <div className="text-white [&>svg]:h-5 [&>svg]:w-5">{icon}</div>
+              </motion.div>
             )}
-            <div>
+            <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
               <h1 style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                 {title}
               </h1>
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 3 }}>
                 {subtitle}
               </p>
-            </div>
+            </motion.div>
           </div>
           {children && (
-            <div className="hidden md:flex items-center gap-3">
+            <motion.div className="hidden md:flex items-center gap-3" custom={2} initial="hidden" animate="visible" variants={childVariants}>
               {children}
-            </div>
+            </motion.div>
           )}
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   // Default variant — white card with gradient stripe
   return (
-    <div
+    <motion.div
       className="relative overflow-hidden bg-card border border-border"
       style={{ borderRadius: 16 }}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={heroTransition}
     >
       <div
         className="h-[1.5px]"
@@ -92,35 +106,33 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
       <div className="px-6 py-5 flex items-center justify-between">
         <div className="flex items-center gap-4">
           {icon && (
-            <div
+            <motion.div
               className="shrink-0 flex items-center justify-center bg-muted"
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 14,
-              }}
+              style={{ width: 48, height: 48, borderRadius: 14 }}
+              custom={0}
+              initial="hidden"
+              animate="visible"
+              variants={childVariants}
             >
-              <div className="text-foreground [&>svg]:h-5 [&>svg]:w-5">
-                {icon}
-              </div>
-            </div>
+              <div className="text-foreground [&>svg]:h-5 [&>svg]:w-5">{icon}</div>
+            </motion.div>
           )}
-          <div>
+          <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
             <h1 className="text-foreground" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
               {title}
             </h1>
             <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 3 }}>
               {subtitle}
             </p>
-          </div>
+          </motion.div>
         </div>
         {children && (
-          <div className="hidden md:flex items-center gap-3">
+          <motion.div className="hidden md:flex items-center gap-3" custom={2} initial="hidden" animate="visible" variants={childVariants}>
             {children}
-          </div>
+          </motion.div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -140,9 +152,7 @@ export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; 
     >
       <div className="flex items-center gap-1.5">
         {chipIcon && (
-          <div className="text-white/50 [&>svg]:h-3 [&>svg]:w-3">
-            {chipIcon}
-          </div>
+          <div className="text-white/50 [&>svg]:h-3 [&>svg]:w-3">{chipIcon}</div>
         )}
         <span
           className="tabular-nums"
