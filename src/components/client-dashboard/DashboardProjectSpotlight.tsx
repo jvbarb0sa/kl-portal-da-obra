@@ -159,7 +159,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
       {/* Top gradient stripe */}
       <div
         className="h-[1.5px]"
-        style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
+        style={{ background: '#e8472a' }}
       />
       {/* Header */}
       <div
