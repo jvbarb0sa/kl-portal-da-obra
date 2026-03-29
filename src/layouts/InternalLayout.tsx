@@ -67,14 +67,14 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
   const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
 
   return (
-    <SidebarMenuItem className="mx-2 my-[2px]">
+    <SidebarMenuItem className="mx-2 my-[1px]">
       <SidebarMenuButton asChild>
         <NavLink
           to={item.url}
-          className="relative flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
+          className="relative flex items-center gap-[10px] px-3 py-2.5 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
           activeClassName=""
           style={{
-            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
+            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.55)',
             background: isActive ? 'linear-gradient(90deg, rgba(232,71,42,0.14) 0%, rgba(232,71,42,0.04) 60%, transparent 100%)' : 'transparent',
             fontWeight: isActive ? 600 : 500,
             letterSpacing: isActive ? '0.01em' : 'normal',
