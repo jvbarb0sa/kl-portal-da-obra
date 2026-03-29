@@ -128,7 +128,7 @@ function InternalSidebar() {
   const { signOut, profile } = useAuth();
   const location = useLocation();
   const chatUnread = useChatUnreadCount();
-  const projects = useProjectStore((s) => s.projects);
+  const { projects } = useProjectStore();
 
   const badgeCounts: Record<string, { count: number; accent?: boolean }> = {
     projects: { count: projects.length },
