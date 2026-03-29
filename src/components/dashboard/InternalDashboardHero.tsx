@@ -30,7 +30,6 @@ export function InternalDashboardHero({
   const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
   const today = format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR });
 
-  // Contextual subtitle with priority
   let subtitle: string;
   if (pendingApprovalsCount > 0) {
     subtitle = `${pendingApprovalsCount} ${pendingApprovalsCount === 1 ? 'aprovação pendente' : 'aprovações pendentes'} aguardando sua decisão.`;
@@ -52,19 +51,19 @@ export function InternalDashboardHero({
         style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
       />
       <div className="px-6 py-5 md:px-7 md:py-6">
-        <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#a0aec0', marginBottom: 8 }}>
+        <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
           {today}
         </p>
-        <h1 style={{ fontSize: 28, fontWeight: 700, color: '#0d1829', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+        <h1 className="text-foreground" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
           {getGreeting()}, {firstName}
         </h1>
-        <p style={{ fontSize: 13, color: '#718096', marginTop: 6, maxWidth: 512 }}>{subtitle}</p>
+        <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 6, maxWidth: 512 }}>{subtitle}</p>
 
         {onlineCount > 0 && (
           <div className="flex items-center gap-2 mt-4">
             <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
-            <p style={{ fontSize: 11, color: '#a0aec0' }}>
-              <span style={{ fontWeight: 600, color: '#4a5568' }}>{onlineCount}</span>{' '}
+            <p className="text-muted-foreground" style={{ fontSize: 11 }}>
+              <span className="text-foreground" style={{ fontWeight: 600 }}>{onlineCount}</span>{' '}
               {onlineCount === 1 ? 'profissional online' : 'profissionais online'}
             </p>
           </div>

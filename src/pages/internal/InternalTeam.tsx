@@ -133,19 +133,16 @@ const InternalTeam = () => {
 
                 {/* Avatar + Identity */}
                 <div className="flex items-center gap-4 mb-4">
-                  <div
-                    className="h-14 w-14 rounded-xl flex items-center justify-center shrink-0"
-                    style={{ background: 'rgba(15,31,61,0.06)' }}
-                  >
-                    <span className="font-mono-data font-extrabold text-base" style={{ color: '#0f1f3d' }}>
+                  <div className="h-14 w-14 rounded-xl flex items-center justify-center shrink-0 bg-muted">
+                    <span className="font-mono-data font-extrabold text-base text-foreground">
                       {initials}
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold truncate" style={{ fontSize: 15, color: '#0d1829', letterSpacing: '-0.01em' }}>
+                    <p className="font-semibold truncate text-foreground" style={{ fontSize: 15, letterSpacing: '-0.01em' }}>
                       {member.name}
                     </p>
-                    <p className="font-medium truncate" style={{ fontSize: 13, color: '#4a5568' }}>
+                    <p className="font-medium truncate text-muted-foreground" style={{ fontSize: 13 }}>
                       {member.role}
                     </p>
                   </div>
@@ -153,13 +150,10 @@ const InternalTeam = () => {
 
                 {/* Email row */}
                 <div className="flex items-center gap-3 mb-4">
-                  <div
-                    className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ background: '#f8fafc' }}
-                  >
-                    <Mail className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
+                  <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-muted">
+                    <Mail className="h-3.5 w-3.5 text-muted-foreground" />
                   </div>
-                  <span className="truncate" style={{ fontSize: 12, color: '#a0aec0' }}>
+                  <span className="truncate text-muted-foreground" style={{ fontSize: 12 }}>
                     {member.email}
                   </span>
                 </div>
@@ -167,7 +161,7 @@ const InternalTeam = () => {
                 {/* Stages section */}
                 {memberStages.length > 0 && (
                   <div className="border-t border-border pt-4">
-                    <p className="uppercase tracking-wider font-semibold mb-3" style={{ fontSize: 10, color: '#a0aec0', letterSpacing: '0.08em' }}>
+                    <p className="uppercase tracking-wider font-semibold mb-3 text-muted-foreground" style={{ fontSize: 10, letterSpacing: '0.08em' }}>
                       Etapas Atribuídas ({memberStages.length})
                     </p>
                     <div className="space-y-2.5">
@@ -177,24 +171,17 @@ const InternalTeam = () => {
                           <div key={stage.id} className="flex items-center gap-2.5">
                             <span className={`h-2 w-2 rounded-full shrink-0 ${statusDotColor[stage.status] || 'bg-muted-foreground'}`} />
                             <div className="min-w-0 flex-1">
-                              <p className="truncate font-medium" style={{ fontSize: 13, color: '#0d1829' }}>{stage.name}</p>
-                              <p className="truncate" style={{ fontSize: 11, color: '#a0aec0' }}>{project?.name}</p>
+                              <p className="truncate font-medium text-foreground" style={{ fontSize: 13 }}>{stage.name}</p>
+                              <p className="truncate text-muted-foreground" style={{ fontSize: 11 }}>{project?.name}</p>
                             </div>
-                            <span
-                              className="shrink-0 rounded-md px-2 py-0.5 font-medium"
-                              style={{
-                                fontSize: 10,
-                                color: '#4a5568',
-                                background: '#f1f5f9',
-                              }}
-                            >
+                            <span className="shrink-0 rounded-md px-2 py-0.5 font-medium bg-muted text-muted-foreground" style={{ fontSize: 10 }}>
                               {statusLabel[stage.status] || stage.status}
                             </span>
                           </div>
                         );
                       })}
                       {memberStages.length > 3 && (
-                        <p style={{ fontSize: 11, color: '#a0aec0' }}>
+                        <p className="text-muted-foreground" style={{ fontSize: 11 }}>
                           +{memberStages.length - 3} mais
                         </p>
                       )}

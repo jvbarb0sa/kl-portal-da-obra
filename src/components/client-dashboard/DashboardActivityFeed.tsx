@@ -46,7 +46,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
         {items.length === 0 ? (
           <div style={{ padding: '48px 22px', textAlign: 'center' }}>
             <div
-              className="flex items-center justify-center mx-auto"
+              className="flex items-center justify-center mx-auto dark:opacity-80"
               style={{ width: 48, height: 48, borderRadius: 14, background: '#f0fdf4', marginBottom: 14 }}
             >
               <CheckCircle2 style={{ width: 24, height: 24, color: '#10b981' }} />
@@ -57,7 +57,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
         ) : (
           <div>
             {items.map(item => {
-              const cfg = iconConfig[item.type] || { bg: '#f4f6f9', Icon: Activity, color: '#718096', hoverBorder: '#718096' };
+              const cfg = iconConfig[item.type] || { bg: 'hsl(var(--muted))', Icon: Activity, color: 'hsl(var(--muted-foreground))', hoverBorder: 'hsl(var(--muted-foreground))' };
               return (
                 <div
                   key={item.id}
