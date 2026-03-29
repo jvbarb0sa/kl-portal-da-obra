@@ -145,7 +145,7 @@ function InternalSidebar() {
       </div>
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.12)' }} />
 
-      <SidebarContent className="pt-3">
+      <SidebarContent className="pt-2">
         <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
         <NavSection label="Operacional" items={operacionalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
         <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
