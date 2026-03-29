@@ -96,14 +96,14 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {/* ── HEADER ── */}
         <div className="flex items-start justify-between gap-4 mb-8">
           <div className="min-w-0">
-            <h2 className="text-[17px] font-bold text-foreground leading-snug tracking-[-0.025em]">
+            <h2 className="text-[17px] font-semibold text-foreground leading-snug tracking-[-0.025em]">
               {project.name}
             </h2>
             <p className="text-[12px] text-muted-foreground/75 mt-1">
               {client?.company}
             </p>
           </div>
-          <span className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-[5px] rounded-md text-[10px] font-bold uppercase tracking-[0.06em] ring-1 ring-inset leading-none ${statusBadge[project.status] || 'bg-secondary text-muted-foreground ring-border'}`}>
+          <span className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-[5px] rounded-md text-[10px] font-semibold uppercase tracking-[0.06em] ring-1 ring-inset leading-none ${statusBadge[project.status] || 'bg-secondary text-muted-foreground ring-border'}`}>
             <span className={`w-[5px] h-[5px] rounded-full ${statusDot[project.status] || 'bg-muted-foreground/40'}`} />
             {statusLabels[project.status] || project.status}
           </span>
@@ -181,7 +181,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <span className="text-[9.5px] font-medium text-muted-foreground/45 font-mono tabular-nums">
               {format(new Date(project.startDate), "MMM yy", { locale: ptBR })}
             </span>
-            <span className="text-[9.5px] font-bold text-foreground/45 uppercase tracking-[0.08em]">
+            <span className="text-[9.5px] font-semibold text-foreground/45 uppercase tracking-[0.08em]">
               Hoje
             </span>
             <span className="text-[9.5px] font-medium text-muted-foreground/45 font-mono tabular-nums">
@@ -205,7 +205,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           {micro ? (
             <span className="text-[10.5px] text-muted-foreground/50">{micro}</span>
           ) : <span />}
-          <span className="inline-flex items-center gap-2 text-[12px] font-bold text-primary-foreground bg-primary px-4 py-2 rounded-lg shadow-sm transition-all duration-200 group-hover:shadow-md group-hover:gap-2.5">
+          <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-primary-foreground bg-primary px-4 py-2 rounded-lg shadow-sm transition-all duration-200 group-hover:shadow-md group-hover:gap-2.5">
             Acompanhar obra
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
           </span>

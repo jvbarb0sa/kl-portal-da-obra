@@ -277,7 +277,7 @@ function ReadReceiptIndicator({ readBy, currentUserId, isReadByAll, isRead, prof
         </button>
       </PopoverTrigger>
       <PopoverContent side="top" align="end" className="w-auto min-w-[160px] max-w-[240px] p-3" sideOffset={4}>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
           Lido por {readers.length}
         </p>
         {hasReaders ? (
@@ -466,7 +466,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                       rows={2} />
                     <div className="flex items-center gap-1.5 justify-end">
                       <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md" style={{ color: 'rgba(255,255,255,0.6)' }}>Cancelar</button>
-                      <button onClick={saveEdit} className="text-[11px] font-bold px-2.5 py-1 rounded-md" style={{ background: '#007aff', color: '#ffffff' }}>Salvar</button>
+                      <button onClick={saveEdit} className="text-[11px] font-semibold px-2.5 py-1 rounded-md" style={{ background: '#007aff', color: '#ffffff' }}>Salvar</button>
                     </div>
                   </div>
                 ) : message.content && message.type !== 'audio' ? (

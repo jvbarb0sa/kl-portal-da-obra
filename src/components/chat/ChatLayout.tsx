@@ -85,12 +85,12 @@ export function ChatLayout() {
                 <HardHat className="h-4 w-4 text-white" />
               </div>
             ) : (
-              <div className="h-8 w-8 rounded-full flex items-center justify-center text-white text-[10px] font-bold" style={{ background: otherUser?.avatarBg || '#374151' }}>
+              <div className="h-8 w-8 rounded-full flex items-center justify-center text-white text-[10px] font-semibold" style={{ background: otherUser?.avatarBg || '#374151' }}>
                 {otherUser?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <h3 className="text-[14px] font-bold truncate text-foreground">
+              <h3 className="text-[14px] font-semibold truncate text-foreground">
                 {getConversationDisplayName(activeConversation, CURRENT_USER_ID)}
               </h3>
             </div>
@@ -116,7 +116,7 @@ export function ChatLayout() {
             <button onClick={() => setMobileView('chat')} className="h-8 w-8 rounded-lg flex items-center justify-center text-foreground">
               <ArrowLeft className="h-5 w-5" />
             </button>
-            <h3 className="text-[14px] font-bold text-foreground">Detalhes</h3>
+            <h3 className="text-[14px] font-semibold text-foreground">Detalhes</h3>
           </div>
           <ChatInfoPanelMock conversation={activeConversation} onClose={() => setMobileView('chat')} />
         </div>
@@ -197,7 +197,7 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
       {/* Header */}
       <div style={{ padding: '16px 16px 12px' }}>
         <div className="flex items-center justify-between">
-          <h2 className="text-[18px] font-bold text-foreground">Mensagens</h2>
+          <h2 className="text-[18px] font-semibold text-foreground">Mensagens</h2>
           <button className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa">
             <PenLine className="h-4 w-4" />
@@ -309,7 +309,7 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
         </div>
       ) : (
         <div className="relative flex-shrink-0">
-          <div className="rounded-full flex items-center justify-center text-white text-[11px] font-bold" style={{ height: '42px', width: '42px', background: otherUser?.avatarBg || '#374151' }}>
+          <div className="rounded-full flex items-center justify-center text-white text-[11px] font-semibold" style={{ height: '42px', width: '42px', background: otherUser?.avatarBg || '#374151' }}>
             {otherUser?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
           </div>
           {otherUser?.status === 'online' && (
@@ -328,7 +328,7 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
             <p className="text-[13px] truncate flex-1 text-muted-foreground">{preview}</p>
             {unread > 0 && (
               <div className="flex-shrink-0 flex items-center justify-center bg-foreground" style={{ minWidth: '20px', height: '20px', borderRadius: '10px', padding: '0 5px' }}>
-                <span className="text-[11px] font-bold text-card">{unread}</span>
+                <span className="text-[11px] font-semibold text-card">{unread}</span>
               </div>
             )}
           </div>
@@ -384,12 +384,12 @@ function ChatAreaMock({ conversation, messages, onToggleInfo, onSendMessage, onS
               <HardHat className="h-[18px] w-[18px] text-white" />
             </div>
           ) : (
-            <div className="h-9 w-9 rounded-full flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0" style={{ background: otherUser?.avatarBg || '#374151' }}>
+            <div className="h-9 w-9 rounded-full flex items-center justify-center text-white text-[11px] font-semibold flex-shrink-0" style={{ background: otherUser?.avatarBg || '#374151' }}>
               {otherUser?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
             </div>
           )}
           <div className="min-w-0">
-            <h3 className="text-[15px] font-bold truncate text-foreground">{displayName}</h3>
+            <h3 className="text-[15px] font-semibold truncate text-foreground">{displayName}</h3>
             {subtitle ? (
               <p className="text-[12px] text-muted-foreground">{subtitle}</p>
             ) : otherUser ? (
@@ -523,7 +523,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
         <div className={`flex gap-1.5 max-w-[65%] ${isMine ? 'flex-row-reverse' : ''}`}>
           {/* Avatar */}
           {showSender && !isMine && !isConsecutive ? (
-            <div className="h-7 w-7 rounded-full flex items-center justify-center text-white text-[9px] font-bold mt-0.5 flex-shrink-0"
+            <div className="h-7 w-7 rounded-full flex items-center justify-center text-white text-[9px] font-semibold mt-0.5 flex-shrink-0"
               style={{ background: sender?.avatarBg || '#374151' }}>
               {sender?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
             </div>
@@ -660,7 +660,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
                     style={{ background: conversation.type === 'channel' ? '#e8472a' : '#1c1c1e' }}>
                     {conversation.type === 'channel' ? <Hash className="h-7 w-7 text-white" /> : <HardHat className="h-7 w-7 text-white" />}
                   </div>
-                  <h4 className="font-bold text-[16px] text-foreground">{conversation.name}</h4>
+                  <h4 className="font-semibold text-[16px] text-foreground">{conversation.name}</h4>
                   {conversation.description && <p className="text-[13px] italic mt-1 text-muted-foreground">{conversation.description}</p>}
                   <p className="text-[12px] mt-1 text-muted-foreground">{members.length} membros</p>
                 </div>
@@ -671,7 +671,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
                     {members.map((m) => m && (
                       <div key={m.id} className="flex items-center gap-2 py-1.5 px-1 rounded-lg hover:bg-muted transition-colors">
                         <div className="relative">
-                          <div className="h-8 w-8 rounded-full flex items-center justify-center text-white text-[10px] font-bold" style={{ background: m.avatarBg }}>
+                          <div className="h-8 w-8 rounded-full flex items-center justify-center text-white text-[10px] font-semibold" style={{ background: m.avatarBg }}>
                             {m.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                           </div>
                           {m.status === 'online' && (
@@ -689,10 +689,10 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
               </>
             ) : (
               <div className="text-center">
-                <div className="h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-2 text-white text-lg font-bold" style={{ background: otherUser?.avatarBg || '#374151' }}>
+                <div className="h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-2 text-white text-lg font-semibold" style={{ background: otherUser?.avatarBg || '#374151' }}>
                   {otherUser?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                 </div>
-                <h4 className="font-bold text-[14px] text-foreground">{otherUser?.name}</h4>
+                <h4 className="font-semibold text-[14px] text-foreground">{otherUser?.name}</h4>
                 <p className="text-[12px] text-muted-foreground">{otherUser?.role}</p>
                 <p className="text-[12px] mt-1" style={{ color: otherUser?.status === 'online' ? '#34c759' : 'hsl(var(--muted-foreground))' }}>
                   {otherUser?.status === 'online' ? '● Online agora' : otherUser?.status === 'away' ? '● Ausente' : '● Offline'}

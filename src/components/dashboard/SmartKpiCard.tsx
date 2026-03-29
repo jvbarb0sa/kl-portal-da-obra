@@ -32,7 +32,7 @@ export function SmartKpiCard({
       <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/60 mb-2">
         {label}
       </p>
-      <p className="text-[18px] font-bold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
+      <p className="text-[18px] font-semibold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
         {value}
       </p>
       <p className={`text-[11px] mt-2 font-medium leading-snug ${toneColor}`}>

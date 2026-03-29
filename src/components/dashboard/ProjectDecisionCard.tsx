@@ -47,7 +47,7 @@ export function ProjectDecisionCard({ project }: ProjectDecisionCardProps) {
       {/* Header: name + status */}
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-bold text-foreground truncate leading-tight">
+          <p className="text-[14px] font-semibold text-foreground truncate leading-tight">
             {project.name}
           </p>
           <p className="text-[11.5px] text-muted-foreground/60 mt-0.5">{client?.company}</p>
@@ -64,7 +64,7 @@ export function ProjectDecisionCard({ project }: ProjectDecisionCardProps) {
               : `${completedStages}/${stages.length} etapas`}
           </p>
           {progress > 0 && (
-            <span className="text-[11px] font-bold font-mono-data text-foreground">{progress}%</span>
+            <span className="text-[11px] font-semibold font-mono-data text-foreground">{progress}%</span>
           )}
         </div>
         <div className="h-[5px] bg-foreground/[0.06] rounded-full overflow-hidden">

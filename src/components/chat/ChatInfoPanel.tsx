@@ -153,7 +153,7 @@ function FilesTab({ conversationId }: { conversationId: string }) {
       {/* Image grid */}
       {images.length > 0 && (
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.12em] mb-2 text-muted-foreground">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] mb-2 text-muted-foreground">
             IMAGENS ({images.length})
           </p>
           <div className="grid grid-cols-3 gap-1.5">
@@ -179,7 +179,7 @@ function FilesTab({ conversationId }: { conversationId: string }) {
       {/* Documents */}
       {docs.length > 0 && (
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.12em] mb-2 text-muted-foreground">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] mb-2 text-muted-foreground">
             DOCUMENTOS ({docs.length})
           </p>
           <div className="space-y-1">
@@ -234,7 +234,7 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
             : <HardHat className="h-6 w-6 text-white" />
           }
         </div>
-        <h4 className="font-bold text-[15px] text-foreground">{conversation.name}</h4>
+        <h4 className="font-semibold text-[15px] text-foreground">{conversation.name}</h4>
         {conversation.description && (
           <p className="text-[12px] mt-0.5 text-muted-foreground">{conversation.description}</p>
         )}
@@ -269,7 +269,7 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
                 <p className="text-[11px] truncate text-muted-foreground">{member.profileTitle}</p>
               </div>
               {member.role === 'admin' && (
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md" style={{ background: 'hsl(var(--accent))', color: '#3b82f6' }}>Admin</span>
+                <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md" style={{ background: 'hsl(var(--accent))', color: '#3b82f6' }}>Admin</span>
               )}
             </div>
           ))}
@@ -295,7 +295,7 @@ function DirectDetails({ otherMember }: { otherMember: ChatConversation['members
     <>
       <div className="text-center pb-1">
         <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-16 w-16 rounded-full mx-auto mb-2.5" initialsClassName="text-lg" />
-        <h4 className="font-bold text-[15px] text-foreground">{otherMember?.profileName}</h4>
+        <h4 className="font-semibold text-[15px] text-foreground">{otherMember?.profileName}</h4>
         <p className="text-[12px] mt-0.5 text-muted-foreground">{otherMember?.profileTitle}</p>
       </div>
       <div className="h-px bg-border" />
@@ -316,7 +316,7 @@ function Section({ title, icon, children }: { title: string; icon?: string; chil
     <div>
       <div className="flex items-center gap-1 mb-2">
         {icon && <span className="text-[10px]">{icon}</span>}
-        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{title}</p>
+        <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{title}</p>
       </div>
       {children}
     </div>

@@ -16,7 +16,7 @@ export function ReplyPreview({ message, onCancel }: ReplyPreviewProps) {
     >
       <Reply className="h-4 w-4 flex-shrink-0" style={{ color: 'hsl(var(--navy))' }} />
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-bold truncate" style={{ color: 'hsl(var(--navy))' }}>
+        <p className="text-[11px] font-semibold truncate" style={{ color: 'hsl(var(--navy))' }}>
           {message.senderName}
         </p>
         <p className="text-[12px] truncate text-muted-foreground">

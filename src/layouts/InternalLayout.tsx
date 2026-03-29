@@ -44,7 +44,7 @@ function MenuBadge({ count, accent }: { count: number; accent?: boolean }) {
   if (!count) return null;
   return (
     <span
-      className="ml-auto flex items-center justify-center text-[10px] font-bold leading-none tabular-nums"
+      className="ml-auto flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums"
       style={accent ? {
         height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
         backgroundColor: 'rgba(232,71,42,0.85)',

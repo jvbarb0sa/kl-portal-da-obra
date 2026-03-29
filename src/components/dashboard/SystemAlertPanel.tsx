@@ -43,7 +43,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
         >
           <div className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-bold text-foreground truncate">
+            <p className="text-[13px] font-semibold text-foreground truncate">
               {nextAction.label}
             </p>
             <p className="text-[11px] text-muted-foreground/50 mt-0.5 truncate">
@@ -75,7 +75,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
           {alert.href && alert.action && (
             <Link
               to={alert.href}
-              className="text-[11px] font-bold text-destructive hover:text-destructive/80 transition-colors shrink-0 px-2.5 py-1 rounded-md bg-destructive/10 hover:bg-destructive/15"
+              className="text-[11px] font-semibold text-destructive hover:text-destructive/80 transition-colors shrink-0 px-2.5 py-1 rounded-md bg-destructive/10 hover:bg-destructive/15"
             >
               {alert.action}
             </Link>

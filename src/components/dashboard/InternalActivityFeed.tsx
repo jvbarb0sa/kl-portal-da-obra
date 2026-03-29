@@ -21,7 +21,7 @@ export function InternalActivityFeed({ updates, projects }: InternalActivityFeed
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <Activity className="h-3.5 w-3.5 text-foreground/40" />
-          <h2 className="text-[14px] font-bold text-foreground">Atividade Recente</h2>
+          <h2 className="text-[14px] font-semibold text-foreground">Atividade Recente</h2>
         </div>
         <Link
           to="/internal/timeline"

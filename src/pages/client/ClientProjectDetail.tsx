@@ -156,7 +156,7 @@ const ClientProjectDetail = () => {
       <div className="md:hidden space-y-4 mb-6">
         <div className="panel p-5">
           <div className="flex items-start justify-between mb-1">
-            <h1 className="text-[17px] font-bold text-foreground tracking-tight leading-tight flex-1 mr-3">
+            <h1 className="text-[17px] font-semibold text-foreground tracking-tight leading-tight flex-1 mr-3">
               {project.name}
             </h1>
             <StatusBadge status={project.status} />
@@ -206,14 +206,14 @@ const ClientProjectDetail = () => {
         <div className="flex items-start justify-between mb-6">
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-xl font-bold text-foreground tracking-tight">{project.name}</h1>
+              <h1 className="text-xl font-semibold text-foreground tracking-tight">{project.name}</h1>
               <StatusBadge status={project.status} />
             </div>
             <p className="text-[13px] text-muted-foreground max-w-2xl">{project.description}</p>
           </div>
           <div className="text-right shrink-0">
             <div className="flex items-baseline gap-1">
-              <span className="font-mono-data text-2xl font-bold text-foreground">{progress}</span>
+              <span className="font-mono-data text-2xl font-semibold text-foreground">{progress}</span>
               <span className="text-[13px] font-semibold text-muted-foreground">%</span>
             </div>
             <p className="text-[12px] text-muted-foreground">
@@ -283,7 +283,7 @@ const ClientProjectDetail = () => {
           <TabsTrigger value="gallery" className="flex-1 md:flex-initial gap-1.5 relative">
             <Camera className="h-3.5 w-3.5" />Galeria
             {newPhotosCount > 0 && (
-              <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
                 {newPhotosCount}
               </span>
             )}
@@ -293,7 +293,7 @@ const ClientProjectDetail = () => {
           <TabsTrigger value="approvals" className="flex-1 md:flex-initial gap-1.5 relative">
             <ShieldCheck className="h-3.5 w-3.5" />Aprovações
             {pendingApprovals > 0 && (
-              <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+              <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
                 {pendingApprovals}
               </span>
             )}

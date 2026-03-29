@@ -73,7 +73,7 @@ export function MobileTimelineFeed({ projects, basePath, title, subtitle, header
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-mono-data text-sm font-bold text-foreground">{progress}%</span>
+                  <span className="font-mono-data text-sm font-semibold text-foreground">{progress}%</span>
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </div>
               </button>

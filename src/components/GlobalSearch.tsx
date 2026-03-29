@@ -52,7 +52,7 @@ export function GlobalSearch({ basePath }: GlobalSearchProps) {
           )}
           {matchedProjects.length > 0 && (
             <div>
-              <p className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground px-3 pt-2 pb-1">Projetos</p>
+              <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground px-3 pt-2 pb-1">Projetos</p>
               {matchedProjects.map(p => (
                 <button
                   key={p.id}
@@ -67,7 +67,7 @@ export function GlobalSearch({ basePath }: GlobalSearchProps) {
           )}
           {matchedClients.length > 0 && (
             <div>
-              <p className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground px-3 pt-2 pb-1">Empresas</p>
+              <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground px-3 pt-2 pb-1">Empresas</p>
               {matchedClients.map(c => (
                 <button
                   key={c.id}

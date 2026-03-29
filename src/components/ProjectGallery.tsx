@@ -172,7 +172,7 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
                     />
                     {compareMode && selIdx && (
                       <div className="absolute top-2 left-2 h-6 w-6 rounded-full bg-primary flex items-center justify-center">
-                        <span className="text-[11px] font-bold text-primary-foreground">{selIdx}</span>
+                        <span className="text-[11px] font-semibold text-primary-foreground">{selIdx}</span>
                       </div>
                     )}
                     {photo.caption && !compareMode && (

@@ -67,7 +67,7 @@ export function AnalyticsProjectTable({ projects, costs }: AnalyticsProjectTable
     <div className="panel overflow-hidden">
       <div className="px-5 py-3.5 border-b border-border flex items-center gap-2.5">
         <Layers className="h-3.5 w-3.5 text-foreground/40" />
-        <h3 className="text-[13px] font-bold text-foreground">Resumo por Projeto</h3>
+        <h3 className="text-[13px] font-semibold text-foreground">Resumo por Projeto</h3>
       </div>
       <Table>
         <TableHeader>

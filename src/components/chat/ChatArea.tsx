@@ -206,7 +206,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
             <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-9 w-9 rounded-full" initialsClassName="text-[11px]" />
           )}
           <div className="min-w-0">
-            <h3 className="text-[15px] font-bold truncate text-foreground">{conversation.name}</h3>
+            <h3 className="text-[15px] font-semibold truncate text-foreground">{conversation.name}</h3>
             {subtitle ? (
               <p className="text-[12px] text-muted-foreground">{subtitle}</p>
             ) : (
@@ -257,7 +257,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       {pinnedOpen && pinnedMessages.length > 0 && (
         <div className="px-4 py-2 space-y-1" style={{ background: 'rgba(255,159,10,0.08)', borderBottom: '1px solid rgba(255,159,10,0.25)' }}>
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#ff9f0a' }}>Mensagens fixadas ({pinnedMessages.length})</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: '#ff9f0a' }}>Mensagens fixadas ({pinnedMessages.length})</span>
             <button onClick={() => setPinnedOpen(false)}><X className="h-3.5 w-3.5" style={{ color: '#ff9f0a' }} /></button>
           </div>
           {pinnedMessages.slice(0, 3).map((pm) => (
