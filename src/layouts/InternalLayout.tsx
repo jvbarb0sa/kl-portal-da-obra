@@ -17,35 +17,123 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
-import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users } from 'lucide-react';
+import { useProjectStore } from '@/stores/projectStore';
+import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat } from 'lucide-react';
 
-function ChatUnreadBadge() {
-  const count = useChatUnreadCount();
+const principalItems = [
+  { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
+  { title: 'Projetos', url: '/internal/projects', icon: HardHat, badgeKey: 'projects' as const },
+  { title: 'Custos', url: '/internal/costs', icon: Calculator },
+];
+
+const operacionalItems = [
+  { title: 'Equipe', url: '/internal/team', icon: Users },
+  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
+  { title: 'Usuários', url: '/internal/users', icon: UserCog },
+];
+
+const comunicacaoItems = [
+  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
+  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
+];
+
+type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
+
+function MenuBadge({ count, accent }: { count: number; accent?: boolean }) {
   if (!count) return null;
   return (
-    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+    <span
+      className="ml-auto flex h-[18px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-none"
+      style={accent ? {
+        backgroundColor: 'rgba(232,71,42,0.18)',
+        color: '#e8472a',
+        boxShadow: '0 0 6px rgba(232,71,42,0.15)',
+      } : {
+        backgroundColor: 'rgba(255,255,255,0.08)',
+        color: 'rgba(255,255,255,0.55)',
+        backdropFilter: 'blur(6px)',
+      }}
+    >
       {count > 99 ? '99+' : count}
     </span>
   );
 }
 
-const baseNavItems = [
-  { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
-  { title: 'Projetos', url: '/internal/projects', icon: LayoutGrid },
-  { title: 'Custos', url: '/internal/costs', icon: DollarSign },
-  { title: 'Equipe', url: '/internal/team', icon: Users },
-  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
-  { title: 'Usuários', url: '/internal/users', icon: UserCog },
-  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
-  { title: 'Chat', url: '/internal/chat', icon: MessageCircle },
-  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
-];
+function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: NavItem; collapsed: boolean; badgeCount?: number; badgeAccent?: boolean }) {
+  const location = useLocation();
+  const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
+
+  return (
+    <SidebarMenuItem className="mx-2 my-[2px]">
+      <SidebarMenuButton asChild>
+        <NavLink
+          to={item.url}
+          className="relative flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
+          activeClassName=""
+          style={{
+            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
+            background: isActive ? 'linear-gradient(90deg, rgba(232,71,42,0.14) 0%, rgba(232,71,42,0.04) 60%, transparent 100%)' : 'transparent',
+            fontWeight: isActive ? 600 : 500,
+            letterSpacing: isActive ? '0.01em' : 'normal',
+            transition: 'all 200ms ease',
+          }}
+        >
+          {isActive && (
+            <span
+              className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-sm"
+              style={{
+                width: '3.5px',
+                height: '60%',
+                backgroundColor: '#e8472a',
+                boxShadow: '0 0 8px rgba(232,71,42,0.5), 0 0 20px rgba(232,71,42,0.15)',
+              }}
+            />
+          )}
+          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'filter 200ms ease' }} />
+          {!collapsed && <span>{item.title}</span>}
+          {!collapsed && badgeCount !== undefined && <MenuBadge count={badgeCount} accent={badgeAccent} />}
+        </NavLink>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  );
+}
+
+function NavSection({ label, items, collapsed, badgeCounts }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }> }) {
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.1em] px-5 pt-3.5 pb-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
+        {label}
+      </SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {items.map((item) => (
+            <SidebarNavItem
+              key={item.title}
+              item={item}
+              collapsed={collapsed}
+              badgeCount={item.badgeKey ? badgeCounts[item.badgeKey]?.count : undefined}
+              badgeAccent={item.badgeKey ? badgeCounts[item.badgeKey]?.accent : undefined}
+            />
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+}
 
 function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const { signOut, profile } = useAuth();
   const location = useLocation();
+  const chatUnread = useChatUnreadCount();
+  const projects = useProjectStore((s) => s.projects);
+
+  const badgeCounts: Record<string, { count: number; accent?: boolean }> = {
+    projects: { count: projects.length },
+    chat: { count: chatUnread, accent: true },
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
@@ -56,51 +144,9 @@ function InternalSidebar() {
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.12)' }} />
 
       <SidebarContent className="pt-3">
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.1em] px-5 pt-3.5 pb-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
-            Operações
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {baseNavItems.map((item) => {
-                const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
-                return (
-                  <SidebarMenuItem key={item.title} className="mx-2 my-[2px]">
-                    <SidebarMenuButton asChild>
-                      <NavLink
-                        to={item.url}
-                        className="relative flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
-                        activeClassName=""
-                        style={{
-                          color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
-                          background: isActive ? 'linear-gradient(90deg, rgba(232,71,42,0.14) 0%, rgba(232,71,42,0.04) 60%, transparent 100%)' : 'transparent',
-                          fontWeight: isActive ? 600 : 500,
-                          letterSpacing: isActive ? '0.01em' : 'normal',
-                          transition: 'all 200ms ease',
-                        }}
-                      >
-                        {isActive && (
-                          <span
-                            className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-sm"
-                            style={{
-                              width: '3.5px',
-                              height: '60%',
-                              backgroundColor: '#e8472a',
-                              boxShadow: '0 0 8px rgba(232,71,42,0.5), 0 0 20px rgba(232,71,42,0.15)',
-                            }}
-                          />
-                        )}
-                        <item.icon className="h-[18px] w-[18px] shrink-0" style={{ filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'filter 200ms ease' }} />
-                        {!collapsed && <span>{item.title}</span>}
-                        {item.title === 'Chat' && !collapsed && <ChatUnreadBadge />}
-                      </NavLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Operacional" items={operacionalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
       </SidebarContent>
 
       {/* Footer */}
