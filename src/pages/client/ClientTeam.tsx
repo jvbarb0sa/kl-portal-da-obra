@@ -34,21 +34,21 @@ const ClientTeam = () => {
   return (
     <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
-      <PageHero title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras">
+      <PageHero variant="orange" title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
-            <Users className="h-3.5 w-3.5" style={{ color: '#a0aec0' }} />
-            <span style={{ fontSize: 12, color: '#718096' }}>
-              <span style={{ fontWeight: 700, color: '#0d1829' }} className="tabular-nums">{clientTeam.length}</span> profissionais
+            <Users className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.50)' }} />
+            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.70)' }}>
+              <span style={{ fontWeight: 700, color: '#ffffff' }} className="tabular-nums">{clientTeam.length}</span> profissionais
             </span>
           </div>
           {onlineCount > 0 && (
             <>
-              <div className="w-px h-5" style={{ background: '#e2e8f0' }} />
+              <div className="w-px h-5" style={{ background: 'rgba(255,255,255,0.20)' }} />
               <div className="flex items-center gap-1.5">
                 <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
-                <span style={{ fontSize: 12, color: '#718096' }}>
-                  <span style={{ fontWeight: 700, color: '#0d1829' }} className="tabular-nums">{onlineCount}</span> online
+                <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.70)' }}>
+                  <span style={{ fontWeight: 700, color: '#ffffff' }} className="tabular-nums">{onlineCount}</span> online
                 </span>
               </div>
             </>

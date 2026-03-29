@@ -18,19 +18,20 @@ const ClientProjects = () => {
     <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
       <PageHero
+        variant="orange"
         title="Minhas Obras"
         subtitle={`${projects.length} ${projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'} à sua conta`}
       >
         {activeProjects.length > 0 && (
           <div className="flex items-center gap-6">
             <div className="text-right">
-              <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#a0aec0' }}>Ativas</p>
-              <p className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: '#0d1829' }}>{activeProjects.length}</p>
+              <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.55)' }}>Ativas</p>
+              <p className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: '#ffffff' }}>{activeProjects.length}</p>
             </div>
-            <div className="w-px h-8" style={{ background: '#e2e8f0' }} />
+            <div className="w-px h-8" style={{ background: 'rgba(255,255,255,0.20)' }} />
             <div className="text-right">
-              <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#a0aec0' }}>Progresso médio</p>
-              <p className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: '#0d1829' }}>{avgProgress}%</p>
+              <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.55)' }}>Progresso médio</p>
+              <p className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: '#ffffff' }}>{avgProgress}%</p>
             </div>
           </div>
         )}
