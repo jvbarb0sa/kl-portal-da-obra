@@ -24,22 +24,20 @@ const iconConfig: Record<string, { bg: string; Icon: typeof Layers; color: strin
 export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
   return (
     <div className="flex flex-col gap-2 min-h-0">
-      <h2 style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: '#a0aec0', letterSpacing: '0.07em', paddingLeft: 2 }}>
+      <h2 className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', paddingLeft: 2 }}>
         Atividade recente
       </h2>
-      <div className="bg-white overflow-hidden w-full" style={{ border: '1px solid #e2e8f0', borderRadius: 14, minHeight: 200 }}>
+      <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 14, minHeight: 200 }}>
         {/* Header */}
         <div
-          className="flex items-center justify-between"
-          style={{ padding: '18px 22px 14px', borderBottom: '1px solid #f1f5f9' }}
+          className="flex items-center justify-between border-b border-border/50"
+          style={{ padding: '18px 22px 14px' }}
         >
-          <p style={{ fontSize: 15, fontWeight: 600, color: '#0d1829' }}>Feed</p>
+          <p className="text-foreground" style={{ fontSize: 15, fontWeight: 600 }}>Feed</p>
           <Link
             to="/client/timeline"
-            className="group flex items-center gap-1 transition-colors duration-150"
-            style={{ fontSize: 13, fontWeight: 600, color: '#e8472a' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.color = '#d03d22'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.color = '#e8472a'; }}
+            className="group flex items-center gap-1 transition-colors duration-150 text-primary hover:text-primary/80"
+            style={{ fontSize: 13, fontWeight: 600 }}
           >
             Ver tudo <span className="transition-transform duration-150 group-hover:translate-x-0.5 inline-block">→</span>
           </Link>
@@ -53,8 +51,8 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
             >
               <CheckCircle2 style={{ width: 24, height: 24, color: '#10b981' }} />
             </div>
-            <p style={{ fontSize: 14, fontWeight: 600, color: '#4a5568' }}>Nenhuma novidade</p>
-            <p style={{ fontSize: 12, color: '#a0aec0', marginTop: 4 }}>Tudo conforme o planejado</p>
+            <p className="text-foreground/80" style={{ fontSize: 14, fontWeight: 600 }}>Nenhuma novidade</p>
+            <p className="text-muted-foreground/60" style={{ fontSize: 12, marginTop: 4 }}>Tudo conforme o planejado</p>
           </div>
         ) : (
           <div>
@@ -63,32 +61,30 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
               return (
                 <div
                   key={item.id}
-                  className="flex items-center gap-3 transition-all duration-150 cursor-pointer group"
-                  style={{ padding: '14px 22px', borderBottom: '1px solid #f9fafb', borderLeft: '2px solid transparent' }}
+                  className="flex items-center gap-3 transition-all duration-150 cursor-pointer group hover:bg-accent"
+                  style={{ padding: '14px 22px', borderBottom: '1px solid hsl(var(--border) / 0.3)', borderLeft: '2px solid transparent' }}
                   onMouseEnter={e => {
                     const el = e.currentTarget as HTMLDivElement;
-                    el.style.background = '#f9fafb';
                     el.style.borderLeftColor = cfg.hoverBorder;
                   }}
                   onMouseLeave={e => {
                     const el = e.currentTarget as HTMLDivElement;
-                    el.style.background = 'transparent';
                     el.style.borderLeftColor = 'transparent';
                   }}
                 >
                   <div
-                    className="flex items-center justify-center shrink-0"
+                    className="flex items-center justify-center shrink-0 dark:opacity-80"
                     style={{ width: 36, height: 36, borderRadius: 10, background: cfg.bg }}
                   >
                     <cfg.Icon style={{ width: 16, height: 16, color: cfg.color }} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="truncate" style={{ fontSize: 13, fontWeight: 600, color: '#0d1829', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <p className="truncate text-foreground" style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {item.title}
                     </p>
-                    <p style={{ fontSize: 12, color: '#a0aec0', marginTop: 1 }}>{item.subtitle}</p>
+                    <p className="text-muted-foreground/60" style={{ fontSize: 12, marginTop: 1 }}>{item.subtitle}</p>
                   </div>
-                  <span className="shrink-0" style={{ fontSize: 11, color: '#a0aec0', whiteSpace: 'nowrap', marginLeft: 8 }}>
+                  <span className="shrink-0 text-muted-foreground/60" style={{ fontSize: 11, whiteSpace: 'nowrap', marginLeft: 8 }}>
                     {relativeTime(item.date)}
                   </span>
                 </div>
