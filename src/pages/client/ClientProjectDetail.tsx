@@ -141,7 +141,7 @@ const ClientProjectDetail = () => {
   };
 
   return (
-    <div className="p-4 md:p-8">
+    <div className="p-5 md:p-8 space-y-6">
       <div className="flex items-center justify-between mb-4 md:mb-6">
         <Link to="/client/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
           <ArrowLeft className="h-4 w-4" /> Minhas Obras

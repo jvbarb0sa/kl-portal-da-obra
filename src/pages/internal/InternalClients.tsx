@@ -74,7 +74,7 @@ export default function InternalClients() {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-5">
+    <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Gestão de Empresas" subtitle={`${clients.length} empresas cadastradas`}>
         <Button onClick={() => setCreateOpen(true)} className="gap-2" size={isMobile ? 'sm' : 'default'}>
           <Plus className="h-4 w-4" />

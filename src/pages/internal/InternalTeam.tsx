@@ -82,7 +82,7 @@ const InternalTeam = () => {
   };
 
   return (
-    <div className="p-4 md:p-8 space-y-6">
+    <div className="p-5 md:p-7 space-y-6">
       <PageHero
         title="Equipe"
         subtitle={`${teamMembers.length} membro${teamMembers.length !== 1 ? 's' : ''} ativo${teamMembers.length !== 1 ? 's' : ''}`}

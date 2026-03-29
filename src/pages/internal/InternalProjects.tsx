@@ -107,7 +107,7 @@ const InternalProjects = () => {
   };
 
   return (
-    <div className="p-4 md:p-7 space-y-5">
+    <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Projetos" subtitle={`${projects.length} projetos cadastrados`}>
         <Button className="gap-2" size={isMobile ? 'sm' : 'default'} onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />

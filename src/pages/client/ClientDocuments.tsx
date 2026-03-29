@@ -27,7 +27,7 @@ const ClientDocuments = () => {
   const filtered = filter === 'all' ? clientDocuments : clientDocuments.filter(d => d.type === filter);
 
   return (
-    <div className="p-5 md:p-8 space-y-5">
+    <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
       <PageHero variant="orange" title="Documentos" subtitle="Biblioteca operacional dos seus projetos">
         <div className="flex items-center gap-3">
