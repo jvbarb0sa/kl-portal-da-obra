@@ -63,7 +63,7 @@ function SidebarNavItem({
   badgeCount,
   badgeAccent,
 }: {
-  item: typeof principalItems[0];
+  item: { title: string; url: string; icon: typeof Home; tourId: string; badgeKey?: BadgeKey };
   isActive: boolean;
   collapsed: boolean;
   badgeCount?: number;
