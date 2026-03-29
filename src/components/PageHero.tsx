@@ -118,7 +118,7 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
             </motion.div>
           )}
           <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
-            <h1 className="text-foreground" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+            <h1 className="text-foreground" style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
               {title}
             </h1>
             <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 3 }}>
