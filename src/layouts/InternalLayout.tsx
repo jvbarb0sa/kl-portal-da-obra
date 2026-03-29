@@ -94,11 +94,10 @@ function InternalSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <div className="mt-auto">
+      <div className="mt-auto" style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
         <Link
           to="/internal/profile"
           className={`flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sidebar-accent/40 ${collapsed ? 'justify-center px-2' : ''}`}
-          style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}
         >
           <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
           {!collapsed && (
