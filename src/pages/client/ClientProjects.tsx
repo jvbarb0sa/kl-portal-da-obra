@@ -21,18 +21,12 @@ const ClientProjects = () => {
         variant="orange"
         title="Minhas Obras"
         subtitle={`${projects.length} ${projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'} à sua conta`}
+        icon={<Briefcase />}
       >
         {activeProjects.length > 0 && (
-          <div className="flex items-center gap-6">
-            <div className="text-right">
-              <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.55)' }}>Ativas</p>
-              <p className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: '#ffffff' }}>{activeProjects.length}</p>
-            </div>
-            <div className="w-px h-8" style={{ background: 'rgba(255,255,255,0.20)' }} />
-            <div className="text-right">
-              <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.55)' }}>Progresso médio</p>
-              <p className="tabular-nums" style={{ fontSize: 18, fontWeight: 700, color: '#ffffff' }}>{avgProgress}%</p>
-            </div>
+          <div className="flex items-center gap-3">
+            <HeroStatChip label="Ativas" value={activeProjects.length} />
+            <HeroStatChip label="Progresso" value={`${avgProgress}%`} />
           </div>
         )}
       </PageHero>

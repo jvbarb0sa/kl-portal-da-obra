@@ -52,15 +52,12 @@ const ClientCalls = () => {
   return (
     <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
-      <PageHero variant="orange" title="Chamadas" subtitle="Agenda de alinhamento e acompanhamento">
+      <PageHero variant="orange" title="Chamadas" subtitle="Agenda de alinhamento e acompanhamento" icon={<Phone />}>
         <div className="flex items-center gap-3">
           {scheduled.length > 0 && (
-            <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: 'rgba(255,255,255,0.70)' }}>
-              <Calendar className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.50)' }} />
-              <span className="tabular-nums" style={{ fontWeight: 700, color: '#ffffff' }}>{scheduled.length}</span> agendada{scheduled.length !== 1 && 's'}
-            </div>
+            <HeroStatChip label="Agendadas" value={scheduled.length} icon={<Calendar />} />
           )}
-          <Button size="sm" onClick={() => setDialogOpen(true)} className="gap-1.5 bg-white/20 hover:bg-white/30 text-white border-0">
+          <Button size="sm" onClick={() => setDialogOpen(true)} className="gap-1.5 bg-white/20 hover:bg-white/30 text-white border-0" style={{ backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.12)' }}>
             <Plus className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Solicitar</span>
           </Button>

@@ -33,24 +33,25 @@ const ClientTeam = () => {
 
   return (
     <div className="p-5 md:p-8 space-y-6">
-      <PageHero variant="orange" title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <Users className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.50)' }} />
-            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.70)' }}>
-              <span style={{ fontWeight: 700, color: '#ffffff' }} className="tabular-nums">{clientTeam.length}</span> profissionais
-            </span>
-          </div>
+      <PageHero variant="orange" title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras" icon={<Users />}>
+        <div className="flex items-center gap-3">
+          <HeroStatChip label="Profissionais" value={clientTeam.length} />
           {onlineCount > 0 && (
-            <>
-              <div className="w-px h-5" style={{ background: 'rgba(255,255,255,0.20)' }} />
-              <div className="flex items-center gap-1.5">
-                <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
-                <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.70)' }}>
-                  <span style={{ fontWeight: 700, color: '#ffffff' }} className="tabular-nums">{onlineCount}</span> online
-                </span>
-              </div>
-            </>
+            <div
+              className="flex items-center gap-2"
+              style={{
+                background: 'rgba(16,185,129,0.20)',
+                backdropFilter: 'blur(8px)',
+                border: '1px solid rgba(16,185,129,0.25)',
+                borderRadius: 10,
+                padding: '8px 14px',
+              }}
+            >
+              <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
+              <span className="tabular-nums" style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>
+                {onlineCount} <span style={{ fontSize: 10, fontWeight: 600, opacity: 0.7 }}>online</span>
+              </span>
+            </div>
           )}
         </div>
       </PageHero>
