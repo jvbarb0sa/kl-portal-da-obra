@@ -160,6 +160,11 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
       className="bg-white overflow-hidden w-full"
       style={{ border: '1px solid #e2e8f0', borderRadius: 16 }}
     >
+      {/* Top gradient stripe */}
+      <div
+        className="h-[1.5px]"
+        style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
+      />
       {/* Header */}
       <div
         className="flex items-center justify-between"
