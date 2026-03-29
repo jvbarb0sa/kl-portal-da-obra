@@ -140,33 +140,45 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
 export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; value: string | number; icon?: ReactNode }) {
   return (
     <div
-      className="flex flex-col items-center justify-center"
+      className="flex items-center gap-3"
       style={{
-        background: 'rgba(255,255,255,0.12)',
-        backdropFilter: 'blur(8px)',
-        border: '1px solid rgba(255,255,255,0.12)',
-        borderRadius: 10,
-        padding: '8px 14px',
-        minWidth: 64,
+        background: 'rgba(255,255,255,0.14)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        border: '1px solid rgba(255,255,255,0.18)',
+        borderRadius: 14,
+        padding: '12px 20px',
+        minWidth: 80,
+        boxShadow: '0 4px 16px -4px rgba(0,0,0,0.10)',
       }}
     >
-      <div className="flex items-center gap-1.5">
-        {chipIcon && (
-          <div className="text-white/50 [&>svg]:h-3 [&>svg]:w-3">{chipIcon}</div>
-        )}
+      {chipIcon && (
+        <div
+          className="flex items-center justify-center shrink-0"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 10,
+            background: 'rgba(255,255,255,0.15)',
+          }}
+        >
+          <div className="text-white/70 [&>svg]:h-4 [&>svg]:w-4">{chipIcon}</div>
+        </div>
+      )}
+      <div className="flex flex-col">
         <span
           className="tabular-nums"
-          style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.55)' }}
+          style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.50)', lineHeight: 1 }}
         >
           {label}
         </span>
+        <span
+          className="tabular-nums"
+          style={{ fontSize: 22, fontWeight: 800, color: '#ffffff', lineHeight: 1.15, marginTop: 2, letterSpacing: '-0.3px' }}
+        >
+          {value}
+        </span>
       </div>
-      <span
-        className="tabular-nums"
-        style={{ fontSize: 20, fontWeight: 700, color: '#ffffff', lineHeight: 1.2, marginTop: 2 }}
-      >
-        {value}
-      </span>
     </div>
   );
 }
