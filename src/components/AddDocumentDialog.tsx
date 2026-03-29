@@ -245,7 +245,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
             {/* File preview */}
             {file && (
               <div className="flex items-center gap-3 p-3 rounded-xl border border-border bg-muted/30">
-                <div className="h-10 w-10 rounded-lg bg-[#fee2e2] flex items-center justify-center shrink-0">
+                <div className="h-10 w-10 rounded-lg bg-[#e8472a]/10 flex items-center justify-center shrink-0">
                   <FileText className="h-5 w-5 text-[#e8472a]" />
                 </div>
                 <div className="flex-1 min-w-0">
