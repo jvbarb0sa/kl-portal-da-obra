@@ -1,80 +1,30 @@
 
-Objetivo: corrigir o dark mode de forma sistêmica, não só “maquiar” páginas isoladas.
 
-Diagnóstico:
-- O tema já está configurado corretamente em `src/App.tsx` e os tokens estão bem definidos em `src/index.css`.
-- O problema real é visual: vários componentes ainda usam cores fixas de light mode (`#0d1829`, `#4a5568`, `#718096`, `#a0aec0`, `#f1f5f9`, `#f8fafc`, `#ffffff`), então no escuro o texto some e os blocos ficam lavados ou ilegíveis.
-- Os piores pontos hoje estão em páginas reais do portal do cliente e interno, não no sistema de tema em si.
+## Fix Dark Mode on Client Dashboard (Início)
 
-Plano de correção:
+### Problem
+The dashboard components still use hardcoded light-mode pastel hex colors for icon backgrounds and status badge backgrounds. These light pastels (`#f0fdf4`, `#eff6ff`, `#fffbeb`, `#f5f3ff`, `#fef2f2`) become glaring white spots on a dark card surface.
 
-1. Corrigir os componentes mais quebrados e visíveis
-- `src/pages/client/ClientTeam.tsx`
-  - Trocar títulos, subtítulos, labels, divisórias e caixa de e-mail por tokens semânticos.
-  - Ajustar avatar, badge de presença e divisor final para usar `bg-card`, `bg-muted`, `text-foreground`, `text-muted-foreground`, `border-border`.
-  - Substituir borda branca do status online por cor baseada em `card`.
-- `src/components/dashboard/InternalDashboardHero.tsx`
-  - Remover todos os hex de texto/light e converter para `text-foreground` / `text-muted-foreground`.
-  - Manter apenas o gradiente de marca no topo.
-- `src/pages/internal/InternalTeam.tsx`
-  - Mesma limpeza de tokens do ClientTeam para evitar cards ilegíveis no escuro.
-- `src/components/profile/ActivityHistoryDialog.tsx`
-  - Refatorar modal inteiro: fundo, borda, campo de busca, filtros, separadores de data, hover de linha e footer.
-  - O modal hoje está praticamente preso ao light mode.
+### Files to Edit (3)
 
-2. Fechar os vazamentos que ainda sobraram no dashboard do cliente
-- `src/components/client-dashboard/DashboardProjectSpotlight.tsx`
-  - Corrigir estados “paused/fallback”, badges e textos que ainda dependem de cinzas fixos.
-  - Substituir estilos inline por classes semânticas ou `hsl(var(--...))` quando precisar manter lógica dinâmica.
-- `src/components/client-dashboard/DashboardActivityFeed.tsx`
-  - Remover fallback cinza hardcoded e padronizar hover/borda/ícones.
-- `src/components/client-dashboard/DashboardQuickAccess.tsx`
-  - Padronizar badge, chevrons e fundos auxiliares para o tema escuro.
-- `src/pages/client/ClientDashboard.tsx`
-  - Validar o conjunto após os componentes acima para garantir que a página “Início” fique totalmente coerente.
+**1. `src/components/client-dashboard/DashboardProjectSpotlight.tsx`**
+- `statusMap` (lines 18-25): The `bg` values are light pastels. Replace with pairs or use CSS approach: keep the border/text colors but make `bg` use a low-opacity version of the border color, e.g. `rgba(16,185,129,0.1)` instead of `#f0fdf4`.
+- `CompactProjectCard` (line 272): overdue badge uses hardcoded `background: '#fef2f2'` — replace with `rgba(239,68,68,0.1)`.
+- `InsightLine` `colorMap.warning` (line 139): `#92400e` is a light-mode-only dark amber — replace with `hsl(var(--foreground))` or keep the amber but use one that works in both modes.
 
-3. Corrigir pequenos pontos internos restantes
-- `src/pages/internal/InternalChat.tsx`
-  - Ajustar o botão com cor fixa no cabeçalho mobile.
-- Revisar quaisquer outros elementos ativos nas páginas internas/clientes encontrados no sweep com hex de light mode.
+**2. `src/components/client-dashboard/DashboardActivityFeed.tsx`**
+- `iconConfig` (lines 18-21): `bg` values `#f0fdf4`, `#eff6ff` — replace with `rgba()` versions: `rgba(16,185,129,0.08)`, `rgba(59,130,246,0.08)`.
+- Empty state icon bg (line 50): same `#f0fdf4` — replace with `rgba(16,185,129,0.08)`.
 
-4. Método de implementação
-- Regra principal: substituir hardcodes por tokens do design system existente.
-- Mapeamento:
-  - textos principais → `text-foreground`
-  - textos secundários → `text-muted-foreground`
-  - superfícies → `bg-card`, `bg-muted`, `bg-background`
-  - bordas → `border-border`
-  - hover/apoio → `bg-accent`, `bg-muted/50`
-- Onde houver estilo dinâmico inline, usar `hsl(var(--foreground))`, `hsl(var(--muted-foreground))`, `hsl(var(--border))`, etc.
-- Cores funcionais de status (verde/âmbar/vermelho) podem permanecer, mas com fundos/contrastes ajustados para dark.
+**3. `src/components/client-dashboard/DashboardQuickAccess.tsx`**
+- `actions` array (lines 21-40): icon `bg` values `#fffbeb`, `#eff6ff`, `#f0fdf4`, `#f5f3ff` — replace with rgba versions of corresponding icon colors at ~8% opacity: `rgba(245,158,11,0.08)`, `rgba(59,130,246,0.08)`, `rgba(16,185,129,0.08)`, `rgba(139,92,246,0.08)`.
 
-5. O que não vou mexer sem necessidade
-- `ThemeProvider`, lógica de troca de tema e tokens-base em `src/index.css` já estão corretos.
-- Gradientes de marca em `PageHero` e faixas KL podem continuar, desde que o conteúdo em cima deles mantenha contraste.
+### Strategy
+Replace all pastel hex backgrounds with `rgba(accent_color, 0.08-0.1)`. This works in both light and dark mode because:
+- Light mode: subtle tinted background on white card (visually similar to the pastels)
+- Dark mode: subtle tinted background on dark card (looks correct)
 
-6. QA após implementação
-- Conferir visualmente no dark mode:
-  - `/client/dashboard`
-  - `/client/team`
-  - `/client/projects/:id`
-  - `/internal/dashboard`
-  - `/internal/team`
-  - modal de histórico de atividades
-- Validar especificamente:
-  - contraste de títulos
-  - legibilidade de textos secundários
-  - superfícies/cartões
-  - divisórias e bordas
-  - badges/chips/status
-  - estados hover/focus
+The icon colors themselves (`#10b981`, `#3b82f6`, `#f59e0b`, `#8b5cf6`, `#ef4444`) are functional accent colors that maintain sufficient contrast in both modes — they stay as-is.
 
-Arquivos prioritários:
-- `src/pages/client/ClientTeam.tsx`
-- `src/components/dashboard/InternalDashboardHero.tsx`
-- `src/pages/internal/InternalTeam.tsx`
-- `src/components/profile/ActivityHistoryDialog.tsx`
-- `src/components/client-dashboard/DashboardProjectSpotlight.tsx`
-- `src/components/client-dashboard/DashboardActivityFeed.tsx`
-- `src/components/client-dashboard/DashboardQuickAccess.tsx`
-- `src/pages/internal/InternalChat.tsx`
+The `DashboardHero.tsx` orange gradient hero is a brand element with white text on a colored surface — no changes needed.
+
