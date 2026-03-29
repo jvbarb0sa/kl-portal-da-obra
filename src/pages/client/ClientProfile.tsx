@@ -74,7 +74,7 @@ export default function ClientProfile() {
   return (
     <>
       <div className="min-h-full" style={{ background: '#f4f6f9' }}>
-        <div className="px-4 py-6 md:px-9 md:py-8 max-w-4xl mx-auto">
+        <div style={{ width: '100%', maxWidth: '100%', padding: '28px 32px', boxSizing: 'border-box' as const }}>
           {/* Title */}
           <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0d1829', marginBottom: 24 }}>Minha conta</h1>
 
