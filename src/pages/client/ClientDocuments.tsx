@@ -1,6 +1,6 @@
 import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
-import { PageHero } from '@/components/PageHero';
+import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -29,13 +29,10 @@ const ClientDocuments = () => {
   return (
     <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
-      <PageHero variant="orange" title="Documentos" subtitle="Biblioteca operacional dos seus projetos">
+      <PageHero variant="orange" title="Documentos" subtitle="Biblioteca operacional dos seus projetos" icon={<FolderOpen />}>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: 'rgba(255,255,255,0.70)' }}>
-            <FileDown className="h-3.5 w-3.5" style={{ color: 'rgba(255,255,255,0.50)' }} />
-            <span className="tabular-nums" style={{ fontWeight: 700, color: '#ffffff' }}>{clientDocuments.length}</span> documentos
-          </div>
-          <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5 bg-white/20 hover:bg-white/30 text-white border-0">
+          <HeroStatChip label="Docs" value={clientDocuments.length} icon={<FileDown />} />
+          <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5 bg-white/20 hover:bg-white/30 text-white border-0" style={{ backdropFilter: 'blur(8px)', border: '1px solid rgba(255,255,255,0.12)' }}>
             <Upload className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Enviar</span>
           </Button>

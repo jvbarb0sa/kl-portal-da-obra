@@ -5,9 +5,12 @@ interface PageHeroProps {
   subtitle: string;
   children?: ReactNode;
   variant?: 'default' | 'orange';
+  icon?: ReactNode;
+  /** Large watermark icon rendered at 120px in the background. Falls back to `icon` if not provided. */
+  watermarkIcon?: ReactNode;
 }
 
-export function PageHero({ title, subtitle, children, variant = 'default' }: PageHeroProps) {
+export function PageHero({ title, subtitle, children, variant = 'default', icon, watermarkIcon }: PageHeroProps) {
   if (variant === 'orange') {
     return (
       <div
@@ -16,7 +19,7 @@ export function PageHero({ title, subtitle, children, variant = 'default' }: Pag
           width: '100%',
           background: 'linear-gradient(135deg, #e8472a 0%, #c73a22 100%)',
           borderRadius: 16,
-          padding: '28px 32px',
+          padding: '32px 36px',
         }}
       >
         {/* Geometric pattern overlay */}
@@ -32,20 +35,59 @@ export function PageHero({ title, subtitle, children, variant = 'default' }: Pag
           }}
         />
 
+        {/* Watermark icon — large, subtle, positioned right */}
+        {(watermarkIcon || icon) && (
+          <div
+            className="pointer-events-none absolute text-white"
+            style={{
+              right: 24,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              opacity: 0.06,
+              width: 120,
+              height: 120,
+            }}
+          >
+            <div className="w-full h-full [&>svg]:w-full [&>svg]:h-full">
+              {watermarkIcon || icon}
+            </div>
+          </div>
+        )}
+
         {/* Bottom edge highlight */}
         <div
           className="pointer-events-none absolute bottom-0 left-0 right-0"
           style={{ height: 1, background: 'rgba(255,255,255,0.10)' }}
         />
 
-        <div className="relative flex items-center justify-between">
-          <div>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.01em' }}>
-              {title}
-            </h1>
-            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.70)', marginTop: 2 }}>
-              {subtitle}
-            </p>
+        <div className="relative flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {/* Contextual icon */}
+            {icon && (
+              <div
+                className="shrink-0 flex items-center justify-center"
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 14,
+                  background: 'rgba(255,255,255,0.12)',
+                  backdropFilter: 'blur(8px)',
+                  border: '1px solid rgba(255,255,255,0.10)',
+                }}
+              >
+                <div className="text-white [&>svg]:h-5 [&>svg]:w-5">
+                  {icon}
+                </div>
+              </div>
+            )}
+            <div>
+              <h1 style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+                {title}
+              </h1>
+              <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 3 }}>
+                {subtitle}
+              </p>
+            </div>
           </div>
           {children && (
             <div className="hidden md:flex items-center gap-3">
@@ -68,13 +110,29 @@ export function PageHero({ title, subtitle, children, variant = 'default' }: Pag
         style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
       />
       <div className="px-6 py-5 flex items-center justify-between">
-        <div>
-          <h1 className="text-foreground" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>
-            {title}
-          </h1>
-          <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 2 }}>
-            {subtitle}
-          </p>
+        <div className="flex items-center gap-4">
+          {icon && (
+            <div
+              className="shrink-0 flex items-center justify-center bg-muted"
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 14,
+              }}
+            >
+              <div className="text-foreground [&>svg]:h-5 [&>svg]:w-5">
+                {icon}
+              </div>
+            </div>
+          )}
+          <div>
+            <h1 className="text-foreground" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+              {title}
+            </h1>
+            <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 3 }}>
+              {subtitle}
+            </p>
+          </div>
         </div>
         {children && (
           <div className="hidden md:flex items-center gap-3">
@@ -82,6 +140,43 @@ export function PageHero({ title, subtitle, children, variant = 'default' }: Pag
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Glassmorphism stat chip for use inside PageHero (orange variant) */
+export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; value: string | number; icon?: ReactNode }) {
+  return (
+    <div
+      className="flex flex-col items-center justify-center"
+      style={{
+        background: 'rgba(255,255,255,0.12)',
+        backdropFilter: 'blur(8px)',
+        border: '1px solid rgba(255,255,255,0.12)',
+        borderRadius: 10,
+        padding: '8px 14px',
+        minWidth: 64,
+      }}
+    >
+      <div className="flex items-center gap-1.5">
+        {chipIcon && (
+          <div className="text-white/50 [&>svg]:h-3 [&>svg]:w-3">
+            {chipIcon}
+          </div>
+        )}
+        <span
+          className="tabular-nums"
+          style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.55)' }}
+        >
+          {label}
+        </span>
+      </div>
+      <span
+        className="tabular-nums"
+        style={{ fontSize: 20, fontWeight: 700, color: '#ffffff', lineHeight: 1.2, marginTop: 2 }}
+      >
+        {value}
+      </span>
     </div>
   );
 }
