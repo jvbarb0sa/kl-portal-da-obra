@@ -82,6 +82,7 @@ function InternalSidebar() {
                         )}
                         <item.icon className="h-[18px] w-[18px] shrink-0" style={{ filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'filter 200ms ease' }} />
                         {!collapsed && <span>{item.title}</span>}
+                        {item.title === 'Chat' && !collapsed && <ChatUnreadBadge />}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
