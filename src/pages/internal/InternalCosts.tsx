@@ -151,7 +151,7 @@ const InternalCosts = () => {
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-5">
+    <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Custos e Compras" subtitle="Controle financeiro consolidado">
         {costs.length > 0 && (
           <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={exportCSV}>

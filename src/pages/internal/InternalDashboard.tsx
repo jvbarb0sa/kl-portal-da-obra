@@ -208,7 +208,7 @@ const InternalDashboard = () => {
   const nextAction = getGlobalNextAction(projects, costs, calls);
 
   return (
-    <div className="p-4 md:p-7 space-y-5">
+    <div className="p-5 md:p-7 space-y-6">
       <InternalDashboardHero
         pendingApprovalsCount={pendingCosts.length}
         riskProjectsCount={riskProjects.length}

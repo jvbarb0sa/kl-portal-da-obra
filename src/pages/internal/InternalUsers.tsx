@@ -114,7 +114,7 @@ export default function InternalUsers() {
   const managingUser = manageProjectsUser ? users.find((u) => u.id === manageProjectsUser) : null;
 
   return (
-    <div className="p-4 md:p-7 space-y-5">
+    <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Gestão de Usuários" subtitle={`${users.length} usuários cadastrados`}>
         <Button onClick={openInvite} className="gap-2" size={isMobile ? 'sm' : 'default'}>
           <UserPlus className="h-4 w-4" />

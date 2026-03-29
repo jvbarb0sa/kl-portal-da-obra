@@ -44,7 +44,7 @@ const InternalTimeline = () => {
   }
 
   return (
-    <div className="p-4 md:p-7 space-y-5">
+    <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Timeline" subtitle="Visão geral dos cronogramas">
         {filterSelect}
       </PageHero>

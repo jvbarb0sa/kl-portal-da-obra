@@ -80,7 +80,7 @@ const InternalAnalytics = () => {
   const progressTone: 'positive' | 'warning' | 'neutral' = progress >= 50 ? 'positive' : progress >= 25 ? 'neutral' : 'warning';
 
   return (
-    <div className="p-4 md:p-7 space-y-5">
+    <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Análises Avançadas" subtitle="Painel analítico operacional, Curva S, ABC e indicadores de performance">
         <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
           <SelectTrigger className="w-[220px] h-9 text-[13px]">
