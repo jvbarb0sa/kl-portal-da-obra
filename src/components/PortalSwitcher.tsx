@@ -23,7 +23,7 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
       <SidebarMenuButton asChild>
         <button
           onClick={handleSwitch}
-          className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+          className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
           style={{ color: 'rgba(255,255,255,0.7)' }}
         >
           <ArrowLeftRight className="h-[18px] w-[18px]" />

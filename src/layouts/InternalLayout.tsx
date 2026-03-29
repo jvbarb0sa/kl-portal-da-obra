@@ -104,66 +104,56 @@ function InternalSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <div className="mt-auto" style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
-        <Link
-          to="/internal/profile"
-          className={`flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sidebar-accent/40 ${collapsed ? 'justify-center px-2' : ''}`}
-        >
-          <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
-          {!collapsed && (
-            <div className="min-w-0 text-left">
-              <p className="text-[13px] font-semibold text-white truncate">{profile?.full_name || 'Usuário'}</p>
-              <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>{profile?.title || ''}</p>
-            </div>
-          )}
-        </Link>
+      <div className="mt-auto">
+        {/* Profile block */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          <Link
+            to="/internal/profile"
+            className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-sidebar-accent/40 ${collapsed ? 'justify-center px-2' : ''}`}
+          >
+            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
+            {!collapsed && (
+              <div className="min-w-0 text-left">
+                <p className="text-[13px] font-semibold text-white truncate">{profile?.full_name || 'Usuário'}</p>
+                <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>{profile?.title || ''}</p>
+              </div>
+            )}
+          </Link>
+        </div>
 
-        {/* Actions */}
-        <div>
-          <div className={`px-3 pt-2 space-y-1 ${collapsed ? 'px-2' : ''}`}>
-            <SidebarMenu>
-              <PortalSwitcher collapsed={collapsed} />
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <NavLink
-                    to="/internal/settings"
-                    className="flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
-                    activeClassName=""
-                    style={{ color: 'rgba(255,255,255,0.7)' }}
-                  >
-                    <Settings className="h-[18px] w-[18px]" />
-                    {!collapsed && <span>Configurações</span>}
-                  </NavLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <button
-                    onClick={async () => {
-                      await signOut();
-                      window.location.href = '/login';
-                    }}
-                    className="w-full flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
-                    style={{ color: 'rgba(255,255,255,0.7)' }}
-                  >
-                    <LogOut className="h-[18px] w-[18px]" />
-                    {!collapsed && <span>Sair</span>}
-                  </button>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </div>
-
-          {!collapsed && (
-            <div className="px-4 pb-4 pt-2 text-center">
-              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.35)', letterSpacing: '0.04em' }}>
-                Desenvolvido por
-              </p>
-              <p style={{ fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.02em' }}>
-                FCS-STUDIO
-              </p>
-            </div>
-          )}
+        {/* Actions block */}
+        <div className={`px-2 py-2 space-y-0.5 ${collapsed ? 'px-1.5' : ''}`} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+          <SidebarMenu>
+            <PortalSwitcher collapsed={collapsed} />
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <NavLink
+                  to="/internal/settings"
+                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                  activeClassName=""
+                  style={{ color: 'rgba(255,255,255,0.7)' }}
+                >
+                  <Settings className="h-[18px] w-[18px]" />
+                  {!collapsed && <span>Configurações</span>}
+                </NavLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <button
+                  onClick={async () => {
+                    await signOut();
+                    window.location.href = '/login';
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                  style={{ color: 'rgba(255,255,255,0.7)' }}
+                >
+                  <LogOut className="h-[18px] w-[18px]" />
+                  {!collapsed && <span>Sair</span>}
+                </button>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </div>
       </div>
     </Sidebar>
