@@ -14,14 +14,10 @@ export function EmojiPicker({ onSelect, children }: EmojiPickerProps) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent
+       <PopoverContent
         side="top"
         align="center"
-        className="w-auto p-1.5 rounded-xl border-none"
-        style={{
-          background: '#ffffff',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.16)',
-        }}
+        className="w-auto p-1.5 rounded-xl border-none bg-card shadow-lg"
       >
         <div className="flex items-center gap-0.5">
           {QUICK_EMOJIS.map((emoji) => (
@@ -31,7 +27,7 @@ export function EmojiPicker({ onSelect, children }: EmojiPickerProps) {
                 onSelect(emoji);
                 setOpen(false);
               }}
-              className="h-9 w-9 rounded-lg flex items-center justify-center text-[20px] transition-all hover:scale-125 hover:bg-[#f0f2f5]"
+              className="h-9 w-9 rounded-lg flex items-center justify-center text-[20px] transition-all hover:scale-125 hover:bg-muted"
             >
               {emoji}
             </button>

@@ -255,7 +255,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
       {/* Pinned messages panel */}
       {pinnedOpen && pinnedMessages.length > 0 && (
-        <div className="px-4 py-2 space-y-1" style={{ background: 'rgba(255,248,237,0.9)', borderBottom: '1px solid #fde68a' }}>
+        <div className="px-4 py-2 space-y-1" style={{ background: 'rgba(255,159,10,0.08)', borderBottom: '1px solid rgba(255,159,10,0.25)' }}>
           <div className="flex items-center justify-between mb-1">
             <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#ff9f0a' }}>Mensagens fixadas ({pinnedMessages.length})</span>
             <button onClick={() => setPinnedOpen(false)}><X className="h-3.5 w-3.5" style={{ color: '#ff9f0a' }} /></button>
