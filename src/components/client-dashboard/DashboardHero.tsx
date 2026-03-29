@@ -195,7 +195,7 @@ export function DashboardHero({
 
           {/* Subtitle */}
           <motion.p
-            style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, maxWidth: 500 }}
+            style={{ fontSize: 14, color: 'rgba(255,255,255,0.90)', lineHeight: 1.6, maxWidth: 500 }}
             custom={2}
             initial="hidden"
             animate="visible"
