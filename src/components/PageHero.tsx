@@ -6,8 +6,6 @@ interface PageHeroProps {
   children?: ReactNode;
   variant?: 'default' | 'orange';
   icon?: ReactNode;
-  /** Large watermark icon rendered at 120px in the background. Falls back to `icon` if not provided. */
-  watermarkIcon?: ReactNode;
 }
 
 export function PageHero({ title, subtitle, children, variant = 'default', icon, watermarkIcon }: PageHeroProps) {
