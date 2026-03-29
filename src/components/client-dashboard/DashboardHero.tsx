@@ -261,7 +261,7 @@ export function DashboardHero({
             <p style={{ fontSize: 28, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
               <AnimatedNumber value={avgProgress} suffix="%" />
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
+            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
               Progresso
             </p>
             {nearestDeadlineDays !== undefined && (
