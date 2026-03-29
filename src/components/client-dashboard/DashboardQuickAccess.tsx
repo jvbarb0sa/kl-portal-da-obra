@@ -43,41 +43,30 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
 
   return (
     <div className="flex flex-col gap-2 min-h-0">
-      <h2 style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: '#a0aec0', letterSpacing: '0.07em', paddingLeft: 2 }}>
+      <h2 className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', paddingLeft: 2 }}>
         Acesso rápido
       </h2>
-      <div className="bg-white overflow-hidden w-full" style={{ border: '1px solid #e2e8f0', borderRadius: 14 }}>
-        {/* List */}
+      <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 14 }}>
         <div style={{ padding: 8 }}>
           {actions.map(action => (
             <Link
               key={action.label}
               to={action.href}
-              className="flex items-center gap-3 transition-all duration-150"
+              className="flex items-center gap-3 transition-all duration-150 hover:bg-accent"
               style={{ padding: '13px 14px', borderRadius: 10 }}
-              onMouseEnter={e => {
-                const el = e.currentTarget as HTMLAnchorElement;
-                el.style.background = '#f4f6f9';
-                el.style.transform = 'scale(1.01)';
-              }}
-              onMouseLeave={e => {
-                const el = e.currentTarget as HTMLAnchorElement;
-                el.style.background = 'transparent';
-                el.style.transform = 'scale(1)';
-              }}
             >
               <div
-                className="flex items-center justify-center shrink-0"
+                className="flex items-center justify-center shrink-0 dark:opacity-80"
                 style={{ width: 40, height: 40, borderRadius: 10, background: action.bg }}
               >
                 <action.icon style={{ width: 17, height: 17, color: action.color }} />
               </div>
               <div className="flex-1 min-w-0">
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#0d1829', display: 'block' }}>
+                <span className="text-foreground" style={{ fontSize: 13, fontWeight: 600, display: 'block' }}>
                   {action.label}
                 </span>
                 {action.sub && (
-                  <span style={{ fontSize: 11, color: '#a0aec0', display: 'block' }}>{action.sub}</span>
+                  <span className="text-muted-foreground/60" style={{ fontSize: 11, display: 'block' }}>{action.sub}</span>
                 )}
               </div>
               {action.badge ? (
@@ -92,7 +81,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                   {action.badge}
                 </span>
               ) : (
-                <ChevronRight style={{ width: 14, height: 14, color: '#cbd5e1' }} />
+                <ChevronRight className="text-muted-foreground/40" style={{ width: 14, height: 14 }} />
               )}
             </Link>
           ))}
