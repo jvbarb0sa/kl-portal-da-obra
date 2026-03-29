@@ -35,24 +35,6 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon,
           }}
         />
 
-        {/* Watermark icon — large, subtle, positioned right */}
-        {(watermarkIcon || icon) && (
-          <div
-            className="pointer-events-none absolute text-white"
-            style={{
-              right: 24,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              opacity: 0.06,
-              width: 120,
-              height: 120,
-            }}
-          >
-            <div className="w-full h-full [&>svg]:w-full [&>svg]:h-full">
-              {watermarkIcon || icon}
-            </div>
-          </div>
-        )}
 
         {/* Bottom edge highlight */}
         <div
