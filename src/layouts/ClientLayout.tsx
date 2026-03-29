@@ -82,7 +82,7 @@ function SidebarNavItem({
               ? 'linear-gradient(90deg, rgba(232,71,42,0.12) 0%, rgba(232,71,42,0.03) 60%, transparent 100%)'
               : 'transparent',
             fontWeight: isActive ? 600 : 500,
-            transition: 'all 200ms ease',
+            transition: 'all 150ms ease',
           }}
         >
           {/* Active indicator bar */}
