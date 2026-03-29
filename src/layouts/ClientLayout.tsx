@@ -140,7 +140,7 @@ function ClientSidebar() {
             </SidebarMenu>
           </div>
 
-          {!collapsed && <div className="h-8" />}
+          {!collapsed && <div className="h-5" />}
         </div>
       </div>
     </Sidebar>
