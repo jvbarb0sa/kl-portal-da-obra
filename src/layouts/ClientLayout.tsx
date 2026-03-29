@@ -141,6 +141,9 @@ function ClientSidebar() {
             </SidebarMenuItem>
           </SidebarMenu>
         </div>
+        <div className="text-[10px] text-center opacity-35 py-2 text-white/40">
+          Desenvolvido por FCS-STUDIO
+        </div>
       </div>
     </Sidebar>
   );
