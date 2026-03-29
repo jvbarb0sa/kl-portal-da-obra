@@ -174,7 +174,7 @@ export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; 
         </span>
         <span
           className="tabular-nums"
-          style={{ fontSize: 22, fontWeight: 800, color: '#ffffff', lineHeight: 1.15, marginTop: 2, letterSpacing: '-0.3px' }}
+          style={{ fontSize: 22, fontWeight: 600, color: '#ffffff', lineHeight: 1.15, marginTop: 2, letterSpacing: '-0.3px' }}
         >
           {value}
         </span>
