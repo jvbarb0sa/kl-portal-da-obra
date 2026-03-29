@@ -1,43 +1,71 @@
 
 
-## Apply Orange Hero Header to All Client Portal Pages
+## Global Spacing Standardization
 
-### Current State
-- **Dashboard** (`ClientDashboard.tsx`): Uses `DashboardHero` — full orange gradient with KPIs
-- **5 other pages** (Projects, Timeline, Documents, Team, Calls): Use `PageHero` — white card with thin Navy-to-Orange gradient stripe
-- **Profile**: Has its own layout (no hero)
-- **Settings**: Redirects to Profile
-- **ProjectDetail**: Has its own custom header
+### Problem
+Page padding, section gaps, and component internal spacing are inconsistent across both portals:
 
-### Plan
-Update the shared `PageHero` component to use the orange gradient background (matching the DashboardHero pattern), so all 5 pages using it automatically get the new style. Then apply the same pattern to `ClientProjectDetail`.
+| Page | Padding | Gap |
+|------|---------|-----|
+| Internal Dashboard | `p-4 md:p-7` | `space-y-5` |
+| Internal Projects | `p-4 md:p-7` | `space-y-5` |
+| Internal Costs | `p-4 md:p-8` | `space-y-5` |
+| Internal Team | `p-4 md:p-8` | `space-y-6` |
+| Internal Timeline | `p-4 md:p-7` | `space-y-5` |
+| Internal Clients | `p-4 md:p-6` | `space-y-5` |
+| Internal Users | `p-4 md:p-7` | `space-y-5` |
+| Internal Analytics | `p-4 md:p-7` | `space-y-5` |
+| Client Dashboard | inline `28px 32px` | inline `gap: 20` |
+| Client Projects | `p-5 md:p-8` | `space-y-6` |
+| Client Documents | `p-5 md:p-8` | `space-y-5` |
+| Client Team | `p-5 md:p-8` | `space-y-6` |
+| Client Calls | `p-5 md:p-8` | `space-y-5` |
+| Client Timeline | `p-5 md:p-8` | `space-y-6` |
+| Client ProjectDetail | `p-4 md:p-8` | mixed |
+
+### Solution — Standardize to one spacing rhythm per portal
+
+**Internal portal**: `p-5 md:p-7 space-y-6` (comfortable but dense, operational feel)
+**Client portal**: `p-5 md:p-8 space-y-6` (slightly more breathing room, premium feel)
+**Client Dashboard**: Convert inline styles to match `p-5 md:p-8`, gap from 20px to `space-y-6` (24px)
 
 ### Changes
 
-**1. `src/components/PageHero.tsx`** — Restyle to orange gradient
-- Background: `linear-gradient(135deg, #e8472a 0%, #c73a22 100%)` with geometric pattern overlay (same as DashboardHero)
-- Title: white, 20px bold
-- Subtitle: `rgba(255,255,255,0.75)`, 13px
-- Children slot: keep as-is but ensure white text/icons
-- Border-radius: 16px, no top stripe (the whole card IS the accent now)
-- Add subtle bottom border for separation
+#### 1. Internal Pages — Normalize to `p-5 md:p-7 space-y-6`
+- `InternalDashboard.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
+- `InternalProjects.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
+- `InternalCosts.tsx` — `p-4 md:p-8 space-y-5` -> `p-5 md:p-7 space-y-6`
+- `InternalTeam.tsx` — already `space-y-6`, just fix `p-4 md:p-8` -> `p-5 md:p-7`
+- `InternalTimeline.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
+- `InternalClients.tsx` — `p-4 md:p-6 space-y-5` -> `p-5 md:p-7 space-y-6`
+- `InternalUsers.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
+- `InternalAnalytics.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
 
-This single change will automatically update: ClientProjects, ClientTimeline, ClientDocuments, ClientTeam, ClientCalls.
+#### 2. Client Pages — Normalize to `p-5 md:p-8 space-y-6`
+- `ClientDocuments.tsx` — `space-y-5` -> `space-y-6`
+- `ClientCalls.tsx` — `space-y-5` -> `space-y-6`
+- `ClientDashboard.tsx` — Replace inline padding `28px 32px` with className `p-5 md:p-8`, replace inline `gap: 20` with `space-y-6`
+- `ClientProjectDetail.tsx` — `p-4 md:p-8` -> `p-5 md:p-8`, standardize internal `mb-4 md:mb-8` to `mb-6 md:mb-8`
 
-**2. `src/pages/client/ClientProjectDetail.tsx`** — Add orange PageHero
-- Import and use `PageHero` for the project detail header with project name and status info
+#### 3. Panel internal padding — Standardize `p-5 md:p-6`
+- `ClientProjectDetail.tsx` — Various panels use `p-4 md:p-5`, `p-5`, `p-6` inconsistently. Normalize to `p-5 md:p-6` for primary panels, `p-4 md:p-5` for compact/secondary panels.
 
-**3. Contrast fixes in page children**
-- Review the `children` passed to `PageHero` on each page (stat counters, buttons) and ensure they use white/translucent-white colors instead of dark colors, since the background is now orange.
-- Files to touch: `ClientProjects.tsx`, `ClientDocuments.tsx`, `ClientTeam.tsx`, `ClientCalls.tsx`
+#### 4. Section label spacing — Standardize `mb-4` after section labels
+- Several pages use `mb-3` after `.section-label`, others `mb-4`. Normalize to `mb-3` (tighter is better for labels).
 
-### Files to Edit (6)
-1. `src/components/PageHero.tsx` — Orange gradient + pattern overlay + white typography
-2. `src/pages/client/ClientProjects.tsx` — White contrast for children stats
-3. `src/pages/client/ClientDocuments.tsx` — White contrast for children stats/buttons
-4. `src/pages/client/ClientTeam.tsx` — White contrast for children stats
-5. `src/pages/client/ClientCalls.tsx` — White contrast for children stats/buttons
-6. `src/pages/client/ClientProjectDetail.tsx` — Add PageHero usage
+### Files to Edit (12)
+1. `src/pages/internal/InternalDashboard.tsx`
+2. `src/pages/internal/InternalProjects.tsx`
+3. `src/pages/internal/InternalCosts.tsx`
+4. `src/pages/internal/InternalTeam.tsx`
+5. `src/pages/internal/InternalTimeline.tsx`
+6. `src/pages/internal/InternalClients.tsx`
+7. `src/pages/internal/InternalUsers.tsx`
+8. `src/pages/internal/InternalAnalytics.tsx`
+9. `src/pages/client/ClientDashboard.tsx`
+10. `src/pages/client/ClientDocuments.tsx`
+11. `src/pages/client/ClientCalls.tsx`
+12. `src/pages/client/ClientProjectDetail.tsx`
 
-> **Note**: The internal portal also uses `PageHero`. To avoid breaking it, we'll add a `variant` prop (`"default" | "orange"`) so internal pages keep the current white style while client pages use the orange variant.
+Each change is a single-line wrapper class update (find `p-4 md:p-X space-y-Y` -> standardized value). ClientDashboard requires converting inline styles to Tailwind classes.
 
