@@ -16,12 +16,12 @@ interface DashboardProjectSpotlightProps {
 
 /* ── Status badge ── */
 const statusMap: Record<string, { label: string; border: string; text: string; bg: string }> = {
-  active:    { label: 'Em andamento', border: '#10b981', text: '#10b981', bg: '#f0fdf4' },
-  cooling:   { label: 'Aguardando',   border: '#f59e0b', text: '#92400e', bg: '#fffbeb' },
-  risk:      { label: 'Atenção',      border: '#ef4444', text: '#ef4444', bg: '#fef2f2' },
-  completed: { label: 'Concluído',    border: '#10b981', text: '#10b981', bg: '#f0fdf4' },
-  paused:    { label: 'Pausado',      border: '#a0aec0', text: '#718096', bg: '#f9fafb' },
-  lost:      { label: 'Cancelado',    border: '#ef4444', text: '#ef4444', bg: '#fef2f2' },
+  active:    { label: 'Em andamento', border: '#10b981', text: '#10b981', bg: 'rgba(16,185,129,0.1)' },
+  cooling:   { label: 'Aguardando',   border: '#f59e0b', text: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
+  risk:      { label: 'Atenção',      border: '#ef4444', text: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
+  completed: { label: 'Concluído',    border: '#10b981', text: '#10b981', bg: 'rgba(16,185,129,0.1)' },
+  paused:    { label: 'Pausado',      border: '#a0aec0', text: '#718096', bg: 'rgba(160,174,192,0.1)' },
+  lost:      { label: 'Cancelado',    border: '#ef4444', text: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
 };
 
 function OutlineBadge({ status }: { status: string }) {
@@ -136,7 +136,7 @@ function InsightLine({ stages, progress, project }: { stages: Stage[]; progress:
   };
   const colorMap: Record<string, string> = {
     positive: '#10b981',
-    warning: '#92400e',
+    warning: '#f59e0b',
     neutral: 'hsl(var(--muted-foreground))',
   };
 
@@ -269,7 +269,7 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
           style={{
             fontSize: 11, fontWeight: 600,
             ...(daysLeft < 0
-              ? { background: '#fef2f2', color: '#ef4444', padding: '2px 8px', borderRadius: 10 }
+              ? { background: 'rgba(239,68,68,0.1)', color: '#ef4444', padding: '2px 8px', borderRadius: 10 }
               : daysLeft < 30
                 ? { color: '#f59e0b' }
                 : { color: 'hsl(var(--muted-foreground) / 0.6)' }),

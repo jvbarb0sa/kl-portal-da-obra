@@ -18,25 +18,25 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
     {
       icon: CheckSquare, label: 'Aprovações', sub: totalPendingApprovals > 0 ? 'Pendentes' : undefined,
       href: approvalsHref,
-      bg: '#fffbeb', color: '#f59e0b',
+      bg: 'rgba(245,158,11,0.08)', color: '#f59e0b',
       badge: totalPendingApprovals > 0 ? totalPendingApprovals : null,
     },
     {
       icon: Phone, label: 'Chamadas', sub: undefined,
       href: '/client/calls',
-      bg: '#eff6ff', color: '#3b82f6',
+      bg: 'rgba(59,130,246,0.08)', color: '#3b82f6',
       badge: null,
     },
     {
       icon: Calendar, label: 'Cronograma', sub: undefined,
       href: '/client/timeline',
-      bg: '#f0fdf4', color: '#10b981',
+      bg: 'rgba(16,185,129,0.08)', color: '#10b981',
       badge: null,
     },
     {
       icon: FolderOpen, label: 'Documentos', sub: undefined,
       href: '/client/documents',
-      bg: '#f5f3ff', color: '#8b5cf6',
+      bg: 'rgba(139,92,246,0.08)', color: '#8b5cf6',
       badge: null,
     },
   ];

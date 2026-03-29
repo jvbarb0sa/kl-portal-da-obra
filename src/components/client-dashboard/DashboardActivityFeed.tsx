@@ -16,9 +16,9 @@ interface DashboardActivityFeedProps {
 }
 
 const iconConfig: Record<string, { bg: string; Icon: typeof Layers; color: string; hoverBorder: string }> = {
-  update: { bg: '#f0fdf4', Icon: Layers, color: '#10b981', hoverBorder: '#10b981' },
-  stage:  { bg: '#f0fdf4', Icon: CheckCircle2, color: '#10b981', hoverBorder: '#10b981' },
-  call:   { bg: '#eff6ff', Icon: Phone, color: '#3b82f6', hoverBorder: '#3b82f6' },
+  update: { bg: 'rgba(16,185,129,0.08)', Icon: Layers, color: '#10b981', hoverBorder: '#10b981' },
+  stage:  { bg: 'rgba(16,185,129,0.08)', Icon: CheckCircle2, color: '#10b981', hoverBorder: '#10b981' },
+  call:   { bg: 'rgba(59,130,246,0.08)', Icon: Phone, color: '#3b82f6', hoverBorder: '#3b82f6' },
 };
 
 export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
@@ -47,7 +47,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
           <div style={{ padding: '48px 22px', textAlign: 'center' }}>
             <div
               className="flex items-center justify-center mx-auto dark:opacity-80"
-              style={{ width: 48, height: 48, borderRadius: 14, background: '#f0fdf4', marginBottom: 14 }}
+              style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(16,185,129,0.08)', marginBottom: 14 }}
             >
               <CheckCircle2 style={{ width: 24, height: 24, color: '#10b981' }} />
             </div>
