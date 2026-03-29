@@ -163,7 +163,7 @@ export function DashboardHero({
             animate="visible"
             variants={childVariants}
           >
-            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.70)' }}>
               {today}
             </span>
             {onlineCount > 0 && (
