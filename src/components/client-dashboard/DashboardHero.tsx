@@ -82,7 +82,7 @@ export function DashboardHero({
       className="relative overflow-hidden"
       style={{
         width: '100%',
-        background: '#0f1f3d',
+        background: 'linear-gradient(135deg, #e8472a 0%, #c73a22 100%)',
         borderRadius: 16,
         padding: '32px 36px',
       }}
@@ -93,15 +93,15 @@ export function DashboardHero({
         style={{
           top: -100, right: -80,
           width: 400, height: 400,
-          background: 'radial-gradient(circle, rgba(232,71,42,0.10) 0%, transparent 60%)',
+          background: 'radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 60%)',
         }}
       />
       <div
         className="pointer-events-none absolute"
         style={{
-          bottom: 0, left: 0,
-          width: 200, height: 1,
-          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent)',
+          bottom: -60, left: -40,
+          width: 300, height: 300,
+          background: 'radial-gradient(circle, rgba(0,0,0,0.08) 0%, transparent 60%)',
         }}
       />
 
@@ -110,18 +110,18 @@ export function DashboardHero({
         <div className="min-w-0 flex-1">
           {/* Date + online */}
           <div className="flex items-center gap-3" style={{ marginBottom: 10 }}>
-            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.30)' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
               {today}
             </span>
             {onlineCount > 0 && (
               <>
-                <div style={{ width: 1, height: 12, background: 'rgba(255,255,255,0.15)' }} />
+                <div style={{ width: 1, height: 12, background: 'rgba(255,255,255,0.25)' }} />
                 <div className="flex items-center gap-1.5">
                   <div
                     className="animate-pulse rounded-full"
-                    style={{ width: 6, height: 6, background: '#10b981' }}
+                    style={{ width: 6, height: 6, background: '#a7f3d0' }}
                   />
-                  <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.40)' }}>
+                  <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.55)' }}>
                     {onlineCount} {onlineCount === 1 ? 'profissional online' : 'profissionais online'}
                   </span>
                 </div>
@@ -135,7 +135,7 @@ export function DashboardHero({
           </h1>
 
           {/* Subtitle */}
-          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.50)', lineHeight: 1.6, maxWidth: 500 }}>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, maxWidth: 500 }}>
             {subtitle}
           </p>
 
@@ -146,13 +146,13 @@ export function DashboardHero({
               className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px"
               style={{
                 marginTop: 20,
-                background: '#e8472a',
+                background: '#ffffff',
                 borderRadius: 8,
                 padding: '9px 18px',
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#ffffff',
-                boxShadow: '0 4px 14px rgba(232,71,42,0.35)',
+                color: '#c73a22',
+                boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
               }}
             >
               <ArrowRight className="h-3.5 w-3.5" />
@@ -165,8 +165,8 @@ export function DashboardHero({
         <div
           className="hidden md:flex items-center shrink-0"
           style={{
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.10)',
+            background: 'rgba(255,255,255,0.12)',
+            border: '1px solid rgba(255,255,255,0.20)',
             borderRadius: 14,
             padding: '20px 24px',
             backdropFilter: 'blur(8px)',
@@ -178,10 +178,10 @@ export function DashboardHero({
             <p style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6 }}>
               {activeProjectsCount}
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.35)' }}>
+            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
               Obras
             </p>
-            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.10)' }} />
+            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.20)' }} />
           </div>
 
           {/* Progresso */}
@@ -189,11 +189,11 @@ export function DashboardHero({
             <p style={{ fontSize: 26, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.4px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6 }}>
               {avgProgress}%
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.35)' }}>
+            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
               Progresso
             </p>
             {nearestDeadlineDays !== undefined && (
-              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.10)' }} />
+              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.20)' }} />
             )}
           </div>
 
@@ -203,11 +203,11 @@ export function DashboardHero({
               <p style={{
                 fontSize: 26, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6,
                 letterSpacing: '-0.4px',
-                color: nearestDeadlineDays < 0 ? '#ef4444' : nearestDeadlineDays < 30 ? '#f59e0b' : '#ffffff',
+                color: nearestDeadlineDays < 0 ? '#fecaca' : nearestDeadlineDays < 30 ? '#fef08a' : '#ffffff',
               }}>
                 {nearestDeadlineDays < 0 ? `${Math.abs(nearestDeadlineDays)}d` : `${nearestDeadlineDays}d`}
               </p>
-              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.35)' }}>
+              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
                 {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
               </p>
             </div>
