@@ -1,42 +1,40 @@
 
 
-## Refatorar Footer da Sidebar (ambos portais)
+## Sweep: Hardcoded Hex Colors Breaking Dark Mode
 
-### Problemas identificados na imagem
-1. **Bloco de perfil** colado no bloco de ações sem separação visual clara
-2. **PortalSwitcher** tem `py-1.5` enquanto os outros itens têm `py-2` — desalinhamento vertical
-3. **"Desenvolvido por FCS-STUDIO"** deveria ter sido removido (memory confirma), mas ainda está presente
-4. **Espaçamentos internos** inconsistentes — `px-3 pt-2` no bloco de ações mas `px-4 py-3.5` no perfil
-5. **Gap entre ícone e texto** é `gap-[9px]` no PortalSwitcher mas `gap-[9px]` nos outros — OK, mas o padding vertical está diferente
+### Methodology
+Searched all `.tsx` files under `src/` for hardcoded hex backgrounds, borders, and text colors. Filtered out brand colors on colored surfaces (gradients, buttons with white text) which work in both modes.
 
-### Solução
+### Problematic Components Found
 
-Reorganizar o footer em dois blocos visuais limpos com espaçamento uniforme:
+**1. `src/components/chat/NewConversationDialog.tsx`** — Entire dialog is hardcoded light mode
+- `background: '#ffffff'` → use `hsl(var(--card))`
+- `border: '#e2e8f0'` / `'#f0f2f5'` → use `hsl(var(--border))`
+- `background: '#f7f9fc'` / `hover:bg-[#f7f9fc]` → use `hsl(var(--muted))`
+- `color: '#0a0f1e'` → use `hsl(var(--foreground))`
+- `color: '#718096'` / `'#a0aec0'` → use `hsl(var(--muted-foreground))`
+- `color: '#1e2a3a'` → use `hsl(var(--foreground))`
+- `hover:bg-[#f0f2f5]` → `hover:bg-muted`
 
-**Bloco 1 — Perfil** (link para profile)
-- Avatar 34px + nome/cargo
-- Padding `px-4 py-3` uniforme
-- Separador superior `border-t` com `rgba(255,255,255,0.08)`
+**2. `src/components/chat/ChatArea.tsx`** — Pinned messages panel
+- `background: 'rgba(255,248,237,0.9)'` → `rgba(255,159,10,0.08)` (works both modes)
+- `borderBottom: '1px solid #fde68a'` → `1px solid rgba(255,159,10,0.25)`
 
-**Bloco 2 — Ações** (PortalSwitcher + Configurações + Sair)
-- Separador sutil entre perfil e ações: `border-t rgba(255,255,255,0.06)`
-- Todos os itens com `py-1.5 px-3 gap-2.5` uniformes
-- Padding do container: `px-2 py-2`
+**3. `src/components/chat/ChatInfoPanel.tsx`** — Pinned message cards
+- `background: 'rgba(255,251,235,0.8)'` → `rgba(255,159,10,0.08)`
+- `border: '1px solid #fde68a'` → `1px solid rgba(255,159,10,0.2)`
 
-**Bloco 3 — Remover "Desenvolvido por FCS-STUDIO"** completamente
+**4. `src/components/chat/EmojiPicker.tsx`** — Popover background
+- `background: '#ffffff'` → use CSS variable `hsl(var(--card))`
+- `hover:bg-[#f0f2f5]` → `hover:bg-muted`
 
-### Arquivos a editar
+### Not Touched (safe)
+- Brand colors on colored surfaces (`#e8472a`, `#122044`, `#0f1f3d` as backgrounds with white text)
+- Functional accent colors used as text/dots (`#10b981`, `#34c759`, `#ff9f0a`, `#ef4444`, `#f59e0b`)
+- `#fde68a` search highlight in MessageBubble (yellow on selected text — acceptable)
+- `#007aff` save button in MessageBubble (blue button with white text)
+- PageHero gradients, DashboardHero gradients
+- Chat bubble backgrounds (Navy/Orange with white text — intentional design)
 
-1. **`src/layouts/ClientLayout.tsx`** (linhas 92-153)
-   - Reestruturar footer: perfil com borda top, ações com borda top sutil, remover FCS-STUDIO
-   - Uniformizar padding e gap
-
-2. **`src/layouts/InternalLayout.tsx`** (linhas 106-167)
-   - Mesma reestruturação
-
-3. **`src/components/PortalSwitcher.tsx`** (linha 26)
-   - Alinhar `py-1.5` → `py-2` para consistência com Configurações/Sair
-
-### Resultado esperado
-Footer limpo, bem espaçado, com hierarquia visual clara: perfil em cima, ações embaixo separadas por linha sutil, sem assinatura de terceiros.
+### Files to edit: 4
 
