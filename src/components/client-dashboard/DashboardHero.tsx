@@ -273,7 +273,7 @@ export function DashboardHero({
           {nearestDeadlineDays !== undefined && (
             <div className="text-center" style={{ padding: '0 28px' }}>
               <p style={{
-                fontSize: 28, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7,
+                fontSize: 28, fontWeight: 600, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7,
                 letterSpacing: '-0.5px',
                 color: nearestDeadlineDays < 0 ? '#fecaca' : nearestDeadlineDays < 30 ? '#fef08a' : '#ffffff',
               }}>
