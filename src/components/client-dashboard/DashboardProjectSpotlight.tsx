@@ -243,7 +243,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
       {/* Footer */}
       <div
         className="flex items-center justify-between"
-        style={{ padding: '16px 28px', background: '#f9fafb', borderTop: '1px solid #f1f5f9' }}
+        style={{ padding: '18px 28px', background: '#f9fafb', borderTop: '1px solid #f1f5f9' }}
       >
         <InsightLine stages={stages} progress={progress} project={project} />
         <span style={{
