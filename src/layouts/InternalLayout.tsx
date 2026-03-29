@@ -44,15 +44,17 @@ function MenuBadge({ count, accent }: { count: number; accent?: boolean }) {
   if (!count) return null;
   return (
     <span
-      className="ml-auto flex h-[18px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-none"
+      className="ml-auto flex items-center justify-center text-[10px] font-bold leading-none tabular-nums"
       style={accent ? {
-        backgroundColor: 'rgba(232,71,42,0.18)',
-        color: '#e8472a',
-        boxShadow: '0 0 6px rgba(232,71,42,0.15)',
+        height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
+        backgroundColor: 'rgba(232,71,42,0.85)',
+        color: '#fff',
+        border: '1px solid rgba(232,71,42,0.4)',
       } : {
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        color: 'rgba(255,255,255,0.55)',
-        backdropFilter: 'blur(6px)',
+        height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
+        backgroundColor: 'rgba(255,255,255,0.12)',
+        color: 'rgba(255,255,255,0.6)',
+        border: '1px solid rgba(255,255,255,0.08)',
       }}
     >
       {count > 99 ? '99+' : count}
