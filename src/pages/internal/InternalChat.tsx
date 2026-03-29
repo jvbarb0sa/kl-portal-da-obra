@@ -212,7 +212,7 @@ export default function InternalChat() {
                 <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-8 w-8 rounded-full" initialsClassName="text-[10px]" />
               )}
               <div className="min-w-0 flex-1">
-                <h3 className="text-[14px] font-bold truncate" style={{ color: '#0a0f1e' }}>
+                <h3 className="text-[14px] font-bold truncate text-foreground">
                   {activeConversation.name}
                 </h3>
               </div>
