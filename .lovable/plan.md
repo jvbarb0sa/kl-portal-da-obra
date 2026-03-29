@@ -1,49 +1,41 @@
 
-# Refatorar menu lateral interno com seções categorizadas e badges dinâmicos
 
-## Objetivo
-Aplicar no portal interno (`InternalLayout.tsx`) a mesma estrutura visual já implementada no portal cliente: seções categorizadas com labels, badges dinâmicos, barra coral ativa e componente `MenuBadge` reutilizado.
+# Refinar menu lateral interno para paridade com referência visual
 
-## Estrutura de seções proposta
+## Problema
+O menu interno (`InternalLayout.tsx`) tem inconsistencias visuais vs. a referência e o menu cliente:
+- Badge style diferente (frosted glass no interno vs. pill sólido com borda no cliente)
+- Espaçamento entre itens e seções menos generoso
+- Cor de texto inativo muito clara (0.7 vs. 0.55 do cliente)
+- Section labels com tracking/opacity levemente diferentes
+- Items sem `flex-1 truncate` no span do título
 
-```text
-PRINCIPAL
-  Dashboard        
-  Projetos          [badge: total projetos]
-  Custos           
+## Alteracoes em `src/layouts/InternalLayout.tsx`
 
-OPERACIONAL
-  Equipe           
-  Timeline         
-  Usuários         
+1. **MenuBadge** -- alinhar com o estilo do ClientLayout:
+   - Pill de 20px de altura com `borderRadius: 10`, `padding: '0 6px'`
+   - Accent: `background: rgba(232,71,42,0.85)`, `color: #fff`, `border: 1px solid rgba(232,71,42,0.4)`
+   - Neutral: `background: rgba(255,255,255,0.12)`, `color: rgba(255,255,255,0.6)`, `border: 1px solid rgba(255,255,255,0.08)`
+   - Add `tabular-nums` class
 
-COMUNICAÇÃO
-  Empresas         
-  Chat             [badge: unread, coral accent]
-  Análises         
-```
+2. **SidebarNavItem** -- ajustes finos:
+   - Texto inativo: `rgba(255,255,255,0.55)` (mais contraste, match com cliente)
+   - Gap do link: `10px` (de 9px)
+   - Padding vertical: `py-2.5` (de py-2) para mais respiro
+   - Icone inativo: `opacity: 0.7` explicito
+   - Span do titulo com `flex-1 truncate`
+   - `my-[1px]` no SidebarMenuItem (de my-[2px])
 
-## Alterações no arquivo `src/layouts/InternalLayout.tsx`
+3. **NavSection labels** -- match com ClientLayout:
+   - `tracking-[0.12em]` (de 0.1em)
+   - `pt-4 pb-1.5` (de pt-3.5 pb-1) para mais separacao entre secoes
+   - Cor: `rgba(255,255,255,0.30)` (de 0.4) -- mais sutil como na ref
 
-1. **Substituir `baseNavItems` por 3 arrays categorizados** (`principalItems`, `operacionalItems`, `comunicacaoItems`), cada um com `badgeKey` opcional.
+4. **SidebarContent** -- `pt-2` (de pt-3) alinhando com cliente
 
-2. **Extrair componente `MenuBadge`** — reutilizar a mesma implementação do `ClientLayout` (frosted glass neutral + coral accent).
-
-3. **Extrair componente `SidebarNavItem`** — mesmo padrão do `ClientLayout` com:
-   - Barra coral vertical ativa (3px, glow)
-   - Gradient de fundo no item ativo
-   - Suporte a `badgeCount` e `badgeAccent`
-
-4. **Substituir `ChatUnreadBadge` inline** pelo sistema de `MenuBadge` com `accent=true`, usando `useChatUnreadCount` como fonte do badge count.
-
-5. **Adicionar badges dinâmicos**:
-   - **Projetos**: usar `useProjectStore` / `getStoreProjects` para contar projetos
-   - **Chat**: usar `useChatUnreadCount` com `accent=true` (coral)
-
-6. **Renderizar 3 `SidebarGroup`** com `SidebarGroupLabel` (PRINCIPAL / OPERACIONAL / COMUNICAÇÃO), cada um com seus itens — replicando o padrão visual do cliente (label `9px`, uppercase, `tracking-[0.1em]`, `rgba(255,255,255,0.4)`).
-
-7. **Manter footer inalterado** (profile block, PortalSwitcher, Configurações, Sair).
+5. **Separador abaixo do logo** -- border color `rgba(255,255,255,0.08)` (de 0.12) para sutileza
 
 ## Escopo
-- Apenas 1 arquivo editado: `src/layouts/InternalLayout.tsx`
-- Sem mudanças no banco de dados ou novas dependências
+- 1 arquivo: `src/layouts/InternalLayout.tsx`
+- Apenas refinamentos visuais, sem mudancas funcionais
+
