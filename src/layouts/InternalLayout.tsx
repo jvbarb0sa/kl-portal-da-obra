@@ -19,6 +19,16 @@ import {
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users } from 'lucide-react';
 
+function ChatUnreadBadge() {
+  const count = useChatUnreadCount();
+  if (!count) return null;
+  return (
+    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
+
 const baseNavItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
   { title: 'Projetos', url: '/internal/projects', icon: LayoutGrid },
@@ -55,11 +65,11 @@ function InternalSidebar() {
               {baseNavItems.map((item) => {
                 const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
                 return (
-                  <SidebarMenuItem key={item.title} className="mx-2 my-[1px]">
+                  <SidebarMenuItem key={item.title} className="mx-2 my-[2px]">
                     <SidebarMenuButton asChild>
                       <NavLink
                         to={item.url}
-                        className="relative flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
+                        className="relative flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
                         activeClassName=""
                         style={{
                           color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
@@ -82,6 +92,7 @@ function InternalSidebar() {
                         )}
                         <item.icon className="h-[18px] w-[18px] shrink-0" style={{ filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'filter 200ms ease' }} />
                         {!collapsed && <span>{item.title}</span>}
+                        {item.title === 'Chat' && !collapsed && <ChatUnreadBadge />}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -93,11 +104,10 @@ function InternalSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <div className="mt-auto">
+      <div className="mt-auto" style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
         <Link
           to="/internal/profile"
           className={`flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-sidebar-accent/40 ${collapsed ? 'justify-center px-2' : ''}`}
-          style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}
         >
           <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
           {!collapsed && (
@@ -109,15 +119,15 @@ function InternalSidebar() {
         </Link>
 
         {/* Actions */}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)' }}>
-          <div className={`px-3 pt-[24px] space-y-1 ${collapsed ? 'px-2' : ''}`}>
+        <div>
+          <div className={`px-3 pt-2 space-y-1 ${collapsed ? 'px-2' : ''}`}>
             <SidebarMenu>
               <PortalSwitcher collapsed={collapsed} />
               <SidebarMenuItem>
                 <SidebarMenuButton asChild>
                   <NavLink
                     to="/internal/settings"
-                    className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                    className="flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                     activeClassName=""
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
@@ -133,7 +143,7 @@ function InternalSidebar() {
                       await signOut();
                       window.location.href = '/login';
                     }}
-                    className="w-full flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                    className="w-full flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
                     <LogOut className="h-[18px] w-[18px]" />
@@ -144,17 +154,7 @@ function InternalSidebar() {
             </SidebarMenu>
           </div>
 
-          {/* Dev credit */}
-          {!collapsed && (
-            <div className="px-5 pt-8 pb-8">
-              <p className="text-[9px] leading-tight" style={{ color: 'rgba(255,255,255,0.25)' }}>
-                Desenvolvido por
-              </p>
-              <p className="text-[10px] font-semibold leading-tight mt-0.5" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                FCS-STUDIO
-              </p>
-            </div>
-          )}
+          {!collapsed && <div className="h-5" />}
         </div>
       </div>
     </Sidebar>
