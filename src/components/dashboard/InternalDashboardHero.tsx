@@ -48,13 +48,13 @@ export function InternalDashboardHero({
     >
       <div
         className="h-[1.5px]"
-        style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
+        style={{ background: '#e8472a' }}
       />
       <div className="px-6 py-5 md:px-7 md:py-6">
-        <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
+        <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
           {today}
         </p>
-        <h1 className="text-foreground" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+        <h1 className="text-foreground" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
           {getGreeting()}, {firstName}
         </h1>
         <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 6, maxWidth: 512 }}>{subtitle}</p>

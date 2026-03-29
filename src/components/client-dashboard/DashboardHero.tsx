@@ -163,7 +163,7 @@ export function DashboardHero({
             animate="visible"
             variants={childVariants}
           >
-            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.70)' }}>
               {today}
             </span>
             {onlineCount > 0 && (
@@ -174,7 +174,7 @@ export function DashboardHero({
                     className="animate-pulse rounded-full"
                     style={{ width: 6, height: 6, background: '#a7f3d0' }}
                   />
-                  <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.55)' }}>
+                  <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.70)' }}>
                     {onlineCount} {onlineCount === 1 ? 'profissional online' : 'profissionais online'}
                   </span>
                 </div>
@@ -184,7 +184,7 @@ export function DashboardHero({
 
           {/* Greeting */}
           <motion.h1
-            style={{ fontSize: 34, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
+            style={{ fontSize: 34, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
             custom={1}
             initial="hidden"
             animate="visible"
@@ -195,7 +195,7 @@ export function DashboardHero({
 
           {/* Subtitle */}
           <motion.p
-            style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, maxWidth: 500 }}
+            style={{ fontSize: 14, color: 'rgba(255,255,255,0.90)', lineHeight: 1.6, maxWidth: 500 }}
             custom={2}
             initial="hidden"
             animate="visible"
@@ -247,10 +247,10 @@ export function DashboardHero({
         >
           {/* Obras */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
-            <p style={{ fontSize: 28, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
+            <p style={{ fontSize: 28, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
               <AnimatedNumber value={activeProjectsCount} />
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
+            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
               Obras
             </p>
             <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.22)' }} />
@@ -258,10 +258,10 @@ export function DashboardHero({
 
           {/* Progresso */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
-            <p style={{ fontSize: 28, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
+            <p style={{ fontSize: 28, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
               <AnimatedNumber value={avgProgress} suffix="%" />
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
+            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
               Progresso
             </p>
             {nearestDeadlineDays !== undefined && (
@@ -273,13 +273,13 @@ export function DashboardHero({
           {nearestDeadlineDays !== undefined && (
             <div className="text-center" style={{ padding: '0 28px' }}>
               <p style={{
-                fontSize: 28, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7,
+                fontSize: 28, fontWeight: 600, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7,
                 letterSpacing: '-0.5px',
                 color: nearestDeadlineDays < 0 ? '#fecaca' : nearestDeadlineDays < 30 ? '#fef08a' : '#ffffff',
               }}>
                 <AnimatedNumber value={Math.abs(nearestDeadlineDays)} suffix="d" />
               </p>
-              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
+              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
                 {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
               </p>
             </div>

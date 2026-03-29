@@ -72,10 +72,10 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
               </motion.div>
             )}
             <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
-              <h1 style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                 {title}
               </h1>
-              <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 3 }}>
+              <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 3 }}>
                 {subtitle}
               </p>
             </motion.div>
@@ -101,7 +101,7 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
     >
       <div
         className="h-[1.5px]"
-        style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
+        style={{ background: '#e8472a' }}
       />
       <div className="px-6 py-5 flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -118,7 +118,7 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
             </motion.div>
           )}
           <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
-            <h1 className="text-foreground" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+            <h1 className="text-foreground" style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
               {title}
             </h1>
             <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 3 }}>
@@ -168,13 +168,13 @@ export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; 
       <div className="flex flex-col">
         <span
           className="tabular-nums"
-          style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.50)', lineHeight: 1 }}
+          style={{ fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)', lineHeight: 1 }}
         >
           {label}
         </span>
         <span
           className="tabular-nums"
-          style={{ fontSize: 22, fontWeight: 800, color: '#ffffff', lineHeight: 1.15, marginTop: 2, letterSpacing: '-0.3px' }}
+          style={{ fontSize: 22, fontWeight: 600, color: '#ffffff', lineHeight: 1.15, marginTop: 2, letterSpacing: '-0.3px' }}
         >
           {value}
         </span>
