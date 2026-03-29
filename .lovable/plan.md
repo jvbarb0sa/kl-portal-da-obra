@@ -1,19 +1,32 @@
 
 
-## Restaurar Tag "Desenvolvido por FCS-STUDIO"
+## Melhorar a Tag FCS-STUDIO na Sidebar
 
-A tag foi removida acidentalmente durante a refatoração do footer da sidebar. Precisa ser restaurada em ambos os portais.
+### Mudanças
 
-### Arquivos a editar
+Em ambos os arquivos (`ClientLayout.tsx` e `InternalLayout.tsx`), alterar a div da tag de:
 
-1. **`src/layouts/ClientLayout.tsx`** — Adicionar de volta a tag FCS-STUDIO após o bloco de ações (antes do `</div>` final do footer), com estilo sutil: `text-[10px]`, `opacity 0.35`, centralizada, padding bottom
-
-2. **`src/layouts/InternalLayout.tsx`** — Mesma adição
-
-### Estilo da tag
-```text
-Desenvolvido por FCS-STUDIO
+```tsx
+<div className="text-[10px] text-center opacity-35 py-2 text-white/40">
+  Desenvolvido por FCS-STUDIO
+</div>
 ```
-- `text-[10px] text-center opacity-35 py-2 text-white/40`
-- Posicionada no final absoluto da sidebar, após ações e antes do fechamento do `<Sidebar>`
+
+Para:
+
+```tsx
+<div className="text-[10px] text-left opacity-30 pt-[50px] pb-4 px-4 text-white/35 tracking-wide">
+  Desenvolvido por FCS-STUDIO
+</div>
+```
+
+- Alinhamento a esquerda (`text-left`) com `px-4` para alinhar com os itens do menu
+- Espaço de 50px acima (`pt-[50px]`) entre o botao Sair e a tag
+- Opacidade ligeiramente reduzida e tracking wider para um look mais refinado
+- No modo colapsado, a tag fica oculta (adicionar `{!collapsed && ...}`) para nao quebrar o layout
+
+### Arquivos
+
+1. `src/layouts/ClientLayout.tsx` — linha 144
+2. `src/layouts/InternalLayout.tsx` — linha 158
 
