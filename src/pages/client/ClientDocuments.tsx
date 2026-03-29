@@ -1,6 +1,6 @@
 import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
-import { PageHero } from '@/components/PageHero';
+import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
