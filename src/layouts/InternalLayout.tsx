@@ -92,8 +92,8 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
               }}
             />
           )}
-          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'filter 200ms ease' }} />
-          {!collapsed && <span>{item.title}</span>}
+          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.7, filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'all 200ms ease' }} />
+          {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
           {!collapsed && badgeCount !== undefined && <MenuBadge count={badgeCount} accent={badgeAccent} />}
         </NavLink>
       </SidebarMenuButton>
