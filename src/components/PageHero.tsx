@@ -168,7 +168,7 @@ export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; 
       <div className="flex flex-col">
         <span
           className="tabular-nums"
-          style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.50)', lineHeight: 1 }}
+          style={{ fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)', lineHeight: 1 }}
         >
           {label}
         </span>
