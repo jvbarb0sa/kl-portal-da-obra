@@ -104,7 +104,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
 function NavSection({ label, items, collapsed, badgeCounts }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }> }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.1em] px-5 pt-3.5 pb-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
+      <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-5 pt-4 pb-1.5" style={{ color: 'rgba(255,255,255,0.30)' }}>
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
