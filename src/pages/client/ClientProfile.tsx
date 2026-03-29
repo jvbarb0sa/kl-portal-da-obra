@@ -73,33 +73,23 @@ export default function ClientProfile() {
 
   return (
     <>
-      <div className="min-h-full" style={{ background: '#f4f6f9' }}>
+      <div className="min-h-full bg-background">
         <div style={{ width: '100%', maxWidth: '100%', padding: '28px 32px', boxSizing: 'border-box' as const }}>
           {/* Title */}
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0d1829', marginBottom: 24 }}>Minha conta</h1>
+          <h1 className="text-foreground" style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>Minha conta</h1>
 
           {/* Tabs */}
-          <div style={{ borderBottom: '1px solid #e2e8f0', marginBottom: 28 }}>
+          <div className="border-b border-border" style={{ marginBottom: 28 }}>
             <div className="flex gap-0">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className="flex items-center gap-2 transition-colors duration-150"
-                  style={{
-                    padding: '10px 20px',
-                    fontSize: 14,
-                    fontWeight: activeTab === tab.key ? 600 : 500,
-                    color: activeTab === tab.key ? '#3b82f6' : '#718096',
-                    borderBottom: activeTab === tab.key ? '2px solid #3b82f6' : '2px solid transparent',
-                    background: 'none',
-                    border: 'none',
-                    borderBottomWidth: 2,
-                    borderBottomStyle: 'solid',
-                    borderBottomColor: activeTab === tab.key ? '#3b82f6' : 'transparent',
-                    cursor: 'pointer',
-                    marginBottom: -1,
-                  }}
+                  className={`flex items-center gap-2 transition-colors duration-150 bg-transparent border-none cursor-pointer px-5 py-2.5 text-sm -mb-px border-b-2 ${
+                    activeTab === tab.key
+                      ? 'font-semibold text-primary border-b-primary'
+                      : 'font-medium text-muted-foreground border-b-transparent'
+                  }`}
                 >
                   <tab.icon className="h-4 w-4" />
                   {tab.label}
@@ -117,8 +107,8 @@ export default function ClientProfile() {
                   left={
                     <div>
                       <SectionTitle>Foto de perfil</SectionTitle>
-                      <p style={{ fontSize: 13, color: '#718096', marginTop: 4 }}>Envie a foto do seu perfil.</p>
-                      <p style={{ fontSize: 12, color: '#a0aec0', marginTop: 2 }}>JPG ou PNG. Máx. 1MB. Ideal: 250×250px.</p>
+                      <p className="text-muted-foreground text-[13px] mt-1">Envie a foto do seu perfil.</p>
+                      <p className="text-muted-foreground/70 text-xs mt-0.5">JPG ou PNG. Máx. 1MB. Ideal: 250×250px.</p>
                     </div>
                   }
                   right={
@@ -129,22 +119,16 @@ export default function ClientProfile() {
                         className="relative shrink-0 group cursor-pointer"
                         style={{ width: 72, height: 72 }}
                       >
-                        <div
-                          className="w-full h-full overflow-hidden flex items-center justify-center"
-                          style={{ borderRadius: 16, border: '2px solid #e2e8f0' }}
-                        >
+                        <div className="w-full h-full overflow-hidden flex items-center justify-center rounded-2xl border-2 border-border">
                           {profileAvatar ? (
                             <img src={profileAvatar} alt={profileName} className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center" style={{ background: '#0f1f3d' }}>
+                            <div className="w-full h-full flex items-center justify-center bg-navy">
                               <span className="font-mono text-base font-bold text-white">{initials}</span>
                             </div>
                           )}
                         </div>
-                        <div
-                          className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150"
-                          style={{ borderRadius: 16, background: 'rgba(0,0,0,0.3)' }}
-                        >
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 rounded-2xl bg-foreground/30">
                           <Camera className="h-5 w-5 text-white" />
                         </div>
                       </button>
@@ -158,7 +142,7 @@ export default function ClientProfile() {
 
               {/* Informações pessoais */}
               <SectionCard>
-                <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
+                <div className="flex items-center justify-between mb-5">
                   <SectionTitle>Informações pessoais</SectionTitle>
                   <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                     <Pencil className="h-3.5 w-3.5 mr-1.5" />Editar informações
@@ -174,7 +158,7 @@ export default function ClientProfile() {
 
               {/* Informações da empresa */}
               <SectionCard>
-                <div className="flex items-center justify-between" style={{ marginBottom: 20 }}>
+                <div className="flex items-center justify-between mb-5">
                   <SectionTitle>Informações da empresa</SectionTitle>
                   <Button variant="outline" size="sm" disabled>
                     <Pencil className="h-3.5 w-3.5 mr-1.5" />Editar informações
@@ -195,17 +179,17 @@ export default function ClientProfile() {
               {/* Geral */}
               <SectionCard>
                 <SectionTitle>Geral</SectionTitle>
-                <p style={{ fontSize: 13, color: '#718096', marginTop: 4, marginBottom: 20 }}>Configurações gerais da sua conta.</p>
+                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Configurações gerais da sua conta.</p>
 
                 <div className="space-y-5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p style={{ fontSize: 14, fontWeight: 500, color: '#0d1829' }}>Resumo diário</p>
-                      <p style={{ fontSize: 12, color: '#a0aec0' }}>Receba um resumo diário por email.</p>
+                      <p className="text-sm font-medium text-foreground">Resumo diário</p>
+                      <p className="text-xs text-muted-foreground/70">Receba um resumo diário por email.</p>
                     </div>
                     <Switch checked={dailySummary} onCheckedChange={setDailySummary} />
                   </div>
-                  <div style={{ height: 1, background: '#f1f5f9' }} />
+                  <div className="h-px bg-border/50" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Globe className="h-3.5 w-3.5" />Idioma</Label>
@@ -235,7 +219,7 @@ export default function ClientProfile() {
               {/* Notificações */}
               <SectionCard>
                 <SectionTitle>Notificações</SectionTitle>
-                <p style={{ fontSize: 13, color: '#718096', marginTop: 4, marginBottom: 20 }}>Escolha como deseja ser notificado.</p>
+                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Escolha como deseja ser notificado.</p>
 
                 {([
                   { key: 'push' as const, label: 'Notificações Push', desc: 'Notificações no navegador e dispositivo.' },
@@ -246,15 +230,15 @@ export default function ClientProfile() {
                   <div key={item.key}>
                     <div className="flex items-center justify-between py-3">
                       <div>
-                        <p style={{ fontSize: 14, fontWeight: 500, color: '#0d1829' }}>{item.label}</p>
-                        <p style={{ fontSize: 12, color: '#a0aec0' }}>{item.desc}</p>
+                        <p className="text-sm font-medium text-foreground">{item.label}</p>
+                        <p className="text-xs text-muted-foreground/70">{item.desc}</p>
                       </div>
                       <Switch
                         checked={notifications[item.key]}
                         onCheckedChange={checked => setNotifications(prev => ({ ...prev, [item.key]: checked }))}
                       />
                     </div>
-                    {i < arr.length - 1 && <div style={{ height: 1, background: '#f1f5f9' }} />}
+                    {i < arr.length - 1 && <div className="h-px bg-border/50" />}
                   </div>
                 ))}
               </SectionCard>
@@ -262,7 +246,7 @@ export default function ClientProfile() {
               {/* Aparência */}
               <SectionCard>
                 <SectionTitle>Aparência</SectionTitle>
-                <p style={{ fontSize: 13, color: '#718096', marginTop: 4, marginBottom: 20 }}>Personalize o tema do portal.</p>
+                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Personalize o tema do portal.</p>
                 <div className="grid grid-cols-3 gap-3">
                   {[
                     { value: 'light', label: 'Claro', icon: Sun },
@@ -272,15 +256,14 @@ export default function ClientProfile() {
                     <button
                       key={opt.value}
                       onClick={() => setTheme(opt.value)}
-                      className="flex flex-col items-center gap-2 p-4 rounded-xl transition-colors"
-                      style={{
-                        border: theme === opt.value ? '2px solid #3b82f6' : '2px solid #e2e8f0',
-                        background: theme === opt.value ? 'rgba(59,130,246,0.04)' : '#ffffff',
-                        cursor: 'pointer',
-                      }}
+                      className={`flex flex-col items-center gap-2 p-4 rounded-xl transition-colors cursor-pointer border-2 ${
+                        theme === opt.value
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border bg-card'
+                      }`}
                     >
-                      <opt.icon className="h-5 w-5" style={{ color: theme === opt.value ? '#3b82f6' : '#718096' }} />
-                      <span style={{ fontSize: 13, fontWeight: 500, color: theme === opt.value ? '#3b82f6' : '#0d1829' }}>{opt.label}</span>
+                      <opt.icon className={`h-5 w-5 ${theme === opt.value ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className={`text-[13px] font-medium ${theme === opt.value ? 'text-primary' : 'text-foreground'}`}>{opt.label}</span>
                     </button>
                   ))}
                 </div>
@@ -298,35 +281,35 @@ export default function ClientProfile() {
               {/* Acesso */}
               <SectionCard>
                 <SectionTitle>Acesso</SectionTitle>
-                <p style={{ fontSize: 13, color: '#718096', marginTop: 4, marginBottom: 20 }}>Gerencie suas credenciais de acesso.</p>
+                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Gerencie suas credenciais de acesso.</p>
 
                 <div className="space-y-0">
-                  <div className="flex items-center justify-between py-3.5" style={{ borderBottom: '1px solid #f1f5f9' }}>
+                  <div className="flex items-center justify-between py-3.5 border-b border-border/50">
                     <div className="flex items-center gap-3">
-                      <Lock className="h-4 w-4" style={{ color: '#718096' }} />
+                      <Lock className="h-4 w-4 text-muted-foreground" />
                       <div>
-                        <p style={{ fontSize: 14, fontWeight: 500, color: '#0d1829' }}>Senha</p>
-                        <p style={{ fontSize: 12, color: '#a0aec0' }}>Última alteração: nunca</p>
+                        <p className="text-sm font-medium text-foreground">Senha</p>
+                        <p className="text-xs text-muted-foreground/70">Última alteração: nunca</p>
                       </div>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>Alterar senha</Button>
                   </div>
-                  <div className="flex items-center justify-between py-3.5" style={{ borderBottom: '1px solid #f1f5f9' }}>
+                  <div className="flex items-center justify-between py-3.5 border-b border-border/50">
                     <div className="flex items-center gap-3">
-                      <Mail className="h-4 w-4" style={{ color: '#718096' }} />
+                      <Mail className="h-4 w-4 text-muted-foreground" />
                       <div>
-                        <p style={{ fontSize: 14, fontWeight: 500, color: '#0d1829' }}>E-mail de acesso</p>
-                        <p style={{ fontSize: 12, color: '#a0aec0' }}>{profileEmail}</p>
+                        <p className="text-sm font-medium text-foreground">E-mail de acesso</p>
+                        <p className="text-xs text-muted-foreground/70">{profileEmail}</p>
                       </div>
                     </div>
                     <Button variant="outline" size="sm" disabled>Alterar E-mail</Button>
                   </div>
                   <div className="flex items-center justify-between py-3.5">
                     <div className="flex items-center gap-3">
-                      <Shield className="h-4 w-4" style={{ color: '#718096' }} />
+                      <Shield className="h-4 w-4 text-muted-foreground" />
                       <div>
-                        <p style={{ fontSize: 14, fontWeight: 500, color: '#0d1829' }}>Autenticação 2FA</p>
-                        <p style={{ fontSize: 12, color: '#a0aec0' }}>Não habilitado</p>
+                        <p className="text-sm font-medium text-foreground">Autenticação 2FA</p>
+                        <p className="text-xs text-muted-foreground/70">Não habilitado</p>
                       </div>
                     </div>
                     <Button variant="outline" size="sm" disabled>Habilitar</Button>
@@ -337,41 +320,40 @@ export default function ClientProfile() {
               {/* Dispositivos conectados */}
               <SectionCard>
                 <SectionTitle>Dispositivos conectados</SectionTitle>
-                <p style={{ fontSize: 13, color: '#718096', marginTop: 4, marginBottom: 20 }}>Sessões ativas na sua conta.</p>
+                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Sessões ativas na sua conta.</p>
 
                 <div className="overflow-x-auto">
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <table className="w-full border-collapse">
                     <thead>
-                      <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <th style={{ textAlign: 'left', padding: '8px 0', fontSize: 12, fontWeight: 600, color: '#a0aec0', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Navegador</th>
-                        <th style={{ textAlign: 'left', padding: '8px 0', fontSize: 12, fontWeight: 600, color: '#a0aec0', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Dispositivo</th>
-                        <th style={{ textAlign: 'left', padding: '8px 0', fontSize: 12, fontWeight: 600, color: '#a0aec0', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</th>
-                        <th style={{ textAlign: 'right', padding: '8px 0', fontSize: 12, fontWeight: 600, color: '#a0aec0', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Ação</th>
+                      <tr className="border-b border-border/50">
+                        <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Navegador</th>
+                        <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Dispositivo</th>
+                        <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Status</th>
+                        <th className="text-right py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Ação</th>
                       </tr>
                     </thead>
                     <tbody>
                       {sessions.map(s => (
-                        <tr key={s.id} style={{ borderBottom: '1px solid #f9fafb' }}>
-                          <td style={{ padding: '12px 0', fontSize: 13, fontWeight: 500, color: '#0d1829' }}>
+                        <tr key={s.id} className="border-b border-border/30">
+                          <td className="py-3 text-[13px] font-medium text-foreground">
                             <div className="flex items-center gap-2">
-                              <s.icon className="h-4 w-4" style={{ color: '#718096' }} />
+                              <s.icon className="h-4 w-4 text-muted-foreground" />
                               {s.browser}
                             </div>
                           </td>
-                          <td style={{ padding: '12px 0', fontSize: 13, color: '#718096' }}>{s.device}</td>
-                          <td style={{ padding: '12px 0' }}>
+                          <td className="py-3 text-[13px] text-muted-foreground">{s.device}</td>
+                          <td className="py-3">
                             {s.current ? (
-                              <span style={{ background: '#f0fdf4', color: '#10b981', borderRadius: 6, padding: '2px 10px', fontSize: 12, fontWeight: 600 }}>Dispositivo atual</span>
+                              <span className="bg-status-success/10 text-status-success rounded-md px-2.5 py-0.5 text-xs font-semibold">Dispositivo atual</span>
                             ) : (
-                              <span style={{ fontSize: 12, color: '#a0aec0' }}>{s.lastActive}</span>
+                              <span className="text-xs text-muted-foreground/70">{s.lastActive}</span>
                             )}
                           </td>
-                          <td style={{ padding: '12px 0', textAlign: 'right' }}>
+                          <td className="py-3 text-right">
                             {!s.current && (
                               <button
                                 onClick={() => toast({ title: 'Sessão encerrada' })}
-                                className="transition-colors"
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 13, fontWeight: 500 }}
+                                className="transition-colors bg-transparent border-none cursor-pointer text-destructive text-[13px] font-medium"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -384,10 +366,9 @@ export default function ClientProfile() {
                 </div>
 
                 {sessions.filter(s => !s.current).length > 0 && (
-                  <div style={{ paddingTop: 16 }}>
+                  <div className="pt-4">
                     <button
-                      className="flex items-center gap-1.5 transition-colors"
-                      style={{ background: 'none', border: 'none', fontSize: 13, fontWeight: 600, color: '#ef4444', cursor: 'pointer' }}
+                      className="flex items-center gap-1.5 transition-colors bg-transparent border-none text-[13px] font-semibold text-destructive cursor-pointer"
                       onClick={() => toast({ title: 'Todas as sessões foram encerradas' })}
                     >
                       <LogOut className="h-3.5 w-3.5" />Encerrar outras sessões
@@ -433,14 +414,14 @@ export default function ClientProfile() {
 
 function SectionCard({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 24 }}>
+    <div className="bg-card border border-border rounded-[14px] p-6">
       {children}
     </div>
   );
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <p style={{ fontSize: 16, fontWeight: 700, color: '#0d1829' }}>{children}</p>;
+  return <p className="text-base font-bold text-foreground">{children}</p>;
 }
 
 function SectionRow({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {
@@ -454,12 +435,9 @@ function SectionRow({ left, right }: { left: React.ReactNode; right: React.React
 
 function InfoRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
   return (
-    <div
-      className="flex items-center justify-between py-3"
-      style={{ borderBottom: last ? 'none' : '1px solid #f1f5f9' }}
-    >
-      <span style={{ fontSize: 13, fontWeight: 500, color: '#718096' }}>{label}</span>
-      <span style={{ fontSize: 14, fontWeight: 500, color: '#0d1829' }}>{value}</span>
+    <div className={`flex items-center justify-between py-3 ${last ? '' : 'border-b border-border/50'}`}>
+      <span className="text-[13px] font-medium text-muted-foreground">{label}</span>
+      <span className="text-sm font-medium text-foreground">{value}</span>
     </div>
   );
 }
