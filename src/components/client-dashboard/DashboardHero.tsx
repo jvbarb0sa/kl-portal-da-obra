@@ -5,7 +5,8 @@ import { addDays } from 'date-fns';
 import { getProjectStages } from '@/stores/projectStore';
 import type { Stage } from '@/types';
 import { ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -58,6 +59,26 @@ const childVariants = {
     transition: { ...springTransition, delay: 0.1 + i * 0.07 },
   }),
 };
+
+/** Animated counter that counts up from 0 to `target` over `duration` ms */
+function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const motionVal = useMotionValue(0);
+  const rounded = useTransform(motionVal, v => Math.round(v));
+
+  useEffect(() => {
+    const controls = animate(motionVal, value, {
+      duration: 0.8,
+      ease: [0.25, 0.46, 0.45, 0.94],
+    });
+    const unsub = rounded.on('change', v => {
+      if (ref.current) ref.current.textContent = `${v}${suffix}`;
+    });
+    return () => { controls.stop(); unsub(); };
+  }, [value, suffix, motionVal, rounded]);
+
+  return <span ref={ref}>{`0${suffix}`}</span>;
+}
 
 interface DashboardHeroProps {
   firstName: string;
@@ -121,9 +142,7 @@ export function DashboardHero({
       {/* Right-edge darker gradient overlay */}
       <div
         className="pointer-events-none absolute inset-0"
-        style={{
-          background: 'linear-gradient(to right, transparent 50%, rgba(0,0,0,0.12) 100%)',
-        }}
+        style={{ background: 'linear-gradient(to right, transparent 50%, rgba(0,0,0,0.12) 100%)' }}
       />
 
       {/* Bottom edge highlight */}
@@ -190,7 +209,7 @@ export function DashboardHero({
             <motion.div custom={3} initial="hidden" animate="visible" variants={childVariants}>
               <Link
                 to={approvalsHref}
-                className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px"
+                className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px active:scale-[0.985]"
                 style={{
                   marginTop: 20,
                   background: '#ffffff',
@@ -229,7 +248,7 @@ export function DashboardHero({
           {/* Obras */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
             <p style={{ fontSize: 28, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
-              {activeProjectsCount}
+              <AnimatedNumber value={activeProjectsCount} />
             </p>
             <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
               Obras
@@ -240,7 +259,7 @@ export function DashboardHero({
           {/* Progresso */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
             <p style={{ fontSize: 28, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
-              {avgProgress}%
+              <AnimatedNumber value={avgProgress} suffix="%" />
             </p>
             <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
               Progresso
@@ -258,7 +277,7 @@ export function DashboardHero({
                 letterSpacing: '-0.5px',
                 color: nearestDeadlineDays < 0 ? '#fecaca' : nearestDeadlineDays < 30 ? '#fef08a' : '#ffffff',
               }}>
-                {nearestDeadlineDays < 0 ? `${Math.abs(nearestDeadlineDays)}d` : `${nearestDeadlineDays}d`}
+                <AnimatedNumber value={Math.abs(nearestDeadlineDays)} suffix="d" />
               </p>
               <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
                 {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
