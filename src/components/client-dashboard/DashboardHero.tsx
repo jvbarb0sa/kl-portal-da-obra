@@ -5,6 +5,7 @@ import { addDays } from 'date-fns';
 import { getProjectStages } from '@/stores/projectStore';
 import type { Stage } from '@/types';
 import { ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -49,6 +50,15 @@ function getContextualSubtitle(
   return `Você tem ${activeProjects.length} ${activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}.`;
 }
 
+const springTransition = { type: 'spring' as const, stiffness: 260, damping: 24, mass: 0.8 };
+const childVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: (i: number) => ({
+    opacity: 1, y: 0,
+    transition: { ...springTransition, delay: 0.1 + i * 0.07 },
+  }),
+};
+
 interface DashboardHeroProps {
   firstName: string;
   activeProjectsCount: number;
@@ -78,13 +88,21 @@ export function DashboardHero({
   const today = format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR });
 
   return (
-    <div
-      className="relative overflow-hidden"
+    <motion.div
+      className="relative overflow-hidden group cursor-default"
       style={{
         width: '100%',
         background: 'linear-gradient(135deg, #e8472a 0%, #c73a22 100%)',
         borderRadius: 16,
         padding: '34px 38px',
+      }}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={springTransition}
+      whileHover={{
+        y: -2,
+        boxShadow: '0 20px 50px -12px rgba(200, 58, 34, 0.35)',
+        transition: { duration: 0.25, ease: 'easeOut' },
       }}
     >
       {/* Geometric pattern overlay */}
@@ -100,6 +118,14 @@ export function DashboardHero({
         }}
       />
 
+      {/* Right-edge darker gradient overlay */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: 'linear-gradient(to right, transparent 50%, rgba(0,0,0,0.12) 100%)',
+        }}
+      />
+
       {/* Bottom edge highlight */}
       <div
         className="pointer-events-none absolute bottom-0 left-0 right-0"
@@ -110,7 +136,14 @@ export function DashboardHero({
         {/* Left — text */}
         <div className="min-w-0 flex-1">
           {/* Date + online */}
-          <div className="flex items-center gap-3" style={{ marginBottom: 12 }}>
+          <motion.div
+            className="flex items-center gap-3"
+            style={{ marginBottom: 14 }}
+            custom={0}
+            initial="hidden"
+            animate="visible"
+            variants={childVariants}
+          >
             <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.55)' }}>
               {today}
             </span>
@@ -128,51 +161,70 @@ export function DashboardHero({
                 </div>
               </>
             )}
-          </div>
+          </motion.div>
 
           {/* Greeting */}
-          <h1 style={{ fontSize: 30, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', marginBottom: 8 }}>
+          <motion.h1
+            style={{ fontSize: 34, fontWeight: 800, color: '#ffffff', letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
+            custom={1}
+            initial="hidden"
+            animate="visible"
+            variants={childVariants}
+          >
             {getGreeting()}, {firstName}
-          </h1>
+          </motion.h1>
 
           {/* Subtitle */}
-          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, maxWidth: 500 }}>
+          <motion.p
+            style={{ fontSize: 14, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, maxWidth: 500 }}
+            custom={2}
+            initial="hidden"
+            animate="visible"
+            variants={childVariants}
+          >
             {subtitle}
-          </p>
+          </motion.p>
 
           {/* CTA */}
           {totalPendingApprovals > 0 && (
-            <Link
-              to={approvalsHref}
-              className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px"
-              style={{
-                marginTop: 20,
-                background: '#ffffff',
-                borderRadius: 8,
-                padding: '9px 18px',
-                fontSize: 13,
-                fontWeight: 600,
-                color: '#c73a22',
-                boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
-              }}
-            >
-              <ArrowRight className="h-3.5 w-3.5" />
-              Ver {totalPendingApprovals} {totalPendingApprovals === 1 ? 'aprovação' : 'aprovações'}
-            </Link>
+            <motion.div custom={3} initial="hidden" animate="visible" variants={childVariants}>
+              <Link
+                to={approvalsHref}
+                className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px"
+                style={{
+                  marginTop: 20,
+                  background: '#ffffff',
+                  borderRadius: 8,
+                  padding: '9px 18px',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: '#c73a22',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+                }}
+              >
+                <ArrowRight className="h-3.5 w-3.5" />
+                Ver {totalPendingApprovals} {totalPendingApprovals === 1 ? 'aprovação' : 'aprovações'}
+              </Link>
+            </motion.div>
           )}
         </div>
 
         {/* Right — KPI widget */}
-        <div
+        <motion.div
           className="hidden md:flex items-center shrink-0"
           style={{
             background: 'rgba(255,255,255,0.12)',
             border: '1px solid rgba(255,255,255,0.18)',
             borderRadius: 14,
             padding: '22px 28px',
-            backdropFilter: 'blur(12px)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
             alignSelf: 'center',
           }}
+          custom={2}
+          initial="hidden"
+          animate="visible"
+          variants={childVariants}
         >
           {/* Obras */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
@@ -182,7 +234,7 @@ export function DashboardHero({
             <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
               Obras
             </p>
-            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.18)' }} />
+            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.22)' }} />
           </div>
 
           {/* Progresso */}
@@ -194,7 +246,7 @@ export function DashboardHero({
               Progresso
             </p>
             {nearestDeadlineDays !== undefined && (
-              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.18)' }} />
+              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.22)' }} />
             )}
           </div>
 
@@ -213,8 +265,8 @@ export function DashboardHero({
               </p>
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 }
