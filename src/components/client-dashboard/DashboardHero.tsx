@@ -258,7 +258,7 @@ export function DashboardHero({
 
           {/* Progresso */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
-            <p style={{ fontSize: 28, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
+            <p style={{ fontSize: 28, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
               <AnimatedNumber value={avgProgress} suffix="%" />
             </p>
             <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
