@@ -10,8 +10,8 @@
 
 @layer base {
   :root {
-    --font-display: 'DM Sans', system-ui, sans-serif;
-    --font-mono: 'DM Mono', ui-monospace, monospace;
+    --font-display: 'Inter', system-ui, sans-serif;
+    --font-mono: 'Inter', ui-monospace, monospace;
 
     /* Layer 0 — App background: cool grey */
     --background: 214 20% 97%;
