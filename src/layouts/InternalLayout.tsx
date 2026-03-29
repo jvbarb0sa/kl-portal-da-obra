@@ -44,15 +44,17 @@ function MenuBadge({ count, accent }: { count: number; accent?: boolean }) {
   if (!count) return null;
   return (
     <span
-      className="ml-auto flex h-[18px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-none"
+      className="ml-auto flex items-center justify-center text-[10px] font-bold leading-none tabular-nums"
       style={accent ? {
-        backgroundColor: 'rgba(232,71,42,0.18)',
-        color: '#e8472a',
-        boxShadow: '0 0 6px rgba(232,71,42,0.15)',
+        height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
+        backgroundColor: 'rgba(232,71,42,0.85)',
+        color: '#fff',
+        border: '1px solid rgba(232,71,42,0.4)',
       } : {
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        color: 'rgba(255,255,255,0.55)',
-        backdropFilter: 'blur(6px)',
+        height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
+        backgroundColor: 'rgba(255,255,255,0.12)',
+        color: 'rgba(255,255,255,0.6)',
+        border: '1px solid rgba(255,255,255,0.08)',
       }}
     >
       {count > 99 ? '99+' : count}
@@ -65,14 +67,14 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
   const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
 
   return (
-    <SidebarMenuItem className="mx-2 my-[2px]">
+    <SidebarMenuItem className="mx-2 my-[1px]">
       <SidebarMenuButton asChild>
         <NavLink
           to={item.url}
-          className="relative flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
+          className="relative flex items-center gap-[10px] px-3 py-2.5 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
           activeClassName=""
           style={{
-            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.7)',
+            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.55)',
             background: isActive ? 'linear-gradient(90deg, rgba(232,71,42,0.14) 0%, rgba(232,71,42,0.04) 60%, transparent 100%)' : 'transparent',
             fontWeight: isActive ? 600 : 500,
             letterSpacing: isActive ? '0.01em' : 'normal',
@@ -90,8 +92,8 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
               }}
             />
           )}
-          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'filter 200ms ease' }} />
-          {!collapsed && <span>{item.title}</span>}
+          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.7, filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'all 200ms ease' }} />
+          {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
           {!collapsed && badgeCount !== undefined && <MenuBadge count={badgeCount} accent={badgeAccent} />}
         </NavLink>
       </SidebarMenuButton>
@@ -102,7 +104,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
 function NavSection({ label, items, collapsed, badgeCounts }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }> }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.1em] px-5 pt-3.5 pb-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
+      <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-5 pt-4 pb-1.5" style={{ color: 'rgba(255,255,255,0.30)' }}>
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
@@ -141,9 +143,9 @@ function InternalSidebar() {
       <div className="flex items-center px-[18px] py-5 pb-4 shrink-0">
         <img src={logoWhite} alt="Logo" className={collapsed ? "h-8" : "h-14"} />
       </div>
-      <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.12)' }} />
+      <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 
-      <SidebarContent className="pt-3">
+      <SidebarContent className="pt-2">
         <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
         <NavSection label="Operacional" items={operacionalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
         <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
