@@ -9,7 +9,7 @@ interface DashboardQuickAccessProps {
 }
 
 const rowVariants = {
-  hidden: { opacity: 0, y: 8 },
+  hidden: { opacity: 0, y: 12 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
     transition: { type: 'spring', stiffness: 260, damping: 24, delay: i * 0.06 },
@@ -80,7 +80,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
           >
             <Link
               to={action.href}
-              className="group relative flex items-center gap-3.5 overflow-hidden transition-all duration-200"
+              className="group relative flex items-center gap-3.5 overflow-hidden transition-all duration-200 active:scale-[0.985]"
               style={{
                 padding: '14px 16px',
                 borderRadius: 14,
@@ -99,9 +99,8 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
-                  backgroundImage: `linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.02) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.02) 75%)`,
+                  backgroundImage: `linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.08) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.08) 75%)`,
                   backgroundSize: '40px 40px',
-                  opacity: 0.08 / 0.02,
                 }}
               />
               {/* Hover lighten overlay */}
@@ -110,17 +109,17 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 style={{ background: 'rgba(255,255,255,0.08)' }}
               />
 
-              {/* Icon */}
+              {/* Icon — larger icon, perfectly centered */}
               <div
                 className="flex items-center justify-center shrink-0"
                 style={{
-                  width: 40,
-                  height: 40,
+                  width: 42,
+                  height: 42,
                   borderRadius: 12,
                   background: 'rgba(255,255,255,0.20)',
                 }}
               >
-                <action.icon style={{ width: 17, height: 17, color: '#ffffff' }} />
+                <action.icon style={{ width: 20, height: 20, color: '#ffffff', strokeWidth: 1.8 }} />
               </div>
 
               {/* Label */}
