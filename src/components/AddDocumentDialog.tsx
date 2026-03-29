@@ -219,7 +219,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
               className={`relative rounded-xl border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center py-10 ${
                 dragging
                   ? 'border-[#e8472a] bg-[#e8472a]/5'
-                  : 'border-[#e8472a]/40 hover:border-[#e8472a]/70 bg-[#fef7f6]'
+                  : 'border-[#e8472a]/40 hover:border-[#e8472a]/70 bg-[#e8472a]/5'
               }`}
               onClick={() => fileRef.current?.click()}
               onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
