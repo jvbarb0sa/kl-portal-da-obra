@@ -51,7 +51,7 @@ export function InternalDashboardHero({
         style={{ background: '#e8472a' }}
       />
       <div className="px-6 py-5 md:px-7 md:py-6">
-        <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
+        <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
           {today}
         </p>
         <h1 className="text-foreground" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
