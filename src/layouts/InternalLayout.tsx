@@ -144,17 +144,7 @@ function InternalSidebar() {
             </SidebarMenu>
           </div>
 
-          {/* Dev credit */}
-          {!collapsed && (
-            <div className="px-5 pt-8 pb-8">
-              <p className="text-[9px] leading-tight" style={{ color: 'rgba(255,255,255,0.25)' }}>
-                Desenvolvido por
-              </p>
-              <p className="text-[10px] font-semibold leading-tight mt-0.5" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                FCS-STUDIO
-              </p>
-            </div>
-          )}
+          {!collapsed && <div className="h-5" />}
         </div>
       </div>
     </Sidebar>
