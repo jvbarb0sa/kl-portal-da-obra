@@ -136,7 +136,7 @@ function InsightLine({ stages, progress, project }: { stages: Stage[]; progress:
   };
   const colorMap: Record<string, string> = {
     positive: '#10b981',
-    warning: '#92400e',
+    warning: '#f59e0b',
     neutral: 'hsl(var(--muted-foreground))',
   };
 
