@@ -46,10 +46,6 @@ export function InternalDashboardHero({
       className="relative overflow-hidden bg-card border border-border"
       style={{ borderRadius: 16 }}
     >
-      <div
-        className="h-[1.5px]"
-        style={{ background: '#e8472a' }}
-      />
       <div className="px-6 py-5 md:px-7 md:py-6">
         <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
           {today}
