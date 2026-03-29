@@ -101,7 +101,7 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
     >
       <div
         className="h-[1.5px]"
-        style={{ background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)' }}
+        style={{ background: '#e8472a' }}
       />
       <div className="px-6 py-5 flex items-center justify-between">
         <div className="flex items-center gap-4">
