@@ -156,7 +156,7 @@ function InternalSidebar() {
           </SidebarMenu>
         </div>
         {!collapsed && (
-          <div className="text-[10px] text-left opacity-30 pt-[50px] pb-4 px-4 text-white/35 tracking-wide">
+          <div className="text-[10px] text-left opacity-[0.55] pt-[50px] pb-4 px-4 text-white/55 tracking-wide">
             Desenvolvido por FCS-STUDIO
           </div>
         )}
