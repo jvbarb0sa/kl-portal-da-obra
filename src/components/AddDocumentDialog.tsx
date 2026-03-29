@@ -233,7 +233,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 className="hidden"
                 onChange={handleFileChange}
               />
-              <div className="h-12 w-12 rounded-xl bg-[#fee2e2] flex items-center justify-center mb-3">
+              <div className="h-12 w-12 rounded-xl bg-[#e8472a]/10 flex items-center justify-center mb-3">
                 <FileText className="h-6 w-6 text-[#e8472a]" />
               </div>
               <p className="text-[13px] font-medium text-foreground">
