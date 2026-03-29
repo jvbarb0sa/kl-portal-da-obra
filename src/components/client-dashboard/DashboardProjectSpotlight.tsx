@@ -269,7 +269,7 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
           style={{
             fontSize: 11, fontWeight: 600,
             ...(daysLeft < 0
-              ? { background: '#fef2f2', color: '#ef4444', padding: '2px 8px', borderRadius: 10 }
+              ? { background: 'rgba(239,68,68,0.1)', color: '#ef4444', padding: '2px 8px', borderRadius: 10 }
               : daysLeft < 30
                 ? { color: '#f59e0b' }
                 : { color: 'hsl(var(--muted-foreground) / 0.6)' }),
