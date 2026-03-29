@@ -117,7 +117,7 @@ function InternalSidebar() {
                 <SidebarMenuButton asChild>
                   <NavLink
                     to="/internal/settings"
-                    className="flex items-center gap-[9px] px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                    className="flex items-center gap-[9px] px-3 py-2 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
                     activeClassName=""
                     style={{ color: 'rgba(255,255,255,0.7)' }}
                   >
