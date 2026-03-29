@@ -2,7 +2,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { useAddCall } from '@/hooks/useSupabaseMutations';
 import { StatusBadge } from '@/components/StatusBadge';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
-import { PageHero } from '@/components/PageHero';
+import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
