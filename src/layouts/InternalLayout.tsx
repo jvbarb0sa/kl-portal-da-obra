@@ -19,6 +19,16 @@ import {
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users } from 'lucide-react';
 
+function ChatUnreadBadge() {
+  const count = useChatUnreadCount();
+  if (!count) return null;
+  return (
+    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
+
 const baseNavItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
   { title: 'Projetos', url: '/internal/projects', icon: LayoutGrid },
