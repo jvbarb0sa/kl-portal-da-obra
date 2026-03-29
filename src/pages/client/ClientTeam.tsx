@@ -3,7 +3,7 @@ import { useTeamStore } from '@/stores/teamStore';
 import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { StatusBadge } from '@/components/StatusBadge';
-import { PageHero } from '@/components/PageHero';
+import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { cn } from '@/lib/utils';
 import { Briefcase, Mail, Users } from 'lucide-react';
 
