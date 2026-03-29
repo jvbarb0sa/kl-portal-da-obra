@@ -1,11 +1,20 @@
 import { Link } from 'react-router-dom';
 import type { Project } from '@/types';
-import { Calendar, ChevronRight, CheckSquare, FolderOpen, Phone } from 'lucide-react';
+import { Calendar, ChevronRight, CheckSquare, FolderOpen, Phone, Users, Briefcase } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface DashboardQuickAccessProps {
   activeProjects: Project[];
   totalPendingApprovals: number;
 }
+
+const rowVariants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: (i: number) => ({
+    opacity: 1, y: 0,
+    transition: { type: 'spring', stiffness: 260, damping: 24, delay: i * 0.06 },
+  }),
+};
 
 export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: DashboardQuickAccessProps) {
   if (activeProjects.length === 0) return null;
@@ -14,78 +23,161 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
     ? `/client/projects/${activeProjects[0].id}?tab=approvals`
     : '/client/projects';
 
-  const actions = [
+  const actions: {
+    icon: typeof CheckSquare;
+    label: string;
+    href: string;
+    badge?: { text: string; value: string | number } | null;
+    actionLabel?: string;
+  }[] = [
     {
-      icon: CheckSquare, label: 'Aprovações', sub: totalPendingApprovals > 0 ? 'Pendentes' : undefined,
-      href: approvalsHref,
-      bg: 'rgba(245,158,11,0.08)', color: '#f59e0b',
-      badge: totalPendingApprovals > 0 ? totalPendingApprovals : null,
+      icon: Briefcase, label: 'Minhas Obras',
+      href: '/client/projects',
+      badge: activeProjects.length > 0 ? { text: 'OBRAS', value: activeProjects.length } : null,
     },
     {
-      icon: Phone, label: 'Chamadas', sub: undefined,
+      icon: Phone, label: 'Chamadas',
       href: '/client/calls',
-      bg: 'rgba(59,130,246,0.08)', color: '#3b82f6',
-      badge: null,
+      actionLabel: 'Solicitar',
     },
     {
-      icon: Calendar, label: 'Cronograma', sub: undefined,
-      href: '/client/timeline',
-      bg: 'rgba(16,185,129,0.08)', color: '#10b981',
-      badge: null,
+      icon: Users, label: 'Equipe Técnica',
+      href: '/client/team',
+      badge: { text: 'PROFISSIONAIS', value: 3 },
     },
     {
-      icon: FolderOpen, label: 'Documentos', sub: undefined,
+      icon: FolderOpen, label: 'Documentos',
       href: '/client/documents',
-      bg: 'rgba(139,92,246,0.08)', color: '#8b5cf6',
-      badge: null,
+      actionLabel: 'Enviar',
+    },
+    {
+      icon: Calendar, label: 'Cronograma',
+      href: '/client/timeline',
     },
   ];
+
+  if (totalPendingApprovals > 0) {
+    actions.unshift({
+      icon: CheckSquare, label: 'Aprovações',
+      href: approvalsHref,
+      badge: { text: 'PENDENTES', value: totalPendingApprovals },
+    });
+  }
 
   return (
     <div className="flex flex-col gap-2 min-h-0">
       <h2 className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', paddingLeft: 2 }}>
         Acesso rápido
       </h2>
-      <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 14 }}>
-        <div style={{ padding: 8 }}>
-          {actions.map(action => (
+      <div className="overflow-hidden w-full flex flex-col gap-1.5">
+        {actions.map((action, i) => (
+          <motion.div
+            key={action.label}
+            custom={i}
+            initial="hidden"
+            animate="visible"
+            variants={rowVariants}
+          >
             <Link
-              key={action.label}
               to={action.href}
-              className="flex items-center gap-3 transition-all duration-150 hover:bg-accent"
-              style={{ padding: '13px 14px', borderRadius: 10 }}
+              className="group relative flex items-center gap-3.5 overflow-hidden transition-all duration-200"
+              style={{
+                padding: '14px 16px',
+                borderRadius: 14,
+                background: 'linear-gradient(135deg, #e8472a 0%, #c73a22 100%)',
+              }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)';
+                (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 24px -6px rgba(200,58,34,0.3)';
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
+                (e.currentTarget as HTMLElement).style.boxShadow = 'none';
+              }}
             >
+              {/* Diagonal stripe texture */}
               <div
-                className="flex items-center justify-center shrink-0 dark:opacity-80"
-                style={{ width: 40, height: 40, borderRadius: 10, background: action.bg }}
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundImage: `linear-gradient(135deg, transparent 25%, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.02) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.02) 75%)`,
+                  backgroundSize: '40px 40px',
+                  opacity: 0.08 / 0.02,
+                }}
+              />
+              {/* Hover lighten overlay */}
+              <div
+                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                style={{ background: 'rgba(255,255,255,0.08)' }}
+              />
+
+              {/* Icon */}
+              <div
+                className="flex items-center justify-center shrink-0"
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  background: 'rgba(255,255,255,0.20)',
+                }}
               >
-                <action.icon style={{ width: 17, height: 17, color: action.color }} />
+                <action.icon style={{ width: 17, height: 17, color: '#ffffff' }} />
               </div>
-              <div className="flex-1 min-w-0">
-                <span className="text-foreground" style={{ fontSize: 13, fontWeight: 600, display: 'block' }}>
+
+              {/* Label */}
+              <div className="flex-1 min-w-0 relative">
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#ffffff', display: 'block' }}>
                   {action.label}
                 </span>
-                {action.sub && (
-                  <span className="text-muted-foreground/60" style={{ fontSize: 11, display: 'block' }}>{action.sub}</span>
-                )}
               </div>
-              {action.badge ? (
-                <span
-                  className="flex items-center justify-center animate-pulse"
+
+              {/* Badge chip */}
+              {action.badge && (
+                <div
+                  className="shrink-0 flex items-center gap-1.5 relative"
                   style={{
-                    minWidth: 22, height: 22, borderRadius: 11,
-                    background: '#f59e0b', color: '#fff',
-                    fontSize: 11, fontWeight: 700, padding: '0 6px',
+                    background: 'rgba(255,255,255,0.15)',
+                    border: '1px solid rgba(255,255,255,0.20)',
+                    borderRadius: 12,
+                    padding: '5px 12px',
+                    backdropFilter: 'blur(12px)',
+                    WebkitBackdropFilter: 'blur(12px)',
                   }}
                 >
-                  {action.badge}
-                </span>
-              ) : (
-                <ChevronRight className="text-muted-foreground/40" style={{ width: 14, height: 14 }} />
+                  <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.6)' }}>
+                    {action.badge.text}
+                  </span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>
+                    {action.badge.value}
+                  </span>
+                </div>
+              )}
+
+              {/* Action button */}
+              {action.actionLabel && (
+                <div
+                  className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03]"
+                  style={{
+                    background: 'rgba(255,255,255,0.18)',
+                    borderRadius: 10,
+                    padding: '6px 14px',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: '#ffffff',
+                  }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.28)'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.18)'; }}
+                >
+                  {action.actionLabel}
+                </div>
+              )}
+
+              {/* Arrow if no badge or action */}
+              {!action.badge && !action.actionLabel && (
+                <ChevronRight className="relative" style={{ width: 14, height: 14, color: 'rgba(255,255,255,0.45)' }} />
               )}
             </Link>
-          ))}
-        </div>
+          </motion.div>
+        ))}
       </div>
     </div>
   );
