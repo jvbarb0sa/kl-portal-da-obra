@@ -245,7 +245,7 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
         <Section title={`FIXADAS (${pinnedMessages.length})`} icon="📌">
           <div className="space-y-1.5">
             {pinnedMessages.map((pm) => (
-              <div key={pm.id} className="p-2.5 rounded-lg" style={{ background: 'rgba(255,251,235,0.8)', border: '1px solid #fde68a' }}>
+              <div key={pm.id} className="p-2.5 rounded-lg" style={{ background: 'rgba(255,159,10,0.08)', border: '1px solid rgba(255,159,10,0.2)' }}>
                 <p className="text-[11px] font-semibold text-foreground">{pm.senderName}</p>
                 <p className="text-[12px] truncate mt-0.5 text-muted-foreground">
                   {pm.type !== 'text' ? '📎 Arquivo' : pm.content}
