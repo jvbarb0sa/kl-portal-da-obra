@@ -1,30 +1,42 @@
 
 
-## Fix Dark Mode on Client Dashboard (Início)
+## Refatorar Footer da Sidebar (ambos portais)
 
-### Problem
-The dashboard components still use hardcoded light-mode pastel hex colors for icon backgrounds and status badge backgrounds. These light pastels (`#f0fdf4`, `#eff6ff`, `#fffbeb`, `#f5f3ff`, `#fef2f2`) become glaring white spots on a dark card surface.
+### Problemas identificados na imagem
+1. **Bloco de perfil** colado no bloco de ações sem separação visual clara
+2. **PortalSwitcher** tem `py-1.5` enquanto os outros itens têm `py-2` — desalinhamento vertical
+3. **"Desenvolvido por FCS-STUDIO"** deveria ter sido removido (memory confirma), mas ainda está presente
+4. **Espaçamentos internos** inconsistentes — `px-3 pt-2` no bloco de ações mas `px-4 py-3.5` no perfil
+5. **Gap entre ícone e texto** é `gap-[9px]` no PortalSwitcher mas `gap-[9px]` nos outros — OK, mas o padding vertical está diferente
 
-### Files to Edit (3)
+### Solução
 
-**1. `src/components/client-dashboard/DashboardProjectSpotlight.tsx`**
-- `statusMap` (lines 18-25): The `bg` values are light pastels. Replace with pairs or use CSS approach: keep the border/text colors but make `bg` use a low-opacity version of the border color, e.g. `rgba(16,185,129,0.1)` instead of `#f0fdf4`.
-- `CompactProjectCard` (line 272): overdue badge uses hardcoded `background: '#fef2f2'` — replace with `rgba(239,68,68,0.1)`.
-- `InsightLine` `colorMap.warning` (line 139): `#92400e` is a light-mode-only dark amber — replace with `hsl(var(--foreground))` or keep the amber but use one that works in both modes.
+Reorganizar o footer em dois blocos visuais limpos com espaçamento uniforme:
 
-**2. `src/components/client-dashboard/DashboardActivityFeed.tsx`**
-- `iconConfig` (lines 18-21): `bg` values `#f0fdf4`, `#eff6ff` — replace with `rgba()` versions: `rgba(16,185,129,0.08)`, `rgba(59,130,246,0.08)`.
-- Empty state icon bg (line 50): same `#f0fdf4` — replace with `rgba(16,185,129,0.08)`.
+**Bloco 1 — Perfil** (link para profile)
+- Avatar 34px + nome/cargo
+- Padding `px-4 py-3` uniforme
+- Separador superior `border-t` com `rgba(255,255,255,0.08)`
 
-**3. `src/components/client-dashboard/DashboardQuickAccess.tsx`**
-- `actions` array (lines 21-40): icon `bg` values `#fffbeb`, `#eff6ff`, `#f0fdf4`, `#f5f3ff` — replace with rgba versions of corresponding icon colors at ~8% opacity: `rgba(245,158,11,0.08)`, `rgba(59,130,246,0.08)`, `rgba(16,185,129,0.08)`, `rgba(139,92,246,0.08)`.
+**Bloco 2 — Ações** (PortalSwitcher + Configurações + Sair)
+- Separador sutil entre perfil e ações: `border-t rgba(255,255,255,0.06)`
+- Todos os itens com `py-1.5 px-3 gap-2.5` uniformes
+- Padding do container: `px-2 py-2`
 
-### Strategy
-Replace all pastel hex backgrounds with `rgba(accent_color, 0.08-0.1)`. This works in both light and dark mode because:
-- Light mode: subtle tinted background on white card (visually similar to the pastels)
-- Dark mode: subtle tinted background on dark card (looks correct)
+**Bloco 3 — Remover "Desenvolvido por FCS-STUDIO"** completamente
 
-The icon colors themselves (`#10b981`, `#3b82f6`, `#f59e0b`, `#8b5cf6`, `#ef4444`) are functional accent colors that maintain sufficient contrast in both modes — they stay as-is.
+### Arquivos a editar
 
-The `DashboardHero.tsx` orange gradient hero is a brand element with white text on a colored surface — no changes needed.
+1. **`src/layouts/ClientLayout.tsx`** (linhas 92-153)
+   - Reestruturar footer: perfil com borda top, ações com borda top sutil, remover FCS-STUDIO
+   - Uniformizar padding e gap
+
+2. **`src/layouts/InternalLayout.tsx`** (linhas 106-167)
+   - Mesma reestruturação
+
+3. **`src/components/PortalSwitcher.tsx`** (linha 26)
+   - Alinhar `py-1.5` → `py-2` para consistência com Configurações/Sair
+
+### Resultado esperado
+Footer limpo, bem espaçado, com hierarquia visual clara: perfil em cima, ações embaixo separadas por linha sutil, sem assinatura de terceiros.
 
