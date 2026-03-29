@@ -197,7 +197,7 @@ export default function InternalChat() {
         <>
            <div className="flex flex-col h-full min-h-0 overflow-hidden">
             <div className="flex items-center gap-3 px-3 py-2 shrink-0 bg-background" style={{ borderBottom: '1px solid hsl(var(--border))' }}>
-              <button onClick={() => { setMobileView('list'); navigate('/internal/chat'); }} className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ color: '#1a2b5e' }}>
+              <button onClick={() => { setMobileView('list'); navigate('/internal/chat'); }} className="h-8 w-8 rounded-lg flex items-center justify-center text-foreground">
                 <ArrowLeft className="h-5 w-5" />
               </button>
               {activeConversation.type === 'channel' ? (
