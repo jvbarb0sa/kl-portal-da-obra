@@ -1,71 +1,38 @@
 
 
-## Global Spacing Standardization
+## Client Sidebar — UX Improvements
 
-### Problem
-Page padding, section gaps, and component internal spacing are inconsistent across both portals:
+### Issues Found
 
-| Page | Padding | Gap |
-|------|---------|-----|
-| Internal Dashboard | `p-4 md:p-7` | `space-y-5` |
-| Internal Projects | `p-4 md:p-7` | `space-y-5` |
-| Internal Costs | `p-4 md:p-8` | `space-y-5` |
-| Internal Team | `p-4 md:p-8` | `space-y-6` |
-| Internal Timeline | `p-4 md:p-7` | `space-y-5` |
-| Internal Clients | `p-4 md:p-6` | `space-y-5` |
-| Internal Users | `p-4 md:p-7` | `space-y-5` |
-| Internal Analytics | `p-4 md:p-7` | `space-y-5` |
-| Client Dashboard | inline `28px 32px` | inline `gap: 20` |
-| Client Projects | `p-5 md:p-8` | `space-y-6` |
-| Client Documents | `p-5 md:p-8` | `space-y-5` |
-| Client Team | `p-5 md:p-8` | `space-y-6` |
-| Client Calls | `p-5 md:p-8` | `space-y-5` |
-| Client Timeline | `p-5 md:p-8` | `space-y-6` |
-| Client ProjectDetail | `p-4 md:p-8` | mixed |
+1. **Footer spacing is off** — `pt-[24px]` above actions creates an awkward gap between profile block and actions (Settings/Logout). Should be tighter and more intentional.
 
-### Solution — Standardize to one spacing rhythm per portal
+2. **No unread badge on Chat** (Internal sidebar) — The `useChatUnreadCount` hook is imported but never used to show a badge on the Chat nav item.
 
-**Internal portal**: `p-5 md:p-7 space-y-6` (comfortable but dense, operational feel)
-**Client portal**: `p-5 md:p-8 space-y-6` (slightly more breathing room, premium feel)
-**Client Dashboard**: Convert inline styles to match `p-5 md:p-8`, gap from 20px to `space-y-6` (24px)
+3. **Dev credit still in code** (Internal sidebar) — "Desenvolvido por FCS-STUDIO" block is still present despite memory saying it was removed.
 
-### Changes
+4. **Nav items could have slightly taller touch targets** — Current `py-1.5` (6px vertical) is tight. Bumping to `py-2` (8px) would improve click/tap comfort without bloating.
 
-#### 1. Internal Pages — Normalize to `p-5 md:p-7 space-y-6`
-- `InternalDashboard.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
-- `InternalProjects.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
-- `InternalCosts.tsx` — `p-4 md:p-8 space-y-5` -> `p-5 md:p-7 space-y-6`
-- `InternalTeam.tsx` — already `space-y-6`, just fix `p-4 md:p-8` -> `p-5 md:p-7`
-- `InternalTimeline.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
-- `InternalClients.tsx` — `p-4 md:p-6 space-y-5` -> `p-5 md:p-7 space-y-6`
-- `InternalUsers.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
-- `InternalAnalytics.tsx` — `p-4 md:p-7 space-y-5` -> `p-5 md:p-7 space-y-6`
+5. **Separator between nav and footer is inconsistent** — The profile block has a border-top, then actions have another border-top, creating a double-line effect. Better to use a single subtle separator.
 
-#### 2. Client Pages — Normalize to `p-5 md:p-8 space-y-6`
-- `ClientDocuments.tsx` — `space-y-5` -> `space-y-6`
-- `ClientCalls.tsx` — `space-y-5` -> `space-y-6`
-- `ClientDashboard.tsx` — Replace inline padding `28px 32px` with className `p-5 md:p-8`, replace inline `gap: 20` with `space-y-6`
-- `ClientProjectDetail.tsx` — `p-4 md:p-8` -> `p-5 md:p-8`, standardize internal `mb-4 md:mb-8` to `mb-6 md:mb-8`
+6. **Bottom safe area** — No bottom padding in sidebar for shorter screens where footer actions could clip.
 
-#### 3. Panel internal padding — Standardize `p-5 md:p-6`
-- `ClientProjectDetail.tsx` — Various panels use `p-4 md:p-5`, `p-5`, `p-6` inconsistently. Normalize to `p-5 md:p-6` for primary panels, `p-4 md:p-5` for compact/secondary panels.
+### Proposed Changes
 
-#### 4. Section label spacing — Standardize `mb-4` after section labels
-- Several pages use `mb-3` after `.section-label`, others `mb-4`. Normalize to `mb-3` (tighter is better for labels).
+#### Both Sidebars (`ClientLayout.tsx` + `InternalLayout.tsx`)
 
-### Files to Edit (12)
-1. `src/pages/internal/InternalDashboard.tsx`
-2. `src/pages/internal/InternalProjects.tsx`
-3. `src/pages/internal/InternalCosts.tsx`
-4. `src/pages/internal/InternalTeam.tsx`
-5. `src/pages/internal/InternalTimeline.tsx`
-6. `src/pages/internal/InternalClients.tsx`
-7. `src/pages/internal/InternalUsers.tsx`
-8. `src/pages/internal/InternalAnalytics.tsx`
-9. `src/pages/client/ClientDashboard.tsx`
-10. `src/pages/client/ClientDocuments.tsx`
-11. `src/pages/client/ClientCalls.tsx`
-12. `src/pages/client/ClientProjectDetail.tsx`
+| What | Before | After |
+|------|--------|-------|
+| Nav item height | `py-1.5` | `py-2` |
+| Nav item margin | `my-[1px]` | `my-[2px]` |
+| Footer structure | Profile (border-top) + Actions (border-top) = double border | Single border-top on footer wrapper, no border between profile and actions |
+| Actions top padding | `pt-[24px]` | `pt-2` |
+| Bottom spacer | `h-8` | `h-5` (or `pb-5` on container) |
 
-Each change is a single-line wrapper class update (find `p-4 md:p-X space-y-Y` -> standardized value). ClientDashboard requires converting inline styles to Tailwind classes.
+#### Internal Sidebar Only
+- Remove the "Desenvolvido por FCS-STUDIO" block (lines 148-157)
+- Add unread count badge to Chat nav item using the already-imported `useChatUnreadCount`
+
+### Files to Edit (2)
+1. `src/layouts/ClientLayout.tsx` — Tighten footer spacing, improve nav item targets
+2. `src/layouts/InternalLayout.tsx` — Same + remove dev credit + add chat badge
 
