@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { formatCurrency } from '@/lib/utils';
-import { CreditCard } from 'lucide-react';
+import { CreditCard, FileText, ExternalLink } from 'lucide-react';
 import type { Payment, Installment } from '@/hooks/useProjectFinancial';
 
 interface Props {
@@ -37,7 +37,21 @@ export function PaymentTimeline({ payments, installments }: Props) {
               <p className="text-[13px] font-medium text-foreground truncate">
                 {getInstallmentLabel(p.installment_id)}
               </p>
-              {p.notes && <p className="text-[11px] text-muted-foreground truncate">{p.notes}</p>}
+              <div className="flex items-center gap-2 mt-0.5">
+                {p.notes && <p className="text-[11px] text-muted-foreground truncate">{p.notes}</p>}
+                {p.proof_url && (
+                  <a
+                    href={p.proof_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline shrink-0"
+                  >
+                    <FileText className="h-3 w-3" />
+                    Comprovante
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                )}
+              </div>
             </div>
             <div className="text-right shrink-0">
               <p className="text-[13px] font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">

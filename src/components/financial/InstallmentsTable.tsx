@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { format, parseISO, isPast } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { formatCurrency } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban } from 'lucide-react';
+import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X } from 'lucide-react';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
 
 interface Props {
@@ -34,6 +35,9 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
   const [payOpen, setPayOpen] = useState<string | null>(null);
   const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
   const [payForm, setPayForm] = useState({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const getInstallmentPaid = (installmentId: string) =>
     payments.filter(p => p.installment_id === installmentId).reduce((s, p) => s + Number(p.amount), 0);
@@ -63,19 +67,56 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
     setAddOpen(false);
   };
 
-  const handlePay = () => {
+  const handlePay = async () => {
     if (!payOpen || !payForm.amount) return;
+
+    let proofUrl: string | null = null;
+
+    if (proofFile) {
+      setUploading(true);
+      try {
+        const ext = proofFile.name.split('.').pop() || 'pdf';
+        const path = `${projectId}/${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from('payment-proofs')
+          .upload(path, proofFile, { contentType: proofFile.type });
+        if (uploadError) throw uploadError;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('payment-proofs')
+          .getPublicUrl(path);
+        proofUrl = publicUrl;
+      } catch (err) {
+        console.error('Upload error:', err);
+        setUploading(false);
+        return;
+      }
+      setUploading(false);
+    }
+
     onAddPayment({
       installment_id: payOpen,
       project_id: projectId,
       amount: parseFloat(payForm.amount),
       date: payForm.date,
       notes: payForm.notes || null,
-      proof_url: null,
+      proof_url: proofUrl,
       registered_by: null,
     });
     setPayForm({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
+    setProofFile(null);
     setPayOpen(null);
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 15 * 1024 * 1024) {
+        alert('Arquivo deve ter no máximo 15MB');
+        return;
+      }
+      setProofFile(file);
+    }
   };
 
   return (
@@ -218,7 +259,7 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
       </Dialog>
 
       {/* Register Payment Dialog */}
-      <Dialog open={!!payOpen} onOpenChange={() => setPayOpen(null)}>
+      <Dialog open={!!payOpen} onOpenChange={() => { setPayOpen(null); setProofFile(null); }}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="text-[15px]">Registrar Pagamento</DialogTitle>
@@ -236,10 +277,47 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
               <Label className="text-[12px]">Observações</Label>
               <Textarea value={payForm.notes} onChange={e => setPayForm({ ...payForm, notes: e.target.value })} placeholder="Ex: PIX, transferência..." className="text-[13px] min-h-[60px]" />
             </div>
+
+            {/* Proof upload */}
+            <div>
+              <Label className="text-[12px]">Comprovante (opcional)</Label>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,.webp"
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+              {proofFile ? (
+                <div className="mt-1.5 flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-muted/30">
+                  <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-[12px] text-foreground truncate flex-1">{proofFile.name}</span>
+                  <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+                    {(proofFile.size / 1024).toFixed(0)} KB
+                  </span>
+                  <button
+                    onClick={() => setProofFile(null)}
+                    className="h-5 w-5 rounded-full flex items-center justify-center hover:bg-muted transition-colors shrink-0"
+                  >
+                    <X className="h-3 w-3 text-muted-foreground" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => fileRef.current?.click()}
+                  className="mt-1.5 w-full flex items-center justify-center gap-2 px-3 py-3 rounded-lg border-2 border-dashed border-border hover:border-primary/40 transition-colors cursor-pointer"
+                >
+                  <Upload className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-[12px] text-muted-foreground">Boleto, PIX ou recibo (PDF, imagem)</span>
+                </button>
+              )}
+            </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setPayOpen(null)}>Cancelar</Button>
-            <Button size="sm" onClick={handlePay} disabled={!payForm.amount}>Registrar</Button>
+            <Button variant="outline" size="sm" onClick={() => { setPayOpen(null); setProofFile(null); }}>Cancelar</Button>
+            <Button size="sm" onClick={handlePay} disabled={!payForm.amount || uploading}>
+              {uploading ? 'Enviando...' : 'Registrar'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
