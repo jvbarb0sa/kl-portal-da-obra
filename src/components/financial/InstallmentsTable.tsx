@@ -73,6 +73,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
   const [sortBy, setSortBy] = useState<'order' | 'due_date'>('order');
   const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });  // kept for edit form compatibility
   const [editForm, setEditForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '', status: '' as string });
+  const [editSubmitting, setEditSubmitting] = useState(false);
   const [payForm, setPayForm] = useState({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -91,8 +92,11 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
     setEditOpen(inst);
   };
 
-  const handleUpdate = () => {
+  const handleUpdate = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (editSubmitting) return;
     if (!editOpen || !editForm.description || !editForm.amount || !editForm.due_date) return;
+    setEditSubmitting(true);
     onUpdateInstallment({
       id: editOpen.id,
       projectId,
@@ -104,7 +108,9 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
       notes: editForm.notes || null,
       status: editForm.status,
     });
+    // Optimistic: close immediately, don't wait for backend
     setEditOpen(null);
+    setEditSubmitting(false);
   };
 
   const getInstallmentPaid = (installmentId: string) =>
@@ -479,7 +485,8 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
 
       {/* Edit Installment Dialog — Enhanced */}
       <Dialog open={!!editOpen} onOpenChange={() => setEditOpen(null)}>
-        <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden">
+        <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden [&>button]:absolute [&>button]:right-3 [&>button]:top-3 [&>button]:z-50 [&>button]:h-10 [&>button]:w-10 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:bg-background/80 [&>button]:backdrop-blur-sm [&>button]:border [&>button]:border-border [&>button]:shadow-sm [&>button]:hover:bg-muted [&>button]:transition-colors">
+          <form onSubmit={handleUpdate}>
           {editOpen && (() => {
             const instPaid = getInstallmentPaid(editOpen.id);
             const instPayments = payments.filter(p => p.installment_id === editOpen.id);
@@ -716,14 +723,19 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
 
                 {/* Footer */}
                 <div className="px-5 py-3 border-t border-border bg-muted/20 flex items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancelar</Button>
-                  <Button size="sm" onClick={handleUpdate} disabled={isUpdating || !editForm.description || !editForm.amount || !editForm.due_date}>
-                    {isUpdating ? 'Salvando...' : 'Salvar alterações'}
+                  <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancelar</Button>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={editSubmitting || !editForm.description || !editForm.amount || !editForm.due_date}
+                  >
+                    {editSubmitting ? 'Salvando...' : 'Salvar alterações'}
                   </Button>
                 </div>
               </>
             );
           })()}
+          </form>
         </DialogContent>
       </Dialog>
     </div>
