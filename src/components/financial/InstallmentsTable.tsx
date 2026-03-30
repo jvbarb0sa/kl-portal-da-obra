@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X } from 'lucide-react';
+import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil } from 'lucide-react';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
 
 interface Props {
