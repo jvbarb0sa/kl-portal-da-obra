@@ -12,7 +12,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil, Filter } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil, Filter, ChevronDown, Receipt, ShieldAlert, Package, Truck, CalendarClock, TrendingUp } from 'lucide-react';
 import { NewInstallmentWizard } from './NewInstallmentWizard';
 import { ImportInstallmentsWizard } from './ImportInstallmentsWizard';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
@@ -70,7 +72,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'order' | 'due_date'>('order');
   const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });  // kept for edit form compatibility
-  const [editForm, setEditForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
+  const [editForm, setEditForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '', status: '' as string });
   const [payForm, setPayForm] = useState({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -84,6 +86,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
       blocks_production: inst.blocks_production,
       blocks_delivery: inst.blocks_delivery,
       notes: inst.notes || '',
+      status: inst.status,
     });
     setEditOpen(inst);
   };
@@ -99,6 +102,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
       blocks_production: editForm.blocks_production,
       blocks_delivery: editForm.blocks_delivery,
       notes: editForm.notes || null,
+      status: editForm.status,
     });
     setEditOpen(null);
   };
@@ -473,48 +477,253 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
         </DialogContent>
       </Dialog>
 
-      {/* Edit Installment Dialog */}
+      {/* Edit Installment Dialog — Enhanced */}
       <Dialog open={!!editOpen} onOpenChange={() => setEditOpen(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-[15px]">Editar Parcela</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label className="text-[12px]">Descrição</Label>
-              <Input value={editForm.description} onChange={e => setEditForm({ ...editForm, description: e.target.value })} className="h-9 text-[13px]" />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-[12px]">Valor (R$)</Label>
-                <Input type="number" value={editForm.amount} onChange={e => setEditForm({ ...editForm, amount: e.target.value })} className="h-9 text-[13px]" />
-              </div>
-              <div>
-                <Label className="text-[12px]">Vencimento</Label>
-                <Input type="date" value={editForm.due_date} onChange={e => setEditForm({ ...editForm, due_date: e.target.value })} className="h-9 text-[13px]" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Checkbox id="edit-bp" checked={editForm.blocks_production} onCheckedChange={v => setEditForm({ ...editForm, blocks_production: !!v })} />
-                <Label htmlFor="edit-bp" className="text-[12px] font-normal">Bloqueia produção se não pago</Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox id="edit-bd" checked={editForm.blocks_delivery} onCheckedChange={v => setEditForm({ ...editForm, blocks_delivery: !!v })} />
-                <Label htmlFor="edit-bd" className="text-[12px] font-normal">Bloqueia entrega se não pago</Label>
-              </div>
-            </div>
-            <div>
-              <Label className="text-[12px]">Observações</Label>
-              <Textarea value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} className="text-[13px] min-h-[60px]" />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancelar</Button>
-            <Button size="sm" onClick={handleUpdate} disabled={isUpdating || !editForm.description || !editForm.amount || !editForm.due_date}>
-              {isUpdating ? 'Salvando...' : 'Salvar'}
-            </Button>
-          </DialogFooter>
+        <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden">
+          {editOpen && (() => {
+            const instPaid = getInstallmentPaid(editOpen.id);
+            const instPayments = payments.filter(p => p.installment_id === editOpen.id);
+            const effectiveStatus = getEffectiveStatus(editOpen);
+            const cfg = statusConfig[effectiveStatus];
+            const payPct = Number(editForm.amount) > 0 ? Math.min(100, Math.round((instPaid / Number(editForm.amount)) * 100)) : 0;
+            const totalOther = installments.filter(i => i.id !== editOpen.id).reduce((s, i) => s + Number(i.amount), 0);
+            const newTotal = totalOther + (parseFloat(editForm.amount) || 0);
+            const overBudget = budget > 0 && newTotal > budget;
+            const budgetPct = budget > 0 ? Math.min(100, Math.round((newTotal / budget) * 100)) : 0;
+
+            return (
+              <>
+                {/* Contextual Header */}
+                <div className="px-5 py-4 border-b border-border bg-muted/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-[13px] font-semibold text-foreground">Parcela #{editOpen.order}</span>
+                      <Badge variant="outline" className={`text-[10px] gap-1 ${cfg.className}`}>
+                        {cfg.icon} {cfg.label}
+                      </Badge>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[11px] text-muted-foreground">Recebido</p>
+                      <p className="text-[14px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(instPaid)}</p>
+                    </div>
+                  </div>
+                  {/* Payment progress bar */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] text-muted-foreground">
+                      <span>{payPct}% pago</span>
+                      <span>{formatCurrency(Number(editForm.amount))}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${payPct >= 100 ? 'bg-emerald-500' : payPct > 0 ? 'bg-blue-500' : 'bg-muted-foreground/20'}`}
+                        style={{ width: `${payPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Form body */}
+                <div className="px-5 py-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                  {/* Description */}
+                  <div>
+                    <Label className="text-[12px]">Descrição <span className="text-destructive">*</span></Label>
+                    <Input
+                      value={editForm.description}
+                      onChange={e => setEditForm({ ...editForm, description: e.target.value })}
+                      className={`h-9 text-[13px] mt-1 ${!editForm.description ? 'border-destructive/50' : ''}`}
+                      placeholder="Ex: Sinal, 1ª medição..."
+                    />
+                    {!editForm.description && <p className="text-[10px] text-destructive mt-0.5">Campo obrigatório</p>}
+                  </div>
+
+                  {/* Amount + Due date */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-[12px]">Valor (R$) <span className="text-destructive">*</span></Label>
+                      <Input
+                        type="number"
+                        value={editForm.amount}
+                        onChange={e => setEditForm({ ...editForm, amount: e.target.value })}
+                        className={`h-9 text-[13px] mt-1 ${!editForm.amount ? 'border-destructive/50' : ''}`}
+                      />
+                      {!editForm.amount && <p className="text-[10px] text-destructive mt-0.5">Campo obrigatório</p>}
+                    </div>
+                    <div>
+                      <Label className="text-[12px]">Vencimento <span className="text-destructive">*</span></Label>
+                      <Input
+                        type="date"
+                        value={editForm.due_date}
+                        onChange={e => setEditForm({ ...editForm, due_date: e.target.value })}
+                        className={`h-9 text-[13px] mt-1 ${!editForm.due_date ? 'border-destructive/50' : ''}`}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Budget impact */}
+                  {budget > 0 && (
+                    <div className={`rounded-lg border p-3 ${overBudget ? 'border-destructive/30 bg-destructive/5' : 'border-border bg-muted/20'}`}>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <TrendingUp className={`h-3.5 w-3.5 ${overBudget ? 'text-destructive' : 'text-muted-foreground'}`} />
+                        <span className="text-[11px] font-medium text-foreground">Impacto no orçamento</span>
+                      </div>
+                      <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
+                        <span>{formatCurrency(newTotal)} de {formatCurrency(budget)}</span>
+                        <span className={overBudget ? 'text-destructive font-semibold' : ''}>{budgetPct}%</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${overBudget ? 'bg-destructive' : 'bg-primary'}`}
+                          style={{ width: `${Math.min(budgetPct, 100)}%` }}
+                        />
+                      </div>
+                      {overBudget && (
+                        <p className="text-[10px] text-destructive mt-1.5 flex items-center gap-1">
+                          <AlertTriangle className="h-3 w-3" />
+                          Excede o orçamento em {formatCurrency(newTotal - budget)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Status override */}
+                  <div>
+                    <Label className="text-[12px]">Status manual</Label>
+                    <Select value={editForm.status} onValueChange={v => setEditForm({ ...editForm, status: v })}>
+                      <SelectTrigger className="h-9 text-[13px] mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">
+                          <span className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-amber-500" /> Pendente</span>
+                        </SelectItem>
+                        <SelectItem value="partial">
+                          <span className="flex items-center gap-1.5"><Clock className="h-3 w-3 text-blue-500" /> Parcial</span>
+                        </SelectItem>
+                        <SelectItem value="paid">
+                          <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3 text-emerald-500" /> Pago</span>
+                        </SelectItem>
+                        <SelectItem value="overdue">
+                          <span className="flex items-center gap-1.5"><AlertTriangle className="h-3 w-3 text-destructive" /> Vencido</span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">Sobrescreve o cálculo automático</p>
+                  </div>
+
+                  {/* Operational rules — styled cards */}
+                  <div>
+                    <Label className="text-[12px] mb-2 block">Regras operacionais</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditForm({ ...editForm, blocks_production: !editForm.blocks_production })}
+                        className={`rounded-lg border-2 p-3 text-left transition-all ${
+                          editForm.blocks_production
+                            ? 'border-amber-400 bg-amber-50/80 dark:bg-amber-950/20 dark:border-amber-600'
+                            : 'border-border bg-card hover:border-muted-foreground/30'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 mb-1">
+                          <Package className={`h-4 w-4 ${editForm.blocks_production ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`} />
+                          <span className={`text-[11px] font-semibold ${editForm.blocks_production ? 'text-amber-700 dark:text-amber-300' : 'text-foreground'}`}>
+                            Bloqueia Produção
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground leading-tight">
+                          Impede início da produção se não pago
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditForm({ ...editForm, blocks_delivery: !editForm.blocks_delivery })}
+                        className={`rounded-lg border-2 p-3 text-left transition-all ${
+                          editForm.blocks_delivery
+                            ? 'border-red-400 bg-red-50/80 dark:bg-red-950/20 dark:border-red-600'
+                            : 'border-border bg-card hover:border-muted-foreground/30'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 mb-1">
+                          <Truck className={`h-4 w-4 ${editForm.blocks_delivery ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`} />
+                          <span className={`text-[11px] font-semibold ${editForm.blocks_delivery ? 'text-red-700 dark:text-red-300' : 'text-foreground'}`}>
+                            Bloqueia Entrega
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground leading-tight">
+                          Impede entrega final se não pago
+                        </p>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Notes */}
+                  <div>
+                    <Label className="text-[12px]">Observações</Label>
+                    <Textarea
+                      value={editForm.notes}
+                      onChange={e => setEditForm({ ...editForm, notes: e.target.value })}
+                      className="text-[13px] min-h-[60px] mt-1"
+                      placeholder="Notas internas sobre esta parcela..."
+                    />
+                  </div>
+
+                  {/* Payment history */}
+                  {instPayments.length > 0 && (
+                    <Collapsible defaultOpen={instPayments.length <= 3}>
+                      <CollapsibleTrigger className="flex items-center justify-between w-full group">
+                        <div className="flex items-center gap-2">
+                          <Receipt className="h-3.5 w-3.5 text-muted-foreground" />
+                          <span className="text-[12px] font-medium text-foreground">
+                            Pagamentos registrados ({instPayments.length})
+                          </span>
+                        </div>
+                        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="mt-2">
+                        <div className="space-y-1.5">
+                          {instPayments
+                            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+                            .map(pay => (
+                              <div key={pay.id} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-muted/30 border border-border/50">
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[12px] font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                                      {formatCurrency(Number(pay.amount))}
+                                    </span>
+                                    <span className="text-[10px] text-muted-foreground tabular-nums">
+                                      {format(parseISO(pay.date), "dd/MM/yyyy")}
+                                    </span>
+                                  </div>
+                                  {pay.notes && <p className="text-[10px] text-muted-foreground truncate mt-0.5">{pay.notes}</p>}
+                                </div>
+                                {pay.proof_url ? (
+                                  <a href={pay.proof_url} target="_blank" rel="noopener noreferrer" className="shrink-0">
+                                    <Badge variant="outline" className="text-[9px] gap-1 bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/50 cursor-pointer hover:bg-emerald-100">
+                                      <FileText className="h-2.5 w-2.5" /> Comprovante
+                                    </Badge>
+                                  </a>
+                                ) : (
+                                  <Badge variant="outline" className="text-[9px] gap-1 text-muted-foreground/60">
+                                    <ShieldAlert className="h-2.5 w-2.5" /> Sem comprovante
+                                  </Badge>
+                                )}
+                              </div>
+                            ))}
+                        </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  )}
+                </div>
+
+                {/* Footer */}
+                <div className="px-5 py-3 border-t border-border bg-muted/20 flex items-center justify-end gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancelar</Button>
+                  <Button size="sm" onClick={handleUpdate} disabled={isUpdating || !editForm.description || !editForm.amount || !editForm.due_date}>
+                    {isUpdating ? 'Salvando...' : 'Salvar alterações'}
+                  </Button>
+                </div>
+              </>
+            );
+          })()}
         </DialogContent>
       </Dialog>
     </div>
