@@ -1,11 +1,13 @@
 import { useParams, Link } from 'react-router-dom';
-import { useProjectStore } from '@/stores/projectStore';
+import { useProjectStore, getProjectStages } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { useInstallments, usePayments, useAddInstallment, useDeleteInstallment, useAddPayment, useUpdateInstallment } from '@/hooks/useProjectFinancial';
+import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { FinancialSummary } from '@/components/financial/FinancialSummary';
 import { InstallmentsTable } from '@/components/financial/InstallmentsTable';
 import { PaymentTimeline } from '@/components/financial/PaymentTimeline';
 import { ReceivablesChart } from '@/components/financial/ReceivablesChart';
+import { RiskScoreCard } from '@/components/financial/RiskScoreCard';
 import { PageHero } from '@/components/PageHero';
 import { ArrowLeft, Wallet } from 'lucide-react';
 
@@ -34,6 +36,7 @@ const InternalProjectFinancial = () => {
 
   const client = getClient(project.clientId);
   const isLoading = loadingInst || loadingPay;
+  const projectProgress = getProjectProgressWithChecklist(project.id);
 
   return (
     <div className="p-5 md:p-7 space-y-6">
@@ -63,6 +66,12 @@ const InternalProjectFinancial = () => {
             installments={installments}
             payments={payments}
             budget={project.budget}
+          />
+
+          <RiskScoreCard
+            installments={installments}
+            payments={payments}
+            projectProgress={projectProgress}
           />
 
           <InstallmentsTable
