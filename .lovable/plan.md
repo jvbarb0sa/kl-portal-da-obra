@@ -1,20 +1,51 @@
 
 
-## Corrigir posição do botão X no dialog de edição
+## Simplificar o Dialog de Edição de Parcela
 
 ### Problema
-O botão X está com estilo "flutuante" (circular, backdrop-blur, por cima do conteúdo) — parece um overlay indesejado. O usuário quer que ele fique integrado no header, acima das informações, sem sobreposição.
+O dialog atual tem tudo misturado numa única tela longa: header + campos + impacto orçamentário + status manual + regras operacionais + observações + histórico de pagamentos. Para um usuário operacional, é muita informação de uma vez.
 
-### Solução
-1. **Remover os estilos `[&>button]` do `DialogContent`** que forçam o botão a ficar flutuante com fundo blur e borda circular
-2. **Mover o botão X para dentro do header contextual** — posicionar no canto superior direito do bloco `px-5 py-4 border-b`, alinhado com "Parcela #3"
-3. Usar um botão simples com `hover:bg-muted` sem fundo circular ou backdrop — integrado visualmente no header
+### Solução: Separar em Abas (Tabs)
 
-### Arquivo
-`src/components/financial/InstallmentsTable.tsx` — linhas 488 e 504-511
+Dividir o conteúdo em **2 abas** dentro do mesmo dialog, mantendo o header contextual (Parcela #N, status, progresso) sempre visível:
 
-### Mudança concreta
-- Linha 488: remover todos os `[&>button]:...` do className do DialogContent
-- Linha 504-511: adicionar um `<DialogClose>` manual dentro do header, ao lado do badge, com posição relativa (não absolute)
-- O `<DialogClose>` nativo do DialogContent será escondido ou substituído pelo manual
+**Aba 1 — "Dados" (default)**
+- Descrição, Valor, Vencimento (campos essenciais)
+- Impacto no orçamento (só aparece se budget > 0)
+- Observações
+
+**Aba 2 — "Operacional"**
+- Status manual (select)
+- Regras operacionais (cards de bloqueio)
+- Histórico de pagamentos (collapsible)
+
+### Benefícios
+- Tela principal fica limpa e focada nos campos que o usuário edita 90% das vezes
+- Informações secundárias (regras, status manual, histórico) ficam a um clique
+- Header com contexto financeiro permanece visível em ambas as abas
+
+### Arquivo a modificar
+
+| Arquivo | Ação |
+|---|---|
+| `src/components/financial/InstallmentsTable.tsx` | Reorganizar linhas 538-727 em Tabs (Dados / Operacional), usando o componente `Tabs` já existente em `@/components/ui/tabs` |
+
+### Estrutura do código
+
+```text
+DialogContent
+├── Header (parcela #, badge, recebido, X) — sempre visível
+├── Tabs
+│   ├── TabsList ["Dados", "Operacional"]
+│   ├── TabsContent "dados"
+│   │   ├── Descrição
+│   │   ├── Valor + Vencimento (grid 2 cols)
+│   │   ├── Impacto orçamento (condicional)
+│   │   └── Observações
+│   └── TabsContent "operacional"
+│       ├── Status manual
+│       ├── Regras operacionais (cards)
+│       └── Histórico de pagamentos (collapsible)
+└── Footer (Cancelar + Salvar) — sempre visível
+```
 
