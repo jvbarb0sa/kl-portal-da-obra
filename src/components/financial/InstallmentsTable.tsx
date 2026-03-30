@@ -379,6 +379,17 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
         isAdding={isAdding}
       />
 
+      {/* Import Wizard */}
+      <ImportInstallmentsWizard
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        existingInstallments={installments}
+        projectId={projectId}
+        budget={budget}
+        onAdd={onAddInstallment}
+        isAdding={isAdding}
+      />
+
       {/* Register Payment Dialog */}
       <Dialog open={!!payOpen} onOpenChange={() => { setPayOpen(null); setProofFile(null); }}>
         <DialogContent className="max-w-sm">
