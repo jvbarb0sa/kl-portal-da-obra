@@ -28,6 +28,10 @@ interface Props {
   onUpdateInstallment: (data: { id: string; projectId: string; [key: string]: any }) => void;
   isAdding: boolean;
   isUpdating?: boolean;
+  externalAddOpen?: boolean;
+  onExternalAddOpenChange?: (open: boolean) => void;
+  externalImportOpen?: boolean;
+  onExternalImportOpenChange?: (open: boolean) => void;
 }
 
 const statusConfig: Record<string, { label: string; icon: React.ReactNode; className: string }> = {
