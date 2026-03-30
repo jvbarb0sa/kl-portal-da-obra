@@ -129,38 +129,16 @@ const InternalProjectDetail = () => {
         </div>
       )}
 
-      {/* Financial summary card */}
-      {installments.length > 0 && (
-        <Link to={`/internal/projects/${project.id}/financial`} className="block mb-8">
-          <div className="panel p-4 hover:bg-muted/20 transition-colors cursor-pointer">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Wallet className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-xs text-muted-foreground">Situação Financeira</p>
-                  <p className="text-sm font-medium text-foreground">
-                    {formatCurrency(totalReceived)} <span className="text-muted-foreground/60 font-normal">/ {formatCurrency(totalContract)}</span>
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                {overdueCount > 0 && (
-                  <span className="text-[11px] font-semibold text-destructive">{overdueCount} vencida{overdueCount > 1 ? 's' : ''}</span>
-                )}
-                <div className="w-24 h-1.5 rounded-full bg-muted/60 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                    style={{ width: `${totalContract > 0 ? Math.min((totalReceived / totalContract) * 100, 100) : 0}%` }}
-                  />
-                </div>
-                <span className="text-[11px] text-muted-foreground font-mono tabular-nums">
-                  {totalContract > 0 ? Math.round((totalReceived / totalContract) * 100) : 0}%
-                </span>
-              </div>
-            </div>
-          </div>
-        </Link>
-      )}
+      {/* Financial gateway module */}
+      <FinancialGateway
+        projectId={project.id}
+        installments={installments}
+        payments={financialPayments}
+        budget={project.budget}
+        overdueCount={overdueCount}
+        blocksProduction={blocksProduction}
+        blocksDelivery={blocksDelivery}
+      />
 
       {/* Meta cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
