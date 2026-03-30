@@ -86,6 +86,11 @@ const InternalProjectDetail = () => {
             </div>
             <p className="text-sm text-muted-foreground">{project.description}</p>
           </div>
+          <Link to={`/internal/projects/${project.id}/financial`}>
+            <Button variant="outline" size="sm" className="h-9 text-[12px] gap-1.5">
+              <Wallet className="h-3.5 w-3.5" /> Financeiro
+            </Button>
+          </Link>
         </div>
       </div>
 
