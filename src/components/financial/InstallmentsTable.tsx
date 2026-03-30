@@ -361,6 +361,51 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Edit Installment Dialog */}
+      <Dialog open={!!editOpen} onOpenChange={() => setEditOpen(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-[15px]">Editar Parcela</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-[12px]">Descrição</Label>
+              <Input value={editForm.description} onChange={e => setEditForm({ ...editForm, description: e.target.value })} className="h-9 text-[13px]" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-[12px]">Valor (R$)</Label>
+                <Input type="number" value={editForm.amount} onChange={e => setEditForm({ ...editForm, amount: e.target.value })} className="h-9 text-[13px]" />
+              </div>
+              <div>
+                <Label className="text-[12px]">Vencimento</Label>
+                <Input type="date" value={editForm.due_date} onChange={e => setEditForm({ ...editForm, due_date: e.target.value })} className="h-9 text-[13px]" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Checkbox id="edit-bp" checked={editForm.blocks_production} onCheckedChange={v => setEditForm({ ...editForm, blocks_production: !!v })} />
+                <Label htmlFor="edit-bp" className="text-[12px] font-normal">Bloqueia produção se não pago</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox id="edit-bd" checked={editForm.blocks_delivery} onCheckedChange={v => setEditForm({ ...editForm, blocks_delivery: !!v })} />
+                <Label htmlFor="edit-bd" className="text-[12px] font-normal">Bloqueia entrega se não pago</Label>
+              </div>
+            </div>
+            <div>
+              <Label className="text-[12px]">Observações</Label>
+              <Textarea value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} className="text-[13px] min-h-[60px]" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancelar</Button>
+            <Button size="sm" onClick={handleUpdate} disabled={isUpdating || !editForm.description || !editForm.amount || !editForm.due_date}>
+              {isUpdating ? 'Salvando...' : 'Salvar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

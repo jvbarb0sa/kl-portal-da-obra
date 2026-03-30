@@ -72,7 +72,9 @@ const InternalProjectFinancial = () => {
             onAddInstallment={(data) => addInstallment.mutate(data)}
             onDeleteInstallment={(data) => deleteInstallment.mutate(data)}
             onAddPayment={(data) => addPayment.mutate(data)}
+            onUpdateInstallment={(data) => updateInstallment.mutate(data)}
             isAdding={addInstallment.isPending}
+            isUpdating={updateInstallment.isPending}
            />
 
           <ReceivablesChart
