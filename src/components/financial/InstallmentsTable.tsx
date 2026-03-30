@@ -19,6 +19,7 @@ interface Props {
   installments: Installment[];
   payments: Payment[];
   projectId: string;
+  budget?: number;
   onAddInstallment: (data: any) => void;
   onDeleteInstallment: (data: { id: string; projectId: string }) => void;
   onAddPayment: (data: any) => void;
