@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getProjectStages, getStoreStages, updateStageStatus } from '@/stores/projectStore';
+import { getProjectStages, getStoreStages, getStoreProjects, updateStageStatus, updateProject } from '@/stores/projectStore';
 import { supabase } from '@/integrations/supabase/client';
 import { addNotification } from '@/stores/notificationStore';
 import type { Stage } from '@/types';
@@ -53,6 +53,23 @@ export function toggleChecklistItem(itemId: string, defaultValue: boolean, stage
     } else if (progress < 100 && stage.status === 'completed') {
       updateStageStatus(stage.id, 'in_progress');
       supabase.from('stages').update({ status: 'in_progress' }).eq('id', stage.id).then();
+    }
+
+    // Auto-update project status when all stages are completed (or revert)
+    const projectStages = getProjectStages(stage.projectId);
+    const allCompleted = projectStages.length > 0 && projectStages.every(
+      (s) => s.id === stage.id ? progress === 100 : getStageProgressWithChecklist(s) === 100
+    );
+    if (allCompleted) {
+      updateProject(stage.projectId, { status: 'completed' });
+      supabase.from('projects').update({ status: 'completed' }).eq('id', stage.projectId).then();
+    } else {
+      // If project was completed but a stage reverted, set back to active
+      const project = getStoreProjects().find((p) => p.id === stage.projectId);
+      if (project && project.status === 'completed') {
+        updateProject(stage.projectId, { status: 'active' });
+        supabase.from('projects').update({ status: 'active' }).eq('id', stage.projectId).then();
+      }
     }
   }
 }

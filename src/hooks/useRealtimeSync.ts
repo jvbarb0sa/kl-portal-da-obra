@@ -15,6 +15,34 @@ export function useRealtimeSync() {
       .channel('realtime-sync')
       .on(
         'postgres_changes',
+        { event: '*', schema: 'public', table: 'projects' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['projects'] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'stages' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['stages'] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'clients' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['clients'] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'costs' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['costs'] });
+        }
+      )
+      .on(
+        'postgres_changes',
         { event: '*', schema: 'public', table: 'updates' },
         () => {
           queryClient.invalidateQueries({ queryKey: ['updates'] });

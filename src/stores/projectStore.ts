@@ -27,13 +27,16 @@ function getSnapshot() {
 }
 
 // Hydration from DB
-export function hydrateProjects(data: Project[]) { projects = [...data]; emit(); }
-export function hydrateStages(data: Stage[]) { stages = [...data]; emit(); }
-export function hydrateCalls(data: Call[]) { calls = [...data]; emit(); }
-export function hydrateComments(data: Comment[]) { comments = [...data]; emit(); }
-export function hydrateDocuments(data: ProjectDocument[]) { documents = [...data]; emit(); }
-export function hydrateUpdates(data: Update[]) { updates = [...data]; emit(); }
-export function hydrateCosts(data: Cost[]) { costs = [...data]; emit(); }
+function dedup<T extends { id: string }>(arr: T[]): T[] {
+  return Array.from(new Map(arr.map(i => [i.id, i])).values());
+}
+export function hydrateProjects(data: Project[]) { projects = dedup(data); emit(); }
+export function hydrateStages(data: Stage[]) { stages = dedup(data); emit(); }
+export function hydrateCalls(data: Call[]) { calls = dedup(data); emit(); }
+export function hydrateComments(data: Comment[]) { comments = dedup(data); emit(); }
+export function hydrateDocuments(data: ProjectDocument[]) { documents = dedup(data); emit(); }
+export function hydrateUpdates(data: Update[]) { updates = dedup(data); emit(); }
+export function hydrateCosts(data: Cost[]) { costs = dedup(data); emit(); }
 
 // Hook: call to subscribe to changes
 export function useProjectStore() {

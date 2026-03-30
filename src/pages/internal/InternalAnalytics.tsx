@@ -197,9 +197,9 @@ const InternalAnalytics = () => {
               alert={deviation > 10}
             />
             <SmartKpiCard
-              label="Itens Pendentes"
+              label="Custos Pendentes"
               value={String(pendingCosts)}
-              interpretation={`${paidCosts} pagos de ${filteredCosts.length} totais`}
+              interpretation={`${paidCosts} pagos de ${filteredCosts.length} custos totais`}
               interpretationTone={pendingCosts > 5 ? 'warning' : 'neutral'}
             />
           </div>
