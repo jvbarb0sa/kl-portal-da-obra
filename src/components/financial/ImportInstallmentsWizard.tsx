@@ -1,0 +1,492 @@
+import { useState, useRef, useCallback } from 'react';
+import { format, parse, isValid } from 'date-fns';
+import { formatCurrency } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  Upload, FileSpreadsheet, CheckCircle2, AlertTriangle, X,
+  ChevronRight, ChevronLeft, Download, Info, Trash2
+} from 'lucide-react';
+import type { Installment } from '@/hooks/useProjectFinancial';
+
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  existingInstallments: Installment[];
+  projectId: string;
+  budget: number;
+  onAdd: (data: any) => void;
+  isAdding: boolean;
+}
+
+interface ParsedRow {
+  rowNum: number;
+  description: string;
+  amount: number;
+  due_date: string;
+  blocks_production: boolean;
+  blocks_delivery: boolean;
+  notes: string;
+  errors: string[];
+  selected: boolean;
+}
+
+type Step = 'upload' | 'preview' | 'confirm';
+
+function tryParseDate(raw: any): string | null {
+  if (!raw) return null;
+
+  // Excel serial number
+  if (typeof raw === 'number') {
+    const d = new Date((raw - 25569) * 86400 * 1000);
+    if (isValid(d)) return format(d, 'yyyy-MM-dd');
+    return null;
+  }
+
+  const str = String(raw).trim();
+
+  // Try common date formats
+  const formats = ['dd/MM/yyyy', 'yyyy-MM-dd', 'MM/dd/yyyy', 'd/M/yyyy', 'dd-MM-yyyy'];
+  for (const fmt of formats) {
+    const d = parse(str, fmt, new Date());
+    if (isValid(d) && d.getFullYear() > 2000) return format(d, 'yyyy-MM-dd');
+  }
+
+  // Fallback native parse
+  const d = new Date(str);
+  if (isValid(d) && d.getFullYear() > 2000) return format(d, 'yyyy-MM-dd');
+
+  return null;
+}
+
+function tryParseAmount(raw: any): number | null {
+  if (typeof raw === 'number') return raw > 0 ? raw : null;
+  if (!raw) return null;
+  const str = String(raw).replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
+  const n = parseFloat(str);
+  return !isNaN(n) && n > 0 ? n : null;
+}
+
+function parseBool(raw: any): boolean {
+  if (typeof raw === 'boolean') return raw;
+  if (typeof raw === 'number') return raw === 1;
+  const str = String(raw).toLowerCase().trim();
+  return ['sim', 'yes', 'true', '1', 'x'].includes(str);
+}
+
+function findColumn(headers: string[], ...candidates: string[]): number {
+  const lower = headers.map(h => String(h || '').toLowerCase().trim());
+  for (const c of candidates) {
+    const idx = lower.findIndex(h => h.includes(c));
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
+
+export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallments, projectId, budget, onAdd, isAdding }: Props) {
+  const [step, setStep] = useState<Step>('upload');
+  const [rows, setRows] = useState<ParsedRow[]>([]);
+  const [fileName, setFileName] = useState('');
+  const [dragOver, setDragOver] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const reset = () => {
+    setStep('upload');
+    setRows([]);
+    setFileName('');
+    setImporting(false);
+  };
+
+  const handleClose = (v: boolean) => {
+    if (!v) reset();
+    onOpenChange(v);
+  };
+
+  const processFile = useCallback(async (file: File) => {
+    const XLSX = await import('xlsx');
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array', cellDates: false });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const json = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1 });
+
+    if (json.length < 2) {
+      setRows([]);
+      setFileName(file.name);
+      setStep('preview');
+      return;
+    }
+
+    const headers = (json[0] as any[]).map(h => String(h || ''));
+    const descCol = findColumn(headers, 'descri', 'parcela', 'nome', 'description');
+    const amtCol = findColumn(headers, 'valor', 'amount', 'montante', 'value');
+    const dateCol = findColumn(headers, 'vencimento', 'due', 'data', 'date');
+    const prodCol = findColumn(headers, 'produ', 'block_prod', 'blocks_prod');
+    const delCol = findColumn(headers, 'entrega', 'block_del', 'blocks_del', 'delivery');
+    const notesCol = findColumn(headers, 'observ', 'nota', 'notes', 'obs');
+
+    const baseOrder = existingInstallments.length;
+    const parsed: ParsedRow[] = [];
+
+    for (let i = 1; i < json.length; i++) {
+      const row = json[i] as any[];
+      if (!row || row.every(c => c === undefined || c === null || String(c).trim() === '')) continue;
+
+      const errors: string[] = [];
+
+      const description = descCol >= 0 ? String(row[descCol] || '').trim() : '';
+      if (!description) errors.push('Descrição vazia');
+
+      const amount = amtCol >= 0 ? tryParseAmount(row[amtCol]) : null;
+      if (!amount) errors.push('Valor inválido');
+
+      const dueDate = dateCol >= 0 ? tryParseDate(row[dateCol]) : null;
+      if (!dueDate) errors.push('Data inválida');
+
+      parsed.push({
+        rowNum: i + 1,
+        description,
+        amount: amount || 0,
+        due_date: dueDate || '',
+        blocks_production: prodCol >= 0 ? parseBool(row[prodCol]) : false,
+        blocks_delivery: delCol >= 0 ? parseBool(row[delCol]) : false,
+        notes: notesCol >= 0 ? String(row[notesCol] || '').trim() : '',
+        errors,
+        selected: errors.length === 0,
+      });
+    }
+
+    setRows(parsed);
+    setFileName(file.name);
+    setStep('preview');
+  }, [existingInstallments.length]);
+
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) processFile(file);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer.files[0];
+    if (file && (file.name.endsWith('.xlsx') || file.name.endsWith('.xls'))) {
+      processFile(file);
+    }
+  };
+
+  const toggleRow = (idx: number) => {
+    setRows(prev => prev.map((r, i) => i === idx ? { ...r, selected: !r.selected } : r));
+  };
+
+  const selectedRows = rows.filter(r => r.selected);
+  const validSelected = selectedRows.filter(r => r.errors.length === 0);
+  const errorSelected = selectedRows.filter(r => r.errors.length > 0);
+  const totalAmount = selectedRows.reduce((s, r) => s + r.amount, 0);
+  const existingTotal = existingInstallments.reduce((s, i) => s + Number(i.amount), 0);
+  const overBudget = budget > 0 && (existingTotal + totalAmount) > budget;
+
+  const handleImport = async () => {
+    setImporting(true);
+    const baseOrder = existingInstallments.length;
+
+    for (let i = 0; i < validSelected.length; i++) {
+      const r = validSelected[i];
+      onAdd({
+        project_id: projectId,
+        description: r.description,
+        amount: r.amount,
+        due_date: r.due_date,
+        status: 'pending',
+        order: baseOrder + i + 1,
+        blocks_production: r.blocks_production,
+        blocks_delivery: r.blocks_delivery,
+        notes: r.notes || null,
+      });
+    }
+
+    setTimeout(() => {
+      setImporting(false);
+      handleClose(false);
+    }, 800);
+  };
+
+  const downloadTemplate = () => {
+    import('xlsx').then(XLSX => {
+      const data = [
+        ['Descrição', 'Valor', 'Vencimento', 'Bloqueia Produção', 'Bloqueia Entrega', 'Observações'],
+        ['Entrada', 50000, '15/01/2026', 'Sim', 'Não', ''],
+        ['2ª Parcela', 30000, '15/03/2026', 'Sim', 'Não', ''],
+        ['Parcela Final', 20000, '15/06/2026', 'Não', 'Sim', 'Liberação da entrega'],
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = [{ wch: 20 }, { wch: 12 }, { wch: 14 }, { wch: 18 }, { wch: 16 }, { wch: 25 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Parcelas');
+      XLSX.writeFile(wb, 'modelo-parcelas.xlsx');
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col gap-0 p-0">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
+          <DialogTitle className="text-[15px] flex items-center gap-2">
+            <FileSpreadsheet className="h-4.5 w-4.5 text-primary" />
+            Importar Parcelas
+          </DialogTitle>
+          {/* Step indicator */}
+          <div className="flex items-center gap-2 mt-3">
+            {(['upload', 'preview', 'confirm'] as Step[]).map((s, i) => (
+              <div key={s} className="flex items-center gap-1.5">
+                <div className={cn(
+                  'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold transition-colors',
+                  step === s
+                    ? 'bg-primary text-primary-foreground'
+                    : rows.length > 0 && i < ['upload', 'preview', 'confirm'].indexOf(step)
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                    : 'bg-muted text-muted-foreground'
+                )}>
+                  {rows.length > 0 && i < ['upload', 'preview', 'confirm'].indexOf(step) ? <CheckCircle2 className="h-3.5 w-3.5" /> : i + 1}
+                </div>
+                <span className={cn('text-[11px]', step === s ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+                  {['Arquivo', 'Preview', 'Confirmar'][i]}
+                </span>
+                {i < 2 && <ChevronRight className="h-3 w-3 text-muted-foreground/40" />}
+              </div>
+            ))}
+          </div>
+        </DialogHeader>
+
+        <div className="flex-1 overflow-auto px-6 py-5">
+          {/* Step 1: Upload */}
+          {step === 'upload' && (
+            <div className="space-y-4">
+              <div
+                className={cn(
+                  'border-2 border-dashed rounded-xl p-10 text-center transition-colors cursor-pointer',
+                  dragOver
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border hover:border-primary/50 hover:bg-muted/30'
+                )}
+                onClick={() => fileRef.current?.click()}
+                onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={handleDrop}
+              >
+                <Upload className="h-8 w-8 mx-auto text-muted-foreground/50 mb-3" />
+                <p className="text-[13px] font-medium text-foreground">
+                  Arraste um arquivo .xlsx ou clique para selecionar
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  Colunas esperadas: Descrição, Valor, Vencimento
+                </p>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept=".xlsx,.xls"
+                  className="hidden"
+                  onChange={handleFileInput}
+                />
+              </div>
+
+              <Button variant="outline" size="sm" className="gap-1.5 text-[12px]" onClick={downloadTemplate}>
+                <Download className="h-3.5 w-3.5" /> Baixar modelo de planilha
+              </Button>
+
+              <div className="bg-muted/40 rounded-lg p-4 text-[11px] text-muted-foreground space-y-1.5">
+                <p className="font-medium text-foreground flex items-center gap-1.5"><Info className="h-3.5 w-3.5" /> Colunas reconhecidas</p>
+                <ul className="list-disc list-inside space-y-0.5 ml-1">
+                  <li><strong>Descrição</strong> — nome da parcela (obrigatório)</li>
+                  <li><strong>Valor</strong> — valor em R$ (obrigatório)</li>
+                  <li><strong>Vencimento</strong> — data dd/mm/aaaa (obrigatório)</li>
+                  <li><strong>Bloqueia Produção</strong> — Sim/Não (opcional)</li>
+                  <li><strong>Bloqueia Entrega</strong> — Sim/Não (opcional)</li>
+                  <li><strong>Observações</strong> — texto livre (opcional)</li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Preview */}
+          {step === 'preview' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileSpreadsheet className="h-4 w-4 text-primary" />
+                  <span className="text-[12px] font-medium">{fileName}</span>
+                  <Badge variant="outline" className="text-[10px]">{rows.length} linha{rows.length !== 1 ? 's' : ''}</Badge>
+                </div>
+                <div className="flex items-center gap-2 text-[11px]">
+                  {validSelected.length > 0 && (
+                    <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                      <CheckCircle2 className="h-3 w-3" /> {validSelected.length} válida{validSelected.length !== 1 ? 's' : ''}
+                    </span>
+                  )}
+                  {rows.filter(r => r.errors.length > 0).length > 0 && (
+                    <span className="text-destructive flex items-center gap-1">
+                      <AlertTriangle className="h-3 w-3" /> {rows.filter(r => r.errors.length > 0).length} com erro
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {rows.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground text-[13px]">
+                  <AlertTriangle className="h-6 w-6 mx-auto mb-2 text-amber-500" />
+                  Nenhuma linha encontrada na planilha
+                </div>
+              ) : (
+                <ScrollArea className="max-h-[340px]">
+                  <table className="w-full text-[11px]">
+                    <thead>
+                      <tr className="border-b border-border bg-muted/30 sticky top-0">
+                        <th className="px-2 py-2 w-8"></th>
+                        <th className="px-2 py-2 text-left text-muted-foreground font-semibold">Linha</th>
+                        <th className="px-2 py-2 text-left text-muted-foreground font-semibold">Descrição</th>
+                        <th className="px-2 py-2 text-right text-muted-foreground font-semibold">Valor</th>
+                        <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Vencimento</th>
+                        <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Regras</th>
+                        <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r, i) => (
+                        <tr
+                          key={i}
+                          className={cn(
+                            'border-b border-border/40 transition-colors',
+                            r.errors.length > 0 ? 'bg-red-50/40 dark:bg-red-950/10' : 'hover:bg-muted/20',
+                            !r.selected && 'opacity-40'
+                          )}
+                        >
+                          <td className="px-2 py-2">
+                            <Checkbox
+                              checked={r.selected}
+                              onCheckedChange={() => toggleRow(i)}
+                              disabled={r.errors.length > 0}
+                              className="h-3.5 w-3.5"
+                            />
+                          </td>
+                          <td className="px-2 py-2 font-mono text-muted-foreground">{r.rowNum}</td>
+                          <td className="px-2 py-2 font-medium max-w-[160px] truncate">{r.description || '—'}</td>
+                          <td className="px-2 py-2 text-right font-mono tabular-nums">
+                            {r.amount > 0 ? formatCurrency(r.amount) : '—'}
+                          </td>
+                          <td className="px-2 py-2 text-center tabular-nums">
+                            {r.due_date ? format(new Date(r.due_date + 'T12:00:00'), 'dd/MM/yyyy') : '—'}
+                          </td>
+                          <td className="px-2 py-2 text-center">
+                            <div className="flex items-center justify-center gap-1">
+                              {r.blocks_production && <Badge variant="outline" className="text-[9px] px-1 py-0">Prod</Badge>}
+                              {r.blocks_delivery && <Badge variant="outline" className="text-[9px] px-1 py-0">Entrega</Badge>}
+                              {!r.blocks_production && !r.blocks_delivery && <span className="text-muted-foreground/40">—</span>}
+                            </div>
+                          </td>
+                          <td className="px-2 py-2 text-center">
+                            {r.errors.length > 0 ? (
+                              <span className="text-destructive text-[10px] flex items-center justify-center gap-0.5" title={r.errors.join(', ')}>
+                                <AlertTriangle className="h-3 w-3" /> {r.errors.join(', ')}
+                              </span>
+                            ) : (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 mx-auto" />
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </ScrollArea>
+              )}
+
+              {overBudget && (
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50">
+                  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                  <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                    O total importado ({formatCurrency(totalAmount)}) + existente ({formatCurrency(existingTotal)}) excede o orçamento ({formatCurrency(budget)})
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Step 3: Confirm */}
+          {step === 'confirm' && (
+            <div className="space-y-4">
+              <div className="bg-muted/30 rounded-xl p-5 text-center">
+                <FileSpreadsheet className="h-8 w-8 mx-auto text-primary mb-3" />
+                <p className="text-[14px] font-semibold text-foreground">
+                  Importar {validSelected.length} parcela{validSelected.length !== 1 ? 's' : ''}
+                </p>
+                <p className="text-[12px] text-muted-foreground mt-1">
+                  Total: {formatCurrency(validSelected.reduce((s, r) => s + r.amount, 0))}
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                {validSelected.map((r, i) => (
+                  <div key={i} className="flex items-center justify-between px-3 py-2 rounded-lg bg-muted/20 text-[12px]">
+                    <span className="font-medium">{r.description}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono tabular-nums">{formatCurrency(r.amount)}</span>
+                      <span className="text-muted-foreground tabular-nums">
+                        {format(new Date(r.due_date + 'T12:00:00'), 'dd/MM/yyyy')}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {errorSelected.length > 0 && (
+                <p className="text-[11px] text-muted-foreground">
+                  {errorSelected.length} linha{errorSelected.length !== 1 ? 's' : ''} com erro foram ignoradas.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="px-6 py-4 border-t border-border">
+          <div className="flex items-center justify-between w-full">
+            <div>
+              {step !== 'upload' && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-[12px] gap-1"
+                  onClick={() => setStep(step === 'confirm' ? 'preview' : 'upload')}
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" /> Voltar
+                </Button>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" className="text-[12px]" onClick={() => handleClose(false)}>
+                Cancelar
+              </Button>
+              {step === 'preview' && validSelected.length > 0 && (
+                <Button size="sm" className="text-[12px] gap-1" onClick={() => setStep('confirm')}>
+                  Continuar <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {step === 'confirm' && (
+                <Button
+                  size="sm"
+                  className="text-[12px] gap-1"
+                  onClick={handleImport}
+                  disabled={importing || isAdding}
+                >
+                  {importing ? 'Importando...' : `Importar ${validSelected.length} parcelas`}
+                </Button>
+              )}
+            </div>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
