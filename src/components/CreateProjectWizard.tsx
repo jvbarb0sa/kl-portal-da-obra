@@ -144,7 +144,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, existingProje
       address: address.trim(),
       startDate: startDate || new Date().toISOString().slice(0, 10),
       deadline,
-      budget: Number(budget) || 0,
+      budget: Math.round(Number(budget) / 100) || 0,
       status: status as Project['status'],
     }, {
       onSuccess: (projectId) => {
