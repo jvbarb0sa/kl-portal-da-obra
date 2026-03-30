@@ -73,6 +73,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
   const [sortBy, setSortBy] = useState<'order' | 'due_date'>('order');
   const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });  // kept for edit form compatibility
   const [editForm, setEditForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '', status: '' as string });
+  const [editSubmitting, setEditSubmitting] = useState(false);
   const [payForm, setPayForm] = useState({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
