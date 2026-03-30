@@ -92,8 +92,11 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
     setEditOpen(inst);
   };
 
-  const handleUpdate = () => {
+  const handleUpdate = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (editSubmitting) return;
     if (!editOpen || !editForm.description || !editForm.amount || !editForm.due_date) return;
+    setEditSubmitting(true);
     onUpdateInstallment({
       id: editOpen.id,
       projectId,
@@ -105,7 +108,9 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
       notes: editForm.notes || null,
       status: editForm.status,
     });
+    // Optimistic: close immediately, don't wait for backend
     setEditOpen(null);
+    setEditSubmitting(false);
   };
 
   const getInstallmentPaid = (installmentId: string) =>
