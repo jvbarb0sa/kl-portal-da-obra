@@ -519,9 +519,6 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
                         <span className="sr-only">Fechar</span>
                       </DialogClose>
                     </div>
-                      <p className="text-[11px] text-muted-foreground">Recebido</p>
-                      <p className="text-[14px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(instPaid)}</p>
-                    </div>
                   </div>
                   {/* Payment progress bar */}
                   <div className="space-y-1">
