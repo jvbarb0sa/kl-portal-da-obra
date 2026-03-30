@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getProjectStages, getStoreStages, updateStageStatus } from '@/stores/projectStore';
+import { getProjectStages, getStoreStages, updateStageStatus, updateProject } from '@/stores/projectStore';
 import { supabase } from '@/integrations/supabase/client';
 import { addNotification } from '@/stores/notificationStore';
 import type { Stage } from '@/types';
