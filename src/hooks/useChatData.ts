@@ -96,7 +96,10 @@ export function useChatData() {
   }, []);
 
   const fetchConversations = useCallback(async () => {
-    if (!userId) return;
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
 
     try {
       // Get all conversation_members for this user

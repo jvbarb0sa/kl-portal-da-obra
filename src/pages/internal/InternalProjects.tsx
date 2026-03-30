@@ -177,7 +177,12 @@ const InternalProjects = () => {
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
+                         <DropdownMenuContent align="end">
+                        <DropdownMenuItem asChild>
+                          <Link to={`/internal/projects/${project.id}`}>
+                            <LayoutGrid className="h-4 w-4 mr-2" /> Ver projeto
+                          </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => openEditDialog(project)}>
                           <Pencil className="h-4 w-4 mr-2" /> Editar
                         </DropdownMenuItem>

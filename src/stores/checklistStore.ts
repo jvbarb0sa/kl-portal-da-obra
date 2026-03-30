@@ -54,6 +54,29 @@ export function toggleChecklistItem(itemId: string, defaultValue: boolean, stage
       updateStageStatus(stage.id, 'in_progress');
       supabase.from('stages').update({ status: 'in_progress' }).eq('id', stage.id).then();
     }
+
+    // Auto-update project status when all stages are completed (or revert)
+    const projectStages = getProjectStages(stage.projectId);
+    const allCompleted = projectStages.length > 0 && projectStages.every(
+      (s) => s.id === stage.id ? progress === 100 : getStageProgressWithChecklist(s) === 100
+    );
+    if (allCompleted) {
+      updateProject(stage.projectId, { status: 'completed' });
+      supabase.from('projects').update({ status: 'completed' }).eq('id', stage.projectId).then();
+    } else {
+      // If project was completed but a stage reverted, set back to active
+      const projectStagesAll = getProjectStages(stage.projectId);
+      const wasAllCompleted = projectStagesAll.every(s => s.status === 'completed');
+      if (!wasAllCompleted) {
+        // Check current project status via store — only revert if it was 'completed'
+        const { getStoreProjects } = require('@/stores/projectStore');
+        const project = getStoreProjects().find((p: any) => p.id === stage.projectId);
+        if (project && project.status === 'completed') {
+          updateProject(stage.projectId, { status: 'active' });
+          supabase.from('projects').update({ status: 'active' }).eq('id', stage.projectId).then();
+        }
+      }
+    }
   }
 }
 
