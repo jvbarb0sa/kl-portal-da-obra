@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useProjectStore } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
-import { useInstallments, usePayments, useAddInstallment, useDeleteInstallment, useAddPayment } from '@/hooks/useProjectFinancial';
+import { useInstallments, usePayments, useAddInstallment, useDeleteInstallment, useAddPayment, useUpdateInstallment } from '@/hooks/useProjectFinancial';
 import { FinancialSummary } from '@/components/financial/FinancialSummary';
 import { InstallmentsTable } from '@/components/financial/InstallmentsTable';
 import { PaymentTimeline } from '@/components/financial/PaymentTimeline';
