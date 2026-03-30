@@ -485,7 +485,8 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
 
       {/* Edit Installment Dialog — Enhanced */}
       <Dialog open={!!editOpen} onOpenChange={() => setEditOpen(null)}>
-        <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden">
+        <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden [&>button]:absolute [&>button]:right-3 [&>button]:top-3 [&>button]:z-50 [&>button]:h-10 [&>button]:w-10 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:bg-background/80 [&>button]:backdrop-blur-sm [&>button]:border [&>button]:border-border [&>button]:shadow-sm [&>button]:hover:bg-muted [&>button]:transition-colors">
+          <form onSubmit={handleUpdate}>
           {editOpen && (() => {
             const instPaid = getInstallmentPaid(editOpen.id);
             const instPayments = payments.filter(p => p.installment_id === editOpen.id);
