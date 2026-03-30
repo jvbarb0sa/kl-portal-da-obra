@@ -50,7 +50,7 @@ function getStatusMicrocopy(status: string, dueDate: string, paid: number, amoun
   }
 }
 
-export function InstallmentsTable({ installments, payments, projectId, onAddInstallment, onDeleteInstallment, onAddPayment, onUpdateInstallment, isAdding, isUpdating }: Props) {
+export function InstallmentsTable({ installments, payments, projectId, budget = 0, onAddInstallment, onDeleteInstallment, onAddPayment, onUpdateInstallment, isAdding, isUpdating }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState<Installment | null>(null);
