@@ -59,7 +59,6 @@ export function useAddProject() {
         spent: 0,
         status: vars.status,
         currentStageId: null,
-        stages: [],
       };
       qc.setQueryData<Project[]>(['projects'], (old) => [...(old ?? []), tempProject]);
       return { previous };
