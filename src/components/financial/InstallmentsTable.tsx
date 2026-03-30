@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X } from 'lucide-react';
+import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil } from 'lucide-react';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
 
 interface Props {
@@ -20,7 +20,9 @@ interface Props {
   onAddInstallment: (data: any) => void;
   onDeleteInstallment: (data: { id: string; projectId: string }) => void;
   onAddPayment: (data: any) => void;
+  onUpdateInstallment: (data: { id: string; projectId: string; [key: string]: any }) => void;
   isAdding: boolean;
+  isUpdating?: boolean;
 }
 
 const statusConfig: Record<string, { label: string; icon: React.ReactNode; className: string }> = {
@@ -30,14 +32,43 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; class
   overdue: { label: 'Vencido', icon: <AlertTriangle className="h-3.5 w-3.5" />, className: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800/50' },
 };
 
-export function InstallmentsTable({ installments, payments, projectId, onAddInstallment, onDeleteInstallment, onAddPayment, isAdding }: Props) {
+export function InstallmentsTable({ installments, payments, projectId, onAddInstallment, onDeleteInstallment, onAddPayment, onUpdateInstallment, isAdding, isUpdating }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState<Installment | null>(null);
   const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
+  const [editForm, setEditForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
   const [payForm, setPayForm] = useState({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const openEdit = (inst: Installment) => {
+    setEditForm({
+      description: inst.description,
+      amount: String(inst.amount),
+      due_date: inst.due_date,
+      blocks_production: inst.blocks_production,
+      blocks_delivery: inst.blocks_delivery,
+      notes: inst.notes || '',
+    });
+    setEditOpen(inst);
+  };
+
+  const handleUpdate = () => {
+    if (!editOpen || !editForm.description || !editForm.amount || !editForm.due_date) return;
+    onUpdateInstallment({
+      id: editOpen.id,
+      projectId,
+      description: editForm.description,
+      amount: parseFloat(editForm.amount),
+      due_date: editForm.due_date,
+      blocks_production: editForm.blocks_production,
+      blocks_delivery: editForm.blocks_delivery,
+      notes: editForm.notes || null,
+    });
+    setEditOpen(null);
+  };
 
   const getInstallmentPaid = (installmentId: string) =>
     payments.filter(p => p.installment_id === installmentId).reduce((s, p) => s + Number(p.amount), 0);
@@ -189,6 +220,15 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
                         <Button
                           size="sm"
                           variant="ghost"
+                          className="h-7 w-7 p-0 text-muted-foreground hover:text-primary"
+                          onClick={() => openEdit(inst)}
+                          title="Editar parcela"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
                           className="h-7 text-[11px] gap-1 text-emerald-600 hover:text-emerald-700"
                           onClick={() => { setPayOpen(inst.id); setPayForm({ ...payForm, amount: String(Number(inst.amount) - paid) }); }}
                           disabled={effectiveStatus === 'paid'}
@@ -317,6 +357,51 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
             <Button variant="outline" size="sm" onClick={() => { setPayOpen(null); setProofFile(null); }}>Cancelar</Button>
             <Button size="sm" onClick={handlePay} disabled={!payForm.amount || uploading}>
               {uploading ? 'Enviando...' : 'Registrar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Installment Dialog */}
+      <Dialog open={!!editOpen} onOpenChange={() => setEditOpen(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-[15px]">Editar Parcela</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-[12px]">Descrição</Label>
+              <Input value={editForm.description} onChange={e => setEditForm({ ...editForm, description: e.target.value })} className="h-9 text-[13px]" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-[12px]">Valor (R$)</Label>
+                <Input type="number" value={editForm.amount} onChange={e => setEditForm({ ...editForm, amount: e.target.value })} className="h-9 text-[13px]" />
+              </div>
+              <div>
+                <Label className="text-[12px]">Vencimento</Label>
+                <Input type="date" value={editForm.due_date} onChange={e => setEditForm({ ...editForm, due_date: e.target.value })} className="h-9 text-[13px]" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Checkbox id="edit-bp" checked={editForm.blocks_production} onCheckedChange={v => setEditForm({ ...editForm, blocks_production: !!v })} />
+                <Label htmlFor="edit-bp" className="text-[12px] font-normal">Bloqueia produção se não pago</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox id="edit-bd" checked={editForm.blocks_delivery} onCheckedChange={v => setEditForm({ ...editForm, blocks_delivery: !!v })} />
+                <Label htmlFor="edit-bd" className="text-[12px] font-normal">Bloqueia entrega se não pago</Label>
+              </div>
+            </div>
+            <div>
+              <Label className="text-[12px]">Observações</Label>
+              <Textarea value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} className="text-[13px] min-h-[60px]" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancelar</Button>
+            <Button size="sm" onClick={handleUpdate} disabled={isUpdating || !editForm.description || !editForm.amount || !editForm.due_date}>
+              {isUpdating ? 'Salvando...' : 'Salvar'}
             </Button>
           </DialogFooter>
         </DialogContent>

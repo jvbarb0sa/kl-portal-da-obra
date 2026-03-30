@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useProjectStore } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
-import { useInstallments, usePayments, useAddInstallment, useDeleteInstallment, useAddPayment } from '@/hooks/useProjectFinancial';
+import { useInstallments, usePayments, useAddInstallment, useDeleteInstallment, useAddPayment, useUpdateInstallment } from '@/hooks/useProjectFinancial';
 import { FinancialSummary } from '@/components/financial/FinancialSummary';
 import { InstallmentsTable } from '@/components/financial/InstallmentsTable';
 import { PaymentTimeline } from '@/components/financial/PaymentTimeline';
@@ -18,6 +18,7 @@ const InternalProjectFinancial = () => {
   const { data: payments = [], isLoading: loadingPay } = usePayments(id || '');
   const addInstallment = useAddInstallment();
   const deleteInstallment = useDeleteInstallment();
+  const updateInstallment = useUpdateInstallment();
   const addPayment = useAddPayment();
 
   if (!project) {
@@ -71,7 +72,9 @@ const InternalProjectFinancial = () => {
             onAddInstallment={(data) => addInstallment.mutate(data)}
             onDeleteInstallment={(data) => deleteInstallment.mutate(data)}
             onAddPayment={(data) => addPayment.mutate(data)}
+            onUpdateInstallment={(data) => updateInstallment.mutate(data)}
             isAdding={addInstallment.isPending}
+            isUpdating={updateInstallment.isPending}
            />
 
           <ReceivablesChart
