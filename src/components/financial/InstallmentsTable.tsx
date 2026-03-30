@@ -4,7 +4,7 @@ import { ptBR } from 'date-fns/locale';
 import { formatCurrency } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -485,7 +485,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
 
       {/* Edit Installment Dialog — Enhanced */}
       <Dialog open={!!editOpen} onOpenChange={() => setEditOpen(null)}>
-        <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden [&>button]:absolute [&>button]:right-3 [&>button]:top-3 [&>button]:z-50 [&>button]:h-10 [&>button]:w-10 [&>button]:rounded-full [&>button]:flex [&>button]:items-center [&>button]:justify-center [&>button]:bg-background/80 [&>button]:backdrop-blur-sm [&>button]:border [&>button]:border-border [&>button]:shadow-sm [&>button]:hover:bg-muted [&>button]:transition-colors">
+        <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden [&>button:last-child]:hidden">
           <form onSubmit={handleUpdate}>
           {editOpen && (() => {
             const instPaid = getInstallmentPaid(editOpen.id);
@@ -509,9 +509,15 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
                         {cfg.icon} {cfg.label}
                       </Badge>
                     </div>
-                    <div className="text-right">
-                      <p className="text-[11px] text-muted-foreground">Recebido</p>
-                      <p className="text-[14px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(instPaid)}</p>
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <p className="text-[11px] text-muted-foreground">Recebido</p>
+                        <p className="text-[14px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(instPaid)}</p>
+                      </div>
+                      <DialogClose className="h-9 w-9 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Fechar</span>
+                      </DialogClose>
                     </div>
                   </div>
                   {/* Payment progress bar */}
