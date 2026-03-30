@@ -29,11 +29,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { format } from 'date-fns';
+import { format, isPast, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { DocumentType, CostCategory, CostStatus } from '@/types';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowDown, ArrowLeft, ArrowUp, Calendar, Camera, ChevronDown, DollarSign, FileText, Image as ImageIcon, MapPin, Pencil, Phone, Plus, ShieldCheck, Target, Upload, User, Wallet, X } from 'lucide-react';
+import { useInstallments, usePayments } from '@/hooks/useProjectFinancial';
+import { ArrowDown, ArrowLeft, ArrowUp, AlertTriangle, Calendar, Camera, ChevronDown, DollarSign, FileText, Image as ImageIcon, MapPin, Pencil, Phone, Plus, ShieldCheck, Target, Upload, User, Wallet, X } from 'lucide-react';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
