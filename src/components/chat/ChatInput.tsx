@@ -127,6 +127,20 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     }
   };
 
+  const handlePaste = useCallback((e: React.ClipboardEvent) => {
+    const items = Array.from(e.clipboardData.items);
+    const imageItems = items.filter(item => item.type.startsWith('image/'));
+    if (imageItems.length > 0) {
+      e.preventDefault();
+      const newPending = imageItems.map(item => {
+        const file = item.getAsFile()!;
+        return { file, preview: URL.createObjectURL(file) };
+      });
+      setPendingFiles(prev => [...prev, ...newPending]);
+    }
+    // Text paste is handled natively by the textarea
+  }, []);
+
   const insertMention = useCallback((member: MentionableMember) => {
     const before = text.slice(0, mentionStart);
     const after = text.slice(mentionStart + 1 + mentionQuery.length);
