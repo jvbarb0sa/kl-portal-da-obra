@@ -44,17 +44,37 @@ export function useAddProject() {
       if (stageErr) throw stageErr;
       return id;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['projects'] });
-      qc.invalidateQueries({ queryKey: ['stages'] });
-      toast.success('Projeto criado com sucesso');
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ['projects'] });
+      const previous = qc.getQueryData<Project[]>(['projects']);
+      const tempProject: Project = {
+        id: `temp-${Date.now()}`,
+        name: vars.name,
+        clientId: vars.clientId,
+        description: vars.description,
+        address: vars.address,
+        startDate: vars.startDate,
+        deadline: vars.deadline,
+        budget: vars.budget,
+        spent: 0,
+        status: vars.status,
+        currentStageId: null,
+        stages: [],
+      };
+      qc.setQueryData<Project[]>(['projects'], (old) => [...(old ?? []), tempProject]);
+      return { previous };
     },
-    onError: (err: any) => {
+    onError: (err: any, _vars: any, ctx: any) => {
+      if (ctx?.previous) qc.setQueryData(['projects'], ctx.previous);
       console.error('useAddProject error:', err);
       const msg = err?.message?.includes('foreign key')
         ? 'Cliente não encontrado. Crie a empresa antes do projeto.'
         : 'Erro ao criar projeto. Tente novamente.';
       toast.error(msg);
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['projects'] });
+      qc.invalidateQueries({ queryKey: ['stages'] });
     },
   });
 }

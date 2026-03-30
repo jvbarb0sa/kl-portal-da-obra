@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,7 @@ interface CreateProjectWizardProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   clients: Client[];
+  existingProjects?: Project[];
   onCreated?: (projectId: string) => void;
 }
 
@@ -50,19 +51,23 @@ function ValidIcon({ show }: { show: boolean }) {
 }
 
 const STATUS_LABELS: Record<string, string> = {
-  active: 'Ativo',
-  cooling: 'Em espera',
-  risk: 'Em risco',
+  active: 'Em andamento',
+  cooling: 'Aguardando',
+  risk: 'Atenção necessária',
   paused: 'Pausado',
 };
 
-export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: CreateProjectWizardProps) {
+function normalizeName(name: string) {
+  return name.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+export function CreateProjectWizard({ open, onOpenChange, clients, existingProjects = [], onCreated }: CreateProjectWizardProps) {
   const { toast } = useToast();
   const [step, setStep] = useState(0);
   const [animDir, setAnimDir] = useState<'next' | 'prev'>('next');
   const [animating, setAnimating] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [createClientOpen, setCreateClientOpen] = useState(false);
+  const [nameError, setNameError] = useState('');
 
   // Step 0: Identity
   const [name, setName] = useState('');
@@ -79,7 +84,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
   const reset = () => {
     setStep(0); setName(''); setDescription(''); setAddress('');
     setClientId(''); setStartDate(''); setDeadline(''); setBudget('');
-    setStatus('active'); setSuccess(false);
+    setStatus('active'); setNameError('');
   };
 
   const handleOpenChange = (v: boolean) => {
@@ -98,14 +103,40 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
   };
 
   // Validation
-  const step0Valid = name.trim().length >= 2;
+  const step0Valid = name.trim().length >= 2 && !nameError;
   const step1Valid = !!clientId && !!deadline;
+
+  const checkDuplicate = useCallback(() => {
+    const normalized = normalizeName(name);
+    if (!normalized) return false;
+    const isDuplicate = existingProjects.some(
+      (p) => normalizeName(p.name) === normalized
+    );
+    if (isDuplicate) {
+      setNameError('Já existe um projeto com este nome. Revise o nome ou abra o projeto existente.');
+      return true;
+    }
+    setNameError('');
+    return false;
+  }, [name, existingProjects]);
+
+  const handleNameChange = (value: string) => {
+    setName(value);
+    if (nameError) setNameError('');
+  };
+
+  const handleNextFromStep0 = () => {
+    if (checkDuplicate()) return;
+    transition(1, 'next');
+  };
 
   const selectedClient = clients.find(c => c.id === clientId);
 
   const addProjectMutation = useAddProject();
 
   const handleConfirm = () => {
+    if (addProjectMutation.isPending) return;
+
     addProjectMutation.mutate({
       name: name.trim(),
       clientId,
@@ -116,13 +147,10 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
       budget: Number(budget) || 0,
       status: status as Project['status'],
     }, {
-      onSuccess: () => {
-        setSuccess(true);
-        toast({ title: 'Obra criada', description: `"${name}" foi adicionada com sucesso.` });
-        setTimeout(() => {
-          handleOpenChange(false);
-          onCreated?.('');
-        }, 1800);
+      onSuccess: (projectId) => {
+        toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
+        handleOpenChange(false);
+        onCreated?.(projectId || '');
       },
     });
   };
@@ -133,7 +161,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
       : 'opacity-100 translate-x-0'
   }`;
 
-  const stepTitles = ['Sobre a obra', 'Planejamento', 'Confirmação'];
+  const stepTitles = ['Sobre a obra', 'Planejamento', 'Revisão'];
   const stepDescs = [
     'Identifique o projeto com nome e localização.',
     'Defina cliente, prazos e orçamento.',
@@ -141,7 +169,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
   ];
 
   const summaryItems = [
-    { icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Obra', value: name },
+    { icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Projeto', value: name },
     ...(address ? [{ icon: <MapPin className="h-4 w-4 text-muted-foreground" />, label: 'Endereço', value: address }] : []),
     ...(selectedClient ? [{ icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Cliente', value: `${selectedClient.name}, ${selectedClient.company}` }] : []),
     { icon: <CalendarDays className="h-4 w-4 text-primary" />, label: 'Prazo', value: deadline ? new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '-' },
@@ -166,27 +194,31 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
             {/* Header */}
             <div className="mb-6">
               <h2 className="font-display text-xl font-semibold text-foreground tracking-tight">
-                {success ? 'Obra Criada!' : stepTitles[step]}
+                {stepTitles[step]}
               </h2>
               <p className="text-sm text-muted-foreground mt-1">
-                {success ? `"${name}" foi adicionada ao sistema.` : stepDescs[step]}
+                {stepDescs[step]}
               </p>
             </div>
 
             {/* Step 0: Identity */}
-            {!success && step === 0 && (
+            {step === 0 && (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Nome da obra *</Label>
+                  <Label>Nome do projeto *</Label>
                   <div className="relative">
                     <Input
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={(e) => handleNameChange(e.target.value)}
                       placeholder="Ex: Ed. Aurora Tower"
                       autoFocus
+                      className={nameError ? 'border-destructive focus-visible:ring-destructive' : ''}
                     />
-                    <ValidIcon show={name.trim().length >= 2} />
+                    <ValidIcon show={name.trim().length >= 2 && !nameError} />
                   </div>
+                  {nameError && (
+                    <p className="text-xs text-destructive mt-1">{nameError}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label>Endereço</Label>
@@ -204,7 +236,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
                   <Textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Descrição breve da obra"
+                    placeholder="Descrição breve do projeto"
                     rows={2}
                   />
                 </div>
@@ -212,7 +244,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
             )}
 
             {/* Step 1: Configuration */}
-            {!success && step === 1 && (
+            {step === 1 && (
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label>Cliente *</Label>
@@ -275,8 +307,8 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
               </div>
             )}
 
-            {/* Step 2: Confirmation */}
-            {!success && step === 2 && (
+            {/* Step 2: Review */}
+            {step === 2 && (
               <div className="space-y-3">
                 {summaryItems.map((item, i) => (
                   <div
@@ -296,40 +328,51 @@ export function CreateProjectWizard({ open, onOpenChange, clients, onCreated }: 
             )}
           </div>
 
-          {/* Footer */}
-          {!success && (
-            <div className="px-8 pb-8 flex items-center gap-3">
-              {step > 0 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => transition(step - 1, 'prev')}
-                  className="gap-1.5"
-                  disabled={animating}
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Voltar
-                </Button>
-              )}
-              <div className="flex-1" />
-              {step < 2 ? (
-                <Button
-                  onClick={() => transition(step + 1, 'next')}
-                  size="sm"
-                  className="gap-1.5"
-                  disabled={animating || (step === 0 ? !step0Valid : !step1Valid)}
-                >
-                  Próximo
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              ) : (
-                <Button onClick={handleConfirm} size="sm" className="gap-1.5" disabled={addProjectMutation.isPending}>
-                  <Check className="h-4 w-4" />
-                  {addProjectMutation.isPending ? 'Criando...' : 'Criar Obra'}
-                </Button>
-              )}
-            </div>
-          )}
+          {/* Footer — fixed and consistent */}
+          <div className="px-8 pb-8 flex items-center gap-3">
+            {step === 0 ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleOpenChange(false)}
+              >
+                Cancelar
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => transition(step - 1, 'prev')}
+                className="gap-1.5"
+                disabled={animating}
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Voltar
+              </Button>
+            )}
+            <div className="flex-1" />
+            {step < 2 ? (
+              <Button
+                onClick={step === 0 ? handleNextFromStep0 : () => transition(step + 1, 'next')}
+                size="sm"
+                className="gap-1.5"
+                disabled={animating || (step === 0 ? !step0Valid : !step1Valid)}
+              >
+                Próximo
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            ) : (
+              <Button
+                onClick={handleConfirm}
+                size="sm"
+                className="gap-1.5"
+                disabled={addProjectMutation.isPending}
+              >
+                <Check className="h-4 w-4" />
+                {addProjectMutation.isPending ? 'Criando projeto...' : 'Criar projeto'}
+              </Button>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 
