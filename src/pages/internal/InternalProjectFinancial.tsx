@@ -18,6 +18,7 @@ const InternalProjectFinancial = () => {
   const { data: payments = [], isLoading: loadingPay } = usePayments(id || '');
   const addInstallment = useAddInstallment();
   const deleteInstallment = useDeleteInstallment();
+  const updateInstallment = useUpdateInstallment();
   const addPayment = useAddPayment();
 
   if (!project) {
