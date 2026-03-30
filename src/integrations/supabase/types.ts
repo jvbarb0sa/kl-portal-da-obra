@@ -434,6 +434,59 @@ export type Database = {
           },
         ]
       }
+      installments: {
+        Row: {
+          amount: number
+          blocks_delivery: boolean
+          blocks_production: boolean
+          created_at: string
+          description: string
+          due_date: string
+          id: string
+          notes: string | null
+          order: number
+          project_id: string
+          status: Database["public"]["Enums"]["installment_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          blocks_delivery?: boolean
+          blocks_production?: boolean
+          created_at?: string
+          description: string
+          due_date: string
+          id?: string
+          notes?: string | null
+          order?: number
+          project_id: string
+          status?: Database["public"]["Enums"]["installment_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          blocks_delivery?: boolean
+          blocks_production?: boolean
+          created_at?: string
+          description?: string
+          due_date?: string
+          id?: string
+          notes?: string | null
+          order?: number
+          project_id?: string
+          status?: Database["public"]["Enums"]["installment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "installments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_reactions: {
         Row: {
           created_at: string
@@ -554,6 +607,57 @@ export type Database = {
             columns: ["reply_to_id"]
             isOneToOne: false
             referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          date: string
+          id: string
+          installment_id: string
+          notes: string | null
+          project_id: string
+          proof_url: string | null
+          registered_by: string | null
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          date?: string
+          id?: string
+          installment_id: string
+          notes?: string | null
+          project_id: string
+          proof_url?: string | null
+          registered_by?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          date?: string
+          id?: string
+          installment_id?: string
+          notes?: string | null
+          project_id?: string
+          proof_url?: string | null
+          registered_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_installment_id_fkey"
+            columns: ["installment_id"]
+            isOneToOne: false
+            referencedRelation: "installments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -866,6 +970,7 @@ export type Database = {
         | "other"
       cost_status: "pending" | "approved" | "paid"
       document_type: "contract" | "technical" | "report" | "photo" | "other"
+      installment_status: "pending" | "partial" | "paid" | "overdue"
       message_type: "text" | "image" | "pdf" | "file" | "system" | "audio"
       project_status:
         | "active"
@@ -1010,6 +1115,7 @@ export const Constants = {
       cost_category: ["material", "labor", "equipment", "subcontract", "other"],
       cost_status: ["pending", "approved", "paid"],
       document_type: ["contract", "technical", "report", "photo", "other"],
+      installment_status: ["pending", "partial", "paid", "overdue"],
       message_type: ["text", "image", "pdf", "file", "system", "audio"],
       project_status: [
         "active",

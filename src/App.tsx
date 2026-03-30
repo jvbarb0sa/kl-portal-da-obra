@@ -30,6 +30,7 @@ import InternalSettings from "./pages/internal/InternalSettings";
 import InternalClients from "./pages/internal/InternalClients";
 import InternalChat from "./pages/internal/InternalChat";
 import InternalAnalytics from "./pages/internal/InternalAnalytics";
+import InternalProjectFinancial from "./pages/internal/InternalProjectFinancial";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientProjects from "./pages/client/ClientProjects";
 import ClientProjectDetail from "./pages/client/ClientProjectDetail";
@@ -78,6 +79,7 @@ const App = () => (
                   <Route path="dashboard" element={<InternalDashboard />} />
                   <Route path="projects" element={<InternalProjects />} />
                   <Route path="projects/:id" element={<InternalProjectDetail />} />
+                  <Route path="projects/:id/financial" element={<InternalProjectFinancial />} />
                   <Route path="costs" element={<InternalCosts />} />
                   <Route path="team" element={<InternalTeam />} />
                   <Route path="timeline" element={<InternalTimeline />} />
