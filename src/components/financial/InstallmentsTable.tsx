@@ -723,14 +723,19 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
 
                 {/* Footer */}
                 <div className="px-5 py-3 border-t border-border bg-muted/20 flex items-center justify-end gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancelar</Button>
-                  <Button size="sm" onClick={handleUpdate} disabled={isUpdating || !editForm.description || !editForm.amount || !editForm.due_date}>
-                    {isUpdating ? 'Salvando...' : 'Salvar alterações'}
+                  <Button type="button" variant="outline" size="sm" onClick={() => setEditOpen(null)}>Cancelar</Button>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={editSubmitting || !editForm.description || !editForm.amount || !editForm.due_date}
+                  >
+                    {editSubmitting ? 'Salvando...' : 'Salvar alterações'}
                   </Button>
                 </div>
               </>
             );
           })()}
+          </form>
         </DialogContent>
       </Dialog>
     </div>
