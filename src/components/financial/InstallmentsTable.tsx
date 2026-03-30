@@ -1,16 +1,18 @@
 import { useState, useRef } from 'react';
-import { format, parseISO, isPast } from 'date-fns';
+import { format, parseISO, isPast, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { formatCurrency } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil, Filter } from 'lucide-react';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
 
 interface Props {
@@ -32,10 +34,28 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; class
   overdue: { label: 'Vencido', icon: <AlertTriangle className="h-3.5 w-3.5" />, className: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800/50' },
 };
 
+function getStatusMicrocopy(status: string, dueDate: string, paid: number, amount: number): string {
+  const days = differenceInDays(parseISO(dueDate), new Date());
+  switch (status) {
+    case 'paid': return 'Recebido';
+    case 'partial': return `Falta ${formatCurrency(amount - paid)}`;
+    case 'overdue': return `Vencida há ${Math.abs(days)} dia${Math.abs(days) !== 1 ? 's' : ''}`;
+    case 'pending':
+      if (days <= 0) return 'Vence hoje';
+      if (days <= 3) return `Vence em ${days} dia${days !== 1 ? 's' : ''}`;
+      if (days <= 7) return `Vence em ${days} dias`;
+      return 'Aguardando';
+    default: return '';
+  }
+}
+
 export function InstallmentsTable({ installments, payments, projectId, onAddInstallment, onDeleteInstallment, onAddPayment, onUpdateInstallment, isAdding, isUpdating }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState<Installment | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<Installment | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'order' | 'due_date'>('order');
   const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
   const [editForm, setEditForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
   const [payForm, setPayForm] = useState({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
@@ -150,6 +170,31 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
     }
   };
 
+  // Apply filters and sorting
+  const filteredInstallments = installments
+    .filter(inst => {
+      if (statusFilter === 'all') return true;
+      return getEffectiveStatus(inst) === statusFilter;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'due_date') {
+        return new Date(a.due_date).getTime() - new Date(b.due_date).getTime();
+      }
+      return a.order - b.order;
+    });
+
+  // Data hygiene warnings
+  const warnings: string[] = [];
+  const totalPct = installments.reduce((s, i) => s + Number(i.amount), 0);
+  const noRuleCount = installments.filter(i => !i.blocks_production && !i.blocks_delivery).length;
+  const noProofPayments = payments.filter(p => !p.proof_url).length;
+  if (noRuleCount === installments.length && installments.length > 0) {
+    warnings.push('Nenhuma parcela tem regra de bloqueio configurada');
+  }
+  if (noProofPayments > 0) {
+    warnings.push(`${noProofPayments} pagamento${noProofPayments > 1 ? 's' : ''} sem comprovante`);
+  }
+
   return (
     <div className="panel">
       <div className="flex items-center justify-between px-5 py-4 border-b border-border">
@@ -157,10 +202,45 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
           <h3 className="text-[14px] font-semibold text-foreground">Parcelas</h3>
           <p className="text-[11px] text-muted-foreground mt-0.5">Condições de pagamento do contrato</p>
         </div>
-        <Button size="sm" className="h-8 text-[12px] gap-1.5" onClick={() => setAddOpen(true)}>
-          <Plus className="h-3.5 w-3.5" /> Nova Parcela
-        </Button>
+        <div className="flex items-center gap-2">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="h-8 w-[130px] text-[11px]">
+              <Filter className="h-3 w-3 mr-1" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="pending">Pendentes</SelectItem>
+              <SelectItem value="partial">Parciais</SelectItem>
+              <SelectItem value="overdue">Vencidos</SelectItem>
+              <SelectItem value="paid">Pagos</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'order' | 'due_date')}>
+            <SelectTrigger className="h-8 w-[130px] text-[11px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="order">Ordem</SelectItem>
+              <SelectItem value="due_date">Vencimento</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button size="sm" className="h-8 text-[12px] gap-1.5" onClick={() => setAddOpen(true)}>
+            <Plus className="h-3.5 w-3.5" /> Nova Parcela
+          </Button>
+        </div>
       </div>
+
+      {/* Data hygiene warnings */}
+      {warnings.length > 0 && (
+        <div className="px-5 py-2.5 border-b border-border bg-amber-50/50 dark:bg-amber-950/10">
+          {warnings.map((w, i) => (
+            <p key={i} className="text-[11px] text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+              <AlertTriangle className="h-3 w-3 shrink-0" /> {w}
+            </p>
+          ))}
+        </div>
+      )}
 
       {installments.length === 0 ? (
         <div className="px-5 py-10 text-center">
@@ -184,10 +264,11 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
               </tr>
             </thead>
             <tbody>
-              {installments.map((inst, idx) => {
+              {filteredInstallments.map((inst, idx) => {
                 const paid = getInstallmentPaid(inst.id);
                 const effectiveStatus = getEffectiveStatus(inst);
                 const cfg = statusConfig[effectiveStatus];
+                const microcopy = getStatusMicrocopy(effectiveStatus, inst.due_date, paid, Number(inst.amount));
                 return (
                   <tr key={inst.id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
                     <td className="px-4 py-3 font-mono text-muted-foreground">{idx + 1}</td>
@@ -196,9 +277,16 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
                     <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400">{formatCurrency(paid)}</td>
                     <td className="px-4 py-3 text-center tabular-nums">{format(parseISO(inst.due_date), "dd/MM/yyyy")}</td>
                     <td className="px-4 py-3 text-center">
-                      <Badge variant="outline" className={`text-[10px] gap-1 ${cfg.className}`}>
-                        {cfg.icon} {cfg.label}
-                      </Badge>
+                      <div className="flex flex-col items-center gap-0.5">
+                        <Badge variant="outline" className={`text-[10px] gap-1 ${cfg.className}`}>
+                          {cfg.icon} {cfg.label}
+                        </Badge>
+                        {microcopy && (
+                          <span className={`text-[9px] ${effectiveStatus === 'overdue' ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
+                            {microcopy}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-center">
                       <div className="flex items-center justify-center gap-1.5">
@@ -239,7 +327,7 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
                           size="sm"
                           variant="ghost"
                           className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-                          onClick={() => onDeleteInstallment({ id: inst.id, projectId })}
+                          onClick={() => setDeleteConfirm(inst)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -252,6 +340,38 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
           </table>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir parcela</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir a parcela <strong>"{deleteConfirm?.description}"</strong>?
+              {deleteConfirm && (deleteConfirm.blocks_production || deleteConfirm.blocks_delivery) && (
+                <span className="block mt-2 text-destructive font-medium">
+                  ⚠️ Esta parcela possui regras de bloqueio ativas. Removê-la pode liberar produção/entrega indevidamente.
+                </span>
+              )}
+              <span className="block mt-2">Esta ação não pode ser desfeita.</span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (deleteConfirm) {
+                  onDeleteInstallment({ id: deleteConfirm.id, projectId });
+                  setDeleteConfirm(null);
+                }
+              }}
+            >
+              Excluir parcela
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Add Installment Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>

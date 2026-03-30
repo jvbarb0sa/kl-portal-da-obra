@@ -35,6 +35,21 @@ export function useRealtimeSync() {
           queryClient.invalidateQueries({ queryKey: ['approvals-pending-count'] });
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'installments' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['installments'] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'payments' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['payments'] });
+          queryClient.invalidateQueries({ queryKey: ['installments'] });
+        }
+      )
       .subscribe();
 
     return () => {

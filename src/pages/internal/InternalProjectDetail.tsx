@@ -29,11 +29,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
-import { format } from 'date-fns';
+import { format, isPast, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { DocumentType, CostCategory, CostStatus } from '@/types';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowDown, ArrowLeft, ArrowUp, Calendar, Camera, ChevronDown, DollarSign, FileText, Image as ImageIcon, MapPin, Pencil, Phone, Plus, ShieldCheck, Target, Upload, User, Wallet, X } from 'lucide-react';
+import { useInstallments, usePayments } from '@/hooks/useProjectFinancial';
+import { ArrowDown, ArrowLeft, ArrowUp, AlertTriangle, Calendar, Camera, ChevronDown, DollarSign, FileText, Image as ImageIcon, MapPin, Pencil, Phone, Plus, ShieldCheck, Target, Upload, User, Wallet, X } from 'lucide-react';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -71,6 +72,19 @@ const InternalProjectDetail = () => {
 
   // document upload handled by AddDocumentDialog
 
+  // Financial data for discovery
+  const { data: installments = [] } = useInstallments(project.id);
+  const { data: financialPayments = [] } = usePayments(project.id);
+  const blocksProduction = installments.some(i => i.blocks_production && i.status !== 'paid' && financialPayments.filter(p => p.installment_id === i.id).reduce((s, p) => s + Number(p.amount), 0) < Number(i.amount));
+  const blocksDelivery = installments.some(i => i.blocks_delivery && i.status !== 'paid' && financialPayments.filter(p => p.installment_id === i.id).reduce((s, p) => s + Number(p.amount), 0) < Number(i.amount));
+  const overdueCount = installments.filter(i => {
+    const paid = financialPayments.filter(p => p.installment_id === i.id).reduce((s, p) => s + Number(p.amount), 0);
+    return paid < Number(i.amount) && isPast(parseISO(i.due_date));
+  }).length;
+  const totalContract = installments.reduce((s, i) => s + Number(i.amount), 0);
+  const totalReceived = financialPayments.reduce((s, p) => s + Number(p.amount), 0);
+  const hasFinancialAlert = blocksProduction || blocksDelivery || overdueCount > 0;
+
   return (
     <div className="p-8">
       {/* Header */}
@@ -87,12 +101,78 @@ const InternalProjectDetail = () => {
             <p className="text-sm text-muted-foreground">{project.description}</p>
           </div>
           <Link to={`/internal/projects/${project.id}/financial`}>
-            <Button variant="outline" size="sm" className="h-9 text-[12px] gap-1.5">
+            <Button variant="outline" size="sm" className="h-9 text-[12px] gap-1.5 relative">
               <Wallet className="h-3.5 w-3.5" /> Financeiro
+              {hasFinancialAlert && (
+                <span className="absolute -top-1.5 -right-1.5 h-4 min-w-4 px-1 rounded-full bg-destructive text-[10px] font-bold text-white flex items-center justify-center">
+                  {overdueCount || '!'}
+                </span>
+              )}
             </Button>
           </Link>
         </div>
       </div>
+
+      {/* Financial blocking banner */}
+      {(blocksProduction || blocksDelivery) && (
+        <div className="mb-6 space-y-2">
+          {blocksProduction && (
+            <Link to={`/internal/projects/${project.id}/financial`} className="block">
+              <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 hover:border-amber-300 dark:hover:border-amber-700 transition-colors cursor-pointer">
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span className="text-[13px] font-semibold text-amber-700 dark:text-amber-400 flex-1">
+                  Produção bloqueada — parcela pendente com regra ativa
+                </span>
+                <span className="text-[11px] text-amber-600/70 dark:text-amber-400/70">Ver financeiro →</span>
+              </div>
+            </Link>
+          )}
+          {blocksDelivery && (
+            <Link to={`/internal/projects/${project.id}/financial`} className="block">
+              <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 hover:border-red-300 dark:hover:border-red-700 transition-colors cursor-pointer">
+                <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
+                <span className="text-[13px] font-semibold text-red-700 dark:text-red-400 flex-1">
+                  Entrega bloqueada — parcela final pendente
+                </span>
+                <span className="text-[11px] text-red-600/70 dark:text-red-400/70">Ver financeiro →</span>
+              </div>
+            </Link>
+          )}
+        </div>
+      )}
+
+      {/* Financial summary card */}
+      {installments.length > 0 && (
+        <Link to={`/internal/projects/${project.id}/financial`} className="block mb-8">
+          <div className="panel p-4 hover:bg-muted/20 transition-colors cursor-pointer">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Wallet className="h-4 w-4 text-muted-foreground" />
+                <div>
+                  <p className="text-xs text-muted-foreground">Situação Financeira</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {formatCurrency(totalReceived)} <span className="text-muted-foreground/60 font-normal">/ {formatCurrency(totalContract)}</span>
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                {overdueCount > 0 && (
+                  <span className="text-[11px] font-semibold text-destructive">{overdueCount} vencida{overdueCount > 1 ? 's' : ''}</span>
+                )}
+                <div className="w-24 h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                    style={{ width: `${totalContract > 0 ? Math.min((totalReceived / totalContract) * 100, 100) : 0}%` }}
+                  />
+                </div>
+                <span className="text-[11px] text-muted-foreground font-mono tabular-nums">
+                  {totalContract > 0 ? Math.round((totalReceived / totalContract) * 100) : 0}%
+                </span>
+              </div>
+            </div>
+          </div>
+        </Link>
+      )}
 
       {/* Meta cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
