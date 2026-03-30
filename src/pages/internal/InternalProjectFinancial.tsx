@@ -68,6 +68,12 @@ const InternalProjectFinancial = () => {
             budget={project.budget}
           />
 
+          <RiskScoreCard
+            installments={installments}
+            payments={payments}
+            projectProgress={projectProgress}
+          />
+
           <InstallmentsTable
             installments={installments}
             payments={payments}
