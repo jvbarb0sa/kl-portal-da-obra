@@ -1,76 +1,37 @@
 
 
-## Melhorias para a Página Financeira da Obra
+## Melhorar o Dialog "Editar Parcela"
 
-Após análise completa da página atual, identifiquei melhorias organizadas por impacto:
+O dialog atual é básico — apenas campos crus sem contexto. Vou transformá-lo num painel de edição rico com informações operacionais úteis.
 
----
+### O que será adicionado
 
-### Estrutura Atual
+**1. Header contextual** — Mostrar o status atual da parcela (badge), valor já pago, e número da parcela (ex: "Parcela #3")
 
-A página tem 5 seções empilhadas verticalmente:
-1. PageHero (título genérico)
-2. FinancialSummary (6 KPI cards em grid)
-3. RiskScoreCard
-4. InstallmentsTable (tabela + wizards)
-5. ReceivablesChart (gráfico de área)
-6. PaymentTimeline (lista de pagamentos)
+**2. Contexto financeiro inline** — Ao editar o valor, mostrar:
+- Quanto já foi pago nesta parcela (não editável, apenas informativo)
+- Barra de progresso do pagamento
+- Impacto no total contratual (como o wizard de criação já faz)
+- Alerta se ultrapassar orçamento
 
-### Problemas Identificados
+**3. Histórico de pagamentos** — Lista compacta dos pagamentos já registrados nesta parcela (data, valor, se tem comprovante), direto no dialog
 
-1. **Hero desperdiçado** — O PageHero ocupa espaço sem agregar valor; o breadcrumb já dá contexto suficiente
-2. **KPIs redundantes com o Gateway** — O FinancialSummary repete informações que o FinancialGateway já mostra (recebido, pendente, vencidas)
-3. **Sem visão executiva rápida** — Não existe um "resumo de saúde" consolidado no topo; o usuário precisa ler 6 cards + risk score separadamente
-4. **Tabela de parcelas sem indicador de progresso global** — Não mostra uma barra de quanto do contrato já foi recebido
-5. **Chart e Timeline isolados** — Gráfico e histórico ficam separados, sem conexão visual
-6. **Sem ação rápida no topo** — Os botões "Nova Parcela" e "Importar" ficam escondidos dentro da tabela
-7. **Mobile**: 6 KPI cards em grid fica apertado
+**4. Regras operacionais com estilo visual** — Substituir os checkboxes simples por cards estilizados como no `NewInstallmentWizard` (com ícones, cores e descrições)
 
----
+**5. Status manual** — Permitir forçar o status da parcela (ex: marcar como "pago" manualmente mesmo sem pagamentos registrados, ou reverter)
 
-### Plano de Melhorias
+**6. Validação visual** — Campos obrigatórios com indicador `*`, feedback de erro inline
 
-#### 1. Substituir PageHero + FinancialSummary por um "Financial Hero" compacto
-- Eliminar o `PageHero` genérico
-- Criar um hero financeiro com: valor recebido / valor contratual, barra de progresso, e 3 métricas inline (vencidas, próximo vencimento, orçamento)
-- Mover os botões "Nova Parcela" e "Importar" para o canto superior direito do hero
-- Manter os alertas de bloqueio operacional integrados
-
-**Arquivo**: `src/pages/internal/InternalProjectFinancial.tsx` — remover PageHero e FinancialSummary, criar novo componente `FinancialHero`
-
-#### 2. Integrar RiskScore como chip/badge no hero
-- Em vez de um card separado, mostrar o nível de risco (Baixo/Médio/Alto) como um badge clicável no hero
-- Ao clicar, expandir os fatores de risco em um collapsible abaixo
-- Reduz scroll e dá contexto imediato
-
-**Arquivo**: Novo componente `FinancialHero.tsx` que incorpora a lógica de risk
-
-#### 3. Melhorar a tabela de parcelas
-- Adicionar uma mini progress bar no header da tabela mostrando progresso total (parcelas pagas / total)
-- No mobile, converter para cards ao invés de tabela horizontal
-
-**Arquivo**: `src/components/financial/InstallmentsTable.tsx`
-
-#### 4. Layout em 2 colunas para Chart + Timeline (desktop)
-- No desktop, colocar ReceivablesChart e PaymentTimeline lado a lado (60/40)
-- No mobile, manter empilhado
-
-**Arquivo**: `src/pages/internal/InternalProjectFinancial.tsx`
-
-#### 5. Empty state melhorado
-- Quando não há parcelas, mostrar um onboarding state com 3 opções: "Criar parcela", "Importar planilha", "Usar template"
-- Mais convidativo que o empty state atual
-
-**Arquivo**: `src/pages/internal/InternalProjectFinancial.tsx`
-
----
-
-### Arquivos a criar/modificar
+### Arquivos a modificar
 
 | Arquivo | Ação |
 |---|---|
-| `src/components/financial/FinancialHero.tsx` | Criar — hero compacto com métricas, risk badge, CTAs |
-| `src/pages/internal/InternalProjectFinancial.tsx` | Refatorar layout — remover PageHero/FinancialSummary, adicionar FinancialHero, layout 2 colunas |
-| `src/components/financial/InstallmentsTable.tsx` | Adicionar progress bar no header, melhorar mobile |
-| `src/components/financial/FinancialSummary.tsx` | Manter mas não usar na página (pode ser útil em outros contextos) |
+| `src/components/financial/InstallmentsTable.tsx` | Reescrever o dialog de edição (linhas 476-519) com todas as melhorias acima |
+
+### Lógica
+
+- O `editOpen` já contém o `Installment` completo, então temos acesso a `id`, `status`, `order`
+- Os `payments` já estão disponíveis via props — filtrar por `installment_id === editOpen.id`
+- O `budget` já está nas props para cálculo de impacto
+- Sem mudanças no banco — apenas UI mais rica no mesmo dialog
 
