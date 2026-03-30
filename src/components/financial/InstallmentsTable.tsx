@@ -509,7 +509,16 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
                         {cfg.icon} {cfg.label}
                       </Badge>
                     </div>
-                    <div className="text-right">
+                    <div className="flex items-center gap-3">
+                      <div className="text-right">
+                        <p className="text-[11px] text-muted-foreground">Recebido</p>
+                        <p className="text-[14px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(instPaid)}</p>
+                      </div>
+                      <DialogClose className="h-9 w-9 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Fechar</span>
+                      </DialogClose>
+                    </div>
                       <p className="text-[11px] text-muted-foreground">Recebido</p>
                       <p className="text-[14px] font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatCurrency(instPaid)}</p>
                     </div>
