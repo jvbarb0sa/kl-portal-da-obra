@@ -32,14 +32,43 @@ const statusConfig: Record<string, { label: string; icon: React.ReactNode; class
   overdue: { label: 'Vencido', icon: <AlertTriangle className="h-3.5 w-3.5" />, className: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800/50' },
 };
 
-export function InstallmentsTable({ installments, payments, projectId, onAddInstallment, onDeleteInstallment, onAddPayment, isAdding }: Props) {
+export function InstallmentsTable({ installments, payments, projectId, onAddInstallment, onDeleteInstallment, onAddPayment, onUpdateInstallment, isAdding, isUpdating }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState<Installment | null>(null);
   const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
+  const [editForm, setEditForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
   const [payForm, setPayForm] = useState({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const openEdit = (inst: Installment) => {
+    setEditForm({
+      description: inst.description,
+      amount: String(inst.amount),
+      due_date: inst.due_date,
+      blocks_production: inst.blocks_production,
+      blocks_delivery: inst.blocks_delivery,
+      notes: inst.notes || '',
+    });
+    setEditOpen(inst);
+  };
+
+  const handleUpdate = () => {
+    if (!editOpen || !editForm.description || !editForm.amount || !editForm.due_date) return;
+    onUpdateInstallment({
+      id: editOpen.id,
+      projectId,
+      description: editForm.description,
+      amount: parseFloat(editForm.amount),
+      due_date: editForm.due_date,
+      blocks_production: editForm.blocks_production,
+      blocks_delivery: editForm.blocks_delivery,
+      notes: editForm.notes || null,
+    });
+    setEditOpen(null);
+  };
 
   const getInstallmentPaid = (installmentId: string) =>
     payments.filter(p => p.installment_id === installmentId).reduce((s, p) => s + Number(p.amount), 0);
