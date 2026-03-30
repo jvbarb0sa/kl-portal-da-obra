@@ -291,6 +291,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             value={text}
             onChange={(e) => handleInput(e.target.value)}
             onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
             placeholder={pendingFiles.length > 0 ? 'Legenda (opcional)...' : 'Escreva uma mensagem...'}
             rows={1}
             disabled={disabled}
