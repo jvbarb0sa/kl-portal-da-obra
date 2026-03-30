@@ -13,12 +13,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil, Filter } from 'lucide-react';
+import { NewInstallmentWizard } from './NewInstallmentWizard';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
 
 interface Props {
   installments: Installment[];
   payments: Payment[];
   projectId: string;
+  budget?: number;
   onAddInstallment: (data: any) => void;
   onDeleteInstallment: (data: { id: string; projectId: string }) => void;
   onAddPayment: (data: any) => void;
@@ -49,14 +51,14 @@ function getStatusMicrocopy(status: string, dueDate: string, paid: number, amoun
   }
 }
 
-export function InstallmentsTable({ installments, payments, projectId, onAddInstallment, onDeleteInstallment, onAddPayment, onUpdateInstallment, isAdding, isUpdating }: Props) {
+export function InstallmentsTable({ installments, payments, projectId, budget = 0, onAddInstallment, onDeleteInstallment, onAddPayment, onUpdateInstallment, isAdding, isUpdating }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState<Installment | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<Installment | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'order' | 'due_date'>('order');
-  const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
+  const [form, setForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });  // kept for edit form compatibility
   const [editForm, setEditForm] = useState({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
   const [payForm, setPayForm] = useState({ amount: '', date: format(new Date(), 'yyyy-MM-dd'), notes: '' });
   const [proofFile, setProofFile] = useState<File | null>(null);
@@ -101,20 +103,8 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
     return inst.status;
   };
 
-  const handleSubmit = () => {
-    if (!form.description || !form.amount || !form.due_date) return;
-    onAddInstallment({
-      project_id: projectId,
-      description: form.description,
-      amount: parseFloat(form.amount),
-      due_date: form.due_date,
-      status: 'pending',
-      order: installments.length,
-      blocks_production: form.blocks_production,
-      blocks_delivery: form.blocks_delivery,
-      notes: form.notes || null,
-    });
-    setForm({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
+  const handleSubmit = (data: any) => {
+    onAddInstallment(data);
     setAddOpen(false);
   };
 
@@ -373,50 +363,16 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Add Installment Dialog */}
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-[15px]">Nova Parcela</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label className="text-[12px]">Descrição</Label>
-              <Input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Ex: Entrada, 2ª parcela..." className="h-9 text-[13px]" />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-[12px]">Valor (R$)</Label>
-                <Input type="number" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} placeholder="0,00" className="h-9 text-[13px]" />
-              </div>
-              <div>
-                <Label className="text-[12px]">Vencimento</Label>
-                <Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} className="h-9 text-[13px]" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Checkbox id="bp" checked={form.blocks_production} onCheckedChange={v => setForm({ ...form, blocks_production: !!v })} />
-                <Label htmlFor="bp" className="text-[12px] font-normal">Bloqueia produção se não pago</Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox id="bd" checked={form.blocks_delivery} onCheckedChange={v => setForm({ ...form, blocks_delivery: !!v })} />
-                <Label htmlFor="bd" className="text-[12px] font-normal">Bloqueia entrega se não pago</Label>
-              </div>
-            </div>
-            <div>
-              <Label className="text-[12px]">Observações</Label>
-              <Textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Notas opcionais..." className="text-[13px] min-h-[60px]" />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setAddOpen(false)}>Cancelar</Button>
-            <Button size="sm" onClick={handleSubmit} disabled={isAdding || !form.description || !form.amount || !form.due_date}>
-              {isAdding ? 'Salvando...' : 'Adicionar'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Add Installment Wizard */}
+      <NewInstallmentWizard
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        existingInstallments={installments}
+        projectId={projectId}
+        budget={budget}
+        onAdd={onAddInstallment}
+        isAdding={isAdding}
+      />
 
       {/* Register Payment Dialog */}
       <Dialog open={!!payOpen} onOpenChange={() => { setPayOpen(null); setProofFile(null); }}>
