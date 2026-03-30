@@ -20,7 +20,9 @@ interface Props {
   onAddInstallment: (data: any) => void;
   onDeleteInstallment: (data: { id: string; projectId: string }) => void;
   onAddPayment: (data: any) => void;
+  onUpdateInstallment: (data: { id: string; projectId: string; [key: string]: any }) => void;
   isAdding: boolean;
+  isUpdating?: boolean;
 }
 
 const statusConfig: Record<string, { label: string; icon: React.ReactNode; className: string }> = {
