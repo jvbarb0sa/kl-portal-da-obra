@@ -363,50 +363,16 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Add Installment Dialog */}
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-[15px]">Nova Parcela</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label className="text-[12px]">Descrição</Label>
-              <Input value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Ex: Entrada, 2ª parcela..." className="h-9 text-[13px]" />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-[12px]">Valor (R$)</Label>
-                <Input type="number" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} placeholder="0,00" className="h-9 text-[13px]" />
-              </div>
-              <div>
-                <Label className="text-[12px]">Vencimento</Label>
-                <Input type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })} className="h-9 text-[13px]" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Checkbox id="bp" checked={form.blocks_production} onCheckedChange={v => setForm({ ...form, blocks_production: !!v })} />
-                <Label htmlFor="bp" className="text-[12px] font-normal">Bloqueia produção se não pago</Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox id="bd" checked={form.blocks_delivery} onCheckedChange={v => setForm({ ...form, blocks_delivery: !!v })} />
-                <Label htmlFor="bd" className="text-[12px] font-normal">Bloqueia entrega se não pago</Label>
-              </div>
-            </div>
-            <div>
-              <Label className="text-[12px]">Observações</Label>
-              <Textarea value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Notas opcionais..." className="text-[13px] min-h-[60px]" />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setAddOpen(false)}>Cancelar</Button>
-            <Button size="sm" onClick={handleSubmit} disabled={isAdding || !form.description || !form.amount || !form.due_date}>
-              {isAdding ? 'Salvando...' : 'Adicionar'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Add Installment Wizard */}
+      <NewInstallmentWizard
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        existingInstallments={installments}
+        projectId={projectId}
+        budget={budget}
+        onAdd={onAddInstallment}
+        isAdding={isAdding}
+      />
 
       {/* Register Payment Dialog */}
       <Dialog open={!!payOpen} onOpenChange={() => { setPayOpen(null); setProofFile(null); }}>
