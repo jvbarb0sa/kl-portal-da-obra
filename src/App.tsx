@@ -30,6 +30,7 @@ import InternalSettings from "./pages/internal/InternalSettings";
 import InternalClients from "./pages/internal/InternalClients";
 import InternalChat from "./pages/internal/InternalChat";
 import InternalAnalytics from "./pages/internal/InternalAnalytics";
+import InternalProjectFinancial from "./pages/internal/InternalProjectFinancial";
 import ClientDashboard from "./pages/client/ClientDashboard";
 import ClientProjects from "./pages/client/ClientProjects";
 import ClientProjectDetail from "./pages/client/ClientProjectDetail";
