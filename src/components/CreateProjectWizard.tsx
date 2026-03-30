@@ -173,7 +173,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, existingProje
     ...(address ? [{ icon: <MapPin className="h-4 w-4 text-muted-foreground" />, label: 'Endereço', value: address }] : []),
     ...(selectedClient ? [{ icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Cliente', value: `${selectedClient.name}, ${selectedClient.company}` }] : []),
     { icon: <CalendarDays className="h-4 w-4 text-primary" />, label: 'Prazo', value: deadline ? new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '-' },
-    ...(Number(budget) > 0 ? [{ icon: <DollarSign className="h-4 w-4 text-muted-foreground" />, label: 'Orçamento', value: formatCurrency(Number(budget)) }] : []),
+    ...(Number(budget) > 0 ? [{ icon: <DollarSign className="h-4 w-4 text-muted-foreground" />, label: 'Orçamento', value: formatCurrency(Number(budget) / 100) }] : []),
     { icon: <Activity className="h-4 w-4 text-primary" />, label: 'Status', value: STATUS_LABELS[status] || status },
   ];
 
