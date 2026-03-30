@@ -78,6 +78,7 @@ const InternalProjectFinancial = () => {
             installments={installments}
             payments={payments}
             projectId={project.id}
+            budget={project.budget}
             onAddInstallment={(data) => addInstallment.mutate(data)}
             onDeleteInstallment={(data) => deleteInstallment.mutate(data)}
             onAddPayment={(data) => addPayment.mutate(data)}
