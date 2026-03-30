@@ -79,6 +79,7 @@ const App = () => (
                   <Route path="dashboard" element={<InternalDashboard />} />
                   <Route path="projects" element={<InternalProjects />} />
                   <Route path="projects/:id" element={<InternalProjectDetail />} />
+                  <Route path="projects/:id/financial" element={<InternalProjectFinancial />} />
                   <Route path="costs" element={<InternalCosts />} />
                   <Route path="team" element={<InternalTeam />} />
                   <Route path="timeline" element={<InternalTimeline />} />
