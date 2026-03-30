@@ -1,37 +1,20 @@
 
 
-## Melhorar o Dialog "Editar Parcela"
+## Corrigir posição do botão X no dialog de edição
 
-O dialog atual é básico — apenas campos crus sem contexto. Vou transformá-lo num painel de edição rico com informações operacionais úteis.
+### Problema
+O botão X está com estilo "flutuante" (circular, backdrop-blur, por cima do conteúdo) — parece um overlay indesejado. O usuário quer que ele fique integrado no header, acima das informações, sem sobreposição.
 
-### O que será adicionado
+### Solução
+1. **Remover os estilos `[&>button]` do `DialogContent`** que forçam o botão a ficar flutuante com fundo blur e borda circular
+2. **Mover o botão X para dentro do header contextual** — posicionar no canto superior direito do bloco `px-5 py-4 border-b`, alinhado com "Parcela #3"
+3. Usar um botão simples com `hover:bg-muted` sem fundo circular ou backdrop — integrado visualmente no header
 
-**1. Header contextual** — Mostrar o status atual da parcela (badge), valor já pago, e número da parcela (ex: "Parcela #3")
+### Arquivo
+`src/components/financial/InstallmentsTable.tsx` — linhas 488 e 504-511
 
-**2. Contexto financeiro inline** — Ao editar o valor, mostrar:
-- Quanto já foi pago nesta parcela (não editável, apenas informativo)
-- Barra de progresso do pagamento
-- Impacto no total contratual (como o wizard de criação já faz)
-- Alerta se ultrapassar orçamento
-
-**3. Histórico de pagamentos** — Lista compacta dos pagamentos já registrados nesta parcela (data, valor, se tem comprovante), direto no dialog
-
-**4. Regras operacionais com estilo visual** — Substituir os checkboxes simples por cards estilizados como no `NewInstallmentWizard` (com ícones, cores e descrições)
-
-**5. Status manual** — Permitir forçar o status da parcela (ex: marcar como "pago" manualmente mesmo sem pagamentos registrados, ou reverter)
-
-**6. Validação visual** — Campos obrigatórios com indicador `*`, feedback de erro inline
-
-### Arquivos a modificar
-
-| Arquivo | Ação |
-|---|---|
-| `src/components/financial/InstallmentsTable.tsx` | Reescrever o dialog de edição (linhas 476-519) com todas as melhorias acima |
-
-### Lógica
-
-- O `editOpen` já contém o `Installment` completo, então temos acesso a `id`, `status`, `order`
-- Os `payments` já estão disponíveis via props — filtrar por `installment_id === editOpen.id`
-- O `budget` já está nas props para cálculo de impacto
-- Sem mudanças no banco — apenas UI mais rica no mesmo dialog
+### Mudança concreta
+- Linha 488: remover todos os `[&>button]:...` do className do DialogContent
+- Linha 504-511: adicionar um `<DialogClose>` manual dentro do header, ao lado do badge, com posição relativa (não absolute)
+- O `<DialogClose>` nativo do DialogContent será escondido ou substituído pelo manual
 
