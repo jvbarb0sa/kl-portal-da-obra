@@ -86,6 +86,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
       blocks_production: inst.blocks_production,
       blocks_delivery: inst.blocks_delivery,
       notes: inst.notes || '',
+      status: inst.status,
     });
     setEditOpen(inst);
   };
@@ -101,6 +102,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
       blocks_production: editForm.blocks_production,
       blocks_delivery: editForm.blocks_delivery,
       notes: editForm.notes || null,
+      status: editForm.status,
     });
     setEditOpen(null);
   };
