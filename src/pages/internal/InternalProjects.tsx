@@ -285,7 +285,7 @@ const InternalProjects = () => {
       )}
 
       {/* Wizard de criação */}
-      <CreateProjectWizard open={wizardOpen} onOpenChange={setWizardOpen} clients={clients} />
+      <CreateProjectWizard open={wizardOpen} onOpenChange={setWizardOpen} clients={clients} existingProjects={projects} />
 
       {/* Dialog Editar Projeto */}
       <Dialog open={editDialogOpen} onOpenChange={(open) => { if (!open) resetForm(); setEditDialogOpen(open); }}>
