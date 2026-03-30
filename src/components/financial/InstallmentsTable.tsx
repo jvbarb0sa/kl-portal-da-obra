@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil, Filter } from 'lucide-react';
 import { NewInstallmentWizard } from './NewInstallmentWizard';
+import { ImportInstallmentsWizard } from './ImportInstallmentsWizard';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
 
 interface Props {
@@ -53,6 +54,7 @@ function getStatusMicrocopy(status: string, dueDate: string, paid: number, amoun
 
 export function InstallmentsTable({ installments, payments, projectId, budget = 0, onAddInstallment, onDeleteInstallment, onAddPayment, onUpdateInstallment, isAdding, isUpdating }: Props) {
   const [addOpen, setAddOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [payOpen, setPayOpen] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState<Installment | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<Installment | null>(null);
@@ -215,6 +217,9 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
               <SelectItem value="due_date">Vencimento</SelectItem>
             </SelectContent>
           </Select>
+          <Button size="sm" variant="outline" className="h-8 text-[12px] gap-1.5" onClick={() => setImportOpen(true)}>
+            <Upload className="h-3.5 w-3.5" /> Importar
+          </Button>
           <Button size="sm" className="h-8 text-[12px] gap-1.5" onClick={() => setAddOpen(true)}>
             <Plus className="h-3.5 w-3.5" /> Nova Parcela
           </Button>
@@ -367,6 +372,17 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
       <NewInstallmentWizard
         open={addOpen}
         onOpenChange={setAddOpen}
+        existingInstallments={installments}
+        projectId={projectId}
+        budget={budget}
+        onAdd={onAddInstallment}
+        isAdding={isAdding}
+      />
+
+      {/* Import Wizard */}
+      <ImportInstallmentsWizard
+        open={importOpen}
+        onOpenChange={setImportOpen}
         existingInstallments={installments}
         projectId={projectId}
         budget={budget}
