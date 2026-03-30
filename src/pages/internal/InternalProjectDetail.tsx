@@ -92,24 +92,12 @@ const InternalProjectDetail = () => {
         <Link to="/internal/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-4">
           <ArrowLeft className="h-4 w-4" /> Projetos
         </Link>
-        <div className="flex items-start justify-between">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{project.name}</h1>
-              <StatusBadge status={project.status} />
-            </div>
-            <p className="text-sm text-muted-foreground">{project.description}</p>
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{project.name}</h1>
+            <StatusBadge status={project.status} />
           </div>
-          <Link to={`/internal/projects/${project.id}/financial`}>
-            <Button variant="outline" size="sm" className="h-9 text-[12px] gap-1.5 relative">
-              <Wallet className="h-3.5 w-3.5" /> Financeiro
-              {hasFinancialAlert && (
-                <span className="absolute -top-1.5 -right-1.5 h-4 min-w-4 px-1 rounded-full bg-destructive text-[10px] font-bold text-white flex items-center justify-center">
-                  {overdueCount || '!'}
-                </span>
-              )}
-            </Button>
-          </Link>
+          <p className="text-sm text-muted-foreground">{project.description}</p>
         </div>
       </div>
 
