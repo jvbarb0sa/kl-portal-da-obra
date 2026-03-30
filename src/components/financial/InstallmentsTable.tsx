@@ -103,20 +103,8 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
     return inst.status;
   };
 
-  const handleSubmit = () => {
-    if (!form.description || !form.amount || !form.due_date) return;
-    onAddInstallment({
-      project_id: projectId,
-      description: form.description,
-      amount: parseFloat(form.amount),
-      due_date: form.due_date,
-      status: 'pending',
-      order: installments.length,
-      blocks_production: form.blocks_production,
-      blocks_delivery: form.blocks_delivery,
-      notes: form.notes || null,
-    });
-    setForm({ description: '', amount: '', due_date: '', blocks_production: false, blocks_delivery: false, notes: '' });
+  const handleSubmit = (data: any) => {
+    onAddInstallment(data);
     setAddOpen(false);
   };
 
