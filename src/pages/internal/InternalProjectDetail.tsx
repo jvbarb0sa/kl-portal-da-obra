@@ -34,6 +34,7 @@ import { ptBR } from 'date-fns/locale';
 import type { DocumentType, CostCategory, CostStatus } from '@/types';
 import { Textarea } from '@/components/ui/textarea';
 import { useInstallments, usePayments } from '@/hooks/useProjectFinancial';
+import { FinancialGateway } from '@/components/financial/FinancialGateway';
 import { ArrowDown, ArrowLeft, ArrowUp, AlertTriangle, Calendar, Camera, ChevronDown, DollarSign, FileText, Image as ImageIcon, MapPin, Pencil, Phone, Plus, ShieldCheck, Target, Upload, User, Wallet, X } from 'lucide-react';
 
 const InternalProjectDetail = () => {
