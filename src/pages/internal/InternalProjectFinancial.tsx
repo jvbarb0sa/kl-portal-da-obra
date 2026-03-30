@@ -1,15 +1,15 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useProjectStore, getProjectStages } from '@/stores/projectStore';
+import { useProjectStore } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { useInstallments, usePayments, useAddInstallment, useDeleteInstallment, useAddPayment, useUpdateInstallment } from '@/hooks/useProjectFinancial';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
-import { FinancialSummary } from '@/components/financial/FinancialSummary';
+import { FinancialHero } from '@/components/financial/FinancialHero';
 import { InstallmentsTable } from '@/components/financial/InstallmentsTable';
 import { PaymentTimeline } from '@/components/financial/PaymentTimeline';
 import { ReceivablesChart } from '@/components/financial/ReceivablesChart';
-import { RiskScoreCard } from '@/components/financial/RiskScoreCard';
-import { PageHero } from '@/components/PageHero';
-import { ArrowLeft, Wallet } from 'lucide-react';
+import { ArrowLeft, CreditCard, Upload, FileSpreadsheet, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const InternalProjectFinancial = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,6 +22,10 @@ const InternalProjectFinancial = () => {
   const deleteInstallment = useDeleteInstallment();
   const updateInstallment = useUpdateInstallment();
   const addPayment = useAddPayment();
+
+  // Wizard open state lifted here so FinancialHero CTAs can trigger them
+  const [addOpen, setAddOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   if (!project) {
     return (
@@ -39,17 +43,15 @@ const InternalProjectFinancial = () => {
   const projectProgress = getProjectProgressWithChecklist(project.id);
 
   return (
-    <div className="p-5 md:p-7 space-y-6">
-      <div className="flex items-center gap-3 mb-1">
+    <div className="p-5 md:p-7 space-y-5">
+      {/* Breadcrumb */}
+      <div className="flex items-center gap-3">
         <Link to={`/internal/projects/${id}`} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
           <ArrowLeft className="h-4 w-4" /> {project.name}
         </Link>
+        <span className="text-[11px] text-muted-foreground/50">•</span>
+        <span className="text-[11px] text-muted-foreground">{client?.company || 'Cliente'}</span>
       </div>
-
-      <PageHero
-        title="Financeiro da Obra"
-        subtitle={`${project.name} • ${client?.company || 'Cliente'}`}
-      />
 
       {isLoading ? (
         <div className="space-y-4">
@@ -62,40 +64,66 @@ const InternalProjectFinancial = () => {
         </div>
       ) : (
         <>
-          <FinancialSummary
+          {/* Financial Hero — replaces PageHero + FinancialSummary + RiskScoreCard */}
+          <FinancialHero
             installments={installments}
             payments={payments}
             budget={project.budget}
-          />
-
-          <RiskScoreCard
-            installments={installments}
-            payments={payments}
             projectProgress={projectProgress}
+            onAddClick={() => setAddOpen(true)}
+            onImportClick={() => setImportOpen(true)}
           />
 
-          <InstallmentsTable
-            installments={installments}
-            payments={payments}
-            projectId={project.id}
-            budget={project.budget}
-            onAddInstallment={(data) => addInstallment.mutate(data)}
-            onDeleteInstallment={(data) => deleteInstallment.mutate(data)}
-            onAddPayment={(data) => addPayment.mutate(data)}
-            onUpdateInstallment={(data) => updateInstallment.mutate(data)}
-            isAdding={addInstallment.isPending}
-            isUpdating={updateInstallment.isPending}
-           />
+          {/* Empty state when no installments */}
+          {installments.length === 0 ? (
+            <div className="panel px-6 py-12 text-center space-y-4">
+              <CreditCard className="h-10 w-10 text-muted-foreground/25 mx-auto" />
+              <div>
+                <p className="text-[14px] font-semibold text-foreground">Configure o financeiro deste projeto</p>
+                <p className="text-[12px] text-muted-foreground mt-1 max-w-md mx-auto">
+                  Adicione as parcelas do contrato para acompanhar recebimentos, vencimentos e regras operacionais.
+                </p>
+              </div>
+              <div className="flex items-center justify-center gap-3 pt-2">
+                <Button size="sm" className="h-9 text-[12px] gap-1.5" onClick={() => setAddOpen(true)}>
+                  <Plus className="h-3.5 w-3.5" /> Criar parcela
+                </Button>
+                <Button size="sm" variant="outline" className="h-9 text-[12px] gap-1.5" onClick={() => setImportOpen(true)}>
+                  <FileSpreadsheet className="h-3.5 w-3.5" /> Importar planilha
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Installments Table */}
+              <InstallmentsTable
+                installments={installments}
+                payments={payments}
+                projectId={project.id}
+                budget={project.budget}
+                onAddInstallment={(data) => addInstallment.mutate(data)}
+                onDeleteInstallment={(data) => deleteInstallment.mutate(data)}
+                onAddPayment={(data) => addPayment.mutate(data)}
+                onUpdateInstallment={(data) => updateInstallment.mutate(data)}
+                isAdding={addInstallment.isPending}
+                isUpdating={updateInstallment.isPending}
+                externalAddOpen={addOpen}
+                onExternalAddOpenChange={setAddOpen}
+                externalImportOpen={importOpen}
+                onExternalImportOpenChange={setImportOpen}
+              />
 
-          <ReceivablesChart
-            installments={installments}
-            payments={payments}
-          />
-
-          <PaymentTimeline
-            payments={payments}
-            installments={installments}
-          />
+              {/* Chart + Timeline: 2-column on desktop */}
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+                <div className="lg:col-span-3">
+                  <ReceivablesChart installments={installments} payments={payments} />
+                </div>
+                <div className="lg:col-span-2">
+                  <PaymentTimeline payments={payments} installments={installments} />
+                </div>
+              </div>
+            </>
+          )}
         </>
       )}
     </div>
