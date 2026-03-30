@@ -283,7 +283,7 @@ export function CreateProjectWizard({ open, onOpenChange, clients, existingProje
                     <Input
                       type="text"
                       inputMode="numeric"
-                      value={budget ? formatCurrency(Number(budget)) : ''}
+                      value={budget ? formatCurrency(Number(budget) / 100) : ''}
                       onChange={(e) => {
                         const raw = e.target.value.replace(/\D/g, '');
                         setBudget(raw);
