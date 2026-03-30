@@ -196,43 +196,53 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
     warnings.push(`${noProofPayments} pagamento${noProofPayments > 1 ? 's' : ''} sem comprovante`);
   }
 
+  const paidCount = installments.filter(inst => getInstallmentPaid(inst.id) >= Number(inst.amount)).length;
+  const paidPct = installments.length > 0 ? Math.round((paidCount / installments.length) * 100) : 0;
+
   return (
     <div className="panel">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-        <div>
-          <h3 className="text-[14px] font-semibold text-foreground">Parcelas</h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Condições de pagamento do contrato</p>
+      <div className="px-5 py-4 border-b border-border space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-[14px] font-semibold text-foreground">Parcelas</h3>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              {paidCount}/{installments.length} pagas · {paidPct}% concluído
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="h-8 w-[130px] text-[11px]">
+                <Filter className="h-3 w-3 mr-1" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="pending">Pendentes</SelectItem>
+                <SelectItem value="partial">Parciais</SelectItem>
+                <SelectItem value="overdue">Vencidos</SelectItem>
+                <SelectItem value="paid">Pagos</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'order' | 'due_date')}>
+              <SelectTrigger className="h-8 w-[130px] text-[11px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="order">Ordem</SelectItem>
+                <SelectItem value="due_date">Vencimento</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-8 w-[130px] text-[11px]">
-              <Filter className="h-3 w-3 mr-1" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="pending">Pendentes</SelectItem>
-              <SelectItem value="partial">Parciais</SelectItem>
-              <SelectItem value="overdue">Vencidos</SelectItem>
-              <SelectItem value="paid">Pagos</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'order' | 'due_date')}>
-            <SelectTrigger className="h-8 w-[130px] text-[11px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="order">Ordem</SelectItem>
-              <SelectItem value="due_date">Vencimento</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button size="sm" variant="outline" className="h-8 text-[12px] gap-1.5" onClick={() => setImportOpen(true)}>
-            <Upload className="h-3.5 w-3.5" /> Importar
-          </Button>
-          <Button size="sm" className="h-8 text-[12px] gap-1.5" onClick={() => setAddOpen(true)}>
-            <Plus className="h-3.5 w-3.5" /> Nova Parcela
-          </Button>
-        </div>
+        {/* Global progress bar */}
+        {installments.length > 0 && (
+          <div className="h-1.5 rounded-full bg-muted/60 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-500"
+              style={{ width: `${paidPct}%` }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Data hygiene warnings */}
