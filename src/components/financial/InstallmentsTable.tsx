@@ -220,6 +220,15 @@ export function InstallmentsTable({ installments, payments, projectId, onAddInst
                         <Button
                           size="sm"
                           variant="ghost"
+                          className="h-7 w-7 p-0 text-muted-foreground hover:text-primary"
+                          onClick={() => openEdit(inst)}
+                          title="Editar parcela"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
                           className="h-7 text-[11px] gap-1 text-emerald-600 hover:text-emerald-700"
                           onClick={() => { setPayOpen(inst.id); setPayForm({ ...payForm, amount: String(Number(inst.amount) - paid) }); }}
                           disabled={effectiveStatus === 'paid'}
