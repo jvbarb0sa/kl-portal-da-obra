@@ -36,6 +36,7 @@ const InternalProjectFinancial = () => {
 
   const client = getClient(project.clientId);
   const isLoading = loadingInst || loadingPay;
+  const projectProgress = getProjectProgressWithChecklist(project.id);
 
   return (
     <div className="p-5 md:p-7 space-y-6">
