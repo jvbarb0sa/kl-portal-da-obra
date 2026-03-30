@@ -5,6 +5,7 @@ import { useInstallments, usePayments, useAddInstallment, useDeleteInstallment, 
 import { FinancialSummary } from '@/components/financial/FinancialSummary';
 import { InstallmentsTable } from '@/components/financial/InstallmentsTable';
 import { PaymentTimeline } from '@/components/financial/PaymentTimeline';
+import { ReceivablesChart } from '@/components/financial/ReceivablesChart';
 import { PageHero } from '@/components/PageHero';
 import { ArrowLeft, Wallet } from 'lucide-react';
 
