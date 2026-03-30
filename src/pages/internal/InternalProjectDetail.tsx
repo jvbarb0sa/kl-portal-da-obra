@@ -101,33 +101,8 @@ const InternalProjectDetail = () => {
         </div>
       </div>
 
-      {/* Financial blocking banner */}
-      {(blocksProduction || blocksDelivery) && (
-        <div className="mb-6 space-y-2">
-          {blocksProduction && (
-            <Link to={`/internal/projects/${project.id}/financial`} className="block">
-              <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 hover:border-amber-300 dark:hover:border-amber-700 transition-colors cursor-pointer">
-                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span className="text-[13px] font-semibold text-amber-700 dark:text-amber-400 flex-1">
-                  Produção bloqueada — parcela pendente com regra ativa
-                </span>
-                <span className="text-[11px] text-amber-600/70 dark:text-amber-400/70">Ver financeiro →</span>
-              </div>
-            </Link>
-          )}
-          {blocksDelivery && (
-            <Link to={`/internal/projects/${project.id}/financial`} className="block">
-              <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50 hover:border-red-300 dark:hover:border-red-700 transition-colors cursor-pointer">
-                <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
-                <span className="text-[13px] font-semibold text-red-700 dark:text-red-400 flex-1">
-                  Entrega bloqueada — parcela final pendente
-                </span>
-                <span className="text-[11px] text-red-600/70 dark:text-red-400/70">Ver financeiro →</span>
-              </div>
-            </Link>
-          )}
-        </div>
-      )}
+
+
 
       {/* Financial gateway module */}
       <FinancialGateway
