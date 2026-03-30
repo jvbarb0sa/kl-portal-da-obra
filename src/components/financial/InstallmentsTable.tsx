@@ -217,6 +217,9 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
               <SelectItem value="due_date">Vencimento</SelectItem>
             </SelectContent>
           </Select>
+          <Button size="sm" variant="outline" className="h-8 text-[12px] gap-1.5" onClick={() => setImportOpen(true)}>
+            <Upload className="h-3.5 w-3.5" /> Importar
+          </Button>
           <Button size="sm" className="h-8 text-[12px] gap-1.5" onClick={() => setAddOpen(true)}>
             <Plus className="h-3.5 w-3.5" /> Nova Parcela
           </Button>
