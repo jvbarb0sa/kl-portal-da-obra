@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
 import { Building2, MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
+import { CguPanel } from '@/components/CguPanel';
 
 export default function InternalClients() {
   const { clients } = useClientStore();
