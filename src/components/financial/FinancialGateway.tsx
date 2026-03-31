@@ -49,8 +49,7 @@ export function FinancialGateway({
           ? 'border-destructive/30 dark:border-destructive/20 bg-destructive/[0.02] dark:bg-destructive/[0.03]'
           : 'border-border bg-card hover:border-primary/30 dark:hover:border-primary/20'
         }
-        hover:shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.12)]
-        group-hover:translate-y-[-1px]
+      
       `}>
         {/* Top bar */}
         <div className="px-5 pt-5 pb-4 flex items-center justify-between">
@@ -75,9 +74,9 @@ export function FinancialGateway({
               )}
             </div>
           </div>
-          <div className="flex items-center gap-2 text-xs font-medium text-primary opacity-60 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-2 text-xs font-medium text-primary">
             <span className="hidden sm:inline">Abrir painel financeiro</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="h-4 w-4" />
           </div>
         </div>
 
