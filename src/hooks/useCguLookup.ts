@@ -1,6 +1,42 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
+/* ─── BrasilAPI cadastral data ─── */
+export interface BrasilApiData {
+  razao_social: string | null;
+  nome_fantasia: string | null;
+  cnpj: string;
+  descricao_situacao_cadastral: string | null;
+  data_inicio_atividade: string | null;
+  porte: string | null;
+  cnae_fiscal_descricao: string | null;
+  natureza_juridica: string | null;
+  logradouro: string | null;
+  numero: string | null;
+  complemento: string | null;
+  bairro: string | null;
+  municipio: string | null;
+  uf: string | null;
+  cep: string | null;
+  email: string | null;
+  ddd_telefone_1: string | null;
+  capital_social: number | null;
+  qsa: Array<{ nome?: string; qual?: string }>;
+}
+
+/* ─── CGU supplier (fornecedor federal) ─── */
+export interface CguFornecedor {
+  nome: string | null;
+  nomeFantasia: string | null;
+  cnpjFormatado: string | null;
+  dataAbertura: string | null;
+  naturezaJuridica: string | null;
+  atividadePrincipal: string | null;
+  uf: string | null;
+  municipio: string | null;
+}
+
+/* ─── Sanctions ─── */
 export interface CguSanction {
   id?: number;
   dataInicioSancao?: string;
@@ -35,8 +71,19 @@ export interface CguLicitacao {
   situacaoLicitacao?: { descricao?: string };
 }
 
-export interface CguData {
+/* ─── Cross-validation ─── */
+export interface CrossValidation {
+  validated: boolean;
+  divergences: string[];
+  brasilApiAvailable: boolean;
+  cguFornecedorAvailable: boolean;
+}
+
+/* ─── Unified response ─── */
+export interface UnifiedCnpjData {
   cnpj: string;
+  brasilApi: BrasilApiData | null;
+  fornecedor: CguFornecedor | null;
   hasSanctions: boolean;
   sanctions: {
     ceis: CguSanction[];
@@ -45,21 +92,22 @@ export interface CguData {
   };
   contratos: CguContrato[];
   licitacoes: CguLicitacao[];
+  crossValidation: CrossValidation;
 }
 
-const cguCache = new Map<string, CguData>();
+const cache = new Map<string, UnifiedCnpjData>();
 
 export function useCguLookup() {
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<CguData | null>(null);
+  const [data, setData] = useState<UnifiedCnpjData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const lookup = useCallback(async (cnpj: string) => {
     const raw = cnpj.replace(/\D/g, '');
     if (raw.length !== 14) return;
 
-    if (cguCache.has(raw)) {
-      setData(cguCache.get(raw)!);
+    if (cache.has(raw)) {
+      setData(cache.get(raw)!);
       return;
     }
 
@@ -73,14 +121,14 @@ export function useCguLookup() {
       });
 
       if (fnError) {
-        setError('Erro ao consultar dados da CGU');
+        setError('Erro ao consultar dados da empresa');
         console.error('CGU lookup error:', fnError);
       } else if (result) {
-        cguCache.set(raw, result as CguData);
-        setData(result as CguData);
+        cache.set(raw, result as UnifiedCnpjData);
+        setData(result as UnifiedCnpjData);
       }
     } catch (e) {
-      setError('Erro de conexão ao consultar CGU');
+      setError('Erro de conexão ao consultar dados');
       console.error('CGU lookup error:', e);
     } finally {
       setLoading(false);
