@@ -126,7 +126,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               {/* Action button */}
               {action.actionLabel && (
                 <div
-                  className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03] bg-black-haze-50 hover:bg-accent text-foreground"
+                  className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03] bg-secondary hover:bg-accent text-foreground"
                   style={{
                     borderRadius: 10,
                     padding: '6px 14px',
