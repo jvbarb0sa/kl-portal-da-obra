@@ -73,7 +73,7 @@ export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; 
     >
       {chipIcon && (
         <div
-          className="flex items-center justify-center shrink-0 bg-background"
+          className="flex items-center justify-center shrink-0 bg-white"
           style={{
             width: 36,
             height: 36,
