@@ -199,7 +199,7 @@ export function DashboardHero({
 
         {/* Right — KPI widget */}
         <motion.div
-          className="hidden md:flex items-center shrink-0 bg-black-haze-50 border border-border"
+          className="hidden md:flex items-center shrink-0 bg-secondary border border-border"
           style={{
             borderRadius: 14,
             padding: '22px 28px',
