@@ -3,11 +3,11 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { formatCurrency } from '@/lib/utils';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -35,27 +35,23 @@ const TEMPLATES = [
     id: 'custom',
     label: 'Personalizada',
     description: 'Definir valores manualmente',
-    icon: <FileText className="h-5 w-5" />,
   },
   {
     id: 'entrada',
     label: 'Entrada',
     description: 'Pagamento inicial do contrato',
-    icon: <Zap className="h-5 w-5" />,
     defaults: { description: 'Entrada', blocks_production: true },
   },
   {
     id: 'intermediaria',
     label: 'Intermediária',
     description: 'Parcela durante a execução',
-    icon: <ArrowRight className="h-5 w-5" />,
     defaults: { description: 'Parcela intermediária' },
   },
   {
     id: 'final',
     label: 'Parcela Final',
     description: 'Pagamento na entrega da obra',
-    icon: <Check className="h-5 w-5" />,
     defaults: { description: 'Parcela final', blocks_delivery: true },
   },
 ];
@@ -87,7 +83,6 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
   const currentAmount = parseFloat(form.amount) || 0;
   const totalAfter = totalExisting + currentAmount;
   const pctOfBudget = budget > 0 ? (currentAmount / budget) * 100 : 0;
-  const totalPctAfter = budget > 0 ? (totalAfter / budget) * 100 : 0;
   const remaining = budget - totalExisting;
   const overBudget = totalAfter > budget && budget > 0;
 
@@ -135,73 +130,76 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
   return (
     <Dialog open={open} onOpenChange={v => { if (!v) resetAndClose(); }}>
       <DialogContent className="max-w-lg p-0 gap-0 overflow-hidden">
-        {/* Step indicator */}
-        <div className="flex items-center gap-0 px-6 pt-5 pb-3">
-          {STEPS.map((s, i) => (
-            <div key={s.key} className="flex items-center">
-              <div className="flex items-center gap-1.5">
-                <div
-                  className={cn(
-                    "h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all",
-                    i < stepIndex
-                      ? "bg-primary text-primary-foreground"
-                      : i === stepIndex
-                        ? "bg-primary text-primary-foreground ring-2 ring-primary/30 ring-offset-2 ring-offset-background"
-                        : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  {i < stepIndex ? <Check className="h-3 w-3" /> : i + 1}
-                </div>
-                <span className={cn(
-                  "text-[11px] font-medium hidden sm:inline",
-                  i === stepIndex ? "text-foreground" : "text-muted-foreground"
-                )}>
-                  {s.label}
-                </span>
-              </div>
-              {i < STEPS.length - 1 && (
-                <div className={cn(
-                  "w-8 h-px mx-2",
-                  i < stepIndex ? "bg-primary" : "bg-border"
-                )} />
-              )}
-            </div>
-          ))}
+        {/* Progress bar + step label */}
+        <div className="px-6 pt-5 pb-4">
+          <div className="h-1 w-full bg-secondary rounded-full overflow-hidden mb-3">
+            <div
+              className="h-full bg-primary rounded-full transition-all duration-300"
+              style={{ width: `${((stepIndex + 1) / STEPS.length) * 100}%` }}
+            />
+          </div>
+          <DialogHeader className="p-0">
+            <DialogTitle className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest">
+              Passo {stepIndex + 1} de {STEPS.length} · {STEPS[stepIndex].label}
+            </DialogTitle>
+          </DialogHeader>
         </div>
 
         <div className="border-t border-border" />
 
         {/* Step: Template */}
         {step === 'template' && (
-          <div className="px-6 py-5 space-y-3">
+          <div className="px-6 py-5 space-y-4">
             <div>
-              <h3 className="text-[14px] font-semibold text-foreground">Qual tipo de parcela?</h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Escolha um modelo ou crie do zero</p>
+              <h3 className="text-[15px] font-semibold text-foreground">Qual tipo de parcela?</h3>
+              <p className="text-[12px] text-muted-foreground mt-0.5">Escolha um modelo ou crie do zero</p>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+
+            <div className="space-y-1.5">
               {TEMPLATES.map(t => (
                 <button
                   key={t.id}
                   onClick={() => selectTemplate(t.id)}
                   className={cn(
-                    "flex flex-col items-start gap-2 p-3.5 rounded-xl border-2 text-left transition-all hover:border-primary/50 hover:bg-primary/5",
-                    selectedTemplate === t.id ? "border-primary bg-primary/5" : "border-border"
+                    "w-full flex items-center gap-3 px-3.5 py-3 rounded-lg text-left transition-all",
+                    "border hover:bg-accent/50",
+                    selectedTemplate === t.id
+                      ? "border-primary bg-primary/5"
+                      : "border-transparent hover:border-border"
                   )}
                 >
-                  <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground">
-                    {t.icon}
+                  <div className={cn(
+                    "h-4 w-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
+                    selectedTemplate === t.id
+                      ? "border-primary bg-primary"
+                      : "border-muted-foreground/30"
+                  )}>
+                    {selectedTemplate === t.id && (
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
+                    )}
                   </div>
-                  <div>
-                    <p className="text-[12px] font-semibold text-foreground">{t.label}</p>
-                    <p className="text-[10px] text-muted-foreground leading-relaxed">{t.description}</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-medium text-foreground">{t.label}</p>
+                    <p className="text-[11px] text-muted-foreground">{t.description}</p>
                   </div>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/40 shrink-0" />
                 </button>
               ))}
             </div>
+          </div>
+        )}
 
-            {/* Context: existing coverage */}
+        {/* Step: Details */}
+        {step === 'details' && (
+          <div className="px-6 py-5 space-y-4">
+            <div>
+              <h3 className="text-[15px] font-semibold text-foreground">Dados da parcela</h3>
+              <p className="text-[12px] text-muted-foreground mt-0.5">Defina o valor, vencimento e descrição</p>
+            </div>
+
+            {/* Contractual coverage — moved from template step */}
             {budget > 0 && (
-              <div className="mt-3 p-3 rounded-lg bg-muted/40 border border-border">
+              <div className="p-3 rounded-lg bg-muted/40 border border-border">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted-foreground">Cobertura contratual</span>
                   <span className={cn(
@@ -226,16 +224,6 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
                 </p>
               </div>
             )}
-          </div>
-        )}
-
-        {/* Step: Details */}
-        {step === 'details' && (
-          <div className="px-6 py-5 space-y-4">
-            <div>
-              <h3 className="text-[14px] font-semibold text-foreground">Dados da parcela</h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Defina o valor, vencimento e descrição</p>
-            </div>
 
             <div>
               <Label className="text-[12px]">Descrição *</Label>
@@ -369,63 +357,53 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
 
         {/* Step: Rules */}
         {step === 'rules' && (
-          <div className="px-6 py-5 space-y-4">
+          <div className="px-6 py-5 space-y-5">
             <div>
-              <h3 className="text-[14px] font-semibold text-foreground">Regras operacionais</h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Defina se o atraso nesta parcela deve impactar a operação</p>
+              <h3 className="text-[15px] font-semibold text-foreground">Regras operacionais</h3>
+              <p className="text-[12px] text-muted-foreground mt-0.5">Defina se o atraso nesta parcela deve impactar a operação</p>
             </div>
 
-            <div className="space-y-3">
-              <label
-                className={cn(
-                  "flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all",
-                  form.blocks_production ? "border-amber-400 bg-amber-50/50 dark:border-amber-600 dark:bg-amber-950/20" : "border-border hover:border-border/80"
-                )}
-              >
-                <Checkbox
-                  checked={form.blocks_production}
-                  onCheckedChange={v => setForm({ ...form, blocks_production: !!v })}
-                  className="mt-0.5"
-                />
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <Ban className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                    <span className="text-[12px] font-semibold text-foreground">Bloqueia produção</span>
+                    <span className="text-[13px] font-medium text-foreground">Bloqueia produção</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
-                    Se não paga, a produção da obra será considerada bloqueada. Aparece como alerta no painel do projeto.
+                  <p className="text-[11px] text-muted-foreground mt-0.5 ml-6">
+                    Se não paga, a produção da obra será considerada bloqueada.
                   </p>
                 </div>
-              </label>
-
-              <label
-                className={cn(
-                  "flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all",
-                  form.blocks_delivery ? "border-red-400 bg-red-50/50 dark:border-red-600 dark:bg-red-950/20" : "border-border hover:border-border/80"
-                )}
-              >
-                <Checkbox
-                  checked={form.blocks_delivery}
-                  onCheckedChange={v => setForm({ ...form, blocks_delivery: !!v })}
-                  className="mt-0.5"
+                <Switch
+                  checked={form.blocks_production}
+                  onCheckedChange={v => setForm({ ...form, blocks_production: v })}
                 />
+              </div>
+
+              <div className="border-t border-border" />
+
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <Ban className="h-4 w-4 text-red-600 dark:text-red-400" />
-                    <span className="text-[12px] font-semibold text-foreground">Bloqueia entrega</span>
+                    <span className="text-[13px] font-medium text-foreground">Bloqueia entrega</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
-                    Se não paga, a entrega final da obra será impedida. Comum na parcela final ou de aceite.
+                  <p className="text-[11px] text-muted-foreground mt-0.5 ml-6">
+                    Se não paga, a entrega final da obra será impedida.
                   </p>
                 </div>
-              </label>
+                <Switch
+                  checked={form.blocks_delivery}
+                  onCheckedChange={v => setForm({ ...form, blocks_delivery: v })}
+                />
+              </div>
             </div>
 
             {!form.blocks_production && !form.blocks_delivery && (
               <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/40 border border-border">
                 <Info className="h-3.5 w-3.5 text-muted-foreground mt-0.5 shrink-0" />
-                <p className="text-[10px] text-muted-foreground leading-relaxed">
-                  Sem regras de bloqueio, esta parcela não impacta a operação se ficar em atraso. Recomendamos configurar pelo menos uma regra para parcelas de alto valor.
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  Sem regras de bloqueio, esta parcela não impacta a operação se ficar em atraso.
                 </p>
               </div>
             )}
@@ -436,8 +414,8 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
         {step === 'review' && (
           <div className="px-6 py-5 space-y-4">
             <div>
-              <h3 className="text-[14px] font-semibold text-foreground">Revisar e confirmar</h3>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Confira os dados antes de salvar</p>
+              <h3 className="text-[15px] font-semibold text-foreground">Revisar e confirmar</h3>
+              <p className="text-[12px] text-muted-foreground mt-0.5">Confira os dados antes de salvar</p>
             </div>
 
             <div className="rounded-xl border border-border overflow-hidden">
@@ -507,10 +485,17 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
           </div>
         )}
 
-        {/* Footer navigation */}
-        <div className="border-t border-border px-6 py-3 flex items-center justify-between bg-muted/20">
+        {/* Footer */}
+        <div className="border-t border-border px-6 py-3 flex items-center justify-between">
           <div>
-            {step !== 'template' && (
+            {step === 'template' ? (
+              <button
+                onClick={resetAndClose}
+                className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Cancelar
+              </button>
+            ) : (
               <Button
                 variant="ghost"
                 size="sm"
@@ -525,9 +510,14 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" className="text-[12px]" onClick={resetAndClose}>
-              Cancelar
-            </Button>
+            {step !== 'template' && step !== 'review' && (
+              <button
+                onClick={resetAndClose}
+                className="text-[12px] text-muted-foreground hover:text-foreground transition-colors mr-1"
+              >
+                Cancelar
+              </button>
+            )}
             {step === 'review' ? (
               <Button size="sm" className="text-[12px] gap-1" onClick={handleSubmit} disabled={isAdding}>
                 <CreditCard className="h-3.5 w-3.5" />
