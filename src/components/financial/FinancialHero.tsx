@@ -222,10 +222,10 @@ export function FinancialHero({ installments, payments, budget, projectProgress,
 
           {/* Right: CTAs */}
           <div className="flex gap-2 shrink-0">
-            <Button size="sm" className="h-9 text-[12px] gap-1.5" onClick={onAddClick}>
+            <Button size="sm" className="h-9 text-[12px] gap-1.5 rounded-[12px]" onClick={onAddClick}>
               <Plus className="h-3.5 w-3.5" /> Nova Parcela
             </Button>
-            <Button size="sm" variant="outline" className="h-9 text-[12px] gap-1.5" onClick={onImportClick}>
+            <Button size="sm" variant="outline" className="h-9 text-[12px] gap-1.5 rounded-[12px]" onClick={onImportClick}>
               <Upload className="h-3.5 w-3.5" /> Importar
             </Button>
           </div>
