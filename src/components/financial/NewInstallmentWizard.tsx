@@ -114,7 +114,7 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
     setStep('details');
   };
 
-  const canAdvanceDetails = form.description && form.amount && form.due_date;
+  const canAdvanceDetails = form.amount && form.due_date;
 
   const handleSubmit = () => {
     if (!form.description || !form.amount || !form.due_date) return;
