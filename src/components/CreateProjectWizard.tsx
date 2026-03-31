@@ -41,13 +41,6 @@ const STATUS_LABELS: Record<string, string> = {
   paused: 'Pausado',
 };
 
-const QUADRO_OPTIONS = [
-  { value: 'QDC', label: 'QDC — Quadro de Distribuição Geral' },
-  { value: 'QDG', label: 'QDG — Quadro de Distribuição Geral' },
-  { value: 'QGBT', label: 'QGBT — Quadro Geral de Baixa Tensão' },
-  { value: 'QR', label: 'QR — Quadro de Reserva' },
-  { value: 'custom', label: 'Personalizado' },
-];
 
 /* ─── CNPJ lookup ─── */
 interface CnpjResult {
