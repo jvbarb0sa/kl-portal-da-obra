@@ -39,7 +39,9 @@ export function getProjectCosts(projectId: string) {
 }
 
 export function getProjectSpent(projectId: string) {
-  return getStoreCosts().filter(c => c.projectId === projectId).reduce((sum, c) => sum + c.amount, 0);
+  const costTotal = getStoreCosts().filter(c => c.projectId === projectId).reduce((sum, c) => sum + c.amount, 0);
+  const payTotal = getStorePayments().filter(p => p.projectId === projectId).reduce((sum, p) => sum + p.amount, 0);
+  return costTotal + payTotal;
 }
 
 export function getUpdateComments(updateId: string) {

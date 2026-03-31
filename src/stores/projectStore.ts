@@ -55,6 +55,7 @@ export function getStoreDocuments() { return documents; }
 export function getStoreStages() { return stages; }
 export function getStoreUpdates() { return updates; }
 export function getStoreCosts() { return costs; }
+export function getStorePayments() { return payments; }
 
 // Re-export selectors from dedicated module
 export {

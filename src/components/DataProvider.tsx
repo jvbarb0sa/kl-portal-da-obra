@@ -39,7 +39,7 @@ export function DataProvider({ children }: DataProviderProps) {
   useEffect(() => {
     if (!isLoading && !hasError &&
         clientsQ.data && teamQ.data && projectsQ.data && stagesQ.data &&
-        updatesQ.data && commentsQ.data && documentsQ.data && callsQ.data && costsQ.data) {
+        updatesQ.data && commentsQ.data && documentsQ.data && callsQ.data && costsQ.data && paymentsQ.data) {
       hydrateClients(clientsQ.data);
       hydrateTeamMembers(teamQ.data);
       hydrateProjects(projectsQ.data);
@@ -49,10 +49,11 @@ export function DataProvider({ children }: DataProviderProps) {
       hydrateDocuments(documentsQ.data);
       hydrateCalls(callsQ.data);
       hydrateCosts(costsQ.data);
+      hydratePayments(paymentsQ.data);
       setHydrated(true);
     }
   }, [isLoading, hasError, clientsQ.data, teamQ.data, projectsQ.data, stagesQ.data,
-      updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data]);
+      updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data, paymentsQ.data]);
 
   const handleRetry = () => {
     queries.forEach(q => q.refetch());
