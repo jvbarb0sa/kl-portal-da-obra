@@ -88,7 +88,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
             >
               {/* Icon */}
               <div
-                className="flex items-center justify-center shrink-0 bg-muted"
+                className="flex items-center justify-center shrink-0 bg-black-haze-50"
                 style={{
                   width: 42,
                   height: 42,
@@ -108,7 +108,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               {/* Badge chip */}
               {action.badge && (
                 <div
-                  className="shrink-0 flex items-center gap-1.5 relative bg-muted border border-border"
+                  className="shrink-0 flex items-center gap-1.5 relative bg-black-haze-50 border border-border"
                   style={{
                     borderRadius: 12,
                     padding: '5px 12px',
@@ -126,7 +126,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               {/* Action button */}
               {action.actionLabel && (
                 <div
-                  className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03] bg-muted hover:bg-accent text-foreground"
+                  className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03] bg-black-haze-50 hover:bg-accent text-foreground"
                   style={{
                     borderRadius: 10,
                     padding: '6px 14px',

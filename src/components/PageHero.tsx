@@ -31,7 +31,7 @@ export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
         <div className="flex items-center gap-4">
           {icon && (
             <motion.div
-              className="shrink-0 flex items-center justify-center bg-muted"
+              className="shrink-0 flex items-center justify-center bg-black-haze-50"
               style={{ width: 48, height: 48, borderRadius: 14 }}
               custom={0}
               initial="hidden"
@@ -64,7 +64,7 @@ export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
 export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; value: string | number; icon?: ReactNode }) {
   return (
     <div
-      className="flex items-center gap-3 bg-muted border border-border"
+      className="flex items-center gap-3 bg-black-haze-50 border border-border"
       style={{
         borderRadius: 14,
         padding: '12px 20px',
@@ -73,7 +73,7 @@ export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; 
     >
       {chipIcon && (
         <div
-          className="flex items-center justify-center shrink-0 bg-background"
+          className="flex items-center justify-center shrink-0 bg-white"
           style={{
             width: 36,
             height: 36,
