@@ -108,7 +108,7 @@ export function CreateProjectWizard({
 
   const reset = () => {
     setStep(0); setAnimDir('next'); setAnimating(false);
-    setCnpjInput(''); setCnpjLoading(false); setCnpjResult(null);
+    setCnpjInput(''); setCnpjLoading(false);
     setCnpjNotFound(false); setManualMode(false); setManualRazao('');
     setManualFantasia(''); setClientId(''); setUseExistingClient(false);
     setExistingClientMatch(null);
@@ -117,6 +117,21 @@ export function CreateProjectWizard({
     setStartDate(''); setDeadline(''); setBudget('');
     setStatus('active'); setNameError('');
     cgu.reset();
+  };
+
+  const handleOpenChange = (v: boolean) => {
+    if (!v) reset();
+    onOpenChange(v);
+  };
+
+  const transition = (newStep: number, dir: 'next' | 'prev') => {
+    if (animating) return;
+    setAnimDir(dir);
+    setAnimating(true);
+    setTimeout(() => {
+      setStep(newStep);
+      requestAnimationFrame(() => setAnimating(false));
+    }, 200);
   };
 
   /* ── Derive cnpjResult from unified hook data ── */
@@ -148,6 +163,16 @@ export function CreateProjectWizard({
     }
   }, [cgu.data?.brasilApi]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* ── Check if not found after lookup completes ── */
+  useEffect(() => {
+    if (!cgu.loading && cnpjLoading) {
+      setCnpjLoading(false);
+      if (!cgu.data?.brasilApi && !cgu.error) {
+        setCnpjNotFound(true);
+      }
+    }
+  }, [cgu.loading, cgu.data, cgu.error]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* ── CNPJ search — single unified call ── */
   const handleCnpjSearch = async () => {
     const raw = cnpjInput.replace(/\D/g, '');
@@ -167,22 +192,13 @@ export function CreateProjectWizard({
       setUseExistingClient(false);
     }
 
-    // Single unified call via edge function
-    await cgu.lookup(raw);
-    setCnpjLoading(false);
-
-    // If no BrasilAPI data came back, show not found
-    if (!cgu.data?.brasilApi) {
-      // We need to wait for the data to settle — use a small check
-      setTimeout(() => {
-        setCnpjLoading(false);
-      }, 100);
-    }
+    // Single unified call via edge function (BrasilAPI + CGU)
+    cgu.lookup(raw);
   };
 
   const handleClearCnpj = () => {
     setCnpjInput('');
-    setCnpjResult(null);
+    cgu.reset();
     setCnpjNotFound(false);
     setManualMode(false);
     setExistingClientMatch(null);
