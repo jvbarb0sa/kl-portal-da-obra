@@ -1,35 +1,51 @@
 
 
-## Expandir dados do Cartão CNPJ no wizard de criação
+## Validação cruzada BrasilAPI + CGU para dados completos da empresa
 
-O "tipo de quadro" já foi removido. Falta expandir a busca CNPJ para exibir todos os dados do cartão CNPJ e auto-preencher campos.
+### Problema atual
+- BrasilAPI é consultada no frontend (dados cadastrais do CNPJ)
+- CGU é consultada separadamente via edge function (sanções, contratos, licitações)
+- Não há validação cruzada entre as duas fontes
+- A API da CGU também retorna dados cadastrais da empresa que podem complementar/validar os da BrasilAPI
 
 ### O que muda
 
-**1. Expandir `CnpjResult` interface** para incluir todos os campos retornados pela BrasilAPI:
-- `data_inicio_atividade` (data de abertura)
-- `porte`
-- `cnae_fiscal_descricao` (atividade econômica principal)
-- `natureza_juridica` (descrição da natureza jurídica)
-- `logradouro`, `numero`, `complemento`, `bairro`, `municipio`, `uf`, `cep` (endereço)
-- `email`, `ddd_telefone_1` (contato)
-- `descricao_situacao_cadastral`
+**1. Expandir a edge function `cgu-lookup`** para também consultar o endpoint de dados cadastrais da CGU (`/api-de-dados/fornecedores/cnpj/{cnpj}` ou equivalente), retornando os dados da empresa segundo o governo federal além de sanções/contratos/licitações.
 
-**2. Redesenhar o card "CNPJ encontrado"** — ao invés de mostrar apenas razão social + CNPJ + situação, exibir um card organizado em seções:
-- **Razão Social** + Nome Fantasia
-- **CNPJ** formatado + **Situação Cadastral** (badge)
-- **Data de Abertura** + **Porte**
-- **Atividade Econômica Principal**
-- **Natureza Jurídica**
-- **Endereço completo** (montado automaticamente)
-- **Email** + **Telefone** (quando disponíveis)
+**2. Mover a busca CNPJ da BrasilAPI para a edge function** — em vez de chamar BrasilAPI direto do frontend, a edge function faz as duas chamadas (BrasilAPI + CGU) em paralelo e retorna um objeto unificado com:
+- Dados da BrasilAPI (razão social, fantasia, endereço, CNAE, etc.)
+- Dados da CGU (fornecedor federal, sanções, contratos, licitações)
+- Flag `validated: true` quando os dados coincidem entre as duas fontes
+- Divergências sinalizadas (ex: razão social diferente entre fontes)
 
-Layout: grid de 2 colunas para dados curtos (abertura/porte), full-width para dados longos (atividade, endereço).
+**3. Atualizar o hook `useCguLookup`** para retornar o objeto unificado com dados de ambas as fontes, substituindo a chamada direta à BrasilAPI no wizard.
 
-**3. Auto-preencher o campo "Endereço da obra" (Passo 2)** com o endereço retornado pelo CNPJ, permitindo edição manual.
+**4. Atualizar o wizard `CreateProjectWizard`** para:
+- Fazer uma única chamada (à edge function) em vez de duas separadas
+- Exibir badge de "Dados validados" quando BrasilAPI e CGU concordam
+- Mostrar alerta de divergência quando houver diferenças entre as fontes
+- Preencher o card CNPJ com dados consolidados de ambas as fontes
 
-**4. Passar dados extras ao criar o cliente** — incluir email e telefone no `addClientMutation` se disponíveis na resposta CNPJ.
+**5. Atualizar o `CguPanel`** (página do cliente) para também exibir os dados completos da empresa vindos da CGU (dados de fornecedor federal).
 
 ### Arquivos alterados
-- `src/components/CreateProjectWizard.tsx` — única alteração
+- `supabase/functions/cgu-lookup/index.ts` — adicionar chamada à BrasilAPI + endpoint de fornecedor CGU, retornar objeto unificado
+- `src/hooks/useCguLookup.ts` — expandir interfaces para incluir dados cadastrais unificados
+- `src/components/CreateProjectWizard.tsx` — remover `fetchCNPJ` direto, usar hook unificado, mostrar validação cruzada
+- `src/components/CguPanel.tsx` — exibir dados completos do fornecedor federal
+
+### Detalhes técnicos
+
+A edge function fará em paralelo:
+```text
+BrasilAPI ──► razao_social, fantasia, endereço, CNAE, porte, situação
+CGU /ceis   ──► sanções CEIS
+CGU /cnep   ──► sanções CNEP
+CGU /cepim  ──► sanções CEPIM
+CGU /contratos ──► contratos federais
+CGU /licitacoes ──► licitações
+CGU /fornecedores ──► dados cadastrais do fornecedor federal
+```
+
+Retorno unificado com campo `crossValidation` indicando se razão social e situação cadastral batem entre as fontes.
 
