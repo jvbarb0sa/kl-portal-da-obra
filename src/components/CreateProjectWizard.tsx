@@ -41,13 +41,6 @@ const STATUS_LABELS: Record<string, string> = {
   paused: 'Pausado',
 };
 
-const QUADRO_OPTIONS = [
-  { value: 'QDC', label: 'QDC — Quadro de Distribuição Geral' },
-  { value: 'QDG', label: 'QDG — Quadro de Distribuição Geral' },
-  { value: 'QGBT', label: 'QGBT — Quadro Geral de Baixa Tensão' },
-  { value: 'QR', label: 'QR — Quadro de Reserva' },
-  { value: 'custom', label: 'Personalizado' },
-];
 
 /* ─── CNPJ lookup ─── */
 interface CnpjResult {
@@ -102,8 +95,6 @@ export function CreateProjectWizard({
 
   // Step 1 — Obra
   const [name, setName] = useState('');
-  const [quadroType, setQuadroType] = useState('');
-  const [customQuadro, setCustomQuadro] = useState('');
   const [address, setAddress] = useState('');
   const [description, setDescription] = useState('');
 
@@ -119,7 +110,7 @@ export function CreateProjectWizard({
     setCnpjNotFound(false); setManualMode(false); setManualRazao('');
     setManualFantasia(''); setClientId(''); setUseExistingClient(false);
     setExistingClientMatch(null);
-    setName(''); setQuadroType(''); setCustomQuadro('');
+    setName('');
     setAddress(''); setDescription('');
     setStartDate(''); setDeadline(''); setBudget('');
     setStatus('active'); setNameError('');
@@ -494,30 +485,6 @@ export function CreateProjectWizard({
                   )}
                 </div>
 
-                <div>
-                  <label className={labelClass}>Tipo de quadro <span style={{ color: '#e8472a' }}>*</span></label>
-                  <Select value={quadroType} onValueChange={setQuadroType}>
-                    <SelectTrigger className={`${inputClass} !flex !items-center`} style={{ background: quadroType ? '#fff' : '#f7f8fa' }}>
-                      <SelectValue placeholder="Selecione o tipo" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {QUADRO_OPTIONS.map(o => (
-                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {quadroType === 'custom' && (
-                    <div className="mt-3 overflow-hidden transition-all duration-150">
-                      <input
-                        className={inputClass}
-                        value={customQuadro}
-                        onChange={e => setCustomQuadro(e.target.value)}
-                        placeholder="Descreva o tipo de quadro"
-                        autoFocus
-                      />
-                    </div>
-                  )}
-                </div>
 
                 <div>
                   <label className={labelClass}>Endereço da obra</label>
@@ -619,7 +586,7 @@ export function CreateProjectWizard({
                   {[
                     { label: 'Cliente', value: clientName },
                     { label: 'Projeto', value: name },
-                    ...(quadroType ? [{ label: 'Tipo', value: quadroType === 'custom' ? customQuadro : QUADRO_OPTIONS.find(o => o.value === quadroType)?.label?.split(' — ')[0] }] : []),
+                    
                     ...(deadline ? [{ label: 'Prazo', value: new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') }] : []),
                   ].filter(i => i.value).map((item, i, arr) => (
                     <div key={i}>
