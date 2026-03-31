@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Project, Call, Comment, ProjectDocument, Stage, Cost, Update, TimelineEntry } from '@/types';
+import type { StorePayment } from '@/hooks/useSupabaseData';
 
 // Mutable state
 let projects: Project[] = [];
@@ -9,6 +10,7 @@ let comments: Comment[] = [];
 let documents: ProjectDocument[] = [];
 let updates: Update[] = [];
 let costs: Cost[] = [];
+let payments: StorePayment[] = [];
 let listeners: Set<() => void> = new Set();
 let version = 0;
 
@@ -37,6 +39,7 @@ export function hydrateComments(data: Comment[]) { comments = dedup(data); emit(
 export function hydrateDocuments(data: ProjectDocument[]) { documents = dedup(data); emit(); }
 export function hydrateUpdates(data: Update[]) { updates = dedup(data); emit(); }
 export function hydrateCosts(data: Cost[]) { costs = dedup(data); emit(); }
+export function hydratePayments(data: StorePayment[]) { payments = dedup(data); emit(); }
 
 // Hook: call to subscribe to changes
 export function useProjectStore() {
@@ -52,6 +55,7 @@ export function getStoreDocuments() { return documents; }
 export function getStoreStages() { return stages; }
 export function getStoreUpdates() { return updates; }
 export function getStoreCosts() { return costs; }
+export function getStorePayments() { return payments; }
 
 // Re-export selectors from dedicated module
 export {

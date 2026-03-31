@@ -3,13 +3,14 @@ import { Button } from '@/components/ui/button';
 import {
   useClientsQuery, useTeamMembersQuery, useProjectsQuery, useStagesQuery,
   useUpdatesQuery, useCommentsQuery, useDocumentsQuery, useCallsQuery, useCostsQuery,
+  usePaymentsQuery,
 } from '@/hooks/useSupabaseData';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { hydrateClients } from '@/stores/clientStore';
 import { hydrateTeamMembers } from '@/stores/teamStore';
 import {
   hydrateProjects, hydrateStages, hydrateCalls, hydrateComments,
-  hydrateDocuments, hydrateUpdates, hydrateCosts,
+  hydrateDocuments, hydrateUpdates, hydrateCosts, hydratePayments,
 } from '@/stores/projectStore';
 import { RefreshCw } from 'lucide-react';
 
@@ -29,15 +30,16 @@ export function DataProvider({ children }: DataProviderProps) {
   const documentsQ = useDocumentsQuery();
   const callsQ = useCallsQuery();
   const costsQ = useCostsQuery();
+  const paymentsQ = usePaymentsQuery();
 
-  const queries = [clientsQ, teamQ, projectsQ, stagesQ, updatesQ, commentsQ, documentsQ, callsQ, costsQ];
+  const queries = [clientsQ, teamQ, projectsQ, stagesQ, updatesQ, commentsQ, documentsQ, callsQ, costsQ, paymentsQ];
   const isLoading = queries.some(q => q.isLoading);
   const hasError = queries.some(q => q.error);
 
   useEffect(() => {
     if (!isLoading && !hasError &&
         clientsQ.data && teamQ.data && projectsQ.data && stagesQ.data &&
-        updatesQ.data && commentsQ.data && documentsQ.data && callsQ.data && costsQ.data) {
+        updatesQ.data && commentsQ.data && documentsQ.data && callsQ.data && costsQ.data && paymentsQ.data) {
       hydrateClients(clientsQ.data);
       hydrateTeamMembers(teamQ.data);
       hydrateProjects(projectsQ.data);
@@ -47,10 +49,11 @@ export function DataProvider({ children }: DataProviderProps) {
       hydrateDocuments(documentsQ.data);
       hydrateCalls(callsQ.data);
       hydrateCosts(costsQ.data);
+      hydratePayments(paymentsQ.data);
       setHydrated(true);
     }
   }, [isLoading, hasError, clientsQ.data, teamQ.data, projectsQ.data, stagesQ.data,
-      updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data]);
+      updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data, paymentsQ.data]);
 
   const handleRetry = () => {
     queries.forEach(q => q.refetch());

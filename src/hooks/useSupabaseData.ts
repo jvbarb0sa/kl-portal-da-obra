@@ -231,3 +231,28 @@ export function useCostsQuery() {
     },
   });
 }
+
+export interface StorePayment {
+  id: string;
+  projectId: string;
+  installmentId: string;
+  amount: number;
+  date: string;
+}
+
+export function usePaymentsQuery() {
+  return useQuery({
+    queryKey: ['all-payments'],
+    queryFn: async (): Promise<StorePayment[]> => {
+      const { data, error } = await supabase.from('payments').select('id, project_id, installment_id, amount, date');
+      if (error) throw error;
+      return (data || []).map((p: any) => ({
+        id: p.id,
+        projectId: p.project_id,
+        installmentId: p.installment_id,
+        amount: Number(p.amount),
+        date: p.date,
+      }));
+    },
+  });
+}
