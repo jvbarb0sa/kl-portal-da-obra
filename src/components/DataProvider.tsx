@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import {
   useClientsQuery, useTeamMembersQuery, useProjectsQuery, useStagesQuery,
   useUpdatesQuery, useCommentsQuery, useDocumentsQuery, useCallsQuery, useCostsQuery,
+  usePaymentsQuery,
 } from '@/hooks/useSupabaseData';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { hydrateClients } from '@/stores/clientStore';
