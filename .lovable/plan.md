@@ -1,38 +1,34 @@
 
 
-## Corrigir cor de fundo e valor do card financeiro
+## Remover gradientes laranja do portal do cliente
 
-### Problema 1: Cor de fundo
-O `FinancialGateway` usa `bg-destructive/[0.02]` (quando há alerta) ou `bg-card` como fundo. Em ambos os casos, o card fica com um tom levemente rosado ou cinza em vez de branco sólido como os demais cards da página.
+O portal do cliente usa headers laranja (`#e8472a → #c73a22`) em vários locais. O painel interno usa cards brancos com borda (`bg-card border border-border`). O objetivo é padronizar tudo.
 
-### Problema 2: Valor exibido
-O card mostra "R$ 0,00 / R$ 2.777.020,00" — o valor recebido é R$ 0,00 porque o componente soma apenas registros da tabela `payments` (recebimentos avulsos). Se nenhum pagamento foi registrado contra as parcelas, o valor fica zerado. Preciso verificar se há pagamentos no banco ou se o problema é no mapeamento de dados.
+### Arquivos a alterar
 
-### Solução
+**1. `src/components/PageHero.tsx`**
+- Remover o bloco `if (variant === 'orange')` inteiro
+- Fazer todas as chamadas usarem o variant `default` (card branco com borda)
+- Remover o export `HeroStatChip` (usado apenas no variant orange) ou convertê-lo para tema claro
 
-**1. `src/components/financial/FinancialGateway.tsx`**
-- Trocar o fundo do card para `bg-white dark:bg-card` em todos os estados (com e sem alerta)
-- Manter apenas a borda vermelha sutil para indicar alerta, sem alterar o fundo
+**2. `src/components/client-dashboard/DashboardHero.tsx`**
+- Converter de fundo coral gradient para card branco (`bg-card border border-border rounded-2xl`)
+- Trocar cores de texto de branco para `text-foreground` / `text-muted-foreground`
+- KPI widget: trocar glassmorphism branco para `bg-muted` com bordas normais
+- CTA button: trocar de fundo branco/texto coral para `bg-primary text-white`
+- Remover overlays de gradiente escuro
 
-**2. Investigar valor** 
-- Verificar via query no banco se existem pagamentos para os projetos
-- Se existirem e não aparecerem, corrigir o mapeamento; se não existirem, o valor está correto e o "bug" pode ser apenas a confusão entre valor contratado e valor recebido — nesse caso, ajustar o label para deixar mais claro
+**3. `src/components/client-dashboard/DashboardQuickAccess.tsx`**
+- Trocar os links de `background: linear-gradient(135deg, #e8472a...)` para cards brancos com borda e hover sutil
+- Ícones e textos: trocar de branco para `text-foreground` / `text-muted-foreground`
 
-### Alteração no código
+**4. `src/pages/client/ClientDocuments.tsx`, `ClientProjects.tsx`, `ClientTimeline.tsx`, `ClientTeam.tsx`, `ClientCalls.tsx`**
+- Remover `variant="orange"` de todas as chamadas `<PageHero>`
+- Substituir `<HeroStatChip>` por stat chips compatíveis com fundo branco (ou removê-los)
 
-```tsx
-// FinancialGateway.tsx — linha 46-53
-// DE:
-${hasAlert
-  ? 'border-destructive/30 ... bg-destructive/[0.02] ...'
-  : 'border-border bg-card ...'}
+**5. `src/components/PageHero.tsx` — `HeroStatChip`**
+- Converter para tema claro: fundo `bg-muted`, texto `text-foreground`, borda `border`
 
-// PARA:
-bg-white dark:bg-card
-${hasAlert
-  ? 'border-destructive/30 dark:border-destructive/20'
-  : 'border-border hover:border-primary/30 dark:hover:border-primary/20'}
-```
-
-Isso garante fundo branco consistente com todos os outros cards da página, mantendo a borda como indicador visual de alerta.
+### Resultado
+Todos os headers do portal do cliente ficam com visual branco/card idêntico ao painel interno, sem nenhum gradiente laranja.
 
