@@ -233,7 +233,8 @@ export function CreateProjectWizard({
           name: fantasia || company,
           company,
           cnpj: cnpjClean.length === 14 ? maskCNPJ(cnpjClean) : undefined,
-          email: '',
+          email: cnpjResult?.email || '',
+          phone: cnpjResult?.ddd_telefone_1 || undefined,
         });
         finalClientId = result.id;
       } catch {
