@@ -58,7 +58,7 @@ const TEMPLATES = [
 
 const STEPS: { key: Step; label: string }[] = [
   { key: 'template', label: 'Tipo' },
-  { key: 'details', label: 'Valores' },
+  { key: 'details', label: 'Valor e vencimento' },
   { key: 'rules', label: 'Regras' },
   { key: 'review', label: 'Revisão' },
 ];
@@ -88,6 +88,11 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
 
   const stepIndex = STEPS.findIndex(s => s.key === step);
 
+  const templateLabel = useMemo(() => {
+    const tmpl = TEMPLATES.find(t => t.id === selectedTemplate);
+    return tmpl?.label || 'Parcela';
+  }, [selectedTemplate]);
+
   const resetAndClose = () => {
     setStep('template');
     setSelectedTemplate(null);
@@ -109,13 +114,14 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
     setStep('details');
   };
 
-  const canAdvanceDetails = form.description && form.amount && form.due_date;
+  const canAdvanceDetails = form.amount && form.due_date;
 
   const handleSubmit = () => {
-    if (!form.description || !form.amount || !form.due_date) return;
+    if (!form.amount || !form.due_date) return;
+    const desc = form.description || templateLabel;
     onAdd({
       project_id: projectId,
-      description: form.description,
+      description: desc,
       amount: parseFloat(form.amount),
       due_date: format(form.due_date, 'yyyy-MM-dd'),
       status: 'pending',
@@ -191,25 +197,23 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
 
         {/* Step: Details */}
         {step === 'details' && (
-          <div className="px-6 py-5 space-y-4">
+          <div className="px-6 py-5 space-y-5">
+            {/* Header — parcel type name + step purpose */}
             <div>
-              <h3 className="text-[15px] font-semibold text-foreground">Dados da parcela</h3>
-              <p className="text-[12px] text-muted-foreground mt-0.5">Defina o valor, vencimento e descrição</p>
+              <h3 className="text-[15px] font-semibold text-foreground">{templateLabel}</h3>
+              <p className="text-[12px] text-muted-foreground mt-0.5">Defina o valor e vencimento desta parcela</p>
             </div>
 
-            {/* Contractual coverage — moved from template step */}
+            {/* Context block — contract status */}
             {budget > 0 && (
-              <div className="p-3 rounded-lg bg-muted/40 border border-border">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-muted-foreground">Cobertura contratual</span>
-                  <span className={cn(
-                    "font-mono font-semibold",
-                    totalExisting >= budget ? "text-emerald-600" : "text-foreground"
-                  )}>
-                    {formatCurrency(totalExisting)} / {formatCurrency(budget)}
+              <div className="p-3 rounded-lg border border-border bg-muted/30">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">Contrato</span>
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    {formatCurrency(budget)}
                   </span>
                 </div>
-                <div className="mt-1.5 h-1.5 rounded-full bg-muted overflow-hidden">
+                <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
                   <div
                     className={cn(
                       "h-full rounded-full transition-all",
@@ -218,56 +222,59 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
                     style={{ width: `${Math.min((totalExisting / budget) * 100, 100)}%` }}
                   />
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-1">
-                  {existingInstallments.length} parcela{existingInstallments.length !== 1 ? 's' : ''} cadastrada{existingInstallments.length !== 1 ? 's' : ''}
-                  {remaining > 0 && ` · ${formatCurrency(remaining)} restante`}
-                </p>
+                <div className="flex items-center justify-between mt-1.5 text-[10px] text-muted-foreground">
+                  <span>
+                    {formatCurrency(totalExisting)} alocado
+                    {existingInstallments.length > 0 && ` · ${existingInstallments.length} parcela${existingInstallments.length !== 1 ? 's' : ''}`}
+                  </span>
+                  {remaining > 0 && (
+                    <span className="font-semibold text-foreground font-mono">{formatCurrency(remaining)} disponível</span>
+                  )}
+                </div>
               </div>
             )}
 
+            {/* PRIMARY: Value input */}
             <div>
-              <Label className="text-[12px]">Descrição *</Label>
-              <Input
-                value={form.description}
-                onChange={e => setForm({ ...form, description: e.target.value })}
-                placeholder="Ex: 1ª parcela — Início de obra"
-                className="h-9 text-[13px] mt-1"
-              />
-            </div>
-
-            <div>
-              <Label className="text-[12px]">Valor (R$) *</Label>
-              <div className="relative mt-1">
+              <Label className="text-[12px] font-semibold">Valor da parcela *</Label>
+              <div className="relative mt-1.5">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground font-medium">R$</span>
                 <Input
                   type="number"
                   value={form.amount}
                   onChange={e => setForm({ ...form, amount: e.target.value })}
                   placeholder="0,00"
-                  className="h-9 text-[13px] pr-20"
+                  className="h-11 text-[15px] font-semibold pl-10 pr-20 font-mono"
+                  autoFocus
                 />
                 {budget > 0 && currentAmount > 0 && (
                   <span className={cn(
                     "absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-semibold",
                     overBudget ? "text-destructive" : "text-muted-foreground"
                   )}>
-                    <Percent className="h-3 w-3 inline mr-0.5" />
-                    {pctOfBudget.toFixed(1)}%
+                    {pctOfBudget.toFixed(1)}% do contrato
                   </span>
                 )}
               </div>
 
-              {/* Quick fill buttons */}
+              {/* Quick fill actions */}
               {budget > 0 && remaining > 0 && (
-                <div className="flex items-center gap-1.5 mt-2">
-                  <span className="text-[10px] text-muted-foreground">Preencher:</span>
+                <div className="flex items-center gap-1.5 mt-2.5">
+                  <span className="text-[10px] text-muted-foreground font-medium">Preencher rapidamente:</span>
                   {[10, 20, 30, 50].map(pct => {
                     const val = Math.round((budget * pct) / 100);
                     if (val > remaining + 1) return null;
+                    const isActive = form.amount === String(val);
                     return (
                       <button
                         key={pct}
                         onClick={() => setForm({ ...form, amount: String(val) })}
-                        className="text-[10px] px-2 py-0.5 rounded-full border border-border bg-muted/50 hover:bg-primary/10 hover:border-primary/30 transition-colors text-muted-foreground hover:text-primary font-medium"
+                        className={cn(
+                          "text-[10px] px-2.5 py-1 rounded-md border transition-colors font-medium",
+                          isActive
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-muted/50 hover:bg-accent hover:border-border text-muted-foreground hover:text-foreground"
+                        )}
                       >
                         {pct}%
                       </button>
@@ -275,14 +282,19 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
                   })}
                   <button
                     onClick={() => setForm({ ...form, amount: String(Math.round(remaining)) })}
-                    className="text-[10px] px-2 py-0.5 rounded-full border border-border bg-muted/50 hover:bg-primary/10 hover:border-primary/30 transition-colors text-muted-foreground hover:text-primary font-medium"
+                    className={cn(
+                      "text-[10px] px-2.5 py-1 rounded-md border transition-colors font-medium",
+                      form.amount === String(Math.round(remaining))
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-muted/50 hover:bg-accent hover:border-border text-muted-foreground hover:text-foreground"
+                    )}
                   >
                     Restante
                   </button>
                 </div>
               )}
 
-              {/* Running total bar */}
+              {/* Running total feedback */}
               {budget > 0 && currentAmount > 0 && (
                 <div className="mt-3 p-2.5 rounded-lg bg-muted/30 border border-border">
                   <div className="flex items-center justify-between text-[10px] mb-1">
@@ -314,6 +326,7 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
               )}
             </div>
 
+            {/* Due date */}
             <div>
               <Label className="text-[12px]">Vencimento *</Label>
               <Popover>
@@ -343,13 +356,25 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
               </Popover>
             </div>
 
+            {/* Supporting: Description */}
             <div>
-              <Label className="text-[12px]">Observações</Label>
+              <Label className="text-[11px] text-muted-foreground">Descrição</Label>
+              <Input
+                value={form.description}
+                onChange={e => setForm({ ...form, description: e.target.value })}
+                placeholder="Ex: 1ª parcela — Início de obra"
+                className="h-8 text-[12px] mt-1"
+              />
+            </div>
+
+            {/* Supporting: Notes */}
+            <div>
+              <Label className="text-[11px] text-muted-foreground">Observações</Label>
               <Textarea
                 value={form.notes}
                 onChange={e => setForm({ ...form, notes: e.target.value })}
                 placeholder="Condições especiais, referência de contrato..."
-                className="text-[13px] min-h-[56px] mt-1"
+                className="text-[12px] min-h-[48px] mt-1"
               />
             </div>
           </div>
@@ -485,17 +510,16 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
           </div>
         )}
 
-        {/* Footer */}
+        {/* Footer — Cancelar left, Voltar + Próximo right */}
         <div className="border-t border-border px-6 py-3 flex items-center justify-between">
-          <div>
-            {step === 'template' ? (
-              <button
-                onClick={resetAndClose}
-                className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Cancelar
-              </button>
-            ) : (
+          <button
+            onClick={resetAndClose}
+            className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Cancelar
+          </button>
+          <div className="flex items-center gap-2">
+            {step !== 'template' && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -507,16 +531,6 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
               >
                 <ChevronLeft className="h-3.5 w-3.5" /> Voltar
               </Button>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {step !== 'template' && step !== 'review' && (
-              <button
-                onClick={resetAndClose}
-                className="text-[12px] text-muted-foreground hover:text-foreground transition-colors mr-1"
-              >
-                Cancelar
-              </button>
             )}
             {step === 'review' ? (
               <Button size="sm" className="text-[12px] gap-1" onClick={handleSubmit} disabled={isAdding}>
