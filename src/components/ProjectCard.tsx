@@ -35,12 +35,12 @@ const statusDot: Record<string, string> = {
 };
 
 const progressFill: Record<string, string> = {
-  active: 'from-emerald-600 to-emerald-500',
-  completed: 'from-emerald-600 to-emerald-500',
-  cooling: 'from-amber-600 to-amber-500',
-  paused: 'from-muted-foreground/50 to-muted-foreground/35',
-  risk: 'from-red-600 to-red-500',
-  lost: 'from-red-600 to-red-500',
+  active: 'bg-emerald-500',
+  completed: 'bg-emerald-500',
+  cooling: 'bg-amber-500',
+  paused: 'bg-muted-foreground/40',
+  risk: 'bg-red-500',
+  lost: 'bg-red-500',
 };
 
 const insightStyle: Record<InsightTone, string> = {
@@ -121,7 +121,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
           <div className="h-[6px] bg-foreground/[0.055] dark:bg-foreground/[0.10] rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full bg-gradient-to-r transition-all duration-300 ease-out ${progressFill[project.status] || 'from-primary to-primary'}`}
+              className={`h-full rounded-full transition-all duration-300 ease-out ${progressFill[project.status] || 'bg-primary'}`}
               style={{ width: `${Math.max(progress, 2)}%` }}
             />
           </div>
