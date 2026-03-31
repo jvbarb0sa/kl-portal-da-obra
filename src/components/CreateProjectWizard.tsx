@@ -43,7 +43,7 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 
-/* ─── CNPJ lookup ─── */
+/* ─── CNPJ result derived from unified hook ─── */
 interface CnpjResult {
   razao_social: string;
   nome_fantasia: string;
@@ -62,23 +62,6 @@ interface CnpjResult {
   cep?: string;
   email?: string;
   ddd_telefone_1?: string;
-}
-
-const cnpjCache = new Map<string, CnpjResult>();
-
-async function fetchCNPJ(cnpj: string): Promise<CnpjResult | null> {
-  const raw = cnpj.replace(/\D/g, '');
-  if (raw.length !== 14) return null;
-  if (cnpjCache.has(raw)) return cnpjCache.get(raw)!;
-  try {
-    const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${raw}`);
-    if (!res.ok) return null;
-    const data: CnpjResult = await res.json();
-    cnpjCache.set(raw, data);
-    return data;
-  } catch {
-    return null;
-  }
 }
 
 /* ─── Styled input ─── */
