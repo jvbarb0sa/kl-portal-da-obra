@@ -1,37 +1,38 @@
 
 
-## Importação de etapas via planilha .xlsx
+## Corrigir cor de fundo e valor do card financeiro
 
-### O que será feito
-Adicionar um botão "Importar Etapas" ao lado do "Nova Etapa" na aba de etapas do projeto interno. O fluxo segue o mesmo padrão do `ImportInstallmentsWizard` (3 passos: Upload → Preview → Confirmar).
+### Problema 1: Cor de fundo
+O `FinancialGateway` usa `bg-destructive/[0.02]` (quando há alerta) ou `bg-card` como fundo. Em ambos os casos, o card fica com um tom levemente rosado ou cinza em vez de branco sólido como os demais cards da página.
 
-A planilha modelo tem 2 abas:
-1. **Cadastro de Profissionais** — lista de nomes que aparecem como opções de responsável
-2. **Etapas** — colunas: Nome Etapa, Responsável, Data Início, Data Entrega
+### Problema 2: Valor exibido
+O card mostra "R$ 0,00 / R$ 2.777.020,00" — o valor recebido é R$ 0,00 porque o componente soma apenas registros da tabela `payments` (recebimentos avulsos). Se nenhum pagamento foi registrado contra as parcelas, o valor fica zerado. Preciso verificar se há pagamentos no banco ou se o problema é no mapeamento de dados.
 
-### Fluxo do usuário
-1. Clica "Importar" → abre wizard
-2. Pode baixar o modelo .xlsx (gerado dinamicamente com a aba de profissionais + aba de etapas)
-3. Arrasta/seleciona o arquivo preenchido
-4. Preview com validação (nome obrigatório, datas obrigatórias, responsável mapeado contra membros da equipe)
-5. Confirma → cria todas as etapas em sequência via `useAddStage`
+### Solução
 
-### Arquivos
+**1. `src/components/financial/FinancialGateway.tsx`**
+- Trocar o fundo do card para `bg-white dark:bg-card` em todos os estados (com e sem alerta)
+- Manter apenas a borda vermelha sutil para indicar alerta, sem alterar o fundo
 
-**1. Novo: `src/components/ImportStagesWizard.tsx`**
-- Wizard de 3 passos baseado no padrão do `ImportInstallmentsWizard`
-- Parsing do .xlsx: lê aba "Etapas" (ou primeira aba com colunas relevantes), mapeia colunas por nome
-- Validação: nome obrigatório, datas válidas, responsável comparado com `getTeamMembers()` (match por nome)
-- Template download: gera .xlsx com 2 abas (Profissionais pré-preenchida com membros da equipe atual, Etapas com exemplo)
-- Importação: chama `useAddStage` para cada linha válida selecionada
+**2. Investigar valor** 
+- Verificar via query no banco se existem pagamentos para os projetos
+- Se existirem e não aparecerem, corrigir o mapeamento; se não existirem, o valor está correto e o "bug" pode ser apenas a confusão entre valor contratado e valor recebido — nesse caso, ajustar o label para deixar mais claro
 
-**2. Editar: `src/pages/internal/InternalProjectDetail.tsx`**
-- No `StagesTab`, adicionar botão "Importar" ao lado de "Nova Etapa"
-- Renderizar `ImportStagesWizard` com estado open/close
-- Passar `projectId`, `existingStages` (para calcular order)
+### Alteração no código
 
-### Detalhes técnicos
-- Mapeamento de responsável: compara nome da planilha com `teamMembers` por similaridade (lowercase, trim). Se não encontrar, sinaliza como erro na linha
-- Order das etapas importadas: `existingStages.length + 1, +2, +3...`
-- Usa `xlsx` (já instalado no projeto) para parsing e geração do template
+```tsx
+// FinancialGateway.tsx — linha 46-53
+// DE:
+${hasAlert
+  ? 'border-destructive/30 ... bg-destructive/[0.02] ...'
+  : 'border-border bg-card ...'}
+
+// PARA:
+bg-white dark:bg-card
+${hasAlert
+  ? 'border-destructive/30 dark:border-destructive/20'
+  : 'border-border hover:border-primary/30 dark:hover:border-primary/20'}
+```
+
+Isso garante fundo branco consistente com todos os outros cards da página, mantendo a borda como indicador visual de alerta.
 
