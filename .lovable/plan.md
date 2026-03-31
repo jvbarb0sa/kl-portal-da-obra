@@ -1,20 +1,35 @@
 
 
-## Remover efeito hover do FinancialGateway
+## Expandir dados do Cartão CNPJ no wizard de criação
 
-O card "Financeiro da obra" tem vários efeitos de hover que causam bugs visuais: `translate-y`, `shadow`, `opacity` transition no link, e `translate-x` na seta.
+O "tipo de quadro" já foi removido. Falta expandir a busca CNPJ para exibir todos os dados do cartão CNPJ e auto-preencher campos.
 
-### Mudanças em `src/components/financial/FinancialGateway.tsx`
+### O que muda
 
-1. **Remover do container** (linha 52-53):
-   - `hover:shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.12)]`
-   - `group-hover:translate-y-[-1px]`
+**1. Expandir `CnpjResult` interface** para incluir todos os campos retornados pela BrasilAPI:
+- `data_inicio_atividade` (data de abertura)
+- `porte`
+- `cnae_fiscal_descricao` (atividade econômica principal)
+- `natureza_juridica` (descrição da natureza jurídica)
+- `logradouro`, `numero`, `complemento`, `bairro`, `municipio`, `uf`, `cep` (endereço)
+- `email`, `ddd_telefone_1` (contato)
+- `descricao_situacao_cadastral`
 
-2. **Remover do link "Abrir painel financeiro"** (linha 78):
-   - `opacity-60 group-hover:opacity-100 transition-opacity` — manter opacidade fixa
+**2. Redesenhar o card "CNPJ encontrado"** — ao invés de mostrar apenas razão social + CNPJ + situação, exibir um card organizado em seções:
+- **Razão Social** + Nome Fantasia
+- **CNPJ** formatado + **Situação Cadastral** (badge)
+- **Data de Abertura** + **Porte**
+- **Atividade Econômica Principal**
+- **Natureza Jurídica**
+- **Endereço completo** (montado automaticamente)
+- **Email** + **Telefone** (quando disponíveis)
 
-3. **Remover da seta** (linha 80):
-   - `transition-transform group-hover:translate-x-0.5`
+Layout: grid de 2 colunas para dados curtos (abertura/porte), full-width para dados longos (atividade, endereço).
 
-O card continuará clicável como link, mas sem animações de hover.
+**3. Auto-preencher o campo "Endereço da obra" (Passo 2)** com o endereço retornado pelo CNPJ, permitindo edição manual.
+
+**4. Passar dados extras ao criar o cliente** — incluir email e telefone no `addClientMutation` se disponíveis na resposta CNPJ.
+
+### Arquivos alterados
+- `src/components/CreateProjectWizard.tsx` — única alteração
 
