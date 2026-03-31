@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useCguLookup, type CguData } from '@/hooks/useCguLookup';
+import { useCguLookup, type UnifiedCnpjData } from '@/hooks/useCguLookup';
 import {
-  ShieldAlert, ShieldCheck, FileText, Gavel, Loader2, AlertTriangle, ChevronDown, ChevronUp,
+  ShieldAlert, ShieldCheck, FileText, Gavel, Loader2, AlertTriangle,
+  ChevronDown, ChevronUp, CheckCircle, AlertCircle, Building2,
 } from 'lucide-react';
 
 interface CguPanelProps {
@@ -24,12 +25,10 @@ function formatCurrency(v?: number) {
 
 export function CguPanel({ cnpj }: CguPanelProps) {
   const { lookup, data, loading, error } = useCguLookup();
-  const [expanded, setExpanded] = useState<'sanctions' | 'contracts' | 'bids' | null>(null);
+  const [expanded, setExpanded] = useState<'sanctions' | 'contracts' | 'bids' | 'supplier' | null>(null);
 
   useEffect(() => {
-    if (cnpj) {
-      lookup(cnpj);
-    }
+    if (cnpj) lookup(cnpj);
   }, [cnpj, lookup]);
 
   if (!cnpj) {
@@ -45,7 +44,7 @@ export function CguPanel({ cnpj }: CguPanelProps) {
     return (
       <div className="rounded-xl border border-border bg-card p-6 flex items-center justify-center gap-3">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-        <span className="text-sm text-muted-foreground">Consultando Portal da Transparência...</span>
+        <span className="text-sm text-muted-foreground">Consultando BrasilAPI + Portal da Transparência...</span>
       </div>
     );
   }
@@ -62,11 +61,68 @@ export function CguPanel({ cnpj }: CguPanelProps) {
   if (!data) return null;
 
   const totalSanctions = data.sanctions.ceis.length + data.sanctions.cnep.length + data.sanctions.cepim.length;
+  const cv = data.crossValidation;
 
   return (
     <div className="space-y-4">
+      {/* Cross-validation badge */}
+      {cv && (
+        <div className={`rounded-xl border p-3 flex items-center gap-2 ${
+          cv.validated
+            ? 'border-emerald-200 bg-emerald-50 dark:bg-emerald-950/20'
+            : cv.divergences.length > 0
+              ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/20'
+              : 'border-border bg-muted/30'
+        }`}>
+          {cv.validated ? (
+            <>
+              <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
+              <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                Dados validados — BrasilAPI e CGU concordam
+              </p>
+            </>
+          ) : cv.divergences.length > 0 ? (
+            <>
+              <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+              <div>
+                <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">Divergência entre fontes</p>
+                {cv.divergences.map((d, i) => (
+                  <p key={i} className="text-[11px] text-amber-600 mt-0.5">{d}</p>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <AlertCircle className="h-4 w-4 text-muted-foreground shrink-0" />
+              <p className="text-xs text-muted-foreground">
+                {!cv.brasilApiAvailable && !cv.cguFornecedorAvailable
+                  ? 'Dados cadastrais indisponíveis nas duas fontes'
+                  : !cv.cguFornecedorAvailable
+                    ? 'Dados apenas da BrasilAPI (CGU indisponível)'
+                    : 'Dados apenas da CGU (BrasilAPI indisponível)'}
+              </p>
+            </>
+          )}
+        </div>
+      )}
+
       {/* Summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Supplier data */}
+        <button
+          onClick={() => setExpanded(expanded === 'supplier' ? null : 'supplier')}
+          className="rounded-xl border border-border bg-card p-4 text-left transition-all hover:shadow-sm"
+        >
+          <div className="flex items-center justify-between">
+            <Building2 className="h-5 w-5 text-foreground" />
+            {expanded === 'supplier' ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+          </div>
+          <p className="text-sm font-bold text-foreground mt-2 truncate">
+            {data.brasilApi?.razao_social || data.fornecedor?.nome || '—'}
+          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">Dados cadastrais</p>
+        </button>
+
         {/* Sanctions */}
         <button
           onClick={() => setExpanded(expanded === 'sanctions' ? null : 'sanctions')}
@@ -77,23 +133,11 @@ export function CguPanel({ cnpj }: CguPanelProps) {
           }`}
         >
           <div className="flex items-center justify-between">
-            {data.hasSanctions ? (
-              <ShieldAlert className="h-5 w-5 text-amber-600" />
-            ) : (
-              <ShieldCheck className="h-5 w-5 text-emerald-600" />
-            )}
-            {expanded === 'sanctions' ? (
-              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            )}
+            {data.hasSanctions ? <ShieldAlert className="h-5 w-5 text-amber-600" /> : <ShieldCheck className="h-5 w-5 text-emerald-600" />}
+            {expanded === 'sanctions' ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
           </div>
-          <p className="text-2xl font-bold mt-2" style={{ color: data.hasSanctions ? '#92400e' : '#047857' }}>
-            {totalSanctions}
-          </p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {totalSanctions === 0 ? 'Sem sanções' : `Sanção(ões) ativa(s)`}
-          </p>
+          <p className="text-2xl font-bold mt-2" style={{ color: data.hasSanctions ? '#92400e' : '#047857' }}>{totalSanctions}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{totalSanctions === 0 ? 'Sem sanções' : 'Sanção(ões) ativa(s)'}</p>
         </button>
 
         {/* Contracts */}
@@ -103,11 +147,7 @@ export function CguPanel({ cnpj }: CguPanelProps) {
         >
           <div className="flex items-center justify-between">
             <FileText className="h-5 w-5 text-blue-600" />
-            {expanded === 'contracts' ? (
-              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            )}
+            {expanded === 'contracts' ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
           </div>
           <p className="text-2xl font-bold text-foreground mt-2">{data.contratos.length}</p>
           <p className="text-xs text-muted-foreground mt-0.5">Contrato(s) federal(is)</p>
@@ -120,18 +160,120 @@ export function CguPanel({ cnpj }: CguPanelProps) {
         >
           <div className="flex items-center justify-between">
             <Gavel className="h-5 w-5 text-purple-600" />
-            {expanded === 'bids' ? (
-              <ChevronUp className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            )}
+            {expanded === 'bids' ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
           </div>
           <p className="text-2xl font-bold text-foreground mt-2">{data.licitacoes.length}</p>
           <p className="text-xs text-muted-foreground mt-0.5">Licitação(ões)</p>
         </button>
       </div>
 
-      {/* Expanded detail panels */}
+      {/* Expanded: Supplier / cadastral data */}
+      {expanded === 'supplier' && (
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <h4 className="text-sm font-semibold text-foreground">Dados cadastrais completos</h4>
+
+          {data.brasilApi && (
+            <div className="space-y-2">
+              <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">BrasilAPI (Receita Federal)</p>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                {data.brasilApi.razao_social && (
+                  <div className="col-span-2">
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Razão Social</p>
+                    <p className="text-xs text-foreground">{data.brasilApi.razao_social}</p>
+                  </div>
+                )}
+                {data.brasilApi.nome_fantasia && (
+                  <div>
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Nome Fantasia</p>
+                    <p className="text-xs text-foreground">{data.brasilApi.nome_fantasia}</p>
+                  </div>
+                )}
+                {data.brasilApi.descricao_situacao_cadastral && (
+                  <div>
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Situação</p>
+                    <p className="text-xs text-foreground">{data.brasilApi.descricao_situacao_cadastral}</p>
+                  </div>
+                )}
+                {data.brasilApi.porte && (
+                  <div>
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Porte</p>
+                    <p className="text-xs text-foreground">{data.brasilApi.porte}</p>
+                  </div>
+                )}
+                {data.brasilApi.cnae_fiscal_descricao && (
+                  <div className="col-span-2">
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Atividade Principal</p>
+                    <p className="text-xs text-foreground">{data.brasilApi.cnae_fiscal_descricao}</p>
+                  </div>
+                )}
+                {data.brasilApi.natureza_juridica && (
+                  <div className="col-span-2">
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Natureza Jurídica</p>
+                    <p className="text-xs text-foreground">{data.brasilApi.natureza_juridica}</p>
+                  </div>
+                )}
+                {data.brasilApi.capital_social != null && data.brasilApi.capital_social > 0 && (
+                  <div>
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Capital Social</p>
+                    <p className="text-xs text-foreground">{formatCurrency(data.brasilApi.capital_social)}</p>
+                  </div>
+                )}
+              </div>
+              {data.brasilApi.qsa && data.brasilApi.qsa.length > 0 && (
+                <div className="mt-2">
+                  <p className="text-[10px] uppercase text-muted-foreground font-semibold mb-1">Quadro Societário</p>
+                  {data.brasilApi.qsa.slice(0, 5).map((s, i) => (
+                    <p key={i} className="text-[11px] text-foreground">
+                      {s.nome} <span className="text-muted-foreground">— {s.qual}</span>
+                    </p>
+                  ))}
+                  {data.brasilApi.qsa.length > 5 && (
+                    <p className="text-[10px] text-muted-foreground">e mais {data.brasilApi.qsa.length - 5} sócio(s)...</p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {data.fornecedor && (
+            <div className="space-y-2 pt-3 border-t border-border">
+              <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-wider">CGU (Fornecedor Federal)</p>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                {data.fornecedor.nome && (
+                  <div className="col-span-2">
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Nome</p>
+                    <p className="text-xs text-foreground">{data.fornecedor.nome}</p>
+                  </div>
+                )}
+                {data.fornecedor.nomeFantasia && (
+                  <div>
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Fantasia</p>
+                    <p className="text-xs text-foreground">{data.fornecedor.nomeFantasia}</p>
+                  </div>
+                )}
+                {data.fornecedor.uf && (
+                  <div>
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">UF</p>
+                    <p className="text-xs text-foreground">{data.fornecedor.uf}{data.fornecedor.municipio ? ` — ${data.fornecedor.municipio}` : ''}</p>
+                  </div>
+                )}
+                {data.fornecedor.naturezaJuridica && (
+                  <div className="col-span-2">
+                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">Natureza Jurídica</p>
+                    <p className="text-xs text-foreground">{data.fornecedor.naturezaJuridica}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {!data.brasilApi && !data.fornecedor && (
+            <p className="text-xs text-muted-foreground">Dados cadastrais indisponíveis</p>
+          )}
+        </div>
+      )}
+
+      {/* Expanded: Sanctions */}
       {expanded === 'sanctions' && totalSanctions > 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50/50 dark:bg-amber-950/10 p-4 space-y-3">
           <h4 className="text-sm font-semibold text-amber-900 dark:text-amber-200">Detalhes das sanções</h4>
@@ -142,9 +284,7 @@ export function CguPanel({ cnpj }: CguPanelProps) {
                 <span className="text-xs text-muted-foreground">{s.tipoSancao?.descricaoResumida || 'Sanção'}</span>
               </div>
               <p className="text-xs text-foreground">{s.orgaoSancionador?.nome || '—'}</p>
-              <p className="text-[11px] text-muted-foreground mt-1">
-                {formatDate(s.dataInicioSancao)} → {formatDate(s.dataFimSancao)}
-              </p>
+              <p className="text-[11px] text-muted-foreground mt-1">{formatDate(s.dataInicioSancao)} → {formatDate(s.dataFimSancao)}</p>
             </div>
           ))}
           {data.sanctions.cnep.map((s, i) => (
@@ -154,9 +294,7 @@ export function CguPanel({ cnpj }: CguPanelProps) {
                 <span className="text-xs text-muted-foreground">{s.tipoSancao?.descricaoResumida || 'Punição'}</span>
               </div>
               <p className="text-xs text-foreground">{s.orgaoSancionador?.nome || '—'}</p>
-              <p className="text-[11px] text-muted-foreground mt-1">
-                {formatDate(s.dataInicioSancao)} → {formatDate(s.dataFimSancao)}
-              </p>
+              <p className="text-[11px] text-muted-foreground mt-1">{formatDate(s.dataInicioSancao)} → {formatDate(s.dataFimSancao)}</p>
             </div>
           ))}
           {data.sanctions.cepim.map((s, i) => (
@@ -170,6 +308,7 @@ export function CguPanel({ cnpj }: CguPanelProps) {
         </div>
       )}
 
+      {/* Expanded: Contracts */}
       {expanded === 'contracts' && data.contratos.length > 0 && (
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h4 className="text-sm font-semibold text-foreground">Contratos federais</h4>
@@ -186,13 +325,12 @@ export function CguPanel({ cnpj }: CguPanelProps) {
             </div>
           ))}
           {data.contratos.length > 10 && (
-            <p className="text-xs text-muted-foreground text-center">
-              e mais {data.contratos.length - 10} contrato(s)...
-            </p>
+            <p className="text-xs text-muted-foreground text-center">e mais {data.contratos.length - 10} contrato(s)...</p>
           )}
         </div>
       )}
 
+      {/* Expanded: Bids */}
       {expanded === 'bids' && data.licitacoes.length > 0 && (
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h4 className="text-sm font-semibold text-foreground">Licitações</h4>
@@ -212,15 +350,13 @@ export function CguPanel({ cnpj }: CguPanelProps) {
             </div>
           ))}
           {data.licitacoes.length > 10 && (
-            <p className="text-xs text-muted-foreground text-center">
-              e mais {data.licitacoes.length - 10} licitação(ões)...
-            </p>
+            <p className="text-xs text-muted-foreground text-center">e mais {data.licitacoes.length - 10} licitação(ões)...</p>
           )}
         </div>
       )}
 
       <p className="text-[10px] text-muted-foreground text-center">
-        Dados do Portal da Transparência (CGU) · Governo Federal
+        Dados cruzados: BrasilAPI (Receita Federal) + Portal da Transparência (CGU) · Governo Federal
       </p>
     </div>
   );
