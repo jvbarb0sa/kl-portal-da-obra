@@ -13,6 +13,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
 import { Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 /* ── Static data ──────────────────────────────────────── */
 
