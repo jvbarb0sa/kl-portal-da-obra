@@ -76,7 +76,7 @@ export function FinancialGateway({
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-primary">
             <span className="hidden sm:inline">Abrir painel financeiro</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="h-4 w-4" />
           </div>
         </div>
 
