@@ -45,11 +45,11 @@ export function FinancialGateway({
     >
       <div className={`
         relative overflow-hidden rounded-2xl border transition-all duration-200
+        bg-white dark:bg-card
         ${hasAlert
-          ? 'border-destructive/30 dark:border-destructive/20 bg-destructive/[0.02] dark:bg-destructive/[0.03]'
-          : 'border-border bg-card hover:border-primary/30 dark:hover:border-primary/20'
+          ? 'border-destructive/30 dark:border-destructive/20'
+          : 'border-border hover:border-primary/30 dark:hover:border-primary/20'
         }
-      
       `}>
         {/* Top bar */}
         <div className="px-5 pt-5 pb-4 flex items-center justify-between">
