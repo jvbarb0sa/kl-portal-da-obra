@@ -81,37 +81,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
   const fileRef = useRef<HTMLInputElement>(null);
 
   const openEdit = (inst: Installment) => {
-    setEditForm({
-      description: inst.description,
-      amount: String(inst.amount),
-      due_date: inst.due_date,
-      blocks_production: inst.blocks_production,
-      blocks_delivery: inst.blocks_delivery,
-      notes: inst.notes || '',
-      status: inst.status,
-    });
     setEditOpen(inst);
-  };
-
-  const handleUpdate = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (editSubmitting) return;
-    if (!editOpen || !editForm.description || !editForm.amount || !editForm.due_date) return;
-    setEditSubmitting(true);
-    onUpdateInstallment({
-      id: editOpen.id,
-      projectId,
-      description: editForm.description,
-      amount: parseFloat(editForm.amount),
-      due_date: editForm.due_date,
-      blocks_production: editForm.blocks_production,
-      blocks_delivery: editForm.blocks_delivery,
-      notes: editForm.notes || null,
-      status: editForm.status,
-    });
-    // Optimistic: close immediately, don't wait for backend
-    setEditOpen(null);
-    setEditSubmitting(false);
   };
 
   const getInstallmentPaid = (installmentId: string) =>
