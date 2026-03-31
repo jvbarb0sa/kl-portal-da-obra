@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useAddProject, useAddClient } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
@@ -7,9 +7,10 @@ import { formatCurrency } from '@/lib/utils';
 import type { Client, Project, TeamMember } from '@/types';
 import {
   ArrowLeft, ArrowRight, Building2, CalendarDays, Check, CheckCircle,
-  AlertCircle, Info, Loader2, MapPin, Search, X,
+  AlertCircle, AlertTriangle, Info, Loader2, MapPin, Search, ShieldAlert, X,
 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useCguLookup } from '@/hooks/useCguLookup';
 
 /* ─── props ─── */
 interface CreateProjectWizardProps {
