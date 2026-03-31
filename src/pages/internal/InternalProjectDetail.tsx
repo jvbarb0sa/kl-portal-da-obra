@@ -336,6 +336,15 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ImportStagesWizard
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        existingStages={stages}
+        projectId={projectId}
+        onAdd={(data) => addStageMutation.mutate(data)}
+        isAdding={addStageMutation.isPending}
+      />
     </>
   );
 }
