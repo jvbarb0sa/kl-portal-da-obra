@@ -193,24 +193,11 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
             style={{
               height: '100%',
               width: `${progress}%`,
-              background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)',
+              background: 'hsl(var(--primary))',
               borderRadius: 5,
               transition: 'width 700ms cubic-bezier(0.4, 0, 0.2, 1)',
-              position: 'relative',
             }}
-          >
-            {progress > 0 && progress < 100 && (
-              <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 5 }}>
-                <div
-                  style={{
-                    position: 'absolute', inset: 0,
-                    background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%)',
-                    animation: 'shimmer 2.5s ease infinite',
-                  }}
-                />
-              </div>
-            )}
-          </div>
+          />
         </div>
 
         <StageSegments stages={stages} />
