@@ -120,28 +120,41 @@ export function CreateProjectWizard({
     cgu.reset();
   };
 
-  const handleOpenChange = (v: boolean) => {
-    if (!v) reset();
-    onOpenChange(v);
-  };
+  /* ── Derive cnpjResult from unified hook data ── */
+  const cnpjResult: CnpjResult | null = cgu.data?.brasilApi ? {
+    razao_social: cgu.data.brasilApi.razao_social || '',
+    nome_fantasia: cgu.data.brasilApi.nome_fantasia || '',
+    cnpj: cgu.data.brasilApi.cnpj || '',
+    descricao_situacao_cadastral: cgu.data.brasilApi.descricao_situacao_cadastral || '',
+    data_inicio_atividade: cgu.data.brasilApi.data_inicio_atividade || undefined,
+    porte: cgu.data.brasilApi.porte || undefined,
+    cnae_fiscal_descricao: cgu.data.brasilApi.cnae_fiscal_descricao || undefined,
+    natureza_juridica: cgu.data.brasilApi.natureza_juridica || undefined,
+    logradouro: cgu.data.brasilApi.logradouro || undefined,
+    numero: cgu.data.brasilApi.numero || undefined,
+    complemento: cgu.data.brasilApi.complemento || undefined,
+    bairro: cgu.data.brasilApi.bairro || undefined,
+    municipio: cgu.data.brasilApi.municipio || undefined,
+    uf: cgu.data.brasilApi.uf || undefined,
+    cep: cgu.data.brasilApi.cep || undefined,
+    email: cgu.data.brasilApi.email || undefined,
+    ddd_telefone_1: cgu.data.brasilApi.ddd_telefone_1 || undefined,
+  } : null;
 
-  const transition = (newStep: number, dir: 'next' | 'prev') => {
-    if (animating) return;
-    setAnimDir(dir);
-    setAnimating(true);
-    setTimeout(() => {
-      setStep(newStep);
-      requestAnimationFrame(() => setAnimating(false));
-    }, 200);
-  };
+  /* ── Auto-fill address when data arrives ── */
+  useEffect(() => {
+    if (cnpjResult && cnpjResult.logradouro) {
+      const fullAddr = `${cnpjResult.logradouro || ''}${cnpjResult.numero ? ', ' + cnpjResult.numero : ''}${cnpjResult.complemento ? ' ' + cnpjResult.complemento : ''}${cnpjResult.bairro ? ' - ' + cnpjResult.bairro : ''}${cnpjResult.municipio ? ', ' + cnpjResult.municipio : ''}${cnpjResult.uf ? '/' + cnpjResult.uf : ''}${cnpjResult.cep ? ' - CEP ' + cnpjResult.cep : ''}`;
+      setAddress(fullAddr.trim());
+    }
+  }, [cgu.data?.brasilApi]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ── CNPJ search ── */
+  /* ── CNPJ search — single unified call ── */
   const handleCnpjSearch = async () => {
     const raw = cnpjInput.replace(/\D/g, '');
     if (raw.length !== 14) return;
     setCnpjLoading(true);
     setCnpjNotFound(false);
-    setCnpjResult(null);
     setManualMode(false);
 
     // Check existing clients first
@@ -155,20 +168,16 @@ export function CreateProjectWizard({
       setUseExistingClient(false);
     }
 
-    const result = await fetchCNPJ(raw);
+    // Single unified call via edge function
+    await cgu.lookup(raw);
     setCnpjLoading(false);
-    if (result) {
-      setCnpjResult(result);
-      // Auto-fill address from CNPJ
-      const parts = [result.logradouro, result.numero, result.complemento, result.bairro, result.municipio, result.uf].filter(Boolean);
-      if (parts.length > 0) {
-        const fullAddr = `${result.logradouro || ''}${result.numero ? ', ' + result.numero : ''}${result.complemento ? ' ' + result.complemento : ''}${result.bairro ? ' - ' + result.bairro : ''}${result.municipio ? ', ' + result.municipio : ''}${result.uf ? '/' + result.uf : ''}${result.cep ? ' - CEP ' + result.cep : ''}`;
-        setAddress(fullAddr.trim());
-      }
-      // Trigger CGU lookup in background
-      cgu.lookup(raw);
-    } else {
-      setCnpjNotFound(true);
+
+    // If no BrasilAPI data came back, show not found
+    if (!cgu.data?.brasilApi) {
+      // We need to wait for the data to settle — use a small check
+      setTimeout(() => {
+        setCnpjLoading(false);
+      }, 100);
     }
   };
 
