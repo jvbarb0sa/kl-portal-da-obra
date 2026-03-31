@@ -23,7 +23,7 @@ const ClientTimeline = () => {
 
   return (
     <div className="p-5 md:p-8 space-y-6">
-      <PageHero variant="orange" title="Cronograma" subtitle="Timeline de execução das suas obras" icon={<CalendarRange />}>
+      <PageHero title="Cronograma" subtitle="Timeline de execução das suas obras" icon={<CalendarRange />}>
         {clientProjects.length > 0 && (
           <HeroStatChip label="Obras" value={clientProjects.length} />
         )}

@@ -80,43 +80,27 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
           >
             <Link
               to={action.href}
-              className="group relative flex items-center gap-3.5 overflow-hidden transition-all duration-200 active:scale-[0.985]"
+              className="group relative flex items-center gap-3.5 overflow-hidden transition-all duration-200 active:scale-[0.985] bg-card border border-border hover:border-border/80 hover:shadow-sm"
               style={{
                 padding: '14px 16px',
                 borderRadius: 14,
-                background: 'linear-gradient(135deg, #e8472a 0%, #c73a22 100%)',
-              }}
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)';
-                (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 24px -6px rgba(200,58,34,0.3)';
-              }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
-                (e.currentTarget as HTMLElement).style.boxShadow = 'none';
               }}
             >
-              {/* Hover lighten overlay */}
+              {/* Icon */}
               <div
-                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                style={{ background: 'rgba(255,255,255,0.08)' }}
-              />
-
-              {/* Icon — larger icon, perfectly centered */}
-              <div
-                className="flex items-center justify-center shrink-0"
+                className="flex items-center justify-center shrink-0 bg-muted"
                 style={{
                   width: 42,
                   height: 42,
                   borderRadius: 12,
-                  background: 'rgba(255,255,255,0.20)',
                 }}
               >
-                <action.icon style={{ width: 20, height: 20, color: '#ffffff', strokeWidth: 1.8 }} />
+                <action.icon className="text-foreground" style={{ width: 20, height: 20, strokeWidth: 1.8 }} />
               </div>
 
               {/* Label */}
               <div className="flex-1 min-w-0 relative">
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#ffffff', display: 'block' }}>
+                <span className="text-foreground" style={{ fontSize: 13, fontWeight: 600, display: 'block' }}>
                   {action.label}
                 </span>
               </div>
@@ -124,20 +108,16 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               {/* Badge chip */}
               {action.badge && (
                 <div
-                  className="shrink-0 flex items-center gap-1.5 relative"
+                  className="shrink-0 flex items-center gap-1.5 relative bg-muted border border-border"
                   style={{
-                    background: 'rgba(255,255,255,0.15)',
-                    border: '1px solid rgba(255,255,255,0.20)',
                     borderRadius: 12,
                     padding: '5px 12px',
-                    backdropFilter: 'blur(12px)',
-                    WebkitBackdropFilter: 'blur(12px)',
                   }}
                 >
-                  <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(255,255,255,0.6)' }}>
+                  <span className="text-muted-foreground" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                     {action.badge.text}
                   </span>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>
+                  <span className="text-foreground" style={{ fontSize: 13, fontWeight: 700 }}>
                     {action.badge.value}
                   </span>
                 </div>
@@ -146,17 +126,13 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               {/* Action button */}
               {action.actionLabel && (
                 <div
-                  className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03]"
+                  className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03] bg-muted hover:bg-accent text-foreground"
                   style={{
-                    background: 'rgba(255,255,255,0.18)',
                     borderRadius: 10,
                     padding: '6px 14px',
                     fontSize: 11,
                     fontWeight: 600,
-                    color: '#ffffff',
                   }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.28)'; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.18)'; }}
                 >
                   {action.actionLabel}
                 </div>
@@ -164,7 +140,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
 
               {/* Arrow if no badge or action */}
               {!action.badge && !action.actionLabel && (
-                <ChevronRight className="relative" style={{ width: 14, height: 14, color: 'rgba(255,255,255,0.45)' }} />
+                <ChevronRight className="relative text-muted-foreground" style={{ width: 14, height: 14 }} />
               )}
             </Link>
           </motion.div>

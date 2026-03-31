@@ -110,35 +110,16 @@ export function DashboardHero({
 
   return (
     <motion.div
-      className="relative overflow-hidden group cursor-default"
+      className="relative overflow-hidden group cursor-default bg-card border border-border"
       style={{
         width: '100%',
-        background: 'linear-gradient(135deg, #e8472a 0%, #c73a22 100%)',
         borderRadius: 16,
         padding: '34px 38px',
       }}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={springTransition}
-      whileHover={{
-        y: -2,
-        boxShadow: '0 20px 50px -12px rgba(200, 58, 34, 0.35)',
-        transition: { duration: 0.25, ease: 'easeOut' },
-      }}
     >
-
-      {/* Right-edge darker gradient overlay */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: 'linear-gradient(to right, transparent 50%, rgba(0,0,0,0.12) 100%)' }}
-      />
-
-      {/* Bottom edge highlight */}
-      <div
-        className="pointer-events-none absolute bottom-0 left-0 right-0"
-        style={{ height: 1, background: 'rgba(255,255,255,0.10)' }}
-      />
-
       <div className="relative flex items-center justify-between gap-8 w-full">
         {/* Left — text */}
         <div className="min-w-0 flex-1">
@@ -151,18 +132,18 @@ export function DashboardHero({
             animate="visible"
             variants={childVariants}
           >
-            <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.70)' }}>
+            <span className="text-muted-foreground" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
               {today}
             </span>
             {onlineCount > 0 && (
               <>
-                <div style={{ width: 1, height: 12, background: 'rgba(255,255,255,0.25)' }} />
+                <div className="bg-border" style={{ width: 1, height: 12 }} />
                 <div className="flex items-center gap-1.5">
                   <div
                     className="animate-pulse rounded-full"
-                    style={{ width: 6, height: 6, background: '#a7f3d0' }}
+                    style={{ width: 6, height: 6, background: '#10b981' }}
                   />
-                  <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.70)' }}>
+                  <span className="text-muted-foreground" style={{ fontSize: 11 }}>
                     {onlineCount} {onlineCount === 1 ? 'profissional online' : 'profissionais online'}
                   </span>
                 </div>
@@ -172,7 +153,8 @@ export function DashboardHero({
 
           {/* Greeting */}
           <motion.h1
-            style={{ fontSize: 34, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
+            className="text-foreground"
+            style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.6px', marginBottom: 8, lineHeight: 1.1 }}
             custom={1}
             initial="hidden"
             animate="visible"
@@ -183,7 +165,8 @@ export function DashboardHero({
 
           {/* Subtitle */}
           <motion.p
-            style={{ fontSize: 14, color: 'rgba(255,255,255,0.90)', lineHeight: 1.6, maxWidth: 500 }}
+            className="text-muted-foreground"
+            style={{ fontSize: 14, lineHeight: 1.6, maxWidth: 500 }}
             custom={2}
             initial="hidden"
             animate="visible"
@@ -197,16 +180,14 @@ export function DashboardHero({
             <motion.div custom={3} initial="hidden" animate="visible" variants={childVariants}>
               <Link
                 to={approvalsHref}
-                className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px active:scale-[0.985]"
+                className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px active:scale-[0.985] bg-primary text-primary-foreground"
                 style={{
                   marginTop: 20,
-                  background: '#ffffff',
                   borderRadius: 8,
                   padding: '9px 18px',
                   fontSize: 13,
                   fontWeight: 600,
-                  color: '#c73a22',
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+                  boxShadow: '0 4px 14px rgba(0,0,0,0.10)',
                 }}
               >
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -218,14 +199,10 @@ export function DashboardHero({
 
         {/* Right — KPI widget */}
         <motion.div
-          className="hidden md:flex items-center shrink-0"
+          className="hidden md:flex items-center shrink-0 bg-muted border border-border"
           style={{
-            background: 'rgba(255,255,255,0.12)',
-            border: '1px solid rgba(255,255,255,0.18)',
             borderRadius: 14,
             padding: '22px 28px',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
             alignSelf: 'center',
           }}
           custom={2}
@@ -235,39 +212,39 @@ export function DashboardHero({
         >
           {/* Obras */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
-            <p style={{ fontSize: 28, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
+            <p className="text-foreground tabular-nums" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 7 }}>
               <AnimatedNumber value={activeProjectsCount} />
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
+            <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Obras
             </p>
-            <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.22)' }} />
+            <div className="absolute bg-border" style={{ right: 0, top: '10%', bottom: '10%', width: 1 }} />
           </div>
 
           {/* Progresso */}
           <div className="text-center relative" style={{ padding: '0 28px' }}>
-            <p style={{ fontSize: 28, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.5px', fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7 }}>
+            <p className="text-foreground tabular-nums" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 7 }}>
               <AnimatedNumber value={avgProgress} suffix="%" />
             </p>
-            <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
+            <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Progresso
             </p>
             {nearestDeadlineDays !== undefined && (
-              <div className="absolute" style={{ right: 0, top: '10%', bottom: '10%', width: 1, background: 'rgba(255,255,255,0.22)' }} />
+              <div className="absolute bg-border" style={{ right: 0, top: '10%', bottom: '10%', width: 1 }} />
             )}
           </div>
 
           {/* Prazo */}
           {nearestDeadlineDays !== undefined && (
             <div className="text-center" style={{ padding: '0 28px' }}>
-              <p style={{
-                fontSize: 28, fontWeight: 600, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 7,
+              <p className="tabular-nums" style={{
+                fontSize: 28, fontWeight: 600, lineHeight: 1, marginBottom: 7,
                 letterSpacing: '-0.5px',
-                color: nearestDeadlineDays < 0 ? '#fecaca' : nearestDeadlineDays < 30 ? '#fef08a' : '#ffffff',
+                color: nearestDeadlineDays < 0 ? 'hsl(var(--destructive))' : nearestDeadlineDays < 30 ? 'hsl(var(--accent-foreground))' : undefined,
               }}>
                 <AnimatedNumber value={Math.abs(nearestDeadlineDays)} suffix="d" />
               </p>
-              <p style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)' }}>
+              <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
               </p>
             </div>

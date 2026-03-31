@@ -18,7 +18,6 @@ const ClientProjects = () => {
     <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
       <PageHero
-        variant="orange"
         title="Minhas Obras"
         subtitle={`${projects.length} ${projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'} à sua conta`}
         icon={<Briefcase />}
