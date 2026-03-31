@@ -39,6 +39,7 @@ export function hydrateComments(data: Comment[]) { comments = dedup(data); emit(
 export function hydrateDocuments(data: ProjectDocument[]) { documents = dedup(data); emit(); }
 export function hydrateUpdates(data: Update[]) { updates = dedup(data); emit(); }
 export function hydrateCosts(data: Cost[]) { costs = dedup(data); emit(); }
+export function hydratePayments(data: StorePayment[]) { payments = dedup(data); emit(); }
 
 // Hook: call to subscribe to changes
 export function useProjectStore() {
