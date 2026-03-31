@@ -221,7 +221,7 @@ export function FinancialHero({ installments, payments, budget, projectProgress,
           </div>
 
           {/* Right: CTAs */}
-          <div className="flex md:flex-col gap-2 shrink-0">
+          <div className="flex gap-2 shrink-0">
             <Button size="sm" className="h-9 text-[12px] gap-1.5" onClick={onAddClick}>
               <Plus className="h-3.5 w-3.5" /> Nova Parcela
             </Button>
