@@ -510,17 +510,16 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
           </div>
         )}
 
-        {/* Footer */}
+        {/* Footer — Cancelar left, Voltar + Próximo right */}
         <div className="border-t border-border px-6 py-3 flex items-center justify-between">
-          <div>
-            {step === 'template' ? (
-              <button
-                onClick={resetAndClose}
-                className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Cancelar
-              </button>
-            ) : (
+          <button
+            onClick={resetAndClose}
+            className="text-[12px] text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Cancelar
+          </button>
+          <div className="flex items-center gap-2">
+            {step !== 'template' && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -532,16 +531,6 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
               >
                 <ChevronLeft className="h-3.5 w-3.5" /> Voltar
               </Button>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {step !== 'template' && step !== 'review' && (
-              <button
-                onClick={resetAndClose}
-                className="text-[12px] text-muted-foreground hover:text-foreground transition-colors mr-1"
-              >
-                Cancelar
-              </button>
             )}
             {step === 'review' ? (
               <Button size="sm" className="text-[12px] gap-1" onClick={handleSubmit} disabled={isAdding}>
