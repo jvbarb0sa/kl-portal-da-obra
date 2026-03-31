@@ -253,6 +253,7 @@ function BudgetCard({ spent, budget }: { spent: number; budget: number }) {
 
 function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; projectId: string }) {
   const [open, setOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [name, setName] = useState('');
   const [leaderId, setLeaderId] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -281,9 +282,14 @@ function StagesTab({ stages, projectId }: { stages: import('@/types').Stage[]; p
       <div className="panel divide-y divide-border">
         <div className="px-5 py-3 border-b border-border flex items-center justify-between">
           <span className="text-sm text-muted-foreground">{stages.length} etapas</span>
-          <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus className="h-4 w-4 mr-1.5" /> Nova Etapa
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
+              <Upload className="h-4 w-4 mr-1.5" /> Importar
+            </Button>
+            <Button size="sm" onClick={() => setOpen(true)}>
+              <Plus className="h-4 w-4 mr-1.5" /> Nova Etapa
+            </Button>
+          </div>
         </div>
         {stages.map((stage) => <StageRow key={stage.id} stage={stage} allStages={stages} />)}
       </div>
