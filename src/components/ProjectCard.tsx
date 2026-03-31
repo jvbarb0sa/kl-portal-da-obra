@@ -35,12 +35,12 @@ const statusDot: Record<string, string> = {
 };
 
 const progressFill: Record<string, string> = {
-  active: 'from-emerald-600 to-emerald-500',
-  completed: 'from-emerald-600 to-emerald-500',
-  cooling: 'from-amber-600 to-amber-500',
-  paused: 'from-muted-foreground/50 to-muted-foreground/35',
-  risk: 'from-red-600 to-red-500',
-  lost: 'from-red-600 to-red-500',
+  active: 'bg-emerald-500',
+  completed: 'bg-emerald-500',
+  cooling: 'bg-amber-500',
+  paused: 'bg-muted-foreground/40',
+  risk: 'bg-red-500',
+  lost: 'bg-red-500',
 };
 
 const insightStyle: Record<InsightTone, string> = {
