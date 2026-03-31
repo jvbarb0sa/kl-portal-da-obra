@@ -393,35 +393,105 @@ export function CreateProjectWizard({
                   </div>
                 )}
 
-                {/* CNPJ found */}
+                {/* CNPJ found — Cartão CNPJ completo */}
                 {cnpjResult && !cnpjLoading && (
-                  <div className="rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-3.5 flex items-start gap-3 mt-3 relative">
-                    <CheckCircle className="h-[18px] w-[18px] text-[#10b981] shrink-0 mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <p style={{ fontSize: 11, textTransform: 'uppercase', color: '#6b7280' }}>Razão Social</p>
-                      <p style={{ fontSize: 14, fontWeight: 700, color: '#0d1829' }}>{cnpjResult.razao_social}</p>
-
-                      <p style={{ fontSize: 11, textTransform: 'uppercase', color: '#6b7280', marginTop: 8 }}>CNPJ</p>
-                      <p style={{ fontSize: 13, color: '#374151' }}>{maskCNPJ(cnpjResult.cnpj)}</p>
-
-                      <div className="mt-2">
-                        <span
-                          className="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium"
-                          style={{
-                            background: cnpjResult.descricao_situacao_cadastral === 'ATIVA' ? '#dcfce7' : '#fee2e2',
-                            color: cnpjResult.descricao_situacao_cadastral === 'ATIVA' ? '#16a34a' : '#dc2626',
-                          }}
-                        >
-                          {cnpjResult.descricao_situacao_cadastral || 'Ativa'}
-                        </span>
-                      </div>
-                    </div>
+                  <div className="rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-4 mt-3 relative">
                     <button
                       onClick={handleClearCnpj}
                       className="text-[11px] text-[#6b7280] hover:text-[#0d1829] transition-colors absolute top-3 right-3"
                     >
                       Corrigir
                     </button>
+
+                    <div className="flex items-start gap-2.5 mb-3">
+                      <CheckCircle className="h-[18px] w-[18px] text-[#10b981] shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <p style={{ fontSize: 14, fontWeight: 700, color: '#0d1829', lineHeight: 1.3 }}>{cnpjResult.razao_social}</p>
+                        {cnpjResult.nome_fantasia && cnpjResult.nome_fantasia !== cnpjResult.razao_social && (
+                          <p style={{ fontSize: 12, color: '#718096', marginTop: 2 }}>{cnpjResult.nome_fantasia}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* CNPJ + Situação */}
+                    <div className="flex items-center gap-2 mb-3">
+                      <span style={{ fontSize: 12, color: '#374151', fontWeight: 500 }}>{maskCNPJ(cnpjResult.cnpj)}</span>
+                      <span
+                        className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                        style={{
+                          background: cnpjResult.descricao_situacao_cadastral === 'ATIVA' ? '#dcfce7' : '#fee2e2',
+                          color: cnpjResult.descricao_situacao_cadastral === 'ATIVA' ? '#16a34a' : '#dc2626',
+                        }}
+                      >
+                        {cnpjResult.descricao_situacao_cadastral || 'Ativa'}
+                      </span>
+                    </div>
+
+                    <div style={{ height: 1, background: '#bbf7d0', margin: '0 -16px', marginBottom: 12 }} />
+
+                    {/* Grid de dados */}
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                      {cnpjResult.data_inicio_atividade && (
+                        <div>
+                          <p style={{ fontSize: 10, textTransform: 'uppercase', color: '#6b7280', fontWeight: 600, letterSpacing: '0.04em' }}>Abertura</p>
+                          <p style={{ fontSize: 12, color: '#0d1829' }}>
+                            {new Date(cnpjResult.data_inicio_atividade + 'T12:00:00').toLocaleDateString('pt-BR')}
+                          </p>
+                        </div>
+                      )}
+                      {cnpjResult.porte && (
+                        <div>
+                          <p style={{ fontSize: 10, textTransform: 'uppercase', color: '#6b7280', fontWeight: 600, letterSpacing: '0.04em' }}>Porte</p>
+                          <p style={{ fontSize: 12, color: '#0d1829' }}>{cnpjResult.porte}</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {cnpjResult.cnae_fiscal_descricao && (
+                      <div className="mt-2.5">
+                        <p style={{ fontSize: 10, textTransform: 'uppercase', color: '#6b7280', fontWeight: 600, letterSpacing: '0.04em' }}>Atividade principal</p>
+                        <p style={{ fontSize: 12, color: '#0d1829' }}>{cnpjResult.cnae_fiscal_descricao}</p>
+                      </div>
+                    )}
+
+                    {cnpjResult.natureza_juridica && (
+                      <div className="mt-2.5">
+                        <p style={{ fontSize: 10, textTransform: 'uppercase', color: '#6b7280', fontWeight: 600, letterSpacing: '0.04em' }}>Natureza jurídica</p>
+                        <p style={{ fontSize: 12, color: '#0d1829' }}>{cnpjResult.natureza_juridica}</p>
+                      </div>
+                    )}
+
+                    {(cnpjResult.logradouro || cnpjResult.municipio) && (
+                      <div className="mt-2.5">
+                        <p style={{ fontSize: 10, textTransform: 'uppercase', color: '#6b7280', fontWeight: 600, letterSpacing: '0.04em' }}>Endereço</p>
+                        <p style={{ fontSize: 12, color: '#0d1829' }}>
+                          {[cnpjResult.logradouro, cnpjResult.numero, cnpjResult.complemento, cnpjResult.bairro].filter(Boolean).join(', ')}
+                          {cnpjResult.municipio ? ` — ${cnpjResult.municipio}` : ''}{cnpjResult.uf ? `/${cnpjResult.uf}` : ''}
+                          {cnpjResult.cep ? ` · CEP ${cnpjResult.cep}` : ''}
+                        </p>
+                      </div>
+                    )}
+
+                    {(cnpjResult.email || cnpjResult.ddd_telefone_1) && (
+                      <div className="grid grid-cols-2 gap-x-4 mt-2.5">
+                        {cnpjResult.email && (
+                          <div>
+                            <p style={{ fontSize: 10, textTransform: 'uppercase', color: '#6b7280', fontWeight: 600, letterSpacing: '0.04em' }}>Email</p>
+                            <p style={{ fontSize: 12, color: '#0d1829' }}>{cnpjResult.email}</p>
+                          </div>
+                        )}
+                        {cnpjResult.ddd_telefone_1 && (
+                          <div>
+                            <p style={{ fontSize: 10, textTransform: 'uppercase', color: '#6b7280', fontWeight: 600, letterSpacing: '0.04em' }}>Telefone</p>
+                            <p style={{ fontSize: 12, color: '#0d1829' }}>{cnpjResult.ddd_telefone_1}</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <p className="text-[10px] text-[#10b981] font-medium mt-3 flex items-center gap-1">
+                      <Check className="h-3 w-3" /> Dados preenchidos automaticamente via CNPJ
+                    </p>
                   </div>
                 )}
 
