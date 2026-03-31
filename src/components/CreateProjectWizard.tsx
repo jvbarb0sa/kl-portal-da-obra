@@ -485,30 +485,6 @@ export function CreateProjectWizard({
                   )}
                 </div>
 
-                <div>
-                  <label className={labelClass}>Tipo de quadro <span style={{ color: '#e8472a' }}>*</span></label>
-                  <Select value={quadroType} onValueChange={setQuadroType}>
-                    <SelectTrigger className={`${inputClass} !flex !items-center`} style={{ background: quadroType ? '#fff' : '#f7f8fa' }}>
-                      <SelectValue placeholder="Selecione o tipo" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {QUADRO_OPTIONS.map(o => (
-                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {quadroType === 'custom' && (
-                    <div className="mt-3 overflow-hidden transition-all duration-150">
-                      <input
-                        className={inputClass}
-                        value={customQuadro}
-                        onChange={e => setCustomQuadro(e.target.value)}
-                        placeholder="Descreva o tipo de quadro"
-                        autoFocus
-                      />
-                    </div>
-                  )}
-                </div>
 
                 <div>
                   <label className={labelClass}>Endereço da obra</label>
