@@ -513,6 +513,41 @@ export function CreateProjectWizard({
                   </div>
                 )}
 
+                {/* Cross-validation badge */}
+                {cnpjResult && !cnpjLoading && cgu.data?.crossValidation && (
+                  <div className={`rounded-[10px] border p-2.5 flex items-center gap-2 mt-3 ${
+                    cgu.data.crossValidation.validated
+                      ? 'border-[#bbf7d0] bg-[#f0fdf4]'
+                      : cgu.data.crossValidation.divergences.length > 0
+                        ? 'border-[#fbbf24] bg-[#fffbeb]'
+                        : 'border-[#e2e8f0] bg-[#f7f8fa]'
+                  }`}>
+                    {cgu.data.crossValidation.validated ? (
+                      <>
+                        <CheckCircle className="h-3.5 w-3.5 text-[#10b981] shrink-0" />
+                        <p className="text-[11px] text-[#047857] font-medium">
+                          ✓ Dados validados — BrasilAPI e CGU concordam
+                        </p>
+                      </>
+                    ) : cgu.data.crossValidation.divergences.length > 0 ? (
+                      <>
+                        <AlertTriangle className="h-3.5 w-3.5 text-[#d97706] shrink-0" />
+                        <div>
+                          <p className="text-[11px] text-[#92400e] font-medium">Divergência entre fontes</p>
+                          {cgu.data.crossValidation.divergences.map((d, i) => (
+                            <p key={i} className="text-[10px] text-[#b45309]">{d}</p>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <Info className="h-3.5 w-3.5 text-[#718096] shrink-0" />
+                        <p className="text-[11px] text-[#718096]">Validação cruzada parcial — uma das fontes indisponível</p>
+                      </>
+                    )}
+                  </div>
+                )}
+
                 {/* CGU Sanctions Alert */}
                 {cnpjResult && !cnpjLoading && cgu.data && cgu.data.hasSanctions && (
                   <div className="rounded-[10px] border border-[#fbbf24] bg-[#fffbeb] p-3 flex items-start gap-3 mt-3">
@@ -552,11 +587,11 @@ export function CreateProjectWizard({
                   </div>
                 )}
 
-                {/* CGU loading */}
-                {cnpjResult && !cnpjLoading && cgu.loading && (
+                {/* Loading */}
+                {cnpjLoading && !cnpjResult && (
                   <div className="flex items-center gap-2 mt-3 py-2">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#718096]" />
-                    <span className="text-[11px] text-[#718096]">Consultando Portal da Transparência...</span>
+                    <span className="text-[11px] text-[#718096]">Consultando BrasilAPI + Portal da Transparência...</span>
                   </div>
                 )}
 
