@@ -1,34 +1,26 @@
 
 
-## Remover gradientes laranja do portal do cliente
+## Clarear os tons de cinza do painel do cliente
 
-O portal do cliente usa headers laranja (`#e8472a → #c73a22`) em vários locais. O painel interno usa cards brancos com borda (`bg-card border border-border`). O objetivo é padronizar tudo.
+O problema: os elementos `bg-muted` (que usam `--black-haze-200`, ~86% lightness) aparecem escuros demais sobre os cards brancos. Ícones, KPI widget e badges ficam com cinza pesado.
 
-### Arquivos a alterar
+### Alterações
 
-**1. `src/components/PageHero.tsx`**
-- Remover o bloco `if (variant === 'orange')` inteiro
-- Fazer todas as chamadas usarem o variant `default` (card branco com borda)
-- Remover o export `HeroStatChip` (usado apenas no variant orange) ou convertê-lo para tema claro
+**1. `DashboardHero.tsx`**
+- KPI widget: trocar `bg-muted` para `bg-black-haze-50` (97% lightness — quase branco)
+- Separadores: manter `bg-border`
 
-**2. `src/components/client-dashboard/DashboardHero.tsx`**
-- Converter de fundo coral gradient para card branco (`bg-card border border-border rounded-2xl`)
-- Trocar cores de texto de branco para `text-foreground` / `text-muted-foreground`
-- KPI widget: trocar glassmorphism branco para `bg-muted` com bordas normais
-- CTA button: trocar de fundo branco/texto coral para `bg-primary text-white`
-- Remover overlays de gradiente escuro
+**2. `DashboardQuickAccess.tsx`**
+- Ícone circular: trocar `bg-muted` para `bg-black-haze-50`
+- Badge chip: trocar `bg-muted` para `bg-black-haze-50`
+- Action button: trocar `bg-muted` para `bg-black-haze-50`
 
-**3. `src/components/client-dashboard/DashboardQuickAccess.tsx`**
-- Trocar os links de `background: linear-gradient(135deg, #e8472a...)` para cards brancos com borda e hover sutil
-- Ícones e textos: trocar de branco para `text-foreground` / `text-muted-foreground`
+**3. `PageHero.tsx`**
+- Ícone container: trocar `bg-muted` para `bg-black-haze-50`
 
-**4. `src/pages/client/ClientDocuments.tsx`, `ClientProjects.tsx`, `ClientTimeline.tsx`, `ClientTeam.tsx`, `ClientCalls.tsx`**
-- Remover `variant="orange"` de todas as chamadas `<PageHero>`
-- Substituir `<HeroStatChip>` por stat chips compatíveis com fundo branco (ou removê-los)
+**4. `HeroStatChip` (em `PageHero.tsx`)**
+- Container: trocar `bg-muted` para `bg-black-haze-50`
+- Ícone interno: trocar `bg-background` para `bg-white`
 
-**5. `src/components/PageHero.tsx` — `HeroStatChip`**
-- Converter para tema claro: fundo `bg-muted`, texto `text-foreground`, borda `border`
-
-### Resultado
-Todos os headers do portal do cliente ficam com visual branco/card idêntico ao painel interno, sem nenhum gradiente laranja.
+Isso usa a escala Black Haze já definida no sistema — o tom 50 (220 14% 97%) é quase branco, criando contraste suave sem parecer pesado.
 
