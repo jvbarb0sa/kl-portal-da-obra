@@ -88,6 +88,11 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
 
   const stepIndex = STEPS.findIndex(s => s.key === step);
 
+  const templateLabel = useMemo(() => {
+    const tmpl = TEMPLATES.find(t => t.id === selectedTemplate);
+    return tmpl?.label || 'Parcela';
+  }, [selectedTemplate]);
+
   const resetAndClose = () => {
     setStep('template');
     setSelectedTemplate(null);
