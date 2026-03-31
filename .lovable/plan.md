@@ -1,50 +1,50 @@
 
 
-## Refinar o Wizard de Nova Parcela — menos genérico, mais produto
+## Remover WhatsApp + Melhorar Notificações do Cliente
 
-### Diagnóstico
-O wizard tem cara de template: step indicator circular com linhas, cards de template com ícones em caixas cinzas, espaçamento uniforme demais. Funciona mas não tem personalidade.
+### O que muda
 
-### Mudanças
+**1. Remover WhatsApp das notificações (ambos portais)**
+- Remover a opção `whatsapp` do array de canais em `ClientProfile.tsx` e `InternalProfile.tsx`
+- Remover `whatsapp` do state `notifications`
 
-**1. Step indicator → texto simples com barra de progresso**
-Trocar os círculos numerados por uma barra fina de progresso no topo + label do passo atual como título. Mais limpo, menos "wizard genérico".
+**2. Melhorar a seção de Notificações do cliente**
+Tornar a seção mais informativa e menos genérica:
 
-```text
-Antes:  (1)──(2)──(3)──(4)
-Depois: ████████░░░░░░░░░░░░  Passo 1 de 4
-```
+- Adicionar ícones específicos para cada canal (Bell para Push, Smartphone para SMS, Mail para E-mail)
+- Adicionar um badge "Em breve" nos canais SMS (já que provavelmente não está implementado ainda)
+- Melhorar as descrições com mais contexto sobre o que cada canal notifica
+- Adicionar uma nota contextual no topo: quais tipos de evento geram notificações (atualizações de projeto, documentos, aprovações, etc.)
 
-**2. Template cards → lista compacta com radio visual**
-Em vez de 4 cards com ícones em caixas cinza (que é o padrão AI), usar uma lista vertical com radio buttons estilizados, descrição ao lado, e highlight na seleção. Mais decisivo, menos decorativo.
-
-**3. Cobertura contratual → mover para o step de Valores**
-No step de Template o usuário só precisa escolher o tipo. A barra de cobertura é contexto financeiro que faz mais sentido junto do campo de valor.
-
-**4. Footer → simplificar posição do Cancelar**
-Cancelar como texto link à esquerda (sem borda), Voltar como ghost, ação principal à direita. Menos botões competindo visualmente.
-
-**5. Step de Regras → toggle switches em vez de checkbox cards**
-As regras de bloqueio com checkbox + card com borda colorida é verboso. Usar Switch com label inline, mais compacto.
-
-### Arquivo
+### Arquivos
 
 | Arquivo | Ação |
 |---|---|
-| `src/components/financial/NewInstallmentWizard.tsx` | Reescrever UI dos 4 steps mantendo toda a lógica |
+| `src/pages/client/ClientProfile.tsx` | Remover WhatsApp, melhorar UI de notificações |
+| `src/pages/internal/InternalProfile.tsx` | Remover WhatsApp, manter consistência |
 
-### Estrutura final
+### Estrutura final da seção Notificações
 
 ```text
-DialogContent
-├── Progress bar (h-1, colored fill based on step)
-├── Step content
-│   ├── template: título + lista vertical radio-style (4 opções)
-│   ├── details: campos + cobertura contratual (movida daqui)
-│   ├── rules: 2x Switch inline (produção / entrega)
-│   └── review: summary card (sem mudanças estruturais)
-└── Footer
-    ├── Left: "Cancelar" (text link) | "← Voltar" (ghost)
-    └── Right: "Próximo →" | "Criar parcela"
+SectionCard
+├── Título: "Notificações"
+├── Subtítulo: "Escolha como deseja ser notificado sobre atualizações, documentos e aprovações."
+├── Canal: Push
+│   ├── Icon: Bell
+│   ├── Label: "Notificações Push"
+│   ├── Desc: "Receba alertas em tempo real no navegador e dispositivo."
+│   └── Switch (ativo)
+├── Divider
+├── Canal: SMS
+│   ├── Icon: Smartphone
+│   ├── Label: "SMS" + badge "Em breve"
+│   ├── Desc: "Alertas por mensagem de texto para eventos críticos."
+│   └── Switch (desabilitado)
+├── Divider
+└── Canal: E-mail
+    ├── Icon: Mail
+    ├── Label: "E-mail"
+    ├── Desc: "Resumos e notificações importantes por email."
+    └── Switch (ativo)
 ```
 
