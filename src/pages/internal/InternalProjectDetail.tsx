@@ -1,4 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
+import { ImportStagesWizard } from '@/components/ImportStagesWizard';
 import { formatCurrency } from '@/lib/utils';
 import { EditStageDialog } from '@/components/EditStageDialog';
 import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
