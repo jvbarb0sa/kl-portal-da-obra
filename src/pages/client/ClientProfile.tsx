@@ -13,6 +13,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
 import { Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 /* ── Static data ──────────────────────────────────────── */
 
@@ -50,7 +51,7 @@ export default function ClientProfile() {
   const [language, setLanguage] = useState('pt-BR');
   const [timezone, setTimezone] = useState('america-sao-paulo');
   const [dailySummary, setDailySummary] = useState(true);
-  const [notifications, setNotifications] = useState({ push: true, sms: false, whatsapp: true, email: true });
+  const [notifications, setNotifications] = useState({ push: true, sms: false, email: true });
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,23 +220,31 @@ export default function ClientProfile() {
               {/* Notificações */}
               <SectionCard>
                 <SectionTitle>Notificações</SectionTitle>
-                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Escolha como deseja ser notificado.</p>
+                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Escolha como deseja ser notificado sobre atualizações, documentos e aprovações.</p>
 
                 {([
-                  { key: 'push' as const, label: 'Notificações Push', desc: 'Notificações no navegador e dispositivo.' },
-                  { key: 'sms' as const, label: 'SMS', desc: 'Receba alertas por mensagem de texto.' },
-                  { key: 'whatsapp' as const, label: 'WhatsApp', desc: 'Atualizações pelo WhatsApp.' },
-                  { key: 'email' as const, label: 'E-mail', desc: 'Notificações por email.' },
+                  { key: 'push' as const, label: 'Notificações Push', desc: 'Receba alertas em tempo real no navegador e dispositivo.', icon: Bell, disabled: false, comingSoon: false },
+                  { key: 'sms' as const, label: 'SMS', desc: 'Alertas por mensagem de texto para eventos críticos.', icon: Smartphone, disabled: true, comingSoon: true },
+                  { key: 'email' as const, label: 'E-mail', desc: 'Resumos e notificações importantes por email.', icon: Mail, disabled: false, comingSoon: false },
                 ]).map((item, i, arr) => (
                   <div key={item.key}>
-                    <div className="flex items-center justify-between py-3">
-                      <div>
-                        <p className="text-sm font-medium text-foreground">{item.label}</p>
-                        <p className="text-xs text-muted-foreground/70">{item.desc}</p>
+                    <div className="flex items-center justify-between py-3.5">
+                      <div className="flex items-center gap-3">
+                        <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${item.disabled ? 'bg-muted' : 'bg-primary/10'}`}>
+                          <item.icon className={`h-4 w-4 ${item.disabled ? 'text-muted-foreground/50' : 'text-primary'}`} />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className={`text-sm font-medium ${item.disabled ? 'text-muted-foreground/60' : 'text-foreground'}`}>{item.label}</p>
+                            {item.comingSoon && <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-medium">Em breve</Badge>}
+                          </div>
+                          <p className="text-xs text-muted-foreground/70">{item.desc}</p>
+                        </div>
                       </div>
                       <Switch
                         checked={notifications[item.key]}
                         onCheckedChange={checked => setNotifications(prev => ({ ...prev, [item.key]: checked }))}
+                        disabled={item.disabled}
                       />
                     </div>
                     {i < arr.length - 1 && <div className="h-px bg-border/50" />}
