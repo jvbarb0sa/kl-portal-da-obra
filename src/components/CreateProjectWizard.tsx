@@ -110,7 +110,7 @@ export function CreateProjectWizard({
     setCnpjNotFound(false); setManualMode(false); setManualRazao('');
     setManualFantasia(''); setClientId(''); setUseExistingClient(false);
     setExistingClientMatch(null);
-    setName(''); setQuadroType(''); setCustomQuadro('');
+    setName('');
     setAddress(''); setDescription('');
     setStartDate(''); setDeadline(''); setBudget('');
     setStatus('active'); setNameError('');
