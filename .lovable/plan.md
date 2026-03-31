@@ -1,51 +1,34 @@
 
 
-## Validação cruzada BrasilAPI + CGU para dados completos da empresa
+## Corrigir exibição do valor gasto nos projetos
 
-### Problema atual
-- BrasilAPI é consultada no frontend (dados cadastrais do CNPJ)
-- CGU é consultada separadamente via edge function (sanções, contratos, licitações)
-- Não há validação cruzada entre as duas fontes
-- A API da CGU também retorna dados cadastrais da empresa que podem complementar/validar os da BrasilAPI
+### Problema
+O sistema tem duas fontes de dados financeiros:
+- **Tabela `costs`** (custos operacionais internos) — usada pelo Ed. Lotus Tower
+- **Tabela `payments`** (recebimentos de parcelas) — usada por Parque Verde e Reforma Aidden
 
-### O que muda
+A função `getProjectSpent()` só soma da tabela `costs`. Projetos que usam o sistema de parcelas/pagamentos mostram R$ 0,00.
 
-**1. Expandir a edge function `cgu-lookup`** para também consultar o endpoint de dados cadastrais da CGU (`/api-de-dados/fornecedores/cnpj/{cnpj}` ou equivalente), retornando os dados da empresa segundo o governo federal além de sanções/contratos/licitações.
-
-**2. Mover a busca CNPJ da BrasilAPI para a edge function** — em vez de chamar BrasilAPI direto do frontend, a edge function faz as duas chamadas (BrasilAPI + CGU) em paralelo e retorna um objeto unificado com:
-- Dados da BrasilAPI (razão social, fantasia, endereço, CNAE, etc.)
-- Dados da CGU (fornecedor federal, sanções, contratos, licitações)
-- Flag `validated: true` quando os dados coincidem entre as duas fontes
-- Divergências sinalizadas (ex: razão social diferente entre fontes)
-
-**3. Atualizar o hook `useCguLookup`** para retornar o objeto unificado com dados de ambas as fontes, substituindo a chamada direta à BrasilAPI no wizard.
-
-**4. Atualizar o wizard `CreateProjectWizard`** para:
-- Fazer uma única chamada (à edge function) em vez de duas separadas
-- Exibir badge de "Dados validados" quando BrasilAPI e CGU concordam
-- Mostrar alerta de divergência quando houver diferenças entre as fontes
-- Preencher o card CNPJ com dados consolidados de ambas as fontes
-
-**5. Atualizar o `CguPanel`** (página do cliente) para também exibir os dados completos da empresa vindos da CGU (dados de fornecedor federal).
+### Solução
+Incluir os pagamentos (`payments`) no cálculo do gasto exibido, sem quebrar o fluxo existente de custos.
 
 ### Arquivos alterados
-- `supabase/functions/cgu-lookup/index.ts` — adicionar chamada à BrasilAPI + endpoint de fornecedor CGU, retornar objeto unificado
-- `src/hooks/useCguLookup.ts` — expandir interfaces para incluir dados cadastrais unificados
-- `src/components/CreateProjectWizard.tsx` — remover `fetchCNPJ` direto, usar hook unificado, mostrar validação cruzada
-- `src/components/CguPanel.tsx` — exibir dados completos do fornecedor federal
+
+**1. `src/hooks/useSupabaseData.ts`** — Adicionar query `useAllPaymentsQuery()` que busca todos os pagamentos (não apenas por projeto), para alimentar o store global.
+
+**2. `src/stores/projectStore.ts`** — Adicionar `hydratePayments` e `getStorePayments` para armazenar pagamentos no store global.
+
+**3. `src/stores/projectSelectors.ts`** — Atualizar `getProjectSpent()` para somar custos + pagamentos do projeto.
+
+**4. `src/components/DataProvider.tsx`** — Incluir a query de payments e hidratar o store na inicialização.
 
 ### Detalhes técnicos
-
-A edge function fará em paralelo:
 ```text
-BrasilAPI ──► razao_social, fantasia, endereço, CNAE, porte, situação
-CGU /ceis   ──► sanções CEIS
-CGU /cnep   ──► sanções CNEP
-CGU /cepim  ──► sanções CEPIM
-CGU /contratos ──► contratos federais
-CGU /licitacoes ──► licitações
-CGU /fornecedores ──► dados cadastrais do fornecedor federal
+getProjectSpent(projectId):
+  costTotal  = sum(costs where projectId)
+  payTotal   = sum(payments where projectId)
+  return costTotal + payTotal
 ```
 
-Retorno unificado com campo `crossValidation` indicando se razão social e situação cadastral batem entre as fontes.
+Isso garante que o valor exibido na lista de projetos, no dashboard e na tabela de analytics reflita a soma real de todas as movimentações financeiras, independente de qual sistema o projeto usa.
 
