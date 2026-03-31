@@ -87,7 +87,6 @@ export function CreateProjectWizard({
   // Step 0 — Cliente
   const [cnpjInput, setCnpjInput] = useState('');
   const [cnpjLoading, setCnpjLoading] = useState(false);
-  const [cnpjResult, setCnpjResult] = useState<CnpjResult | null>(null);
   const [cnpjNotFound, setCnpjNotFound] = useState(false);
   const [manualMode, setManualMode] = useState(false);
   const [manualRazao, setManualRazao] = useState('');
