@@ -240,7 +240,7 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
         <div className="flex-1 overflow-hidden bg-muted" style={{ height: 5, borderRadius: 3 }}>
           <div
             className="h-full transition-all duration-500"
-            style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)', borderRadius: 3 }}
+            style={{ width: `${progress}%`, background: 'hsl(var(--primary))', borderRadius: 3 }}
           />
         </div>
         <span className="text-foreground" style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums', minWidth: 32, textAlign: 'right' }}>

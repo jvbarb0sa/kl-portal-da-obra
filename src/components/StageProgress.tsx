@@ -35,7 +35,6 @@ export function StageProgress({ stages, currentStageId, className, compact }: St
           {stages.map((stage) => {
             const progress = getStageProgressWithChecklist(stage);
             const effectiveStatus = progress === 100 ? 'completed' : stage.status;
-            const showGradient = effectiveStatus === 'in_progress' && progress > 0 && progress < 100;
             const isCurrent = stage.id === currentStageId;
             return (
               <Tooltip key={stage.id}>
@@ -46,9 +45,6 @@ export function StageProgress({ stages, currentStageId, className, compact }: St
                       isCurrent ? 'h-[5px]' : 'h-[4px]',
                       stageStatusColor[effectiveStatus]
                     )}
-                    style={showGradient ? {
-                      background: `linear-gradient(90deg, hsl(var(--primary)) ${progress}%, hsl(var(--muted)) ${progress}%)`
-                    } : undefined}
                   />
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs">
