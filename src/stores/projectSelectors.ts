@@ -1,7 +1,7 @@
 import type { TimelineEntry } from '@/types';
 import {
   getStoreStages, getStoreUpdates, getStoreDocuments,
-  getStoreCalls, getStoreCosts, getStoreComments,
+  getStoreCalls, getStoreCosts, getStoreComments, getStorePayments,
 } from './projectStore';
 
 /** Normalize a date-only string (YYYY-MM-DD) to an ISO timestamp with a fixed hour to avoid timezone quirks */
