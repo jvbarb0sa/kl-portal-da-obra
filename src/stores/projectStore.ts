@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Project, Call, Comment, ProjectDocument, Stage, Cost, Update, TimelineEntry } from '@/types';
+import type { StorePayment } from '@/hooks/useSupabaseData';
 
 // Mutable state
 let projects: Project[] = [];
@@ -9,6 +10,7 @@ let comments: Comment[] = [];
 let documents: ProjectDocument[] = [];
 let updates: Update[] = [];
 let costs: Cost[] = [];
+let payments: StorePayment[] = [];
 let listeners: Set<() => void> = new Set();
 let version = 0;
 
