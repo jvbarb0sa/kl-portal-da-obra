@@ -13,36 +13,49 @@
     --font-display: 'Inter', system-ui, sans-serif;
     --font-mono: 'Inter', ui-monospace, monospace;
 
-    /* Layer 0 — App background: cool grey */
-    --background: 228 12% 94%;
-    --foreground: 220 30% 9%;
+    /* Black Haze — Brand grey scale */
+    --black-haze-50: 220 14% 97%;
+    --black-haze-100: 224 14% 94%;
+    --black-haze-200: 218 16% 86%;
+    --black-haze-300: 216 17% 74%;
+    --black-haze-400: 214 16% 60%;
+    --black-haze-500: 215 18% 48%;
+    --black-haze-600: 216 20% 39%;
+    --black-haze-700: 218 20% 32%;
+    --black-haze-800: 218 18% 27%;
+    --black-haze-900: 218 16% 24%;
+    --black-haze-950: 222 14% 16%;
+
+    /* Layer 0 — App background */
+    --background: var(--black-haze-100);
+    --foreground: var(--black-haze-950);
 
     /* Layer 1 — Card: crisp white */
     --card: 0 0% 100%;
-    --card-foreground: 220 30% 9%;
+    --card-foreground: var(--black-haze-950);
 
     /* Layer 2 — Popover */
     --popover: 0 0% 100%;
-    --popover-foreground: 220 30% 9%;
+    --popover-foreground: var(--black-haze-950);
 
     /* Functional */
     --primary: 8 81% 53%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 220 20% 18%;
+    --secondary: var(--black-haze-50);
+    --secondary-foreground: var(--black-haze-800);
 
-    --muted: 214 18% 93%;
-    --muted-foreground: 215 16% 43%;
+    --muted: var(--black-haze-200);
+    --muted-foreground: var(--black-haze-500);
 
-    --accent: 214 20% 96%;
-    --accent-foreground: 220 20% 18%;
+    --accent: var(--black-haze-50);
+    --accent-foreground: var(--black-haze-800);
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
+    --border: var(--black-haze-200);
+    --input: var(--black-haze-200);
     --ring: 8 81% 53%;
 
     --radius: 0.5rem;
