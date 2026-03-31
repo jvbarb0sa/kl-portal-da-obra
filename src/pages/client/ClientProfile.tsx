@@ -230,9 +230,7 @@ export default function ClientProfile() {
                   <div key={item.key}>
                     <div className="flex items-center justify-between py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${item.disabled ? 'bg-muted' : 'bg-primary/10'}`}>
-                          <item.icon className={`h-4 w-4 ${item.disabled ? 'text-muted-foreground/50' : 'text-primary'}`} />
-                        </div>
+                        <item.icon className={`h-4 w-4 ${item.disabled ? 'text-muted-foreground/40' : 'text-muted-foreground'}`} />
                         <div>
                           <div className="flex items-center gap-2">
                             <p className={`text-sm font-medium ${item.disabled ? 'text-muted-foreground/60' : 'text-foreground'}`}>{item.label}</p>
