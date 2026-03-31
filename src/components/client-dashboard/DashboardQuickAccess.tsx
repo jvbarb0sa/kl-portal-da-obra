@@ -88,7 +88,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
             >
               {/* Icon */}
               <div
-                className="flex items-center justify-center shrink-0 bg-black-haze-50"
+                className="flex items-center justify-center shrink-0 bg-secondary"
                 style={{
                   width: 42,
                   height: 42,
