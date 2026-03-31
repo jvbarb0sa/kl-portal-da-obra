@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Progress } from '@/components/ui/progress';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Upload, FileText, X, Pencil, Filter, ChevronDown, Receipt, ShieldAlert, Package, Truck, CalendarClock, TrendingUp } from 'lucide-react';
+import { EditInstallmentDialog } from './EditInstallmentDialog';
 import { NewInstallmentWizard } from './NewInstallmentWizard';
 import { ImportInstallmentsWizard } from './ImportInstallmentsWizard';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
