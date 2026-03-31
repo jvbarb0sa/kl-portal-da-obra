@@ -93,6 +93,7 @@ export function CreateProjectWizard({
   const { toast } = useToast();
   const addProjectMutation = useAddProject();
   const addClientMutation = useAddClient();
+  const cgu = useCguLookup();
 
   const [step, setStep] = useState(0);
   const [animDir, setAnimDir] = useState<'next' | 'prev'>('next');
