@@ -55,8 +55,9 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
 
   // Subscribe to realtime updates
   useEffect(() => {
+    const channelName = `notifications-updates-${Date.now()}`;
     const channel = supabase
-      .channel('notifications-updates')
+      .channel(channelName)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'updates' }, (payload) => {
         const row = payload.new as any;
         const project = projects.find((p) => p.id === row.project_id);
