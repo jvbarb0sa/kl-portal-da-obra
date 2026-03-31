@@ -168,6 +168,12 @@ export function CreateProjectWizard({
     setCnpjLoading(false);
     if (result) {
       setCnpjResult(result);
+      // Auto-fill address from CNPJ
+      const parts = [result.logradouro, result.numero, result.complemento, result.bairro, result.municipio, result.uf].filter(Boolean);
+      if (parts.length > 0) {
+        const fullAddr = `${result.logradouro || ''}${result.numero ? ', ' + result.numero : ''}${result.complemento ? ' ' + result.complemento : ''}${result.bairro ? ' - ' + result.bairro : ''}${result.municipio ? ', ' + result.municipio : ''}${result.uf ? '/' + result.uf : ''}${result.cep ? ' - CEP ' + result.cep : ''}`;
+        setAddress(fullAddr.trim());
+      }
     } else {
       setCnpjNotFound(true);
     }
