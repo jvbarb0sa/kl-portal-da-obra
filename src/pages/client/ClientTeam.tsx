@@ -33,23 +33,20 @@ const ClientTeam = () => {
 
   return (
     <div className="p-5 md:p-8 space-y-6">
-      <PageHero variant="orange" title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras" icon={<Users />}>
+      <PageHero title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras" icon={<Users />}>
         <div className="flex items-center gap-3">
           <HeroStatChip label="Profissionais" value={clientTeam.length} />
           {onlineCount > 0 && (
             <div
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800"
               style={{
-                background: 'rgba(16,185,129,0.20)',
-                backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(16,185,129,0.25)',
                 borderRadius: 10,
                 padding: '8px 14px',
               }}
             >
               <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
-              <span className="tabular-nums" style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>
-                {onlineCount} <span style={{ fontSize: 10, fontWeight: 600, opacity: 0.7 }}>online</span>
+              <span className="tabular-nums text-foreground" style={{ fontSize: 13, fontWeight: 700 }}>
+                {onlineCount} <span className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600 }}>online</span>
               </span>
             </div>
           )}

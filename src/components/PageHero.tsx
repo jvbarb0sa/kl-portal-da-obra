@@ -18,67 +18,7 @@ interface PageHeroProps {
   icon?: ReactNode;
 }
 
-export function PageHero({ title, subtitle, children, variant = 'default', icon }: PageHeroProps) {
-  if (variant === 'orange') {
-    return (
-      <motion.div
-        className="relative overflow-hidden"
-        style={{
-          width: '100%',
-          background: 'linear-gradient(135deg, #e8472a 0%, #c73a22 100%)',
-          borderRadius: 16,
-          padding: '32px 36px',
-        }}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={heroTransition}
-      >
-
-        {/* Bottom edge highlight */}
-        <div
-          className="pointer-events-none absolute bottom-0 left-0 right-0"
-          style={{ height: 1, background: 'rgba(255,255,255,0.10)' }}
-        />
-
-        <div className="relative flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            {icon && (
-              <motion.div
-                className="shrink-0 flex items-center justify-center"
-                style={{
-                  width: 48, height: 48, borderRadius: 14,
-                  background: 'rgba(255,255,255,0.12)',
-                  backdropFilter: 'blur(8px)',
-                  border: '1px solid rgba(255,255,255,0.10)',
-                }}
-                custom={0}
-                initial="hidden"
-                animate="visible"
-                variants={childVariants}
-              >
-                <div className="text-white [&>svg]:h-5 [&>svg]:w-5">{icon}</div>
-              </motion.div>
-            )}
-            <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
-              <h1 style={{ fontSize: 22, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-                {title}
-              </h1>
-              <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 3 }}>
-                {subtitle}
-              </p>
-            </motion.div>
-          </div>
-          {children && (
-            <motion.div className="hidden md:flex items-center gap-3" custom={2} initial="hidden" animate="visible" variants={childVariants}>
-              {children}
-            </motion.div>
-          )}
-        </div>
-      </motion.div>
-    );
-  }
-
-  // Default variant — white card with gradient stripe
+export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
   return (
     <motion.div
       className="relative overflow-hidden bg-card border border-border"
@@ -120,45 +60,39 @@ export function PageHero({ title, subtitle, children, variant = 'default', icon 
   );
 }
 
-/** Glassmorphism stat chip for use inside PageHero (orange variant) */
+/** Stat chip for use inside PageHero */
 export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; value: string | number; icon?: ReactNode }) {
   return (
     <div
-      className="flex items-center gap-3"
+      className="flex items-center gap-3 bg-muted border border-border"
       style={{
-        background: 'rgba(255,255,255,0.14)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        border: '1px solid rgba(255,255,255,0.18)',
         borderRadius: 14,
         padding: '12px 20px',
         minWidth: 80,
-        boxShadow: '0 4px 16px -4px rgba(0,0,0,0.10)',
       }}
     >
       {chipIcon && (
         <div
-          className="flex items-center justify-center shrink-0"
+          className="flex items-center justify-center shrink-0 bg-background"
           style={{
             width: 36,
             height: 36,
             borderRadius: 10,
-            background: 'rgba(255,255,255,0.15)',
           }}
         >
-          <div className="text-white/70 [&>svg]:h-4 [&>svg]:w-4">{chipIcon}</div>
+          <div className="text-muted-foreground [&>svg]:h-4 [&>svg]:w-4">{chipIcon}</div>
         </div>
       )}
       <div className="flex flex-col">
         <span
-          className="tabular-nums"
-          style={{ fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.70)', lineHeight: 1 }}
+          className="tabular-nums text-muted-foreground"
+          style={{ fontSize: 9, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', lineHeight: 1 }}
         >
           {label}
         </span>
         <span
-          className="tabular-nums"
-          style={{ fontSize: 22, fontWeight: 600, color: '#ffffff', lineHeight: 1.15, marginTop: 2, letterSpacing: '-0.3px' }}
+          className="tabular-nums text-foreground"
+          style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.15, marginTop: 2, letterSpacing: '-0.3px' }}
         >
           {value}
         </span>

@@ -29,23 +29,13 @@ const ClientDocuments = () => {
   return (
     <div className="p-5 md:p-8 space-y-6">
       {/* Hero */}
-      <PageHero variant="orange" title="Documentos" subtitle="Biblioteca operacional dos seus projetos" icon={<FolderOpen />}>
+      <PageHero title="Documentos" subtitle="Biblioteca operacional dos seus projetos" icon={<FolderOpen />}>
         <div className="flex items-center gap-3">
           <HeroStatChip label="Docs" value={clientDocuments.length} icon={<FileDown />} />
           <Button
             size="sm"
             onClick={() => setOpen(true)}
-            className="gap-2 bg-white/[0.18] hover:bg-white/[0.28] text-white border-0 transition-all duration-150 hover:scale-[1.03] active:scale-[0.985]"
-            style={{
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              border: '1px solid rgba(255,255,255,0.20)',
-              borderRadius: 12,
-              padding: '10px 20px',
-              fontSize: 13,
-              fontWeight: 600,
-              boxShadow: '0 4px 16px -4px rgba(0,0,0,0.10)',
-            }}
+            className="gap-2"
           >
             <Upload className="h-4 w-4" />
             Enviar
