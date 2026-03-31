@@ -55,10 +55,10 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
 
   // Subscribe to realtime updates
   useEffect(() => {
-    const channelName = `notifications-updates-${Date.now()}`;
-    const channel = supabase
-      .channel(channelName)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'updates' }, (payload) => {
+    const channelName = `notifications-updates-${crypto.randomUUID()}`;
+    const channel = supabase.channel(channelName);
+
+    channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'updates' }, (payload) => {
         const row = payload.new as any;
         const project = projects.find((p) => p.id === row.project_id);
         addNotification({ title: row.title || 'Nova atualização', description: project ? `em ${project.name}` : 'Nova atualização no projeto', projectId: row.project_id, type: 'update' });
