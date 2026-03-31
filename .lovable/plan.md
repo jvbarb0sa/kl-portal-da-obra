@@ -1,26 +1,31 @@
 
 
-## Clarear os tons de cinza do painel do cliente
+## Remover gradientes das barras de progresso
 
-O problema: os elementos `bg-muted` (que usam `--black-haze-200`, ~86% lightness) aparecem escuros demais sobre os cards brancos. Ícones, KPI widget e badges ficam com cinza pesado.
+Os gradientes navy-to-coral (`#0f1f3d → #e8472a`) e shimmer effects nas barras de progresso dão aparência artificial. Substituir por cores sólidas, limpas.
 
-### Alterações
+### Arquivos e alterações
 
-**1. `DashboardHero.tsx`**
-- KPI widget: trocar `bg-muted` para `bg-black-haze-50` (97% lightness — quase branco)
-- Separadores: manter `bg-border`
+**1. `src/components/ProjectCard.tsx`**
+- Linha 37-44: trocar `progressFill` de gradientes (`from-X to-Y`) para cores sólidas (`bg-emerald-500`, `bg-amber-500`, `bg-red-500`, etc.)
+- Linha 124: trocar `bg-gradient-to-r` para cor sólida via classe
 
-**2. `DashboardQuickAccess.tsx`**
-- Ícone circular: trocar `bg-muted` para `bg-black-haze-50`
-- Badge chip: trocar `bg-muted` para `bg-black-haze-50`
-- Action button: trocar `bg-muted` para `bg-black-haze-50`
+**2. `src/components/client-dashboard/DashboardProjectSpotlight.tsx`**
+- Linha 196: trocar `linear-gradient(90deg, #0f1f3d 0%, #e8472a 100%)` para cor sólida `hsl(var(--primary))` (azul navy)
+- Linhas 202-211: remover shimmer animation overlay
+- Linha 256: trocar gradiente do compact card para cor sólida
 
-**3. `PageHero.tsx`**
-- Ícone container: trocar `bg-muted` para `bg-black-haze-50`
+**3. `src/components/StageProgress.tsx`**
+- Linhas 38, 49-51: remover lógica de `showGradient` e o `linear-gradient` inline style
+- Em vez do gradiente, usar duas divs lado a lado (preenchida + vazia) ou simplesmente a cor sólida `bg-primary` com width proporcional dentro de um container `bg-muted`
 
-**4. `HeroStatChip` (em `PageHero.tsx`)**
-- Container: trocar `bg-muted` para `bg-black-haze-50`
-- Ícone interno: trocar `bg-background` para `bg-white`
+### Cores sólidas propostas
+- **active/completed**: `bg-emerald-500`
+- **cooling**: `bg-amber-500`
+- **risk/lost**: `bg-red-500`
+- **paused**: `bg-muted-foreground/40`
+- **in_progress (stage)**: `bg-primary` (navy)
+- **Spotlight progress**: `hsl(var(--primary))`
 
-Isso usa a escala Black Haze já definida no sistema — o tom 50 (220 14% 97%) é quase branco, criando contraste suave sem parecer pesado.
+Resultado: barras flat, sólidas, sem shimmer, sem gradiente — visual limpo e profissional.
 
