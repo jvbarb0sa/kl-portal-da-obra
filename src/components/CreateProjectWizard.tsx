@@ -629,8 +629,8 @@ export function CreateProjectWizard({
                   ) : (
                     <p className={hintClass}>Use um nome descritivo que identifique a obra</p>
                   )}
-                </div>
-
+                  </div>
+                )}
 
                 <div>
                   <label className={labelClass}>Endereço da obra</label>
