@@ -48,6 +48,19 @@ interface CnpjResult {
   nome_fantasia: string;
   cnpj: string;
   descricao_situacao_cadastral: string;
+  data_inicio_atividade?: string;
+  porte?: string;
+  cnae_fiscal_descricao?: string;
+  natureza_juridica?: string;
+  logradouro?: string;
+  numero?: string;
+  complemento?: string;
+  bairro?: string;
+  municipio?: string;
+  uf?: string;
+  cep?: string;
+  email?: string;
+  ddd_telefone_1?: string;
 }
 
 async function fetchCNPJ(cnpj: string): Promise<CnpjResult | null> {
