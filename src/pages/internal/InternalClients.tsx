@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { useUpdateClient, useDeleteClient } from '@/hooks/useSupabaseMutations';
@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
 import { Building2, MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
+import { CguPanel } from '@/components/CguPanel';
 
 export default function InternalClients() {
   const { clients } = useClientStore();
@@ -237,14 +238,20 @@ export default function InternalClients() {
 
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
       <Dialog open={!!editId} onOpenChange={(open) => { if (!open) setEditId(null); }}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Editar Empresa</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2"><Label>Nome do contato *</Label><Input value={editName} onChange={(e) => setEditName(e.target.value)} /></div>
-            <div className="space-y-2"><Label>Empresa *</Label><Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></div>
-            <div className="space-y-2"><Label>CNPJ</Label><Input value={editCnpj} onChange={(e) => setEditCnpj(e.target.value)} placeholder="00.000.000/0000-00" /></div>
-            <div className="space-y-2"><Label>Email *</Label><Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} /></div>
-            <div className="space-y-2"><Label>Telefone</Label><Input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} /></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-2">
+            <div className="space-y-4">
+              <div className="space-y-2"><Label>Nome do contato *</Label><Input value={editName} onChange={(e) => setEditName(e.target.value)} /></div>
+              <div className="space-y-2"><Label>Empresa *</Label><Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></div>
+              <div className="space-y-2"><Label>CNPJ</Label><Input value={editCnpj} onChange={(e) => setEditCnpj(e.target.value)} placeholder="00.000.000/0000-00" /></div>
+              <div className="space-y-2"><Label>Email *</Label><Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} /></div>
+              <div className="space-y-2"><Label>Telefone</Label><Input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} /></div>
+            </div>
+            <div>
+              <Label className="mb-2 block">Portal da Transparência (CGU)</Label>
+              <CguPanel cnpj={editCnpj} />
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditId(null)}>Cancelar</Button>

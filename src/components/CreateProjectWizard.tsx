@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useAddProject, useAddClient } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
@@ -7,9 +7,10 @@ import { formatCurrency } from '@/lib/utils';
 import type { Client, Project, TeamMember } from '@/types';
 import {
   ArrowLeft, ArrowRight, Building2, CalendarDays, Check, CheckCircle,
-  AlertCircle, Info, Loader2, MapPin, Search, X,
+  AlertCircle, AlertTriangle, Info, Loader2, MapPin, Search, ShieldAlert, X,
 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useCguLookup } from '@/hooks/useCguLookup';
 
 /* ─── props ─── */
 interface CreateProjectWizardProps {
@@ -92,6 +93,7 @@ export function CreateProjectWizard({
   const { toast } = useToast();
   const addProjectMutation = useAddProject();
   const addClientMutation = useAddClient();
+  const cgu = useCguLookup();
 
   const [step, setStep] = useState(0);
   const [animDir, setAnimDir] = useState<'next' | 'prev'>('next');
@@ -132,6 +134,7 @@ export function CreateProjectWizard({
     setAddress(''); setDescription('');
     setStartDate(''); setDeadline(''); setBudget('');
     setStatus('active'); setNameError('');
+    cgu.reset();
   };
 
   const handleOpenChange = (v: boolean) => {
@@ -179,6 +182,8 @@ export function CreateProjectWizard({
         const fullAddr = `${result.logradouro || ''}${result.numero ? ', ' + result.numero : ''}${result.complemento ? ' ' + result.complemento : ''}${result.bairro ? ' - ' + result.bairro : ''}${result.municipio ? ', ' + result.municipio : ''}${result.uf ? '/' + result.uf : ''}${result.cep ? ' - CEP ' + result.cep : ''}`;
         setAddress(fullAddr.trim());
       }
+      // Trigger CGU lookup in background
+      cgu.lookup(raw);
     } else {
       setCnpjNotFound(true);
     }
@@ -501,6 +506,53 @@ export function CreateProjectWizard({
                   </div>
                 )}
 
+                {/* CGU Sanctions Alert */}
+                {cnpjResult && !cnpjLoading && cgu.data && cgu.data.hasSanctions && (
+                  <div className="rounded-[10px] border border-[#fbbf24] bg-[#fffbeb] p-3 flex items-start gap-3 mt-3">
+                    <ShieldAlert className="h-4 w-4 text-[#d97706] shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-medium text-[#92400e]">⚠ Empresa com sanções no Portal da Transparência</p>
+                      <div className="mt-1.5 space-y-1">
+                        {cgu.data.sanctions.ceis.length > 0 && (
+                          <p className="text-[11px] text-[#b45309]">
+                            <span className="font-semibold">CEIS</span> — {cgu.data.sanctions.ceis.length} registro(s) de inidoneidade/suspensão
+                          </p>
+                        )}
+                        {cgu.data.sanctions.cnep.length > 0 && (
+                          <p className="text-[11px] text-[#b45309]">
+                            <span className="font-semibold">CNEP</span> — {cgu.data.sanctions.cnep.length} registro(s) de punição
+                          </p>
+                        )}
+                        {cgu.data.sanctions.cepim.length > 0 && (
+                          <p className="text-[11px] text-[#b45309]">
+                            <span className="font-semibold">CEPIM</span> — {cgu.data.sanctions.cepim.length} registro(s) de impedimento
+                          </p>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-[#d97706] mt-2">Recomenda-se verificar antes de prosseguir</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* CGU Clean badge */}
+                {cnpjResult && !cnpjLoading && cgu.data && !cgu.data.hasSanctions && (
+                  <div className="rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-2.5 flex items-center gap-2 mt-3">
+                    <CheckCircle className="h-3.5 w-3.5 text-[#10b981] shrink-0" />
+                    <p className="text-[11px] text-[#047857] font-medium">
+                      Nenhuma sanção encontrada no Portal da Transparência
+                      {cgu.data.contratos.length > 0 && ` · ${cgu.data.contratos.length} contrato(s) federal(is)`}
+                    </p>
+                  </div>
+                )}
+
+                {/* CGU loading */}
+                {cnpjResult && !cnpjLoading && cgu.loading && (
+                  <div className="flex items-center gap-2 mt-3 py-2">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#718096]" />
+                    <span className="text-[11px] text-[#718096]">Consultando Portal da Transparência...</span>
+                  </div>
+                )}
+
                 {/* CNPJ not found */}
                 {cnpjNotFound && !cnpjLoading && (
                   <div className="rounded-[10px] border border-[#fecaca] bg-[#fef2f2] p-3 flex items-start gap-3 mt-3">
@@ -579,7 +631,6 @@ export function CreateProjectWizard({
                     <p className={hintClass}>Use um nome descritivo que identifique a obra</p>
                   )}
                 </div>
-
 
                 <div>
                   <label className={labelClass}>Endereço da obra</label>
