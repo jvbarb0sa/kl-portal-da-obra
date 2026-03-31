@@ -1,34 +1,37 @@
 
 
-## Corrigir exibição do valor gasto nos projetos
+## Importação de etapas via planilha .xlsx
 
-### Problema
-O sistema tem duas fontes de dados financeiros:
-- **Tabela `costs`** (custos operacionais internos) — usada pelo Ed. Lotus Tower
-- **Tabela `payments`** (recebimentos de parcelas) — usada por Parque Verde e Reforma Aidden
+### O que será feito
+Adicionar um botão "Importar Etapas" ao lado do "Nova Etapa" na aba de etapas do projeto interno. O fluxo segue o mesmo padrão do `ImportInstallmentsWizard` (3 passos: Upload → Preview → Confirmar).
 
-A função `getProjectSpent()` só soma da tabela `costs`. Projetos que usam o sistema de parcelas/pagamentos mostram R$ 0,00.
+A planilha modelo tem 2 abas:
+1. **Cadastro de Profissionais** — lista de nomes que aparecem como opções de responsável
+2. **Etapas** — colunas: Nome Etapa, Responsável, Data Início, Data Entrega
 
-### Solução
-Incluir os pagamentos (`payments`) no cálculo do gasto exibido, sem quebrar o fluxo existente de custos.
+### Fluxo do usuário
+1. Clica "Importar" → abre wizard
+2. Pode baixar o modelo .xlsx (gerado dinamicamente com a aba de profissionais + aba de etapas)
+3. Arrasta/seleciona o arquivo preenchido
+4. Preview com validação (nome obrigatório, datas obrigatórias, responsável mapeado contra membros da equipe)
+5. Confirma → cria todas as etapas em sequência via `useAddStage`
 
-### Arquivos alterados
+### Arquivos
 
-**1. `src/hooks/useSupabaseData.ts`** — Adicionar query `useAllPaymentsQuery()` que busca todos os pagamentos (não apenas por projeto), para alimentar o store global.
+**1. Novo: `src/components/ImportStagesWizard.tsx`**
+- Wizard de 3 passos baseado no padrão do `ImportInstallmentsWizard`
+- Parsing do .xlsx: lê aba "Etapas" (ou primeira aba com colunas relevantes), mapeia colunas por nome
+- Validação: nome obrigatório, datas válidas, responsável comparado com `getTeamMembers()` (match por nome)
+- Template download: gera .xlsx com 2 abas (Profissionais pré-preenchida com membros da equipe atual, Etapas com exemplo)
+- Importação: chama `useAddStage` para cada linha válida selecionada
 
-**2. `src/stores/projectStore.ts`** — Adicionar `hydratePayments` e `getStorePayments` para armazenar pagamentos no store global.
-
-**3. `src/stores/projectSelectors.ts`** — Atualizar `getProjectSpent()` para somar custos + pagamentos do projeto.
-
-**4. `src/components/DataProvider.tsx`** — Incluir a query de payments e hidratar o store na inicialização.
+**2. Editar: `src/pages/internal/InternalProjectDetail.tsx`**
+- No `StagesTab`, adicionar botão "Importar" ao lado de "Nova Etapa"
+- Renderizar `ImportStagesWizard` com estado open/close
+- Passar `projectId`, `existingStages` (para calcular order)
 
 ### Detalhes técnicos
-```text
-getProjectSpent(projectId):
-  costTotal  = sum(costs where projectId)
-  payTotal   = sum(payments where projectId)
-  return costTotal + payTotal
-```
-
-Isso garante que o valor exibido na lista de projetos, no dashboard e na tabela de analytics reflita a soma real de todas as movimentações financeiras, independente de qual sistema o projeto usa.
+- Mapeamento de responsável: compara nome da planilha com `teamMembers` por similaridade (lowercase, trim). Se não encontrar, sinaliza como erro na linha
+- Order das etapas importadas: `existingStages.length + 1, +2, +3...`
+- Usa `xlsx` (já instalado no projeto) para parsing e geração do template
 
