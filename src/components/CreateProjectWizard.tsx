@@ -182,6 +182,8 @@ export function CreateProjectWizard({
         const fullAddr = `${result.logradouro || ''}${result.numero ? ', ' + result.numero : ''}${result.complemento ? ' ' + result.complemento : ''}${result.bairro ? ' - ' + result.bairro : ''}${result.municipio ? ', ' + result.municipio : ''}${result.uf ? '/' + result.uf : ''}${result.cep ? ' - CEP ' + result.cep : ''}`;
         setAddress(fullAddr.trim());
       }
+      // Trigger CGU lookup in background
+      cgu.lookup(raw);
     } else {
       setCnpjNotFound(true);
     }
