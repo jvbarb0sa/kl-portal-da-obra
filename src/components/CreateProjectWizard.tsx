@@ -551,6 +551,7 @@ export function CreateProjectWizard({
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#718096]" />
                     <span className="text-[11px] text-[#718096]">Consultando Portal da Transparência...</span>
                   </div>
+                )}
 
                 {/* CNPJ not found */}
                 {cnpjNotFound && !cnpjLoading && (
