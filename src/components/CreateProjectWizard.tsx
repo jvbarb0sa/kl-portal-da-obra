@@ -1,53 +1,37 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useAddProject } from '@/hooks/useSupabaseMutations';
+import { useAddProject, useAddClient } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { formatCurrency } from '@/lib/utils';
-import type { Client, Project } from '@/types';
-import { ArrowLeft, ArrowRight, Building2, CalendarDays, Check, DollarSign, MapPin, Plus, Activity } from 'lucide-react';
+import type { Client, Project, TeamMember } from '@/types';
+import {
+  ArrowLeft, ArrowRight, Building2, CalendarDays, Check, CheckCircle,
+  AlertCircle, Info, Loader2, MapPin, Search, X,
+} from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+/* ─── props ─── */
 interface CreateProjectWizardProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   clients: Client[];
   existingProjects?: Project[];
+  teamMembers?: TeamMember[];
   onCreated?: (projectId: string) => void;
 }
 
-/* ── Step indicator ── */
-function StepIndicator({ current, total }: { current: number; total: number }) {
-  return (
-    <div className="flex items-center gap-2">
-      {Array.from({ length: total }).map((_, i) => (
-        <div
-          key={i}
-          className={`h-1.5 rounded-full transition-all duration-300 ease-out ${
-            i === current
-              ? 'w-8 bg-primary'
-              : i < current
-              ? 'w-3 bg-primary/40'
-              : 'w-3 bg-muted'
-          }`}
-        />
-      ))}
-    </div>
-  );
+/* ─── helpers ─── */
+function maskCNPJ(v: string) {
+  return v.replace(/\D/g, '').slice(0, 14)
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d)/, '$1-$2');
 }
 
-/* ── Inline valid icon ── */
-function ValidIcon({ show }: { show: boolean }) {
-  if (!show) return null;
-  return (
-    <div className="absolute right-3 top-1/2 -translate-y-1/2">
-      <Check className="h-4 w-4 text-primary" />
-    </div>
-  );
+function normalizeName(name: string) {
+  return name.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -57,33 +41,87 @@ const STATUS_LABELS: Record<string, string> = {
   paused: 'Pausado',
 };
 
-function normalizeName(name: string) {
-  return name.trim().toLowerCase().replace(/\s+/g, ' ');
+const QUADRO_OPTIONS = [
+  { value: 'QDC', label: 'QDC — Quadro de Distribuição Geral' },
+  { value: 'QDG', label: 'QDG — Quadro de Distribuição Geral' },
+  { value: 'QGBT', label: 'QGBT — Quadro Geral de Baixa Tensão' },
+  { value: 'QR', label: 'QR — Quadro de Reserva' },
+  { value: 'custom', label: 'Personalizado' },
+];
+
+/* ─── CNPJ lookup ─── */
+interface CnpjResult {
+  razao_social: string;
+  nome_fantasia: string;
+  cnpj: string;
+  descricao_situacao_cadastral: string;
 }
 
-export function CreateProjectWizard({ open, onOpenChange, clients, existingProjects = [], onCreated }: CreateProjectWizardProps) {
+async function fetchCNPJ(cnpj: string): Promise<CnpjResult | null> {
+  const raw = cnpj.replace(/\D/g, '');
+  if (raw.length !== 14) return null;
+  try {
+    const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${raw}`);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/* ─── Styled input ─── */
+const inputClass = 'w-full rounded-[10px] border-[1.5px] border-[hsl(214,32%,91%)] bg-[#f7f8fa] px-[14px] py-[11px] text-sm text-[#0d1829] placeholder:text-[#a0aec0] outline-none transition-all focus:border-[#0f1f3d] focus:bg-white focus:shadow-[0_0_0_3px_rgba(15,31,61,0.08)]';
+const labelClass = 'block text-[13px] font-semibold text-[#0d1829] mb-[5px]';
+const hintClass = 'text-[11px] text-[#a0aec0] mt-1';
+
+/* ─── Component ─── */
+export function CreateProjectWizard({
+  open, onOpenChange, clients, existingProjects = [], teamMembers = [], onCreated,
+}: CreateProjectWizardProps) {
   const { toast } = useToast();
+  const addProjectMutation = useAddProject();
+  const addClientMutation = useAddClient();
+
   const [step, setStep] = useState(0);
   const [animDir, setAnimDir] = useState<'next' | 'prev'>('next');
   const [animating, setAnimating] = useState(false);
   const [createClientOpen, setCreateClientOpen] = useState(false);
   const [nameError, setNameError] = useState('');
 
-  // Step 0: Identity
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [address, setAddress] = useState('');
-
-  // Step 1: Configuration
+  // Step 0 — Cliente
+  const [cnpjInput, setCnpjInput] = useState('');
+  const [cnpjLoading, setCnpjLoading] = useState(false);
+  const [cnpjResult, setCnpjResult] = useState<CnpjResult | null>(null);
+  const [cnpjNotFound, setCnpjNotFound] = useState(false);
+  const [manualMode, setManualMode] = useState(false);
+  const [manualRazao, setManualRazao] = useState('');
+  const [manualFantasia, setManualFantasia] = useState('');
   const [clientId, setClientId] = useState('');
+  const [useExistingClient, setUseExistingClient] = useState(false);
+  const [existingClientMatch, setExistingClientMatch] = useState<Client | null>(null);
+
+  // Step 1 — Obra
+  const [name, setName] = useState('');
+  const [quadroType, setQuadroType] = useState('');
+  const [customQuadro, setCustomQuadro] = useState('');
+  const [address, setAddress] = useState('');
+  const [description, setDescription] = useState('');
+
+  // Step 2 — Planejamento
   const [startDate, setStartDate] = useState('');
   const [deadline, setDeadline] = useState('');
   const [budget, setBudget] = useState('');
   const [status, setStatus] = useState<string>('active');
 
   const reset = () => {
-    setStep(0); setName(''); setDescription(''); setAddress('');
-    setClientId(''); setStartDate(''); setDeadline(''); setBudget('');
+    setStep(0); setAnimDir('next'); setAnimating(false);
+    setCnpjInput(''); setCnpjLoading(false); setCnpjResult(null);
+    setCnpjNotFound(false); setManualMode(false); setManualRazao('');
+    setManualFantasia(''); setClientId(''); setUseExistingClient(false);
+    setExistingClientMatch(null);
+    setName(''); setQuadroType(''); setCustomQuadro('');
+    setAddress(''); setDescription('');
+    setStartDate(''); setDeadline(''); setBudget('');
     setStatus('active'); setNameError('');
   };
 
@@ -102,44 +140,101 @@ export function CreateProjectWizard({ open, onOpenChange, clients, existingProje
     }, 200);
   };
 
-  // Validation
-  const step0Valid = name.trim().length >= 2 && !nameError;
-  const step1Valid = !!clientId && !!deadline;
+  /* ── CNPJ search ── */
+  const handleCnpjSearch = async () => {
+    const raw = cnpjInput.replace(/\D/g, '');
+    if (raw.length !== 14) return;
+    setCnpjLoading(true);
+    setCnpjNotFound(false);
+    setCnpjResult(null);
+    setManualMode(false);
 
+    // Check existing clients first
+    const match = clients.find(c => c.cnpj?.replace(/\D/g, '') === raw);
+    if (match) {
+      setExistingClientMatch(match);
+      setClientId(match.id);
+      setUseExistingClient(true);
+    } else {
+      setExistingClientMatch(null);
+      setUseExistingClient(false);
+    }
+
+    const result = await fetchCNPJ(raw);
+    setCnpjLoading(false);
+    if (result) {
+      setCnpjResult(result);
+    } else {
+      setCnpjNotFound(true);
+    }
+  };
+
+  const handleClearCnpj = () => {
+    setCnpjInput('');
+    setCnpjResult(null);
+    setCnpjNotFound(false);
+    setManualMode(false);
+    setExistingClientMatch(null);
+    setUseExistingClient(false);
+    setClientId('');
+  };
+
+  /* ── Client resolution ── */
+  const clientName = useExistingClient && existingClientMatch
+    ? existingClientMatch.company
+    : cnpjResult?.razao_social || manualRazao;
+
+  const step0Valid = !!(
+    (useExistingClient && clientId) ||
+    cnpjResult?.razao_social ||
+    (manualMode && manualRazao.trim().length >= 2)
+  );
+
+  /* ── Step 1 validation ── */
   const checkDuplicate = useCallback(() => {
     const normalized = normalizeName(name);
     if (!normalized) return false;
-    const isDuplicate = existingProjects.some(
-      (p) => normalizeName(p.name) === normalized
-    );
+    const isDuplicate = existingProjects.some(p => normalizeName(p.name) === normalized);
     if (isDuplicate) {
-      setNameError('Já existe um projeto com este nome. Revise o nome ou abra o projeto existente.');
+      setNameError('Já existe um projeto com este nome.');
       return true;
     }
     setNameError('');
     return false;
   }, [name, existingProjects]);
 
-  const handleNameChange = (value: string) => {
-    setName(value);
-    if (nameError) setNameError('');
-  };
+  const step1Valid = name.trim().length >= 2 && !nameError;
+  const step2Valid = !!deadline;
 
-  const handleNextFromStep0 = () => {
-    if (checkDuplicate()) return;
-    transition(1, 'next');
-  };
-
-  const selectedClient = clients.find(c => c.id === clientId);
-
-  const addProjectMutation = useAddProject();
-
-  const handleConfirm = () => {
+  /* ── Create client if needed, then project ── */
+  const handleConfirm = async () => {
     if (addProjectMutation.isPending) return;
+
+    let finalClientId = clientId;
+
+    // If not using existing client, create one
+    if (!useExistingClient || !finalClientId) {
+      const company = cnpjResult?.razao_social || manualRazao.trim();
+      const fantasia = cnpjResult?.nome_fantasia || manualFantasia.trim();
+      const cnpjClean = cnpjInput.replace(/\D/g, '');
+
+      try {
+        const result = await addClientMutation.mutateAsync({
+          name: fantasia || company,
+          company,
+          cnpj: cnpjClean.length === 14 ? maskCNPJ(cnpjClean) : undefined,
+          email: '',
+        });
+        finalClientId = result.id;
+      } catch {
+        toast({ title: 'Erro ao criar cliente', variant: 'destructive' });
+        return;
+      }
+    }
 
     addProjectMutation.mutate({
       name: name.trim(),
-      clientId,
+      clientId: finalClientId,
       description: description.trim(),
       address: address.trim(),
       startDate: startDate || new Date().toISOString().slice(0, 10),
@@ -155,146 +250,356 @@ export function CreateProjectWizard({ open, onOpenChange, clients, existingProje
     });
   };
 
-  const contentClass = `transition-all duration-300 ease-out ${
+  const handleNextFromStep1 = () => {
+    if (checkDuplicate()) return;
+    transition(2, 'next');
+  };
+
+  /* ── Animation class ── */
+  const contentClass = `transition-all duration-200 ease-out ${
     animating
-      ? animDir === 'next' ? 'opacity-0 translate-x-6' : 'opacity-0 -translate-x-6'
+      ? animDir === 'next' ? 'opacity-0 translate-x-5' : 'opacity-0 -translate-x-5'
       : 'opacity-100 translate-x-0'
   }`;
 
-  const stepTitles = ['Sobre a obra', 'Planejamento', 'Revisão'];
+  const stepLabels = ['CLIENTE', 'A OBRA', 'PLANEJAMENTO'];
+  const stepTitles = ['Quem é o cliente?', 'Dados da obra', 'Planejamento'];
   const stepDescs = [
+    'Informe o CNPJ para buscar os dados automaticamente.',
     'Identifique o projeto com nome e localização.',
-    'Defina cliente, prazos e orçamento.',
-    'Revise e confirme os dados.',
+    'Defina prazos, orçamento e responsável.',
   ];
 
-  const summaryItems = [
-    { icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Projeto', value: name },
-    ...(address ? [{ icon: <MapPin className="h-4 w-4 text-muted-foreground" />, label: 'Endereço', value: address }] : []),
-    ...(selectedClient ? [{ icon: <Building2 className="h-4 w-4 text-primary" />, label: 'Cliente', value: `${selectedClient.name}, ${selectedClient.company}` }] : []),
-    { icon: <CalendarDays className="h-4 w-4 text-primary" />, label: 'Prazo', value: deadline ? new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') : '-' },
-    ...(Number(budget) > 0 ? [{ icon: <DollarSign className="h-4 w-4 text-muted-foreground" />, label: 'Orçamento', value: formatCurrency(Number(budget) / 100) }] : []),
-    { icon: <Activity className="h-4 w-4 text-primary" />, label: 'Status', value: STATUS_LABELS[status] || status },
-  ];
+  const selectedClient = clients.find(c => c.id === clientId);
 
   return (
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="sm:max-w-lg p-0 gap-0 overflow-hidden">
-          {/* Progress bar */}
-          <div className="px-8 pt-8 pb-2 flex flex-col items-center gap-4">
-            <StepIndicator current={step} total={3} />
-            <p className="text-xs text-muted-foreground tracking-wide uppercase font-medium">
-              Passo {step + 1} de 3 · {stepTitles[step]}
-            </p>
-          </div>
+        <DialogContent
+          className="p-0 gap-0 overflow-hidden border-0"
+          style={{
+            maxWidth: 520,
+            maxHeight: '90vh',
+            borderRadius: 16,
+            boxShadow: '0 24px 48px rgba(0,0,0,0.18)',
+          }}
+        >
+          {/* ── HEADER ── */}
+          <div style={{ padding: '28px 32px 0' }}>
+            {/* Step dots */}
+            <div className="flex items-center justify-center gap-1.5 mb-5">
+              {[0, 1, 2].map(i => (
+                <div
+                  key={i}
+                  className="rounded-full transition-all duration-200"
+                  style={{
+                    height: 4,
+                    width: i === step ? 28 : 14,
+                    background: i === step ? '#e8472a' : i < step ? '#fca5a5' : '#e2e8f0',
+                  }}
+                />
+              ))}
+            </div>
 
-          {/* Content */}
-          <div className={`px-8 pb-4 ${contentClass}`}>
-            {/* Header */}
-            <div className="mb-6">
-              <h2 className="font-display text-xl font-semibold text-foreground tracking-tight">
+            {/* Step label */}
+            <p className="text-center mb-2.5" style={{ fontSize: 10, fontWeight: 700, color: '#a0aec0', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              PASSO {step + 1} DE 3 · {stepLabels[step]}
+            </p>
+
+            <div className={contentClass}>
+              <h2 style={{ fontSize: 20, fontWeight: 700, color: '#0d1829', letterSpacing: -0.3, marginBottom: 4 }}>
                 {stepTitles[step]}
               </h2>
-              <p className="text-sm text-muted-foreground mt-1">
+              <p style={{ fontSize: 13, color: '#718096', marginBottom: 24 }}>
                 {stepDescs[step]}
               </p>
             </div>
 
-            {/* Step 0: Identity */}
+            {/* Separator */}
+            <div style={{ height: 1, background: '#f1f5f9', margin: '0 -32px' }} />
+          </div>
+
+          {/* ── BODY ── */}
+          <div className={contentClass} style={{ padding: '24px 32px', overflowY: 'auto', maxHeight: 'calc(90vh - 220px)' }}>
+
+            {/* ════ STEP 0: CLIENTE ════ */}
             {step === 0 && (
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Nome do projeto *</Label>
-                  <div className="relative">
-                    <Input
-                      value={name}
-                      onChange={(e) => handleNameChange(e.target.value)}
-                      placeholder="Ex: Ed. Aurora Tower"
-                      autoFocus
-                      className={nameError ? 'border-destructive focus-visible:ring-destructive' : ''}
+                <div>
+                  <label className={labelClass}>CNPJ <span style={{ color: '#e8472a', marginLeft: 2 }}>*</span></label>
+                  <div className="flex gap-2 items-end">
+                    <input
+                      className={`${inputClass} flex-1`}
+                      value={cnpjInput}
+                      onChange={e => setCnpjInput(maskCNPJ(e.target.value))}
+                      placeholder="00.000.000/0000-00"
+                      maxLength={18}
                     />
-                    <ValidIcon show={name.trim().length >= 2 && !nameError} />
+                    <button
+                      onClick={handleCnpjSearch}
+                      disabled={cnpjInput.replace(/\D/g, '').length !== 14 || cnpjLoading}
+                      className="flex items-center gap-1.5 shrink-0 rounded-lg px-4 py-[11px] text-[13px] font-semibold text-white transition-colors disabled:opacity-50"
+                      style={{ background: '#0f1f3d' }}
+                      onMouseEnter={e => { if (!cnpjLoading) (e.target as HTMLElement).style.background = '#1a2b5e'; }}
+                      onMouseLeave={e => (e.target as HTMLElement).style.background = '#0f1f3d'}
+                    >
+                      {cnpjLoading ? (
+                        <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Buscando...</>
+                      ) : (
+                        <><Search className="h-3.5 w-3.5" /> Buscar</>
+                      )}
+                    </button>
                   </div>
-                  {nameError && (
-                    <p className="text-xs text-destructive mt-1">{nameError}</p>
+                </div>
+
+                {/* Loading skeleton */}
+                {cnpjLoading && (
+                  <div className="space-y-2 mt-3">
+                    <div className="h-3.5 w-3/4 rounded bg-[#f0f2f5] animate-pulse" />
+                    <div className="h-3.5 w-1/2 rounded bg-[#f0f2f5] animate-pulse" />
+                  </div>
+                )}
+
+                {/* Existing client banner */}
+                {existingClientMatch && !cnpjLoading && (
+                  <div className="rounded-[10px] border border-[#bfdbfe] bg-[#eff6ff] p-3 flex items-start gap-3 mt-3">
+                    <Info className="h-4 w-4 text-[#3b82f6] shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-medium text-[#1d4ed8]">Este cliente já está cadastrado.</p>
+                      <p className="text-[12px] text-[#3b82f6] mt-1">{existingClientMatch.company}</p>
+                      <label className="flex items-center gap-2 mt-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={useExistingClient}
+                          onChange={e => {
+                            setUseExistingClient(e.target.checked);
+                            if (e.target.checked) setClientId(existingClientMatch.id);
+                          }}
+                          className="rounded border-[#bfdbfe]"
+                        />
+                        <span className="text-[12px] text-[#3b82f6]">Vincular a este cliente existente</span>
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {/* CNPJ found */}
+                {cnpjResult && !cnpjLoading && (
+                  <div className="rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-3.5 flex items-start gap-3 mt-3 relative">
+                    <CheckCircle className="h-[18px] w-[18px] text-[#10b981] shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p style={{ fontSize: 11, textTransform: 'uppercase', color: '#6b7280' }}>Razão Social</p>
+                      <p style={{ fontSize: 14, fontWeight: 700, color: '#0d1829' }}>{cnpjResult.razao_social}</p>
+
+                      <p style={{ fontSize: 11, textTransform: 'uppercase', color: '#6b7280', marginTop: 8 }}>CNPJ</p>
+                      <p style={{ fontSize: 13, color: '#374151' }}>{maskCNPJ(cnpjResult.cnpj)}</p>
+
+                      <div className="mt-2">
+                        <span
+                          className="inline-block rounded-full px-2 py-0.5 text-[11px] font-medium"
+                          style={{
+                            background: cnpjResult.descricao_situacao_cadastral === 'ATIVA' ? '#dcfce7' : '#fee2e2',
+                            color: cnpjResult.descricao_situacao_cadastral === 'ATIVA' ? '#16a34a' : '#dc2626',
+                          }}
+                        >
+                          {cnpjResult.descricao_situacao_cadastral || 'Ativa'}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={handleClearCnpj}
+                      className="text-[11px] text-[#6b7280] hover:text-[#0d1829] transition-colors absolute top-3 right-3"
+                    >
+                      Corrigir
+                    </button>
+                  </div>
+                )}
+
+                {/* CNPJ not found */}
+                {cnpjNotFound && !cnpjLoading && (
+                  <div className="rounded-[10px] border border-[#fecaca] bg-[#fef2f2] p-3 flex items-start gap-3 mt-3">
+                    <AlertCircle className="h-4 w-4 text-[#ef4444] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-[13px] text-[#dc2626] font-medium">CNPJ não encontrado na SEFAZ</p>
+                      <button
+                        onClick={() => { setManualMode(true); setCnpjNotFound(false); }}
+                        className="text-[12px] text-[#718096] hover:text-[#0d1829] cursor-pointer mt-1 transition-colors"
+                      >
+                        Verifique o número ou cadastre manualmente →
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Manual mode */}
+                {manualMode && (
+                  <div className="space-y-4 mt-2 pt-4 border-t border-[#f1f5f9]">
+                    <div>
+                      <label className={labelClass}>Razão Social <span style={{ color: '#e8472a' }}>*</span></label>
+                      <input
+                        className={inputClass}
+                        value={manualRazao}
+                        onChange={e => setManualRazao(e.target.value)}
+                        placeholder="Nome completo da empresa"
+                        autoFocus
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Nome fantasia</label>
+                      <input
+                        className={inputClass}
+                        value={manualFantasia}
+                        onChange={e => setManualFantasia(e.target.value)}
+                        placeholder="Nome comercial (opcional)"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ════ STEP 1: OBRA ════ */}
+            {step === 1 && (
+              <div className="space-y-4">
+                {/* Client context banner */}
+                {clientName && (
+                  <div
+                    className="flex items-center gap-2 rounded-lg mb-5"
+                    style={{ background: '#f7f8fa', border: '1px solid #e2e8f0', padding: '9px 14px' }}
+                  >
+                    <Building2 className="h-3.5 w-3.5 text-[#718096]" />
+                    <span className="text-[13px] font-medium text-[#4a5568]">Para: {clientName}</span>
+                    <button
+                      onClick={() => transition(0, 'prev')}
+                      className="ml-auto text-[11px] text-[#a0aec0] hover:text-[#0d1829] transition-colors"
+                    >
+                      Alterar
+                    </button>
+                  </div>
+                )}
+
+                <div>
+                  <label className={labelClass}>Nome do projeto <span style={{ color: '#e8472a' }}>*</span></label>
+                  <input
+                    className={`${inputClass} ${nameError ? '!border-[#ef4444] !shadow-[0_0_0_3px_rgba(239,68,68,0.10)]' : ''}`}
+                    value={name}
+                    onChange={e => { setName(e.target.value); if (nameError) setNameError(''); }}
+                    placeholder="Ex: Ed. Aurora Tower — Quadro Geral"
+                    autoFocus
+                  />
+                  {nameError ? (
+                    <p className="text-[11px] text-[#ef4444] mt-1">{nameError}</p>
+                  ) : (
+                    <p className={hintClass}>Use um nome descritivo que identifique a obra</p>
                   )}
                 </div>
-                <div className="space-y-2">
-                  <Label>Endereço</Label>
-                  <div className="relative">
-                    <Input
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Rua, número, bairro, cidade"
-                    />
-                    <ValidIcon show={address.trim().length >= 5} />
-                  </div>
+
+                <div>
+                  <label className={labelClass}>Tipo de quadro <span style={{ color: '#e8472a' }}>*</span></label>
+                  <Select value={quadroType} onValueChange={setQuadroType}>
+                    <SelectTrigger className={`${inputClass} !flex !items-center`} style={{ background: quadroType ? '#fff' : '#f7f8fa' }}>
+                      <SelectValue placeholder="Selecione o tipo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {QUADRO_OPTIONS.map(o => (
+                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {quadroType === 'custom' && (
+                    <div className="mt-3 overflow-hidden transition-all duration-150">
+                      <input
+                        className={inputClass}
+                        value={customQuadro}
+                        onChange={e => setCustomQuadro(e.target.value)}
+                        placeholder="Descreva o tipo de quadro"
+                        autoFocus
+                      />
+                    </div>
+                  )}
                 </div>
-                <div className="space-y-2">
-                  <Label>Descrição</Label>
-                  <Textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Descrição breve do projeto"
-                    rows={2}
+
+                <div>
+                  <label className={labelClass}>Endereço da obra</label>
+                  <input
+                    className={inputClass}
+                    value={address}
+                    onChange={e => setAddress(e.target.value)}
+                    placeholder="Rua, número, bairro, cidade"
                   />
+                  <p className={hintClass}>Se diferente do endereço da empresa cliente</p>
+                </div>
+
+                <div className="relative">
+                  <label className={labelClass}>Descrição</label>
+                  <textarea
+                    className={`${inputClass} min-h-[80px] resize-y`}
+                    value={description}
+                    onChange={e => { if (e.target.value.length <= 300) setDescription(e.target.value); }}
+                    placeholder="Descreva brevemente o escopo do projeto"
+                    rows={3}
+                  />
+                  <span className="absolute bottom-2 right-3 text-[11px] text-[#a0aec0]">
+                    {description.length}/300
+                  </span>
                 </div>
               </div>
             )}
 
-            {/* Step 1: Configuration */}
-            {step === 1 && (
+            {/* ════ STEP 2: PLANEJAMENTO ════ */}
+            {step === 2 && (
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Cliente *</Label>
-                  <div className="flex gap-2">
-                    <Select value={clientId} onValueChange={setClientId}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione o cliente" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {clients.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>{c.name}, {c.company}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Button type="button" variant="outline" size="icon" onClick={() => setCreateClientOpen(true)} title="Nova empresa">
-                      <Plus className="h-4 w-4" />
-                    </Button>
+                {/* Context banner */}
+                {(clientName || name) && (
+                  <div
+                    className="flex items-center gap-1 rounded-lg mb-5"
+                    style={{ background: '#f7f8fa', border: '1px solid #e2e8f0', padding: '9px 14px' }}
+                  >
+                    <Building2 className="h-3.5 w-3.5 text-[#718096] mr-1" />
+                    <span className="text-[13px] font-medium text-[#4a5568] truncate">
+                      {name}{clientName ? ` · ${clientName}` : ''}
+                    </span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass}>Data de início</label>
+                    <input
+                      type="date"
+                      className={inputClass}
+                      value={startDate}
+                      onChange={e => setStartDate(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Prazo de entrega <span style={{ color: '#e8472a' }}>*</span></label>
+                    <input
+                      type="date"
+                      className={inputClass}
+                      value={deadline}
+                      onChange={e => setDeadline(e.target.value)}
+                    />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Início</Label>
-                    <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Prazo *</Label>
-                    <div className="relative">
-                      <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-                      <ValidIcon show={!!deadline} />
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Orçamento</Label>
-                    <Input
-                      type="text"
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass}>Orçamento</label>
+                    <input
+                      className={inputClass}
                       inputMode="numeric"
                       value={budget ? formatCurrency(Number(budget) / 100) : ''}
-                      onChange={(e) => {
-                        const raw = e.target.value.replace(/\D/g, '');
-                        setBudget(raw);
-                      }}
+                      onChange={e => setBudget(e.target.value.replace(/\D/g, ''))}
                       placeholder="R$ 0,00"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label>Status</Label>
+                  <div>
+                    <label className={labelClass}>Status inicial</label>
                     <Select value={status} onValueChange={setStatus}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger className={`${inputClass} !flex !items-center`}>
+                        <SelectValue />
+                      </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="active">Em andamento</SelectItem>
                         <SelectItem value="cooling">Aguardando</SelectItem>
@@ -304,74 +609,99 @@ export function CreateProjectWizard({ open, onOpenChange, clients, existingProje
                     </Select>
                   </div>
                 </div>
-              </div>
-            )}
 
-            {/* Step 2: Review */}
-            {step === 2 && (
-              <div className="space-y-3">
-                {summaryItems.map((item, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30"
-                  >
-                    <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                      {item.icon}
+                {/* Summary card */}
+                <div
+                  className="rounded-[10px] mt-2"
+                  style={{ background: '#f7f8fa', border: '1px solid #e2e8f0', padding: 16 }}
+                >
+                  <p style={{ fontSize: 12, fontWeight: 600, color: '#0d1829', marginBottom: 12 }}>Resumo do projeto</p>
+                  {[
+                    { label: 'Cliente', value: clientName },
+                    { label: 'Projeto', value: name },
+                    ...(quadroType ? [{ label: 'Tipo', value: quadroType === 'custom' ? customQuadro : QUADRO_OPTIONS.find(o => o.value === quadroType)?.label?.split(' — ')[0] }] : []),
+                    ...(deadline ? [{ label: 'Prazo', value: new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') }] : []),
+                  ].filter(i => i.value).map((item, i, arr) => (
+                    <div key={i}>
+                      <div className="flex items-center justify-between py-1.5">
+                        <span style={{ fontSize: 11, color: '#718096' }}>{item.label}</span>
+                        <span style={{ fontSize: 12, color: '#0d1829', fontWeight: 500 }}>{item.value}</span>
+                      </div>
+                      {i < arr.length - 1 && <div style={{ height: 1, background: '#f1f5f9' }} />}
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-muted-foreground">{item.label}</p>
-                      <p className="text-sm font-medium text-foreground truncate">{item.value}</p>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
-          {/* Footer — fixed and consistent */}
-          <div className="px-8 pb-8 flex items-center gap-3">
-            {step === 0 ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleOpenChange(false)}
-              >
-                Cancelar
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => transition(step - 1, 'prev')}
-                className="gap-1.5"
-                disabled={animating}
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Voltar
-              </Button>
-            )}
-            <div className="flex-1" />
-            {step < 2 ? (
-              <Button
-                onClick={step === 0 ? handleNextFromStep0 : () => transition(step + 1, 'next')}
-                size="sm"
-                className="gap-1.5"
-                disabled={animating || (step === 0 ? !step0Valid : !step1Valid)}
-              >
-                Próximo
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            ) : (
-              <Button
-                onClick={handleConfirm}
-                size="sm"
-                className="gap-1.5"
-                disabled={addProjectMutation.isPending}
-              >
-                <Check className="h-4 w-4" />
-                {addProjectMutation.isPending ? 'Criando projeto...' : 'Criar projeto'}
-              </Button>
-            )}
+          {/* ── FOOTER ── */}
+          <div style={{ padding: '0 32px 28px', borderTop: '1px solid #f1f5f9', paddingTop: 20 }}>
+            <div className="flex items-center justify-between">
+              {step === 0 ? (
+                <button
+                  onClick={() => handleOpenChange(false)}
+                  className="rounded-lg px-5 py-2.5 text-[13px] font-semibold transition-colors"
+                  style={{ background: '#f7f8fa', border: '1px solid #e2e8f0', color: '#4a5568' }}
+                  onMouseEnter={e => { (e.target as HTMLElement).style.borderColor = '#cbd5e1'; (e.target as HTMLElement).style.background = '#f0f2f5'; }}
+                  onMouseLeave={e => { (e.target as HTMLElement).style.borderColor = '#e2e8f0'; (e.target as HTMLElement).style.background = '#f7f8fa'; }}
+                >
+                  Cancelar
+                </button>
+              ) : (
+                <button
+                  onClick={() => transition(step - 1, 'prev')}
+                  disabled={animating}
+                  className="flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-[13px] font-semibold transition-colors"
+                  style={{ background: '#f7f8fa', border: '1px solid #e2e8f0', color: '#4a5568' }}
+                  onMouseEnter={e => { (e.target as HTMLElement).style.borderColor = '#cbd5e1'; (e.target as HTMLElement).style.background = '#f0f2f5'; }}
+                  onMouseLeave={e => { (e.target as HTMLElement).style.borderColor = '#e2e8f0'; (e.target as HTMLElement).style.background = '#f7f8fa'; }}
+                >
+                  <ArrowLeft className="h-3.5 w-3.5 pointer-events-none" /> Voltar
+                </button>
+              )}
+
+              {step < 2 ? (
+                <button
+                  onClick={step === 0 ? () => transition(1, 'next') : handleNextFromStep1}
+                  disabled={animating || (step === 0 ? !step0Valid : !step1Valid)}
+                  className="flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-[13px] font-semibold text-white transition-all"
+                  style={{
+                    background: '#e8472a',
+                    boxShadow: (step === 0 ? !step0Valid : !step1Valid) ? 'none' : '0 2px 8px rgba(232,71,42,0.25)',
+                    cursor: (step === 0 ? !step0Valid : !step1Valid) ? 'not-allowed' : 'pointer',
+                  }}
+                  onMouseEnter={e => {
+                    const disabled = step === 0 ? !step0Valid : !step1Valid;
+                    if (!disabled) { (e.target as HTMLElement).style.background = '#d03d22'; (e.target as HTMLElement).style.transform = 'translateY(-1px)'; }
+                  }}
+                  onMouseLeave={e => { (e.target as HTMLElement).style.background = '#e8472a'; (e.target as HTMLElement).style.transform = ''; }}
+                >
+                  Próximo <ArrowRight className="h-3.5 w-3.5 pointer-events-none" />
+                </button>
+              ) : (
+                <button
+                  onClick={handleConfirm}
+                  disabled={!step2Valid || addProjectMutation.isPending}
+                  className="flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-[13px] font-semibold text-white transition-all"
+                  style={{
+                    background: '#e8472a',
+                    boxShadow: !step2Valid ? 'none' : '0 2px 8px rgba(232,71,42,0.25)',
+                    cursor: !step2Valid ? 'not-allowed' : 'pointer',
+                  }}
+                  onMouseEnter={e => {
+                    if (step2Valid && !addProjectMutation.isPending) { (e.target as HTMLElement).style.background = '#d03d22'; (e.target as HTMLElement).style.transform = 'translateY(-1px)'; }
+                  }}
+                  onMouseLeave={e => { (e.target as HTMLElement).style.background = '#e8472a'; (e.target as HTMLElement).style.transform = ''; }}
+                >
+                  {addProjectMutation.isPending ? (
+                    <><Loader2 className="h-3.5 w-3.5 animate-spin pointer-events-none" /> Criando...</>
+                  ) : (
+                    <>Criar projeto <ArrowRight className="h-3.5 w-3.5 pointer-events-none" /></>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
