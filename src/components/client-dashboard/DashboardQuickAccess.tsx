@@ -108,7 +108,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               {/* Badge chip */}
               {action.badge && (
                 <div
-                  className="shrink-0 flex items-center gap-1.5 relative bg-muted border border-border"
+                  className="shrink-0 flex items-center gap-1.5 relative bg-black-haze-50 border border-border"
                   style={{
                     borderRadius: 12,
                     padding: '5px 12px',
