@@ -51,7 +51,7 @@ export default function ClientProfile() {
   const [language, setLanguage] = useState('pt-BR');
   const [timezone, setTimezone] = useState('america-sao-paulo');
   const [dailySummary, setDailySummary] = useState(true);
-  const [notifications, setNotifications] = useState({ push: true, sms: false, whatsapp: true, email: true });
+  const [notifications, setNotifications] = useState({ push: true, sms: false, email: true });
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
