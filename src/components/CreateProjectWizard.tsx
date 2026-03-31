@@ -43,7 +43,7 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 
-/* ─── CNPJ lookup ─── */
+/* ─── CNPJ result derived from unified hook ─── */
 interface CnpjResult {
   razao_social: string;
   nome_fantasia: string;
@@ -62,23 +62,6 @@ interface CnpjResult {
   cep?: string;
   email?: string;
   ddd_telefone_1?: string;
-}
-
-const cnpjCache = new Map<string, CnpjResult>();
-
-async function fetchCNPJ(cnpj: string): Promise<CnpjResult | null> {
-  const raw = cnpj.replace(/\D/g, '');
-  if (raw.length !== 14) return null;
-  if (cnpjCache.has(raw)) return cnpjCache.get(raw)!;
-  try {
-    const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${raw}`);
-    if (!res.ok) return null;
-    const data: CnpjResult = await res.json();
-    cnpjCache.set(raw, data);
-    return data;
-  } catch {
-    return null;
-  }
 }
 
 /* ─── Styled input ─── */
@@ -104,7 +87,6 @@ export function CreateProjectWizard({
   // Step 0 — Cliente
   const [cnpjInput, setCnpjInput] = useState('');
   const [cnpjLoading, setCnpjLoading] = useState(false);
-  const [cnpjResult, setCnpjResult] = useState<CnpjResult | null>(null);
   const [cnpjNotFound, setCnpjNotFound] = useState(false);
   const [manualMode, setManualMode] = useState(false);
   const [manualRazao, setManualRazao] = useState('');
@@ -126,7 +108,7 @@ export function CreateProjectWizard({
 
   const reset = () => {
     setStep(0); setAnimDir('next'); setAnimating(false);
-    setCnpjInput(''); setCnpjLoading(false); setCnpjResult(null);
+    setCnpjInput(''); setCnpjLoading(false);
     setCnpjNotFound(false); setManualMode(false); setManualRazao('');
     setManualFantasia(''); setClientId(''); setUseExistingClient(false);
     setExistingClientMatch(null);
@@ -152,13 +134,51 @@ export function CreateProjectWizard({
     }, 200);
   };
 
-  /* ── CNPJ search ── */
+  /* ── Derive cnpjResult from unified hook data ── */
+  const cnpjResult: CnpjResult | null = cgu.data?.brasilApi ? {
+    razao_social: cgu.data.brasilApi.razao_social || '',
+    nome_fantasia: cgu.data.brasilApi.nome_fantasia || '',
+    cnpj: cgu.data.brasilApi.cnpj || '',
+    descricao_situacao_cadastral: cgu.data.brasilApi.descricao_situacao_cadastral || '',
+    data_inicio_atividade: cgu.data.brasilApi.data_inicio_atividade || undefined,
+    porte: cgu.data.brasilApi.porte || undefined,
+    cnae_fiscal_descricao: cgu.data.brasilApi.cnae_fiscal_descricao || undefined,
+    natureza_juridica: cgu.data.brasilApi.natureza_juridica || undefined,
+    logradouro: cgu.data.brasilApi.logradouro || undefined,
+    numero: cgu.data.brasilApi.numero || undefined,
+    complemento: cgu.data.brasilApi.complemento || undefined,
+    bairro: cgu.data.brasilApi.bairro || undefined,
+    municipio: cgu.data.brasilApi.municipio || undefined,
+    uf: cgu.data.brasilApi.uf || undefined,
+    cep: cgu.data.brasilApi.cep || undefined,
+    email: cgu.data.brasilApi.email || undefined,
+    ddd_telefone_1: cgu.data.brasilApi.ddd_telefone_1 || undefined,
+  } : null;
+
+  /* ── Auto-fill address when data arrives ── */
+  useEffect(() => {
+    if (cnpjResult && cnpjResult.logradouro) {
+      const fullAddr = `${cnpjResult.logradouro || ''}${cnpjResult.numero ? ', ' + cnpjResult.numero : ''}${cnpjResult.complemento ? ' ' + cnpjResult.complemento : ''}${cnpjResult.bairro ? ' - ' + cnpjResult.bairro : ''}${cnpjResult.municipio ? ', ' + cnpjResult.municipio : ''}${cnpjResult.uf ? '/' + cnpjResult.uf : ''}${cnpjResult.cep ? ' - CEP ' + cnpjResult.cep : ''}`;
+      setAddress(fullAddr.trim());
+    }
+  }, [cgu.data?.brasilApi]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ── Check if not found after lookup completes ── */
+  useEffect(() => {
+    if (!cgu.loading && cnpjLoading) {
+      setCnpjLoading(false);
+      if (!cgu.data?.brasilApi && !cgu.error) {
+        setCnpjNotFound(true);
+      }
+    }
+  }, [cgu.loading, cgu.data, cgu.error]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ── CNPJ search — single unified call ── */
   const handleCnpjSearch = async () => {
     const raw = cnpjInput.replace(/\D/g, '');
     if (raw.length !== 14) return;
     setCnpjLoading(true);
     setCnpjNotFound(false);
-    setCnpjResult(null);
     setManualMode(false);
 
     // Check existing clients first
@@ -172,26 +192,13 @@ export function CreateProjectWizard({
       setUseExistingClient(false);
     }
 
-    const result = await fetchCNPJ(raw);
-    setCnpjLoading(false);
-    if (result) {
-      setCnpjResult(result);
-      // Auto-fill address from CNPJ
-      const parts = [result.logradouro, result.numero, result.complemento, result.bairro, result.municipio, result.uf].filter(Boolean);
-      if (parts.length > 0) {
-        const fullAddr = `${result.logradouro || ''}${result.numero ? ', ' + result.numero : ''}${result.complemento ? ' ' + result.complemento : ''}${result.bairro ? ' - ' + result.bairro : ''}${result.municipio ? ', ' + result.municipio : ''}${result.uf ? '/' + result.uf : ''}${result.cep ? ' - CEP ' + result.cep : ''}`;
-        setAddress(fullAddr.trim());
-      }
-      // Trigger CGU lookup in background
-      cgu.lookup(raw);
-    } else {
-      setCnpjNotFound(true);
-    }
+    // Single unified call via edge function (BrasilAPI + CGU)
+    cgu.lookup(raw);
   };
 
   const handleClearCnpj = () => {
     setCnpjInput('');
-    setCnpjResult(null);
+    cgu.reset();
     setCnpjNotFound(false);
     setManualMode(false);
     setExistingClientMatch(null);
@@ -506,6 +513,41 @@ export function CreateProjectWizard({
                   </div>
                 )}
 
+                {/* Cross-validation badge */}
+                {cnpjResult && !cnpjLoading && cgu.data?.crossValidation && (
+                  <div className={`rounded-[10px] border p-2.5 flex items-center gap-2 mt-3 ${
+                    cgu.data.crossValidation.validated
+                      ? 'border-[#bbf7d0] bg-[#f0fdf4]'
+                      : cgu.data.crossValidation.divergences.length > 0
+                        ? 'border-[#fbbf24] bg-[#fffbeb]'
+                        : 'border-[#e2e8f0] bg-[#f7f8fa]'
+                  }`}>
+                    {cgu.data.crossValidation.validated ? (
+                      <>
+                        <CheckCircle className="h-3.5 w-3.5 text-[#10b981] shrink-0" />
+                        <p className="text-[11px] text-[#047857] font-medium">
+                          ✓ Dados validados — BrasilAPI e CGU concordam
+                        </p>
+                      </>
+                    ) : cgu.data.crossValidation.divergences.length > 0 ? (
+                      <>
+                        <AlertTriangle className="h-3.5 w-3.5 text-[#d97706] shrink-0" />
+                        <div>
+                          <p className="text-[11px] text-[#92400e] font-medium">Divergência entre fontes</p>
+                          {cgu.data.crossValidation.divergences.map((d, i) => (
+                            <p key={i} className="text-[10px] text-[#b45309]">{d}</p>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <Info className="h-3.5 w-3.5 text-[#718096] shrink-0" />
+                        <p className="text-[11px] text-[#718096]">Validação cruzada parcial — uma das fontes indisponível</p>
+                      </>
+                    )}
+                  </div>
+                )}
+
                 {/* CGU Sanctions Alert */}
                 {cnpjResult && !cnpjLoading && cgu.data && cgu.data.hasSanctions && (
                   <div className="rounded-[10px] border border-[#fbbf24] bg-[#fffbeb] p-3 flex items-start gap-3 mt-3">
@@ -545,11 +587,11 @@ export function CreateProjectWizard({
                   </div>
                 )}
 
-                {/* CGU loading */}
-                {cnpjResult && !cnpjLoading && cgu.loading && (
+                {/* Loading */}
+                {cnpjLoading && !cnpjResult && (
                   <div className="flex items-center gap-2 mt-3 py-2">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#718096]" />
-                    <span className="text-[11px] text-[#718096]">Consultando Portal da Transparência...</span>
+                    <span className="text-[11px] text-[#718096]">Consultando BrasilAPI + Portal da Transparência...</span>
                   </div>
                 )}
 

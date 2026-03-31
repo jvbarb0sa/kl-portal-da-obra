@@ -1,11 +1,15 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
 };
 
 const CGU_BASE = "https://api.portaldatransparencia.gov.br/api-de-dados";
+const BRASIL_API = "https://brasilapi.com.br/api/cnpj/v1";
+
+function normalize(s?: string | null): string {
+  return (s || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -22,12 +26,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    const { createClient } = await import(
+      "https://esm.sh/@supabase/supabase-js@2.49.1"
+    );
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser();
     if (userError || !user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
@@ -37,10 +47,13 @@ Deno.serve(async (req) => {
 
     const CGU_API_KEY = Deno.env.get("CGU_API_KEY");
     if (!CGU_API_KEY) {
-      return new Response(JSON.stringify({ error: "CGU_API_KEY not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ error: "CGU_API_KEY not configured" }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
     }
 
     const { cnpj } = await req.json();
@@ -59,48 +72,144 @@ Deno.serve(async (req) => {
       });
     }
 
-    const headers = { "chave-api-dados": CGU_API_KEY, Accept: "application/json" };
+    const cguHeaders = {
+      "chave-api-dados": CGU_API_KEY,
+      Accept: "application/json",
+    };
 
-    // Fetch all endpoints in parallel
-    const [ceisRes, cnepRes, cepimRes, contratosRes, licitacoesRes] = await Promise.allSettled([
-      fetch(`${CGU_BASE}/ceis?cnpjSancionado=${raw}&pagina=1`, { headers }),
-      fetch(`${CGU_BASE}/cnep?cnpjSancionado=${raw}&pagina=1`, { headers }),
-      fetch(`${CGU_BASE}/cepim?cnpjCnpjSancionado=${raw}&pagina=1`, { headers }),
-      fetch(`${CGU_BASE}/contratos/cpf-cnpj?cpfCnpj=${raw}&pagina=1`, { headers }),
-      fetch(`${CGU_BASE}/licitacoes?cnpj=${raw}&pagina=1`, { headers }),
+    // Fetch ALL endpoints in parallel: BrasilAPI + CGU sanctions + CGU contracts + CGU bids + CGU supplier
+    const [
+      brasilApiRes,
+      ceisRes,
+      cnepRes,
+      cepimRes,
+      contratosRes,
+      licitacoesRes,
+      fornecedorRes,
+    ] = await Promise.allSettled([
+      fetch(`${BRASIL_API}/${raw}`),
+      fetch(`${CGU_BASE}/ceis?cnpjSancionado=${raw}&pagina=1`, {
+        headers: cguHeaders,
+      }),
+      fetch(`${CGU_BASE}/cnep?cnpjSancionado=${raw}&pagina=1`, {
+        headers: cguHeaders,
+      }),
+      fetch(`${CGU_BASE}/cepim?cnpjCnpjSancionado=${raw}&pagina=1`, {
+        headers: cguHeaders,
+      }),
+      fetch(`${CGU_BASE}/contratos/cpf-cnpj?cpfCnpj=${raw}&pagina=1`, {
+        headers: cguHeaders,
+      }),
+      fetch(`${CGU_BASE}/licitacoes?cnpj=${raw}&pagina=1`, {
+        headers: cguHeaders,
+      }),
+      fetch(`${CGU_BASE}/fornecedores/cnpj/${raw}`, {
+        headers: cguHeaders,
+      }),
     ]);
 
-    const parseResult = async (result: PromiseSettledResult<Response>) => {
-      if (result.status === "rejected") return [];
-      if (!result.value.ok) return [];
+    const parseJson = async (result: PromiseSettledResult<Response>) => {
+      if (result.status === "rejected") return null;
+      if (!result.value.ok) return null;
       try {
         return await result.value.json();
       } catch {
-        return [];
+        return null;
       }
     };
 
-    const ceis = await parseResult(ceisRes);
-    const cnep = await parseResult(cnepRes);
-    const cepim = await parseResult(cepimRes);
-    const contratos = await parseResult(contratosRes);
-    const licitacoes = await parseResult(licitacoesRes);
+    const parseArray = async (result: PromiseSettledResult<Response>) => {
+      const data = await parseJson(result);
+      return Array.isArray(data) ? data : [];
+    };
 
-    const hasSanctions = (Array.isArray(ceis) && ceis.length > 0) ||
-      (Array.isArray(cnep) && cnep.length > 0) ||
-      (Array.isArray(cepim) && cepim.length > 0);
+    // Parse all results
+    const brasilApi = await parseJson(brasilApiRes);
+    const ceis = await parseArray(ceisRes);
+    const cnep = await parseArray(cnepRes);
+    const cepim = await parseArray(cepimRes);
+    const contratos = await parseArray(contratosRes);
+    const licitacoes = await parseArray(licitacoesRes);
+    const fornecedor = await parseJson(fornecedorRes);
+
+    const hasSanctions = ceis.length > 0 || cnep.length > 0 || cepim.length > 0;
+
+    // Cross-validation between BrasilAPI and CGU fornecedor
+    const divergences: string[] = [];
+    let validated = false;
+
+    if (brasilApi && fornecedor) {
+      const brasilRazao = normalize(brasilApi.razao_social);
+      const cguRazao = normalize(fornecedor.nome || fornecedor.razaoSocial);
+
+      if (brasilRazao && cguRazao) {
+        if (brasilRazao === cguRazao) {
+          validated = true;
+        } else {
+          divergences.push(
+            `Razão social: BrasilAPI="${brasilApi.razao_social}" vs CGU="${fornecedor.nome || fornecedor.razaoSocial}"`
+          );
+        }
+      }
+    } else if (brasilApi && !fornecedor) {
+      // Only BrasilAPI returned data — cannot cross-validate
+      validated = false;
+    }
 
     return new Response(
       JSON.stringify({
         cnpj: raw,
+        // BrasilAPI cadastral data
+        brasilApi: brasilApi
+          ? {
+              razao_social: brasilApi.razao_social || null,
+              nome_fantasia: brasilApi.nome_fantasia || null,
+              cnpj: brasilApi.cnpj || raw,
+              descricao_situacao_cadastral:
+                brasilApi.descricao_situacao_cadastral || null,
+              data_inicio_atividade: brasilApi.data_inicio_atividade || null,
+              porte: brasilApi.porte || null,
+              cnae_fiscal_descricao: brasilApi.cnae_fiscal_descricao || null,
+              natureza_juridica: brasilApi.natureza_juridica || null,
+              logradouro: brasilApi.logradouro || null,
+              numero: brasilApi.numero || null,
+              complemento: brasilApi.complemento || null,
+              bairro: brasilApi.bairro || null,
+              municipio: brasilApi.municipio || null,
+              uf: brasilApi.uf || null,
+              cep: brasilApi.cep || null,
+              email: brasilApi.email || null,
+              ddd_telefone_1: brasilApi.ddd_telefone_1 || null,
+              capital_social: brasilApi.capital_social || null,
+              qsa: brasilApi.qsa || [],
+            }
+          : null,
+        // CGU supplier (fornecedor federal)
+        fornecedor: fornecedor
+          ? {
+              nome: fornecedor.nome || fornecedor.razaoSocial || null,
+              nomeFantasia: fornecedor.nomeFantasia || null,
+              cnpjFormatado: fornecedor.cnpjFormatado || null,
+              dataAbertura: fornecedor.dataAbertura || null,
+              naturezaJuridica: fornecedor.naturezaJuridica || null,
+              atividadePrincipal: fornecedor.atividadePrincipal || null,
+              uf: fornecedor.uf || null,
+              municipio: fornecedor.municipio || null,
+            }
+          : null,
+        // Sanctions
         hasSanctions,
-        sanctions: {
-          ceis: Array.isArray(ceis) ? ceis : [],
-          cnep: Array.isArray(cnep) ? cnep : [],
-          cepim: Array.isArray(cepim) ? cepim : [],
+        sanctions: { ceis, cnep, cepim },
+        // Contracts & bids
+        contratos,
+        licitacoes,
+        // Cross-validation
+        crossValidation: {
+          validated,
+          divergences,
+          brasilApiAvailable: !!brasilApi,
+          cguFornecedorAvailable: !!fornecedor,
         },
-        contratos: Array.isArray(contratos) ? contratos : [],
-        licitacoes: Array.isArray(licitacoes) ? licitacoes : [],
       }),
       {
         status: 200,
@@ -110,7 +219,9 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error("cgu-lookup error:", e);
     return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
+      JSON.stringify({
+        error: e instanceof Error ? e.message : "Unknown error",
+      }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
