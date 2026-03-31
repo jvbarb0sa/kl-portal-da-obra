@@ -586,7 +586,7 @@ export function CreateProjectWizard({
                   {[
                     { label: 'Cliente', value: clientName },
                     { label: 'Projeto', value: name },
-                    ...(quadroType ? [{ label: 'Tipo', value: quadroType === 'custom' ? customQuadro : QUADRO_OPTIONS.find(o => o.value === quadroType)?.label?.split(' — ')[0] }] : []),
+                    
                     ...(deadline ? [{ label: 'Prazo', value: new Date(deadline + 'T12:00:00').toLocaleDateString('pt-BR') }] : []),
                   ].filter(i => i.value).map((item, i, arr) => (
                     <div key={i}>
