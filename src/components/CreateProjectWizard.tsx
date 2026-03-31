@@ -95,8 +95,6 @@ export function CreateProjectWizard({
 
   // Step 1 — Obra
   const [name, setName] = useState('');
-  const [quadroType, setQuadroType] = useState('');
-  const [customQuadro, setCustomQuadro] = useState('');
   const [address, setAddress] = useState('');
   const [description, setDescription] = useState('');
 
