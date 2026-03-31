@@ -10,7 +10,7 @@ import { hydrateClients } from '@/stores/clientStore';
 import { hydrateTeamMembers } from '@/stores/teamStore';
 import {
   hydrateProjects, hydrateStages, hydrateCalls, hydrateComments,
-  hydrateDocuments, hydrateUpdates, hydrateCosts,
+  hydrateDocuments, hydrateUpdates, hydrateCosts, hydratePayments,
 } from '@/stores/projectStore';
 import { RefreshCw } from 'lucide-react';
 
