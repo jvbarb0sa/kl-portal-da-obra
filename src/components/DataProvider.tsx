@@ -30,8 +30,9 @@ export function DataProvider({ children }: DataProviderProps) {
   const documentsQ = useDocumentsQuery();
   const callsQ = useCallsQuery();
   const costsQ = useCostsQuery();
+  const paymentsQ = usePaymentsQuery();
 
-  const queries = [clientsQ, teamQ, projectsQ, stagesQ, updatesQ, commentsQ, documentsQ, callsQ, costsQ];
+  const queries = [clientsQ, teamQ, projectsQ, stagesQ, updatesQ, commentsQ, documentsQ, callsQ, costsQ, paymentsQ];
   const isLoading = queries.some(q => q.isLoading);
   const hasError = queries.some(q => q.error);
 
