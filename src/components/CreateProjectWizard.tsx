@@ -506,6 +506,52 @@ export function CreateProjectWizard({
                   </div>
                 )}
 
+                {/* CGU Sanctions Alert */}
+                {cnpjResult && !cnpjLoading && cgu.data && cgu.data.hasSanctions && (
+                  <div className="rounded-[10px] border border-[#fbbf24] bg-[#fffbeb] p-3 flex items-start gap-3 mt-3">
+                    <ShieldAlert className="h-4 w-4 text-[#d97706] shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-medium text-[#92400e]">⚠ Empresa com sanções no Portal da Transparência</p>
+                      <div className="mt-1.5 space-y-1">
+                        {cgu.data.sanctions.ceis.length > 0 && (
+                          <p className="text-[11px] text-[#b45309]">
+                            <span className="font-semibold">CEIS</span> — {cgu.data.sanctions.ceis.length} registro(s) de inidoneidade/suspensão
+                          </p>
+                        )}
+                        {cgu.data.sanctions.cnep.length > 0 && (
+                          <p className="text-[11px] text-[#b45309]">
+                            <span className="font-semibold">CNEP</span> — {cgu.data.sanctions.cnep.length} registro(s) de punição
+                          </p>
+                        )}
+                        {cgu.data.sanctions.cepim.length > 0 && (
+                          <p className="text-[11px] text-[#b45309]">
+                            <span className="font-semibold">CEPIM</span> — {cgu.data.sanctions.cepim.length} registro(s) de impedimento
+                          </p>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-[#d97706] mt-2">Recomenda-se verificar antes de prosseguir</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* CGU Clean badge */}
+                {cnpjResult && !cnpjLoading && cgu.data && !cgu.data.hasSanctions && (
+                  <div className="rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-2.5 flex items-center gap-2 mt-3">
+                    <CheckCircle className="h-3.5 w-3.5 text-[#10b981] shrink-0" />
+                    <p className="text-[11px] text-[#047857] font-medium">
+                      Nenhuma sanção encontrada no Portal da Transparência
+                      {cgu.data.contratos.length > 0 && ` · ${cgu.data.contratos.length} contrato(s) federal(is)`}
+                    </p>
+                  </div>
+                )}
+
+                {/* CGU loading */}
+                {cnpjResult && !cnpjLoading && cgu.loading && (
+                  <div className="flex items-center gap-2 mt-3 py-2">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#718096]" />
+                    <span className="text-[11px] text-[#718096]">Consultando Portal da Transparência...</span>
+                  </div>
+
                 {/* CNPJ not found */}
                 {cnpjNotFound && !cnpjLoading && (
                   <div className="rounded-[10px] border border-[#fecaca] bg-[#fef2f2] p-3 flex items-start gap-3 mt-3">
