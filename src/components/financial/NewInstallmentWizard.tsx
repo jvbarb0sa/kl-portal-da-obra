@@ -117,10 +117,11 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
   const canAdvanceDetails = form.amount && form.due_date;
 
   const handleSubmit = () => {
-    if (!form.description || !form.amount || !form.due_date) return;
+    if (!form.amount || !form.due_date) return;
+    const desc = form.description || templateLabel;
     onAdd({
       project_id: projectId,
-      description: form.description,
+      description: desc,
       amount: parseFloat(form.amount),
       due_date: format(form.due_date, 'yyyy-MM-dd'),
       status: 'pending',
