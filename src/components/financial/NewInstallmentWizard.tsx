@@ -58,7 +58,7 @@ const TEMPLATES = [
 
 const STEPS: { key: Step; label: string }[] = [
   { key: 'template', label: 'Tipo' },
-  { key: 'details', label: 'Valores' },
+  { key: 'details', label: 'Valor e vencimento' },
   { key: 'rules', label: 'Regras' },
   { key: 'review', label: 'Revisão' },
 ];
