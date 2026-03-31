@@ -134,6 +134,7 @@ export function CreateProjectWizard({
     setAddress(''); setDescription('');
     setStartDate(''); setDeadline(''); setBudget('');
     setStatus('active'); setNameError('');
+    cgu.reset();
   };
 
   const handleOpenChange = (v: boolean) => {
