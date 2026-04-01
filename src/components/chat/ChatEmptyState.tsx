@@ -12,7 +12,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-background">
         <p className="text-[14px] font-normal text-muted-foreground">
-          Vamos aprimorar o chat
+          Selecione uma conversa para começar
         </p>
         {onNewConversation && (
           <button
