@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { getStoreStages, useProjectStore } from '@/stores/projectStore';
 import { useTeamStore } from '@/stores/teamStore';
 import { useAddTeamMember, useUpdateTeamMember, useDeleteTeamMember } from '@/hooks/useSupabaseMutations';
@@ -6,20 +6,14 @@ import { EmptyState } from '@/components/EmptyState';
 import { PageHero } from '@/components/PageHero';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { motion } from 'framer-motion';
+import { DataTable, type ColumnDef } from '@/components/ui/data-table';
 import type { TeamMember } from '@/types';
 import { Mail, Pencil, Plus, Trash2, Users } from 'lucide-react';
-
-const statusDotColor: Record<string, string> = {
-  pending: 'bg-muted-foreground',
-  in_progress: 'bg-blue-500',
-  completed: 'bg-emerald-500',
-  blocked: 'bg-destructive',
-};
 
 const statusLabel: Record<string, string> = {
   pending: 'Pendente',
@@ -81,6 +75,119 @@ const InternalTeam = () => {
     setDeleteMember(null);
   };
 
+  /* ── DataTable columns ── */
+  const columns = useMemo<ColumnDef<TeamMember, unknown>[]>(() => [
+    {
+      accessorKey: 'name',
+      header: 'Membro',
+      cell: ({ row }) => {
+        const initials = row.original.name.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase();
+        return (
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0 bg-muted">
+              <span className="font-mono-data font-bold text-xs text-foreground">{initials}</span>
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate">{row.original.name}</p>
+              <p className="text-xs text-muted-foreground truncate">{row.original.role}</p>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: 'email',
+      header: 'E-mail',
+      cell: ({ row }) => (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Mail className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{row.original.email}</span>
+        </div>
+      ),
+    },
+    {
+      id: 'stages',
+      header: 'Etapas',
+      enableSorting: false,
+      cell: ({ row }) => {
+        const memberStages = stages.filter(s => s.leaderId === row.original.id);
+        if (memberStages.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+        return (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Badge variant="secondary" className="text-[10px] px-2 py-0.5">
+              {memberStages.length} {memberStages.length === 1 ? 'etapa' : 'etapas'}
+            </Badge>
+            {memberStages.slice(0, 2).map(s => (
+              <Badge key={s.id} variant="outline" className="text-[10px] px-2 py-0.5 max-w-[120px] truncate">
+                {s.name}
+              </Badge>
+            ))}
+            {memberStages.length > 2 && (
+              <span className="text-[10px] text-muted-foreground">+{memberStages.length - 2}</span>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      id: 'actions',
+      header: '',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <div className="flex items-center gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={(e) => { e.stopPropagation(); openEdit(row.original); }}
+            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"
+          >
+            <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); setDeleteMember(row.original); }}
+            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-destructive/10 transition-colors"
+          >
+            <Trash2 className="h-3.5 w-3.5 text-destructive" />
+          </button>
+        </div>
+      ),
+    },
+  ], [stages]);
+
+  /* ── Mobile card view ── */
+  const mobileCards = (
+    <div className="space-y-3">
+      {teamMembers.map((member) => {
+        const initials = member.name.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase();
+        const memberStages = stages.filter(s => s.leaderId === member.id);
+        return (
+          <div key={member.id} className="bg-card border border-border rounded-xl p-4 space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0 bg-muted">
+                <span className="font-mono-data font-bold text-sm text-foreground">{initials}</span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-foreground truncate">{member.name}</p>
+                <p className="text-xs text-muted-foreground truncate">{member.role}</p>
+              </div>
+              <div className="flex gap-1 shrink-0">
+                <button onClick={() => openEdit(member)} className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-muted"><Pencil className="h-3.5 w-3.5 text-muted-foreground" /></button>
+                <button onClick={() => setDeleteMember(member)} className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-destructive/10"><Trash2 className="h-3.5 w-3.5 text-destructive" /></button>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Mail className="h-3.5 w-3.5" />
+              <span className="truncate">{member.email}</span>
+            </div>
+            {memberStages.length > 0 && (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <Badge variant="secondary" className="text-[10px]">{memberStages.length} etapa{memberStages.length > 1 ? 's' : ''}</Badge>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="p-5 md:p-7 space-y-6">
       <PageHero
@@ -101,96 +208,17 @@ const InternalTeam = () => {
           actionLabel="Adicionar membro"
           onAction={() => setOpen(true)}
         />
+      ) : isMobile ? (
+        mobileCards
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {teamMembers.map((member, i) => {
-            const memberStages = stages.filter(s => s.leaderId === member.id);
-            const initials = member.name.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase();
-
-            return (
-              <motion.div
-                key={member.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-                className="group relative bg-card border border-border rounded-[14px] p-5 hover:shadow-md hover:-translate-y-px transition-all duration-200"
-              >
-                {/* Hover actions */}
-                <div className="absolute top-4 right-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  <button
-                    onClick={() => openEdit(member)}
-                    className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"
-                  >
-                    <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                  </button>
-                  <button
-                    onClick={() => setDeleteMember(member)}
-                    className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-destructive/10 transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                  </button>
-                </div>
-
-                {/* Avatar + Identity */}
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="h-14 w-14 rounded-xl flex items-center justify-center shrink-0 bg-muted">
-                    <span className="font-mono-data font-extrabold text-base text-foreground">
-                      {initials}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-semibold truncate text-foreground" style={{ fontSize: 15, letterSpacing: '-0.01em' }}>
-                      {member.name}
-                    </p>
-                    <p className="font-medium truncate text-muted-foreground" style={{ fontSize: 13 }}>
-                      {member.role}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Email row */}
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-muted">
-                    <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-                  </div>
-                  <span className="truncate text-muted-foreground" style={{ fontSize: 12 }}>
-                    {member.email}
-                  </span>
-                </div>
-
-                {/* Stages section */}
-                {memberStages.length > 0 && (
-                  <div className="border-t border-border pt-4">
-                    <p className="uppercase tracking-wider font-semibold mb-3 text-muted-foreground" style={{ fontSize: 10, letterSpacing: '0.08em' }}>
-                      Etapas Atribuídas ({memberStages.length})
-                    </p>
-                    <div className="space-y-2.5">
-                      {memberStages.slice(0, 3).map((stage) => {
-                        const project = projects.find(p => p.id === stage.projectId);
-                        return (
-                          <div key={stage.id} className="flex items-center gap-2.5">
-                            <span className={`h-2 w-2 rounded-full shrink-0 ${statusDotColor[stage.status] || 'bg-muted-foreground'}`} />
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate font-medium text-foreground" style={{ fontSize: 13 }}>{stage.name}</p>
-                              <p className="truncate text-muted-foreground" style={{ fontSize: 11 }}>{project?.name}</p>
-                            </div>
-                            <span className="shrink-0 rounded-md px-2 py-0.5 font-medium bg-muted text-muted-foreground" style={{ fontSize: 10 }}>
-                              {statusLabel[stage.status] || stage.status}
-                            </span>
-                          </div>
-                        );
-                      })}
-                      {memberStages.length > 3 && (
-                        <p className="text-muted-foreground" style={{ fontSize: 11 }}>
-                          +{memberStages.length - 3} mais
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            );
-          })}
+        <div className="panel overflow-hidden">
+          <DataTable
+            columns={columns}
+            data={teamMembers}
+            pageSize={15}
+            onRowClick={openEdit}
+            emptyMessage="Nenhum membro encontrado."
+          />
         </div>
       )}
 

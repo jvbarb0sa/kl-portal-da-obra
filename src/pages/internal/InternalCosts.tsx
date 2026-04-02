@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
+import { DataTable, type ColumnDef } from '@/components/ui/data-table';
 import type { Cost, CostCategory, CostStatus } from '@/types';
 import { PageHero } from '@/components/PageHero';
 import { ChevronRight, DollarSign, Search, Pencil, X } from 'lucide-react';
@@ -71,6 +72,75 @@ function budgetBarClass(pct: number) {
   return '[&>div]:bg-[hsl(var(--status-error))]';
 }
 
+/* ── Cost table columns ── */
+function useCostColumns(onEdit: (cost: Cost) => void): ColumnDef<Cost, unknown>[] {
+  return useMemo(() => [
+    {
+      accessorKey: 'description',
+      header: 'Descrição',
+      cell: ({ row }) => (
+        <span className="text-sm text-foreground max-w-[260px] truncate block">{row.original.description}</span>
+      ),
+    },
+    {
+      accessorKey: 'category',
+      header: 'Categoria',
+      cell: ({ row }) => (
+        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${categoryColor[row.original.category]}`}>
+          {costCategoryLabel[row.original.category]}
+        </span>
+      ),
+    },
+    {
+      accessorKey: 'vendor',
+      header: 'Fornecedor',
+      cell: ({ row }) => (
+        <span className="text-sm text-muted-foreground">{row.original.vendor || '-'}</span>
+      ),
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ row }) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <CostStatusSelect costId={row.original.id} currentStatus={row.original.status} />
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'amount',
+      header: 'Valor',
+      cell: ({ row }) => (
+        <span className="font-mono-data text-sm font-semibold text-foreground text-right block">
+          {formatCurrency(row.original.amount)}
+        </span>
+      ),
+    },
+    {
+      accessorKey: 'date',
+      header: 'Data',
+      cell: ({ row }) => (
+        <span className="font-mono-data text-xs text-muted-foreground text-right block">
+          {format(new Date(row.original.date), 'dd/MM/yy')}
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: '',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <button
+          onClick={(e) => { e.stopPropagation(); onEdit(row.original); }}
+          className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-accent"
+        >
+          <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+      ),
+    },
+  ], [onEdit]);
+}
+
 /* ── Page ── */
 const InternalCosts = () => {
   const { projects, costs } = useProjectStore();
@@ -80,6 +150,8 @@ const InternalCosts = () => {
   const [statusFilter, setStatusFilter] = useState<CostStatus | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<CostCategory | null>(null);
   const [search, setSearch] = useState('');
+
+  const columns = useCostColumns(setEditingCost);
 
   const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0;
 
@@ -200,7 +272,6 @@ const InternalCosts = () => {
       {/* ── Filters bar ── */}
       {costs.length > 0 && (
         <div className="mb-5 space-y-3">
-          {/* MagnifyingGlass + result count */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px] max-w-[320px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -333,52 +404,14 @@ const InternalCosts = () => {
                   ))}
                 </div>
               ) : (
-                /* ── Desktop table ── */
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border">
-                        <th className="text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Descrição</th>
-                        <th className="text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Categoria</th>
-                        <th className="text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Fornecedor</th>
-                        <th className="text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Status</th>
-                        <th className="text-right text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Valor</th>
-                        <th className="text-right text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-5 py-2.5">Data</th>
-                        <th className="w-10" />
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {projectCosts.map((cost) => (
-                        <tr key={cost.id} className="group hover:bg-accent/40 transition-colors">
-                          <td className="px-5 py-3 text-sm text-foreground max-w-[260px] truncate">{cost.description}</td>
-                          <td className="px-5 py-3">
-                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${categoryColor[cost.category]}`}>
-                              {costCategoryLabel[cost.category]}
-                            </span>
-                          </td>
-                          <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '-'}</td>
-                          <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
-                            <CostStatusSelect costId={cost.id} currentStatus={cost.status} />
-                          </td>
-                          <td className="px-5 py-3 text-right font-mono-data text-sm font-semibold text-foreground">
-                            {formatCurrency(cost.amount)}
-                          </td>
-                          <td className="px-5 py-3 text-right font-mono-data text-xs text-muted-foreground">
-                            {format(new Date(cost.date), 'dd/MM/yy')}
-                          </td>
-                          <td className="px-2 py-3">
-                            <button
-                              onClick={() => setEditingCost(cost)}
-                              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-accent"
-                            >
-                              <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                /* ── Desktop DataTable ── */
+                <DataTable
+                  columns={columns}
+                  data={projectCosts}
+                  pageSize={10}
+                  onRowClick={(cost) => setEditingCost(cost)}
+                  emptyMessage="Nenhum custo neste projeto."
+                />
               )}
             </div>
           ))}
