@@ -1,31 +1,127 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 
 interface PageSkeletonProps {
-  variant?: 'dashboard' | 'table' | 'cards';
+  variant?: 'dashboard' | 'table' | 'cards' | 'detail' | 'financial' | 'timeline' | 'profile' | 'chat';
 }
 
+/* ── Reusable atoms ── */
+function SkeletonHeader({ withAction = true }: { withAction?: boolean }) {
+  return (
+    <div className="flex items-center justify-between">
+      <div className="space-y-2">
+        <Skeleton className="h-6 w-36" />
+        <Skeleton className="h-4 w-52" />
+      </div>
+      {withAction && <Skeleton className="h-9 w-28" />}
+    </div>
+  );
+}
+
+function SkeletonKpiRow({ count = 4 }: { count?: number }) {
+  return (
+    <div className={`grid grid-cols-2 lg:grid-cols-${count} gap-3 md:gap-4`}>
+      {Array.from({ length: count }).map((_, i) => (
+        <Card key={i}>
+          <CardContent className="p-4 space-y-2">
+            <Skeleton className="h-3 w-16" />
+            <Skeleton className="h-7 w-24" />
+            <Skeleton className="h-2 w-full rounded-full" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function SkeletonTableRows({ rows = 5 }: { rows?: number }) {
+  return (
+    <Card>
+      <CardHeader className="p-4">
+        <Skeleton className="h-9 w-full md:w-64 rounded-lg" />
+      </CardHeader>
+      <Separator />
+      <CardContent className="p-0">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div key={i} className="flex items-center gap-4 px-4 py-3 border-b border-border last:border-b-0">
+            <Skeleton className="h-4 w-4 rounded" />
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-5 w-20 rounded-full" />
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SkeletonCardGrid({ count = 4 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {Array.from({ length: count }).map((_, i) => (
+        <Card key={i}>
+          <CardContent className="p-5 space-y-3">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-10 w-10 rounded-lg" />
+              <div className="space-y-1.5 flex-1">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+            <Skeleton className="h-2 w-full rounded-full" />
+            <div className="flex gap-2">
+              <Skeleton className="h-5 w-16 rounded-full" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+/* ── Variant layouts ── */
 export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
   if (variant === 'dashboard') {
     return (
-      <div className="p-4 md:p-8 space-y-6 md:space-y-8">
-        <div className="space-y-2">
-          <Skeleton className="h-6 w-32" />
-          <Skeleton className="h-4 w-48" />
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 md:h-32 rounded-lg" />
-          ))}
-        </div>
-        <div className="space-y-3 md:grid md:grid-cols-3 md:gap-6 md:space-y-0">
-          <div className="md:col-span-2 space-y-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 rounded-lg" />
-            ))}
+      <div className="p-4 md:p-7 space-y-6">
+        {/* Hero greeting */}
+        <Card>
+          <CardContent className="p-5 flex items-center gap-4">
+            <Skeleton className="h-12 w-12 rounded-full" />
+            <div className="space-y-2 flex-1">
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-3 w-64" />
+            </div>
+          </CardContent>
+        </Card>
+        {/* KPIs */}
+        <SkeletonKpiRow count={4} />
+        {/* Two-column layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="lg:col-span-2 space-y-4">
+            <Card>
+              <CardHeader className="px-5 py-3"><Skeleton className="h-4 w-28" /></CardHeader>
+              <Separator />
+              <CardContent className="p-0">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 px-5 py-3 border-b border-border last:border-b-0">
+                    <Skeleton className="h-8 w-8 rounded-lg" />
+                    <div className="flex-1 space-y-1.5">
+                      <Skeleton className="h-3.5 w-3/4" />
+                      <Skeleton className="h-2.5 w-1/2" />
+                    </div>
+                    <Skeleton className="h-5 w-14 rounded-full" />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
           </div>
-          <div className="space-y-3 md:space-y-4">
-            <Skeleton className="h-32 md:h-40 rounded-lg" />
-            <Skeleton className="h-32 md:h-40 rounded-lg" />
+          <div className="space-y-4">
+            <Card><CardContent className="p-5"><Skeleton className="h-32" /></CardContent></Card>
+            <Card><CardContent className="p-5"><Skeleton className="h-32" /></CardContent></Card>
           </div>
         </div>
       </div>
@@ -34,38 +130,179 @@ export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
 
   if (variant === 'cards') {
     return (
-      <div className="p-4 md:p-8 space-y-6 md:space-y-8">
-        <div className="flex items-center justify-between">
-          <div className="space-y-2">
-            <Skeleton className="h-6 w-32" />
-            <Skeleton className="h-4 w-48" />
-          </div>
-          <Skeleton className="h-9 w-24 md:w-32" />
+      <div className="p-4 md:p-7 space-y-6">
+        <SkeletonHeader />
+        <SkeletonCardGrid count={6} />
+      </div>
+    );
+  }
+
+  if (variant === 'detail') {
+    return (
+      <div className="p-4 md:p-7 space-y-5">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-4 w-4" />
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-3 w-3 rounded-full" />
+          <Skeleton className="h-4 w-24" />
         </div>
-        <div className="space-y-3 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:space-y-0">
+        {/* Hero card */}
+        <Card>
+          <CardContent className="p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-2">
+                <Skeleton className="h-6 w-48" />
+                <Skeleton className="h-4 w-36" />
+              </div>
+              <Skeleton className="h-6 w-20 rounded-full" />
+            </div>
+            <Skeleton className="h-2 w-full rounded-full" />
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-1.5">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-5 w-24" />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        {/* Tabs placeholder */}
+        <div className="flex gap-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 md:h-48 rounded-lg" />
+            <Skeleton key={i} className="h-9 w-24 rounded-lg" />
+          ))}
+        </div>
+        {/* Content */}
+        <SkeletonTableRows rows={4} />
+      </div>
+    );
+  }
+
+  if (variant === 'financial') {
+    return (
+      <div className="p-4 md:p-7 space-y-5">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-4 w-4" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+        {/* Financial hero */}
+        <Card>
+          <CardContent className="p-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-2">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-7 w-28" />
+                  <Skeleton className="h-2 w-full rounded-full" />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        {/* Table */}
+        <SkeletonTableRows rows={5} />
+        {/* Chart + Timeline */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <Card className="lg:col-span-3">
+            <CardContent className="p-5">
+              <Skeleton className="h-48 w-full" />
+            </CardContent>
+          </Card>
+          <Card className="lg:col-span-2">
+            <CardContent className="p-5 space-y-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <Skeleton className="h-8 w-8 rounded-full" />
+                  <div className="flex-1 space-y-1">
+                    <Skeleton className="h-3 w-3/4" />
+                    <Skeleton className="h-2.5 w-1/2" />
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === 'timeline') {
+    return (
+      <div className="p-4 md:p-7 space-y-6">
+        <SkeletonHeader />
+        <Card>
+          <CardContent className="p-5">
+            <Skeleton className="h-64 w-full" />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (variant === 'profile') {
+    return (
+      <div className="p-4 md:p-7 space-y-6">
+        <Card>
+          <CardContent className="p-6 flex items-center gap-5">
+            <Skeleton className="h-20 w-20 rounded-full" />
+            <div className="space-y-2 flex-1">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-3 w-52" />
+            </div>
+          </CardContent>
+        </Card>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i}>
+              <CardContent className="p-5 space-y-3">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-9 w-full" />
+              </CardContent>
+            </Card>
           ))}
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="p-4 md:p-8 space-y-6 md:space-y-8">
-      <div className="flex items-center justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-6 w-32" />
-          <Skeleton className="h-4 w-48" />
+  if (variant === 'chat') {
+    return (
+      <div className="flex h-full">
+        {/* Conversation list */}
+        <div className="w-80 border-r border-border p-4 space-y-3">
+          <Skeleton className="h-9 w-full rounded-lg" />
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3 p-2">
+              <Skeleton className="h-10 w-10 rounded-full" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-3/4" />
+                <Skeleton className="h-2.5 w-full" />
+              </div>
+            </div>
+          ))}
         </div>
-        <Skeleton className="h-9 w-24 md:w-32" />
+        {/* Chat area */}
+        <div className="flex-1 p-5 space-y-4">
+          <Skeleton className="h-10 w-full" />
+          <div className="flex-1" />
+          <Skeleton className="h-12 w-full rounded-lg" />
+        </div>
       </div>
-      <Skeleton className="h-10 w-full md:w-64" />
-      <div className="space-y-3">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-14 rounded-lg" />
-        ))}
-      </div>
+    );
+  }
+
+  // Default: table variant
+  return (
+    <div className="p-4 md:p-7 space-y-6">
+      <SkeletonHeader />
+      <SkeletonTableRows rows={6} />
     </div>
   );
 }
+
+/* ── Exported sub-skeletons for inline use ── */
+export { SkeletonKpiRow, SkeletonTableRows, SkeletonCardGrid, SkeletonHeader };
