@@ -9,6 +9,7 @@ import { InstallmentsTable } from '@/components/financial/InstallmentsTable';
 import { PaymentTimeline } from '@/components/financial/PaymentTimeline';
 import { ReceivablesChart } from '@/components/financial/ReceivablesChart';
 import { ArrowLeft, CreditCard, Upload, FileSpreadsheet, Plus } from 'lucide-react';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { Button } from '@/components/ui/button';
 
 const InternalProjectFinancial = () => {
