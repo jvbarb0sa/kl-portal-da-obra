@@ -560,9 +560,20 @@ function HealthMetric({
     ? 'text-emerald-600 dark:text-emerald-400'
     : 'text-foreground';
 
+  const dotColor = tone === 'risk'
+    ? 'bg-destructive'
+    : tone === 'warning'
+    ? 'bg-amber-500'
+    : tone === 'positive'
+    ? 'bg-emerald-500'
+    : 'bg-muted-foreground/30';
+
   return (
-    <div className="flex items-center justify-between">
-      <p className="text-[11.5px] text-black-haze-500">{label}</p>
+    <div className="flex items-center justify-between py-0.5">
+      <div className="flex items-center gap-2">
+        <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
+        <p className="text-[11.5px] text-muted-foreground">{label}</p>
+      </div>
       <p className={`text-[12px] font-semibold font-mono-data ${valueColor}`}>{value}</p>
     </div>
   );

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { cn } from '@/lib/utils';
 
 interface SmartKpiCardProps {
   label: string;
@@ -7,6 +8,7 @@ interface SmartKpiCardProps {
   interpretationTone?: 'neutral' | 'warning' | 'positive';
   href?: string;
   alert?: boolean;
+  icon?: React.ReactNode;
 }
 
 export function SmartKpiCard({
@@ -16,28 +18,63 @@ export function SmartKpiCard({
   interpretationTone = 'neutral',
   href,
   alert,
+  icon,
 }: SmartKpiCardProps) {
-  const toneColor = {
-    neutral: 'text-blue-600/70 dark:text-blue-400/70',
-    warning: 'text-amber-600 dark:text-amber-400',
-    positive: 'text-emerald-600 dark:text-emerald-400',
+  const toneStyles = {
+    neutral: {
+      text: 'text-muted-foreground',
+      dot: 'bg-muted-foreground/40',
+    },
+    warning: {
+      text: 'text-amber-600 dark:text-amber-400',
+      dot: 'bg-amber-500',
+    },
+    positive: {
+      text: 'text-emerald-600 dark:text-emerald-400',
+      dot: 'bg-emerald-500',
+    },
   }[interpretationTone];
 
   const content = (
     <div
-      className={`panel p-5 min-w-0 transition-all duration-200 ${
-        href ? 'hover:border-foreground/20 cursor-pointer' : ''
-      } ${alert ? 'border-l-[3px] border-l-amber-400 dark:border-l-amber-500/60' : ''}`}
+      className={cn(
+        'group/kpi relative overflow-hidden rounded-xl border border-border bg-card p-5 min-w-0',
+        'shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]',
+        'transition-all duration-200',
+        href && 'cursor-pointer hover:border-foreground/15 hover:-translate-y-[1px]',
+        alert && 'border-l-[3px] border-l-amber-400 dark:border-l-amber-500/60',
+      )}
     >
-      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/60 mb-2">
-        {label}
-      </p>
-      <p className="text-[18px] font-semibold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
+      {/* Subtle top accent line */}
+      <div
+        className={cn(
+          'absolute top-0 left-0 right-0 h-[2px] opacity-0 transition-opacity duration-200',
+          href && 'group-hover/kpi:opacity-100',
+        )}
+        style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.3))' }}
+      />
+
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55">
+          {label}
+        </p>
+        {icon && (
+          <div className="h-8 w-8 rounded-lg bg-secondary flex items-center justify-center shrink-0 [&>svg]:h-4 [&>svg]:w-4 text-muted-foreground/50">
+            {icon}
+          </div>
+        )}
+      </div>
+
+      <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
         {value}
       </p>
-      <p className={`text-[11px] mt-2 font-medium leading-snug ${toneColor}`}>
-        {interpretation}
-      </p>
+
+      <div className="flex items-center gap-1.5 mt-3">
+        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', toneStyles.dot)} />
+        <p className={cn('text-[11px] font-medium leading-snug', toneStyles.text)}>
+          {interpretation}
+        </p>
+      </div>
     </div>
   );
 
