@@ -164,11 +164,11 @@
 @layer base {
   * {
     @apply border-border;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.18s ease;
   }
 
   html {
     font-size: 14px;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -176,11 +176,32 @@
     font-family: var(--font-display);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Opt-in transitions — avoid flash on page load */
+  button, a, input, textarea, select,
+  [role="button"], [role="tab"], [role="menuitem"],
+  .panel, .surface-hero, .surface-primary, .surface-support, .surface-stream {
+    transition: background-color 0.15s ease, color 0.12s ease, border-color 0.15s ease, box-shadow 0.2s ease, opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  /* Focus visible — global NY ring */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px hsl(var(--ring) / 0.35);
+    border-radius: inherit;
+  }
+
+  /* Selection */
+  ::selection {
+    background-color: hsl(var(--primary) / 0.15);
+    color: hsl(var(--foreground));
   }
 
   /* Custom scrollbar */
   ::-webkit-scrollbar {
-    width: 4px;
+    width: 5px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
@@ -190,7 +211,7 @@
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground));
+    background: hsl(var(--muted-foreground) / 0.6);
   }
 }
 
