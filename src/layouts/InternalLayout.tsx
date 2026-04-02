@@ -5,7 +5,7 @@ import InternalOnboarding from '@/components/InternalOnboarding';
 import { useAuth } from '@/components/AuthProvider';
 import { NavLink } from '@/components/NavLink';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { GlobalSearch } from '@/components/GlobalSearch';
+import { CommandPalette } from '@/components/CommandPalette';
 import { UserAvatar } from '@/components/UserAvatar';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
@@ -219,7 +219,7 @@ function InternalMobileHeader() {
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex-1" />
         <div className="flex items-center gap-2">
-          <GlobalSearch basePath="/internal" />
+          <CommandPalette basePath="/internal" />
           <NotificationDropdown basePath="/internal" />
         </div>
       </div>
@@ -236,7 +236,7 @@ function InternalDesktopHeader() {
     >
       <div className="flex-1" />
       <div className="flex items-center gap-3">
-        <GlobalSearch basePath="/internal" />
+        <CommandPalette basePath="/internal" />
         <NotificationDropdown basePath="/internal" />
         <Link to="/internal/profile">
           <UserAvatar

@@ -2,7 +2,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { PageTransition } from '@/components/PageTransition';
 import { NavLink } from '@/components/NavLink';
-import { GlobalSearch } from '@/components/GlobalSearch';
+import { CommandPalette } from '@/components/CommandPalette';
 import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
@@ -85,7 +85,6 @@ function SidebarNavItem({
             transition: 'all 200ms ease',
           }}
         >
-          {/* Active indicator bar */}
           {isActive && (
             <span
               className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-sm"
@@ -123,7 +122,6 @@ function ClientSidebar() {
   const { signOut, profile } = useAuth();
   const location = useLocation();
 
-  // Dynamic badge data
   useProjectStore();
   const projects = getStoreProjects();
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
@@ -138,70 +136,42 @@ function ClientSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
-      {/* Logo */}
       <div className="flex items-center px-[18px] py-5 pb-4 shrink-0">
         <img src={logoWhite} alt="Logo" className={collapsed ? 'h-8' : 'h-14'} />
       </div>
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 
       <SidebarContent className="pt-2">
-        {/* PRINCIPAL */}
         <SidebarGroup>
-          <SidebarGroupLabel
-            className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-5 pt-4 pb-1.5"
-            style={{ color: 'rgba(255,255,255,0.30)' }}
-          >
+          <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-5 pt-4 pb-1.5" style={{ color: 'rgba(255,255,255,0.30)' }}>
             Principal
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {principalItems.map(item => (
-                <SidebarNavItem
-                  key={item.title}
-                  item={item}
-                  isActive={isActive(item.url)}
-                  collapsed={collapsed}
-                  badgeCount={item.badgeKey ? badges[item.badgeKey]?.count : undefined}
-                  badgeAccent={item.badgeKey ? badges[item.badgeKey]?.accent : false}
-                />
+                <SidebarNavItem key={item.title} item={item} isActive={isActive(item.url)} collapsed={collapsed} badgeCount={item.badgeKey ? badges[item.badgeKey]?.count : undefined} badgeAccent={item.badgeKey ? badges[item.badgeKey]?.accent : false} />
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* OPERACIONAL */}
         <SidebarGroup>
-          <SidebarGroupLabel
-            className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-5 pt-4 pb-1.5"
-            style={{ color: 'rgba(255,255,255,0.30)' }}
-          >
+          <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-5 pt-4 pb-1.5" style={{ color: 'rgba(255,255,255,0.30)' }}>
             Operacional
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {operacionalItems.map(item => (
-                <SidebarNavItem
-                  key={item.title}
-                  item={item}
-                  isActive={isActive(item.url)}
-                  collapsed={collapsed}
-                  badgeCount={item.badgeKey ? badges[item.badgeKey]?.count : undefined}
-                  badgeAccent={item.badgeKey ? badges[item.badgeKey]?.accent : false}
-                />
+                <SidebarNavItem key={item.title} item={item} isActive={isActive(item.url)} collapsed={collapsed} badgeCount={item.badgeKey ? badges[item.badgeKey]?.count : undefined} badgeAccent={item.badgeKey ? badges[item.badgeKey]?.accent : false} />
               ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Footer */}
       <div className="mt-auto">
-        {/* Profile block */}
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-          <Link
-            to="/client/profile"
-            className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-sidebar-accent/40 ${collapsed ? 'justify-center px-2' : ''}`}
-          >
+          <Link to="/client/profile" className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-sidebar-accent/40 ${collapsed ? 'justify-center px-2' : ''}`}>
             <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
             {!collapsed && (
               <div className="min-w-0 text-left">
@@ -212,18 +182,12 @@ function ClientSidebar() {
           </Link>
         </div>
 
-        {/* Actions block */}
         <div className={`px-2 py-2 space-y-0.5 ${collapsed ? 'px-1.5' : ''}`} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <SidebarMenu>
             <PortalSwitcher collapsed={collapsed} />
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <NavLink
-                  to="/client/settings"
-                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
-                  activeClassName=""
-                  style={{ color: 'rgba(255,255,255,0.55)' }}
-                >
+                <NavLink to="/client/settings" className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]" activeClassName="" style={{ color: 'rgba(255,255,255,0.55)' }}>
                   <Settings className="h-[18px] w-[18px]" style={{ opacity: 0.7 }} />
                   {!collapsed && <span>Configurações</span>}
                 </NavLink>
@@ -231,14 +195,7 @@ function ClientSidebar() {
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <button
-                  onClick={async () => {
-                    await signOut();
-                    window.location.href = '/login';
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
-                  style={{ color: 'rgba(255,255,255,0.55)' }}
-                >
+                <button onClick={async () => { await signOut(); window.location.href = '/login'; }} className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]" style={{ color: 'rgba(255,255,255,0.55)' }}>
                   <LogOut className="h-[18px] w-[18px]" style={{ opacity: 0.7 }} />
                   {!collapsed && <span>Sair</span>}
                 </button>
@@ -269,30 +226,23 @@ export default function ClientLayout() {
             <div className="flex items-center justify-between px-4 py-3">
               <div className="flex-1" />
               <div className="flex items-center gap-2">
-                <GlobalSearch basePath="/client" />
+                <CommandPalette basePath="/client" />
                 <NotificationDropdown basePath="/client" />
               </div>
             </div>
           </MobileHeader>
 
-          <header className="hidden md:flex h-[52px] border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4"
-            style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
-          >
+          <header className="hidden md:flex h-[52px] border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4" style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
             <div className="flex-1" />
             <div className="flex items-center gap-3">
               <div data-tour="header-search">
-                <GlobalSearch basePath="/client" />
+                <CommandPalette basePath="/client" />
               </div>
               <div data-tour="header-notifications">
                 <NotificationDropdown basePath="/client" />
               </div>
               <Link to="/client/profile" data-tour="header-profile">
-                <UserAvatar
-                  avatarUrl={profile?.avatar_url}
-                  name={profile?.full_name}
-                  className="h-9 w-9 rounded-full cursor-pointer"
-                  initialsClassName="text-[11px]"
-                />
+                <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-9 w-9 rounded-full cursor-pointer" initialsClassName="text-[11px]" />
               </Link>
             </div>
           </header>
