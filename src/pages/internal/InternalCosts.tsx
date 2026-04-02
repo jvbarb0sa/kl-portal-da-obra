@@ -409,7 +409,7 @@ const InternalCosts = () => {
                   columns={columns}
                   data={projectCosts}
                   pageSize={10}
-                  onRowClick={setEditingCost}
+                  onRowClick={(cost) => setEditingCost(cost)}
                   emptyMessage="Nenhum custo neste projeto."
                 />
               )}
