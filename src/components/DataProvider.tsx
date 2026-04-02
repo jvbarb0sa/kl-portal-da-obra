@@ -13,6 +13,7 @@ import {
   hydrateDocuments, hydrateUpdates, hydrateCosts, hydratePayments,
 } from '@/stores/projectStore';
 import { RefreshCw } from 'lucide-react';
+import { PageSkeleton } from '@/components/PageSkeleton';
 
 interface DataProviderProps {
   children: React.ReactNode;

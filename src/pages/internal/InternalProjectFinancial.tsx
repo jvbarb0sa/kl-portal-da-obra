@@ -54,14 +54,7 @@ const InternalProjectFinancial = () => {
       </div>
 
       {isLoading ? (
-        <div className="space-y-4">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="panel p-5 animate-pulse">
-              <div className="h-4 bg-muted rounded w-1/3 mb-3" />
-              <div className="h-8 bg-muted rounded w-1/2" />
-            </div>
-          ))}
-        </div>
+        <PageSkeleton variant="financial" />
       ) : (
         <>
           {/* Financial Hero — replaces PageHero + FinancialSummary + RiskScoreCard */}
