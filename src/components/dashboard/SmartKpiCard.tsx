@@ -38,7 +38,7 @@ export function SmartKpiCard({
   const content = (
     <div
       className={cn(
-        'group/kpi relative overflow-hidden rounded-xl border border-border bg-card p-5 min-w-0',
+        'group/kpi relative overflow-hidden rounded-[6px] border border-border bg-card p-5 min-w-0',
         'shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]',
         'transition-all duration-200',
         href && 'cursor-pointer hover:border-foreground/15 hover:-translate-y-[1px]',

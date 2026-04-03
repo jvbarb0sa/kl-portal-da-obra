@@ -68,7 +68,7 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-[10px] text-left transition-colors duration-75 mx-2 rounded-xl ${
+      className={`flex items-center gap-[10px] text-left transition-colors duration-75 mx-2 rounded-[6px] ${
         isActive ? 'bg-muted' : 'hover:bg-muted/60'
       }`}
       style={{

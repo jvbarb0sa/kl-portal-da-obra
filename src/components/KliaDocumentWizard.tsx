@@ -220,7 +220,7 @@ export function KliaDocumentWizard({ open, onOpenChange, projectId }: KliaDocume
           {/* Step 2: Revisão */}
           {!success && step === 2 && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
+              <div className="rounded-[6px] border border-border bg-muted/30 p-4 space-y-3">
                 <SummaryRow label="Tipo" value={documentTypes.find(t => t.value === docType)?.label || '-'} />
                 <SummaryRow label="Nome" value={docName} />
                 <SummaryRow label="Tom" value={toneOptions.find(t => t.value === tone)?.label || '-'} />
@@ -237,7 +237,7 @@ export function KliaDocumentWizard({ open, onOpenChange, projectId }: KliaDocume
               </div>
 
               {/* AI info */}
-              <div className="rounded-xl p-3 flex items-center gap-3"
+              <div className="rounded-[6px] p-3 flex items-center gap-3"
                 style={{ background: 'rgba(232, 71, 42, 0.08)', border: '1px solid rgba(232, 71, 42, 0.15)' }}
               >
                 <img src={klAiStar} alt="KLia" className="h-4 w-4 shrink-0" />
@@ -251,7 +251,7 @@ export function KliaDocumentWizard({ open, onOpenChange, projectId }: KliaDocume
           {/* Success */}
           {success && (
             <div className="flex flex-col items-center py-6 gap-4">
-              <div className="h-16 w-16 rounded-2xl bg-[#e8472a] flex items-center justify-center">
+              <div className="h-16 w-16 rounded-[6px] bg-[#e8472a] flex items-center justify-center">
                 <Check className="h-8 w-8 text-white" />
               </div>
               <p className="text-[14px] text-muted-foreground text-center">

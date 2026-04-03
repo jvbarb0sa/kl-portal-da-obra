@@ -148,7 +148,7 @@ export default function ClientOnboarding() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg mx-4 bg-card rounded-2xl shadow-premium-lg border border-border overflow-hidden">
+      <div className="relative w-full max-w-lg mx-4 bg-card rounded-[6px] shadow-premium-lg border border-border overflow-hidden">
         <div className={`px-10 pt-12 pb-6 ${contentClass}`}>
 
           {/* Step 0: Welcome */}
@@ -219,7 +219,7 @@ export default function ClientOnboarding() {
 
               <div className="w-full text-left space-y-3 max-h-[280px] overflow-y-auto pr-1">
                 {clientCompany && (
-                  <div className="rounded-xl border border-border p-4 bg-muted/20">
+                  <div className="rounded-[6px] border border-border p-4 bg-muted/20">
                     <p className="text-xs text-muted-foreground mb-1">Empresa</p>
                     <p className="text-sm font-semibold text-foreground">{clientCompany.company}</p>
                     {clientCompany.cnpj && (
@@ -231,7 +231,7 @@ export default function ClientOnboarding() {
                 {projects.map((p) => (
                   <div
                     key={p.id}
-                    className="rounded-xl border border-border p-4 bg-muted/20"
+                    className="rounded-[6px] border border-border p-4 bg-muted/20"
                   >
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-sm font-medium text-foreground">{p.name}</p>

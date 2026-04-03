@@ -123,7 +123,7 @@ export default function ClientProfile() {
                         className="relative shrink-0 group cursor-pointer"
                         style={{ width: 72, height: 72 }}
                       >
-                        <div className="w-full h-full overflow-hidden flex items-center justify-center rounded-2xl border-2 border-border">
+                        <div className="w-full h-full overflow-hidden flex items-center justify-center rounded-[6px] border-2 border-border">
                           {profileAvatar ? (
                             <img src={profileAvatar} alt={profileName} className="w-full h-full object-cover" />
                           ) : (
@@ -132,7 +132,7 @@ export default function ClientProfile() {
                             </div>
                           )}
                         </div>
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 rounded-2xl bg-foreground/30">
+                        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 rounded-[6px] bg-foreground/30">
                           <Camera className="h-5 w-5 text-white" />
                         </div>
                       </button>
@@ -266,7 +266,7 @@ export default function ClientProfile() {
                     <button
                       key={opt.value}
                       onClick={() => setTheme(opt.value)}
-                      className={`flex flex-col items-center gap-2 p-4 rounded-xl transition-colors cursor-pointer border-2 ${
+                      className={`flex flex-col items-center gap-2 p-4 rounded-[6px] transition-colors cursor-pointer border-2 ${
                         theme === opt.value
                           ? 'border-primary bg-primary/5'
                           : 'border-border bg-card'

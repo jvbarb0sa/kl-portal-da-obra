@@ -338,7 +338,7 @@ function EmptyTab({ icon, title, subtitle }: { icon: React.ReactNode; title: str
   return (
     <div className="p-4">
       <div className="flex flex-col items-center justify-center py-14 text-center">
-        <div className="h-10 w-10 rounded-xl flex items-center justify-center mb-3 bg-muted">{icon}</div>
+        <div className="h-10 w-10 rounded-[6px] flex items-center justify-center mb-3 bg-muted">{icon}</div>
         <p className="text-[13px] font-medium text-muted-foreground">{title}</p>
         {subtitle && <p className="text-[11px] mt-1 text-muted-foreground/60">{subtitle}</p>}
       </div>

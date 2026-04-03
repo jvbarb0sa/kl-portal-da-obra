@@ -75,7 +75,7 @@ const ClientCalls = () => {
       {clientCalls.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+            <div className="h-14 w-14 rounded-[6px] bg-muted flex items-center justify-center mb-4">
               <Phone className="h-6 w-6 text-muted-foreground/30" />
             </div>
             <h3 className="text-[15px] font-semibold text-foreground mb-1">Nenhuma chamada registrada</h3>
@@ -116,7 +116,7 @@ const ClientCalls = () => {
                 return (
                   <Card key={call.id} className="group hover:border-foreground/15 hover:-translate-y-[1px] transition-all duration-200">
                     <CardContent className="flex items-center gap-4 p-4 md:p-5">
-                      <div className="h-10 w-10 rounded-xl bg-primary/8 flex items-center justify-center shrink-0">
+                      <div className="h-10 w-10 rounded-[6px] bg-primary/8 flex items-center justify-center shrink-0">
                         <Phone className="h-4 w-4 text-primary/70" />
                       </div>
                       <div className="flex-1 min-w-0">

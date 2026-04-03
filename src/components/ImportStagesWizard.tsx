@@ -238,7 +238,7 @@ export function ImportStagesWizard({ open, onOpenChange, existingStages, project
             <div className="space-y-4">
               <div
                 className={cn(
-                  'border-2 border-dashed rounded-xl p-10 text-center transition-colors cursor-pointer',
+                  'border-2 border-dashed rounded-[6px] p-10 text-center transition-colors cursor-pointer',
                   dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50 hover:bg-muted/30'
                 )}
                 onClick={() => fileRef.current?.click()}

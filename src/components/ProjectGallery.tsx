@@ -109,7 +109,7 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
   if (flatPhotos.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+        <div className="h-14 w-14 rounded-[6px] bg-muted flex items-center justify-center mb-4">
           <Camera className="h-6 w-6 text-muted-foreground" />
         </div>
         <p className="text-sm font-medium text-foreground mb-1">Nenhuma foto registrada ainda</p>
@@ -190,7 +190,7 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
 
       {/* Lightbox */}
       <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
-        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-none sm:rounded-xl overflow-hidden [&>button]:hidden">
+        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-none sm:rounded-[6px] overflow-hidden [&>button]:hidden">
           {currentPhoto && (
             <div className="relative flex flex-col h-[90vh]">
               <button
@@ -228,7 +228,7 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
 
       {/* Compare dialog */}
       <Dialog open={showCompare} onOpenChange={(o) => { if (!o) { setShowCompare(false); setCompareSelection([null, null]); setCompareMode(false); } }}>
-        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-none sm:rounded-xl overflow-hidden [&>button]:hidden">
+        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-none sm:rounded-[6px] overflow-hidden [&>button]:hidden">
           {compareSelection[0] && compareSelection[1] && (
             <div className="relative flex flex-col h-[90vh]">
               <button

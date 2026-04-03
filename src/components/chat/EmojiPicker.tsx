@@ -17,7 +17,7 @@ export function EmojiPicker({ onSelect, children }: EmojiPickerProps) {
        <PopoverContent
         side="top"
         align="center"
-        className="w-auto p-1.5 rounded-xl border-none bg-card shadow-lg"
+        className="w-auto p-1.5 rounded-[6px] border-none bg-card shadow-lg"
       >
         <div className="flex items-center gap-0.5">
           {QUICK_EMOJIS.map((emoji) => (

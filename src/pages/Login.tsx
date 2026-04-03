@@ -264,7 +264,7 @@ const Login = () => {
           </div>
 
           <div className="mb-8">
-            <div className="relative flex rounded-xl bg-muted/50 p-1 gap-0.5">
+            <div className="relative flex rounded-[6px] bg-muted/50 p-1 gap-0.5">
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
                 style={{ left: selectedPortal === 'client' ? '4px' : 'calc(50% + 0px)' }}
@@ -309,7 +309,7 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
+                className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
                   email
                     ? 'border-border bg-background shadow-sm'
                     : 'border-border/50 bg-muted/25'
@@ -326,7 +326,7 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={busy}
-                  className={`h-12 text-[15px] rounded-xl transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 pr-11 ${
+                  className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 pr-11 ${
                     password
                       ? 'border-border bg-background shadow-sm'
                       : 'border-border/50 bg-muted/25'
@@ -369,7 +369,7 @@ const Login = () => {
             <div className="pt-2">
               <Button
                 type="submit"
-                className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-xl shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
+                className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-[6px] shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
                 disabled={busy}
               >
                 {buttonContent()}

@@ -57,7 +57,7 @@ const ClientProjects = () => {
       {/* Empty */}
       {projects.length === 0 && (
         <div className="surface-primary flex flex-col items-center justify-center py-20 text-center">
-          <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+          <div className="h-14 w-14 rounded-[6px] bg-muted flex items-center justify-center mb-4">
             <Briefcase className="h-6 w-6 text-muted-foreground/30" />
           </div>
           <h3 className="text-[15px] font-semibold text-foreground mb-1">Nenhuma obra vinculada</h3>

@@ -44,7 +44,7 @@ export function FinancialGateway({
       className="group block mb-8"
     >
       <div className={`
-        relative overflow-hidden rounded-2xl border transition-all duration-200
+        relative overflow-hidden rounded-[6px] border transition-all duration-200
         bg-white dark:bg-card
         ${hasAlert
           ? 'border-destructive/30 dark:border-destructive/20'
@@ -55,7 +55,7 @@ export function FinancialGateway({
         <div className="px-5 pt-5 pb-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className={`
-              flex items-center justify-center h-9 w-9 rounded-xl
+              flex items-center justify-center h-9 w-9 rounded-[6px]
               ${hasAlert
                 ? 'bg-destructive/10 dark:bg-destructive/15'
                 : 'bg-primary/8 dark:bg-primary/10'

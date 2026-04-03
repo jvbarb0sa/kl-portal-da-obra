@@ -79,14 +79,14 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div
-        className="w-full max-w-[400px] mx-4 rounded-2xl overflow-hidden flex flex-col bg-card shadow-xl"
+        className="w-full max-w-[400px] mx-4 rounded-[6px] overflow-hidden flex flex-col bg-card shadow-xl"
         style={{ maxHeight: '70vh' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2.5">
             <div
-              className="h-9 w-9 rounded-xl flex items-center justify-center"
+              className="h-9 w-9 rounded-[6px] flex items-center justify-center"
               style={{ background: 'linear-gradient(135deg, #1a2b5e, #2e5096)' }}
             >
               <MessageCircle className="h-4 w-4 text-white" />
@@ -106,7 +106,7 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
 
         {/* Search */}
         <div className="px-4 py-3 border-b border-border">
-          <div className="flex items-center gap-2 rounded-xl px-3 py-2.5 bg-muted border-[1.5px] border-border">
+          <div className="flex items-center gap-2 rounded-[6px] px-3 py-2.5 bg-muted border-[1.5px] border-border">
             <Search className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
             <input
               type="text"
@@ -138,7 +138,7 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
                   key={u.id}
                   onClick={() => handleSelect(u.id)}
                   disabled={creating === u.id}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors hover:bg-muted text-left"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] transition-colors hover:bg-muted text-left"
                 >
                   <UserAvatar
                     avatarUrl={u.avatar_url}

@@ -705,7 +705,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
         {activeTab === 'files' && (
           <div className="p-4">
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="h-10 w-10 rounded-xl flex items-center justify-center mb-3 bg-muted">
+              <div className="h-10 w-10 rounded-[6px] flex items-center justify-center mb-3 bg-muted">
                 <FileText className="h-5 w-5 text-muted-foreground" />
               </div>
               <p className="text-[13px] font-medium text-muted-foreground">Nenhum arquivo compartilhado ainda</p>
@@ -716,7 +716,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
         {activeTab === 'tasks' && (
           <div className="p-4">
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="h-10 w-10 rounded-xl flex items-center justify-center mb-3 bg-muted">
+              <div className="h-10 w-10 rounded-[6px] flex items-center justify-center mb-3 bg-muted">
                 <CheckSquare className="h-5 w-5 text-muted-foreground" />
               </div>
               <p className="text-[13px] font-medium text-muted-foreground">Nenhuma tarefa criada</p>

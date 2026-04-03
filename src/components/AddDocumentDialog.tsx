@@ -158,7 +158,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
             </div>
 
             {/* AI Banner */}
-            <div className="rounded-xl p-4 flex items-center justify-between gap-4"
+            <div className="rounded-[6px] p-4 flex items-center justify-between gap-4"
               style={{
                 background: '#e8472a',
                 border: '1px solid rgba(255, 255, 255, 0.2)',
@@ -216,7 +216,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
 
             {/* Drop zone */}
             <div
-              className={`relative rounded-xl border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center py-10 ${
+              className={`relative rounded-[6px] border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center justify-center py-10 ${
                 dragging
                   ? 'border-[#e8472a] bg-[#e8472a]/5'
                   : 'border-[#e8472a]/40 hover:border-[#e8472a]/70 bg-[#e8472a]/5'
@@ -233,7 +233,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 className="hidden"
                 onChange={handleFileChange}
               />
-              <div className="h-12 w-12 rounded-xl bg-[#e8472a]/10 flex items-center justify-center mb-3">
+              <div className="h-12 w-12 rounded-[6px] bg-[#e8472a]/10 flex items-center justify-center mb-3">
                 <FileText className="h-6 w-6 text-[#e8472a]" />
               </div>
               <p className="text-[13px] font-medium text-foreground">
@@ -244,7 +244,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
 
             {/* File preview */}
             {file && (
-              <div className="flex items-center gap-3 p-3 rounded-xl border border-border bg-muted/30">
+              <div className="flex items-center gap-3 p-3 rounded-[6px] border border-border bg-muted/30">
                 <div className="h-10 w-10 rounded-lg bg-[#e8472a]/10 flex items-center justify-center shrink-0">
                   <FileText className="h-5 w-5 text-[#e8472a]" />
                 </div>
