@@ -31,8 +31,8 @@ export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
         <div className="flex items-center gap-4">
           {icon && (
             <motion.div
-              className="shrink-0 flex items-center justify-center bg-secondary"
-              style={{ width: 48, height: 48, borderRadius: 14 }}
+              className="shrink-0 flex items-center justify-center bg-secondary rounded-[6px]"
+              style={{ width: 48, height: 48 }}
               custom={0}
               initial="hidden"
               animate="visible"
