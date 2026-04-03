@@ -110,6 +110,20 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
           addNotification({ title: `Aprovação ${statusLabel}: ${row.title || ''}`, description: project ? `em ${project.name}` : '', projectId: row.project_id, type: 'approval' });
         }
       })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+        const row = payload.new as any;
+        if (currentUserId && row.sender_id === currentUserId) return;
+        addNotification({ title: 'Nova mensagem no chat', description: row.content ? row.content.substring(0, 60) : 'Mensagem recebida', type: 'message' });
+        playNotificationSound();
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'projects' }, (payload) => {
+        const oldRow = payload.old as any;
+        const newRow = payload.new as any;
+        if (oldRow.status && newRow.status && oldRow.status !== newRow.status) {
+          const statusMap: Record<string, string> = { active: 'Ativo', cooling: 'Esfriando', risk: 'Em risco', lost: 'Perdido', completed: 'Concluído', paused: 'Pausado' };
+          addNotification({ title: `Projeto: ${newRow.name || 'Projeto'}`, description: `Status alterado para ${statusMap[newRow.status] || newRow.status}`, projectId: newRow.id, type: 'stage' });
+        }
+      })
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
