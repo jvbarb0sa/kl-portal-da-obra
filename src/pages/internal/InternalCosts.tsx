@@ -300,16 +300,27 @@ const InternalCosts = () => {
       {costs.length > 0 && (
         <div className="mb-5 space-y-3">
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative flex-1 min-w-[200px] max-w-[320px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <div className="relative flex-1 min-w-[220px] max-w-[400px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="Buscar por descrição ou fornecedor..."
+                placeholder="Buscar custo ou fornecedor..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 h-9 text-xs"
+                className="pl-10 h-10 text-sm border-border/80 bg-background"
               />
             </div>
+            <Select value={projectFilter || '__all__'} onValueChange={(v) => setProjectFilter(v === '__all__' ? null : v)}>
+              <SelectTrigger className="w-[220px] h-10 text-sm">
+                <SelectValue placeholder="Todos os projetos" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">Todos os projetos</SelectItem>
+                {projects.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {hasFilters && (
               <span className="text-xs text-muted-foreground">
                 {totalFilteredCosts} {totalFilteredCosts === 1 ? 'custo' : 'custos'} em {totalProjectsWithCosts} {totalProjectsWithCosts === 1 ? 'projeto' : 'projetos'}
