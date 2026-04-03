@@ -64,9 +64,8 @@ export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
 export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; value: string | number; icon?: ReactNode }) {
   return (
     <div
-      className="flex items-center gap-3 bg-secondary border border-border"
+      className="flex items-center gap-3 bg-secondary border border-border rounded-[6px]"
       style={{
-        borderRadius: 14,
         padding: '12px 20px',
         minWidth: 80,
       }}
