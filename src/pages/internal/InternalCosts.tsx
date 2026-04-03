@@ -176,27 +176,25 @@ const InternalCosts = () => {
 
   /* ── Projects with costs ── */
   const projectsWithCosts = useMemo(() => {
-    return projects
-      .map((project) => {
-        const projectCosts = filteredCosts.filter((c) => c.projectId === project.id);
-        if (projectCosts.length === 0) return null;
-        const pending = projectCosts.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
-        const approved = projectCosts.filter((c) => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
-        const paid = projectCosts.filter((c) => c.status === 'paid').reduce((s, c) => s + c.amount, 0);
-        const total = pending + approved + paid;
-        const budgetPct = project.budget > 0 ? (total / project.budget) * 100 : 0;
-        return { project, costs: projectCosts, pending, approved, paid, total, budgetPct };
-      })
-      .filter(Boolean) as Array<{
-        project: typeof projects[number];
-        costs: typeof costs;
-        pending: number;
-        approved: number;
-        paid: number;
-        total: number;
-        budgetPct: number;
-      }>;
-  }, [projects, filteredCosts]);
+    const mapped = projects.map((project) => {
+      const projectCosts = filteredCosts.filter((c) => c.projectId === project.id);
+      const pending = projectCosts.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
+      const approved = projectCosts.filter((c) => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
+      const paid = projectCosts.filter((c) => c.status === 'paid').reduce((s, c) => s + c.amount, 0);
+      const total = pending + approved + paid;
+      const budgetPct = project.budget > 0 ? (total / project.budget) * 100 : 0;
+      return { project, costs: projectCosts, pending, approved, paid, total, budgetPct };
+    });
+    // If filters are active, only show projects that have matching costs
+    const visible = hasFilters ? mapped.filter((p) => p.costs.length > 0) : mapped;
+    // Sort: projects with costs first (by total desc), then without (alphabetical)
+    return visible.sort((a, b) => {
+      if (a.costs.length > 0 && b.costs.length === 0) return -1;
+      if (a.costs.length === 0 && b.costs.length > 0) return 1;
+      if (a.costs.length > 0 && b.costs.length > 0) return b.total - a.total;
+      return a.project.name.localeCompare(b.project.name);
+    });
+  }, [projects, filteredCosts, hasFilters]);
 
   const totalFilteredCosts = filteredCosts.length;
   const totalProjectsWithCosts = projectsWithCosts.length;
@@ -377,7 +375,11 @@ const InternalCosts = () => {
               </div>
 
               {/* Cost rows */}
-              {isMobile ? (
+              {projectCosts.length === 0 ? (
+                <div className="px-4 md:px-5 py-6 text-center">
+                  <p className="text-sm text-muted-foreground">Nenhum custo registrado neste projeto</p>
+                </div>
+              ) : isMobile ? (
                 /* ── Mobile cards ── */
                 <div className="divide-y divide-border">
                   {projectCosts.map((cost) => (
