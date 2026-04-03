@@ -109,28 +109,53 @@ Deno.serve(async (req) => {
     ]);
 
     const parseJson = async (result: PromiseSettledResult<Response>) => {
-      if (result.status === "rejected") return null;
-      if (!result.value.ok) return null;
+      if (result.status === "rejected") return { data: null, status: 0 };
+      const status = result.value.status;
+      if (!result.value.ok) return { data: null, status };
       try {
-        return await result.value.json();
+        return { data: await result.value.json(), status };
       } catch {
-        return null;
+        return { data: null, status };
       }
     };
 
     const parseArray = async (result: PromiseSettledResult<Response>) => {
-      const data = await parseJson(result);
+      const { data } = await parseJson(result);
       return Array.isArray(data) ? data : [];
     };
 
     // Parse all results
-    const brasilApi = await parseJson(brasilApiRes);
+    const brasilApiResult = await parseJson(brasilApiRes);
+    const brasilApi = brasilApiResult.data;
     const ceis = await parseArray(ceisRes);
     const cnep = await parseArray(cnepRes);
     const cepim = await parseArray(cepimRes);
     const contratos = await parseArray(contratosRes);
     const licitacoes = await parseArray(licitacoesRes);
-    const fornecedor = await parseJson(fornecedorRes);
+    const fornecedorResult = await parseJson(fornecedorRes);
+    const fornecedor = fornecedorResult.data;
+
+    // Determine CGU availability reason
+    const cguFornecedorStatus = fornecedorRes.status === "fulfilled" ? fornecedorRes.value.status : 0;
+    // 404 = not found (company not registered), 0 = network error, 4xx/5xx = API issue
+    const cguFornecedorReason: string = fornecedor
+      ? "available"
+      : cguFornecedorStatus === 404
+        ? "not_found"
+        : cguFornecedorStatus === 0
+          ? "network_error"
+          : cguFornecedorStatus >= 500
+            ? "server_error"
+            : "unavailable";
+
+    const brasilApiStatus = brasilApiRes.status === "fulfilled" ? brasilApiRes.value.status : 0;
+    const brasilApiReason: string = brasilApi
+      ? "available"
+      : brasilApiStatus === 404
+        ? "not_found"
+        : brasilApiStatus === 0
+          ? "network_error"
+          : "unavailable";
 
     const hasSanctions = ceis.length > 0 || cnep.length > 0 || cepim.length > 0;
 
