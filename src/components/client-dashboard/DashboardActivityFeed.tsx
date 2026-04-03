@@ -27,7 +27,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
       <h2 className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', paddingLeft: 2 }}>
         Atividade recente
       </h2>
-      <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 14, minHeight: 200 }}>
+      <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 6, minHeight: 200 }}>
         {/* Header */}
         <div
           className="flex items-center justify-between border-b border-border/50"
@@ -47,7 +47,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
           <div style={{ padding: '48px 22px', textAlign: 'center' }}>
             <div
               className="flex items-center justify-center mx-auto dark:opacity-80"
-              style={{ width: 48, height: 48, borderRadius: 14, background: 'rgba(16,185,129,0.08)', marginBottom: 14 }}
+              style={{ width: 48, height: 48, borderRadius: 6, background: 'rgba(16,185,129,0.08)', marginBottom: 14 }}
             >
               <CheckCircle2 style={{ width: 24, height: 24, color: '#10b981' }} />
             </div>
@@ -74,7 +74,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
                 >
                   <div
                     className="flex items-center justify-center shrink-0 dark:opacity-80"
-                    style={{ width: 36, height: 36, borderRadius: 10, background: cfg.bg }}
+                    style={{ width: 36, height: 36, borderRadius: 6, background: cfg.bg }}
                   >
                     <cfg.Icon style={{ width: 16, height: 16, color: cfg.color }} />
                   </div>
