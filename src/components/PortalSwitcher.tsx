@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { flushSync } from 'react-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { ArrowLeftRight } from 'lucide-react';
@@ -14,7 +15,9 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
   const targetRoute = targetPortal === 'client' ? '/client/projects' : '/internal/dashboard';
 
   const handleSwitch = () => {
-    setActivePortal(targetPortal);
+    flushSync(() => {
+      setActivePortal(targetPortal);
+    });
     navigate(targetRoute);
   };
 
