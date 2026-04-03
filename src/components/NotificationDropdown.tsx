@@ -131,8 +131,11 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
 
   function handleClick(notif: typeof notifications[0]) {
     markAsRead(notif.id);
+    if (notif.type === 'message') {
+      navigate(`${basePath}/chat`);
+      return;
+    }
     if (notif.projectId) {
-      // Deep link: approval notifications go directly to approvals tab
       const tabSuffix = notif.type === 'approval' ? '?tab=approvals' : '';
       navigate(`${basePath}/projects/${notif.projectId}${tabSuffix}`);
     }
