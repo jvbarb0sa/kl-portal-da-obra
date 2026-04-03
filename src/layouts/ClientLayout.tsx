@@ -107,7 +107,7 @@ function SidebarNavItem({
           {!collapsed && (
             <>
               <span className="flex-1 truncate">{item.title}</span>
-              {badgeCount !== undefined && <MenuBadge count={badgeCount} accent={badgeAccent} />}
+              {badgeCount !== undefined && <MenuBadge count={badgeCount} />}
             </>
           )}
         </NavLink>
