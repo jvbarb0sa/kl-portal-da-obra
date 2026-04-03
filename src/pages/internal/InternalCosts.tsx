@@ -231,6 +231,7 @@ const InternalCosts = () => {
     setStatusFilter(null);
     setCategoryFilter(null);
     setSearch('');
+    setProjectFilter(null);
   }
 
   function exportCSV() {
