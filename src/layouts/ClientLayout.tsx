@@ -34,7 +34,7 @@ const operacionalItems = [
 
 type BadgeKey = 'projects' | 'documents';
 
-function MenuBadge({ count, accent = false }: { count: number; accent?: boolean }) {
+function MenuBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
     <span
@@ -46,9 +46,9 @@ function MenuBadge({ count, accent = false }: { count: number; accent?: boolean 
         fontSize: 10,
         fontWeight: 700,
         padding: '0 6px',
-        background: accent ? 'rgba(232,71,42,0.85)' : 'rgba(255,255,255,0.12)',
-        color: accent ? '#ffffff' : 'rgba(255,255,255,0.6)',
-        border: accent ? '1px solid rgba(232,71,42,0.4)' : '1px solid rgba(255,255,255,0.08)',
+        background: 'rgba(232,71,42,0.85)',
+        color: '#ffffff',
+        border: '1px solid rgba(232,71,42,0.4)',
       }}
     >
       {count}

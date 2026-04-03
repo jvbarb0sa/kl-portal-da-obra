@@ -40,21 +40,16 @@ const comunicacaoItems = [
 
 type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
 
-function MenuBadge({ count, accent }: { count: number; accent?: boolean }) {
+function MenuBadge({ count }: { count: number }) {
   if (!count) return null;
   return (
     <span
       className="ml-auto flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums"
-      style={accent ? {
+      style={{
         height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
         backgroundColor: 'rgba(232,71,42,0.85)',
         color: '#fff',
         border: '1px solid rgba(232,71,42,0.4)',
-      } : {
-        height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
-        backgroundColor: 'rgba(255,255,255,0.12)',
-        color: 'rgba(255,255,255,0.6)',
-        border: '1px solid rgba(255,255,255,0.08)',
       }}
     >
       {count > 99 ? '99+' : count}
