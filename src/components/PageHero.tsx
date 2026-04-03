@@ -21,8 +21,7 @@ interface PageHeroProps {
 export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
   return (
     <motion.div
-      className="relative overflow-hidden bg-card border border-border"
-      style={{ borderRadius: 16 }}
+      className="relative overflow-hidden bg-card border border-border rounded-[6px]"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={heroTransition}
@@ -31,8 +30,8 @@ export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
         <div className="flex items-center gap-4">
           {icon && (
             <motion.div
-              className="shrink-0 flex items-center justify-center bg-secondary"
-              style={{ width: 48, height: 48, borderRadius: 14 }}
+              className="shrink-0 flex items-center justify-center bg-secondary rounded-[6px]"
+              style={{ width: 48, height: 48 }}
               custom={0}
               initial="hidden"
               animate="visible"
@@ -64,20 +63,18 @@ export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
 export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; value: string | number; icon?: ReactNode }) {
   return (
     <div
-      className="flex items-center gap-3 bg-secondary border border-border"
+      className="flex items-center gap-3 bg-secondary border border-border rounded-[6px]"
       style={{
-        borderRadius: 14,
         padding: '12px 20px',
         minWidth: 80,
       }}
     >
       {chipIcon && (
         <div
-          className="flex items-center justify-center shrink-0 bg-white"
+          className="flex items-center justify-center shrink-0 bg-white rounded-[6px]"
           style={{
             width: 36,
             height: 36,
-            borderRadius: 10,
           }}
         >
           <div className="text-muted-foreground [&>svg]:h-4 [&>svg]:w-4">{chipIcon}</div>
