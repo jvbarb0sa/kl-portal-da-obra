@@ -252,7 +252,7 @@
   /* Surface: Stream — list/timeline items */
   .surface-stream {
     @apply bg-card border border-border/40;
-    border-radius: 12px;
+    border-radius: 6px;
     box-shadow: none;
   }
 
