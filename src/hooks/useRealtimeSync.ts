@@ -78,6 +78,22 @@ export function useRealtimeSync() {
           queryClient.invalidateQueries({ queryKey: ['installments'] });
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'messages' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['messages'] });
+          queryClient.invalidateQueries({ queryKey: ['conversations'] });
+          queryClient.invalidateQueries({ queryKey: ['chat-unread'] });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'project_photos' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['project-photos'] });
+        }
+      )
       .subscribe();
 
     return () => {

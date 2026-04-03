@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bell, MessageSquare, CheckSquare, DollarSign, FileText, Settings, Phone, ShieldCheck, Layers } from 'lucide-react';
+import { Bell, MessageSquare, CheckSquare, DollarSign, FileText, Settings, Phone, ShieldCheck, Layers, MessageCircle } from 'lucide-react';
 
 const typeIcon: Record<string, typeof Bell> = {
   update: MessageSquare,
@@ -24,6 +24,7 @@ const typeIcon: Record<string, typeof Bell> = {
   system: Settings,
   checklist: CheckSquare,
   approval: ShieldCheck,
+  message: MessageCircle,
 };
 
 const typeColor: Record<string, string> = {
@@ -35,6 +36,7 @@ const typeColor: Record<string, string> = {
   system: 'bg-muted text-muted-foreground',
   checklist: 'bg-chart-2/10 text-chart-2',
   approval: 'bg-status-warning/10 text-status-warning',
+  message: 'bg-chart-3/10 text-chart-3',
 };
 
 interface NotificationDropdownProps {
@@ -108,6 +110,20 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
           addNotification({ title: `Aprovação ${statusLabel}: ${row.title || ''}`, description: project ? `em ${project.name}` : '', projectId: row.project_id, type: 'approval' });
         }
       })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+        const row = payload.new as any;
+        if (currentUserId && row.sender_id === currentUserId) return;
+        addNotification({ title: 'Nova mensagem no chat', description: row.content ? row.content.substring(0, 60) : 'Mensagem recebida', type: 'message' });
+        playNotificationSound();
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'projects' }, (payload) => {
+        const oldRow = payload.old as any;
+        const newRow = payload.new as any;
+        if (oldRow.status && newRow.status && oldRow.status !== newRow.status) {
+          const statusMap: Record<string, string> = { active: 'Ativo', cooling: 'Esfriando', risk: 'Em risco', lost: 'Perdido', completed: 'Concluído', paused: 'Pausado' };
+          addNotification({ title: `Projeto: ${newRow.name || 'Projeto'}`, description: `Status alterado para ${statusMap[newRow.status] || newRow.status}`, projectId: newRow.id, type: 'stage' });
+        }
+      })
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
@@ -115,8 +131,11 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
 
   function handleClick(notif: typeof notifications[0]) {
     markAsRead(notif.id);
+    if (notif.type === 'message') {
+      navigate(`${basePath}/chat`);
+      return;
+    }
     if (notif.projectId) {
-      // Deep link: approval notifications go directly to approvals tab
       const tabSuffix = notif.type === 'approval' ? '?tab=approvals' : '';
       navigate(`${basePath}/projects/${notif.projectId}${tabSuffix}`);
     }
