@@ -268,7 +268,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
             <div className="space-y-4">
               <div
                 className={cn(
-                  'border-2 border-dashed rounded-xl p-10 text-center transition-colors cursor-pointer',
+                  'border-2 border-dashed rounded-[6px] p-10 text-center transition-colors cursor-pointer',
                   dragOver
                     ? 'border-primary bg-primary/5'
                     : 'border-border hover:border-primary/50 hover:bg-muted/30'
@@ -417,7 +417,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
           {/* Step 3: Confirm */}
           {step === 'confirm' && (
             <div className="space-y-4">
-              <div className="bg-muted/30 rounded-xl p-5 text-center">
+              <div className="bg-muted/30 rounded-[6px] p-5 text-center">
                 <FileSpreadsheet className="h-8 w-8 mx-auto text-primary mb-3" />
                 <p className="text-[14px] font-semibold text-foreground">
                   Importar {validSelected.length} parcela{validSelected.length !== 1 ? 's' : ''}

@@ -38,7 +38,7 @@ export default function ProtectedRoute({ expectedPortal, children }: ProtectedRo
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-8">
       <div className="max-w-sm text-center space-y-6">
-        <div className="mx-auto h-14 w-14 rounded-2xl bg-amber-100 flex items-center justify-center">
+        <div className="mx-auto h-14 w-14 rounded-[6px] bg-amber-100 flex items-center justify-center">
           <ShieldAlert className="h-7 w-7 text-amber-600" />
         </div>
         <div className="space-y-2">

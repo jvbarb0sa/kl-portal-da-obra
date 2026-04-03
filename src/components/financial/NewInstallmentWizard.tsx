@@ -330,7 +330,7 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
               <div
                 key={row.id}
                 className={cn(
-                  "rounded-xl border border-border p-4 space-y-3 transition-colors",
+                  "rounded-[6px] border border-border p-4 space-y-3 transition-colors",
                   rows.length > 1 && "bg-muted/10"
                 )}
               >

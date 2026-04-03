@@ -218,7 +218,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
       />
 
       {/* Card container */}
-      <div className="rounded-2xl border border-border/70 bg-card shadow-sm overflow-hidden">
+      <div className="rounded-[6px] border border-border/70 bg-card shadow-sm overflow-hidden">
         {/* Reply preview */}
         {replyingTo && (
           <div className="px-4 pt-3">
@@ -258,7 +258,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
 
         {/* Mention autocomplete */}
         {mentionOpen && filteredMembers.length > 0 && (
-          <div className="mx-3 mt-2 rounded-xl border border-border bg-popover shadow-lg overflow-hidden max-h-[200px] overflow-y-auto">
+          <div className="mx-3 mt-2 rounded-[6px] border border-border bg-popover shadow-lg overflow-hidden max-h-[200px] overflow-y-auto">
             {filteredMembers.map((member, i) => (
               <button
                 key={member.id}
@@ -316,7 +316,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                   Anexar
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56 rounded-xl p-1.5 shadow-lg">
+              <DropdownMenuContent align="start" className="w-56 rounded-[6px] p-1.5 shadow-lg">
                 <DropdownMenuItem onClick={() => triggerFileInput('image')} className="rounded-lg py-2 px-3">
                   <Camera className="h-4 w-4 mr-3 text-purple-500" /> Imagem ou foto
                 </DropdownMenuItem>
@@ -354,7 +354,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             <button
               onClick={handleSend}
               disabled={disabled || !isActive}
-              className={`h-9 w-9 rounded-xl flex items-center justify-center text-primary-foreground transition-all duration-300 ease-out ${
+              className={`h-9 w-9 rounded-[6px] flex items-center justify-center text-primary-foreground transition-all duration-300 ease-out ${
                 isActive
                   ? 'opacity-100 scale-100'
                   : 'opacity-0 scale-75 pointer-events-none absolute'

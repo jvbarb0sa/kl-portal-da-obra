@@ -89,7 +89,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   return (
     <Link
       to={`/client/projects/${project.id}`}
-      className="group block rounded-xl border border-border/90 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_14px_rgba(0,0,0,0.06)] transition-all duration-200 hover:shadow-[0_8px_30px_rgba(0,0,0,0.10),0_2px_8px_rgba(0,0,0,0.04)] hover:border-foreground/10"
+      className="group block rounded-[6px] border border-border/90 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_14px_rgba(0,0,0,0.06)] transition-all duration-200 hover:shadow-[0_8px_30px_rgba(0,0,0,0.10),0_2px_8px_rgba(0,0,0,0.04)] hover:border-foreground/10"
     >
       <div className="px-7 pt-7 pb-6">
 

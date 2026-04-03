@@ -159,9 +159,9 @@ const InternalTeam = () => {
         const initials = member.name.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase();
         const memberStages = stages.filter(s => s.leaderId === member.id);
         return (
-          <div key={member.id} className="bg-card border border-border rounded-xl p-4 space-y-3">
+          <div key={member.id} className="bg-card border border-border rounded-[6px] p-4 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0 bg-muted">
+              <div className="h-11 w-11 rounded-[6px] flex items-center justify-center shrink-0 bg-muted">
                 <span className="font-mono-data font-bold text-sm text-foreground">{initials}</span>
               </div>
               <div className="min-w-0 flex-1">

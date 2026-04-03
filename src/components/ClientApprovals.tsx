@@ -68,7 +68,7 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
   if (!approvals || approvals.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+        <div className="h-14 w-14 rounded-[6px] bg-muted flex items-center justify-center mb-4">
           <ShieldCheck className="h-6 w-6 text-muted-foreground" />
         </div>
         <p className="text-sm font-medium text-foreground mb-1">Nenhuma aprovação pendente</p>

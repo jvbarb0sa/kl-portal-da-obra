@@ -59,7 +59,7 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
               )}
             >
               <div className={cn(
-                'relative flex items-center justify-center w-8 h-8 rounded-xl transition-all duration-200',
+                'relative flex items-center justify-center w-8 h-8 rounded-[6px] transition-all duration-200',
                 isActive && 'bg-primary/10'
               )}>
                 <item.icon className={cn('h-[18px] w-[18px]', isActive && 'stroke-[2.5]')} />

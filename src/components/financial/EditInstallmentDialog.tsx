@@ -156,7 +156,7 @@ export function EditInstallmentDialog({
 
   return (
     <Dialog open={!!installment} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-[520px] p-0 gap-0 overflow-hidden [&>button:last-child]:hidden rounded-xl">
+      <DialogContent className="max-w-[520px] p-0 gap-0 overflow-hidden [&>button:last-child]:hidden rounded-[6px]">
         <form onSubmit={handleSubmit}>
           {/* ─── HEADER: 3-zone financial identity ─── */}
           <div className="px-5 pt-5 pb-4 border-b border-border">
