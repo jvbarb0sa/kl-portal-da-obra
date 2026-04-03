@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { EmptyState } from '@/components/EmptyState';
@@ -12,9 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { DataTable, type ColumnDef } from '@/components/ui/data-table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Cost, CostCategory, CostStatus } from '@/types';
 import { PageHero } from '@/components/PageHero';
-import { ChevronRight, DollarSign, Search, Pencil, X } from 'lucide-react';
+import { ChevronRight, ChevronDown, DollarSign, Search, Pencil, X } from 'lucide-react';
 
 /* ── Labels & options ── */
 const costCategoryLabel: Record<string, string> = {
