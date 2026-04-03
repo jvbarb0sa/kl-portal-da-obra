@@ -1,36 +1,56 @@
 
 
-## Refinamento visual do painel CGU
+## Padronizar border-radius global para `rounded-[6px]`
 
-O painel atual tem problemas: campos key-value sem hierarquia visual, seção de "Quadro Societário" mostrando traços vazios, accordion rows sem feedback visual de estado, e falta de polish geral.
+O padrão do design system é `rounded-[6px]` (6px). Atualmente, dezenas de componentes usam `rounded-xl` (12px), `rounded-2xl` (16px) e até `rounded-3xl` (24px) em cards, containers, dialogs, drop zones, etc. Apenas elementos circulares (avatares, dots, progress bars) devem manter `rounded-full`.
 
-### Mudanças em `src/components/CguPanel.tsx`
+### O que muda
 
-**1. Accordion rows com melhor feedback visual**
-- Background sutil (`bg-muted/30`) na row ativa/expandida
-- Transição suave no conteúdo expandido com `overflow-hidden` e animação
-- Separador visual mais refinado entre header e conteúdo
+**1. CSS Global (`src/index.css`)**
+- `.panel`: 12px → 6px
+- `.surface-hero`: 14px → 6px
+- `.surface-primary`: 12px → 6px
+- `.surface-support`: 12px → 6px
+- `.surface-stream`: 12px → 6px
+- `table thead th`: 8px → 6px
 
-**2. Campos key-value redesenhados**
-- `Field` component: label e valor em layout vertical (label em cima, valor embaixo) dentro de um grid de 2 colunas em vez de `flex justify-between` inline
-- Tipografia mais limpa: label em `text-[11px] text-muted-foreground font-medium` (sem uppercase gritante), valor em `text-sm text-foreground`
+**2. Páginas (~7 arquivos)**
+- `Login.tsx` — tab switcher, card container
+- `ResetPassword.tsx` — icon containers
+- `ClientProfile.tsx` / `InternalProfile.tsx` — avatar containers, theme selector cards
+- `ClientCalls.tsx` — empty state icon, call card icon
+- `ClientDocuments.tsx` — empty state icon
+- `ClientProjects.tsx` — empty state icon
+- `InternalTeam.tsx` — member cards, avatar containers
 
-**3. Seção "BrasilAPI / CGU" com header mais elegante**
-- Trocar o `text-[10px] font-bold uppercase tracking-wider` por um label discreto com linha horizontal (estilo separator com texto)
-- Quadro Societário: renderizar como chips/tags com nome e qualificação, filtrar items vazios
+**3. Componentes (~25+ arquivos)**
+- `AddDocumentDialog.tsx` — AI banner, drop zone, file preview
+- `ClientOnboarding.tsx` — onboarding modal, info cards
+- `ClientTour.tsx` — tour card
+- `EmptyState.tsx` — icon container
+- `PortalGuard.tsx` / `ProtectedRoute.tsx` — alert icons
+- `ImportStagesWizard.tsx` — drop zone
+- `ProjectCard.tsx` — card container
+- `CreateProjectWizard.tsx` — step containers
+- Chat components (`AudioRecorder`, `ChatInfoPanel`, `MessageBubble`, etc.)
+- Financial components (`NewInstallmentWizard`, `ImportInstallmentsWizard`, etc.)
+- Dashboard components (various cards)
 
-**4. Badge de validação cruzada**
-- Mais compacto, ícone menor, texto single-line quando possível
+**4. UI primitives (`src/components/ui/`)**
+- `dropdown-menu.tsx` — menu containers
+- `alert-dialog.tsx` — dialog container
+- `sidebar.tsx` — inset variant
 
-**5. Seção expandida: visual de "card interno"**
-- Conteúdo expandido com `bg-muted/20 rounded-[6px] mx-2 mb-2 p-3` para dar separação visual do header
+### O que NÃO muda
+- `rounded-full` em avatares, dots de status, progress bars, badges pill — estes são circulares por design
+- `rounded-lg` em sidebar nav items (8px é aceitável para items de menu internos)
+- `rounded-md` em badges (padrão shadcn)
 
-**6. Estados vazios**
-- "Quadro Societário" com items sem nome: filtrar antes de renderizar (evitar os traços `—`)
-- Mensagens de "nenhum encontrado" com ícone contextual sutil
+### Regra aplicada
+`rounded-xl` → `rounded-[6px]`
+`rounded-2xl` → `rounded-[6px]`
+`rounded-3xl` → `rounded-[6px]`
+`border-radius: 12px/14px` → `border-radius: 6px` (no CSS)
 
-### Detalhes técnicos
-- Arquivo unico: `src/components/CguPanel.tsx`
-- Manter toda a lógica de dados e tipos existente
-- Seguir o design system: `rounded-[6px]`, cores semânticas apenas para alertas, tipografia tabular para números
+Será um sweep sistemático em ~35 arquivos, tocando apenas as classes de border-radius sem alterar nenhuma lógica ou layout.
 
