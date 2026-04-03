@@ -1,26 +1,27 @@
 
 
-## Fix: Portal Switcher requiring double-click
+## Mostrar todos os projetos ativos na página de Custos
 
-### Root Cause
-When the user clicks "Ir para Portal Gestão/Cliente", `setActivePortal(targetPortal)` and `navigate(targetRoute)` fire in the same synchronous block. React 18 batches the state update, so when the new route renders, `activePortal` still holds the **old** value. The new layout reads stale `activePortal`, causing it to not fully switch on the first click — requiring a second press.
+### Problema
+Atualmente, a página filtra e só exibe projetos que já possuem custos cadastrados (`projectCosts.length === 0 → return null`). Projetos sem custos ficam invisíveis, dando a impressão de que o sistema só reconhece um projeto.
 
-### Solution
-Use `ReactDOM.flushSync` to force the `activePortal` state update to commit **before** calling `navigate`. This guarantees the new route renders with the correct portal context immediately.
+### Solução
+Mostrar **todos os projetos ativos** na página de Custos, cada um em sua própria seção, mesmo que ainda não tenha custos. Projetos sem custos exibem um estado vazio inline com CTA para lançar o primeiro custo.
 
-### File Changed
-**`src/components/PortalSwitcher.tsx`**
+### Mudanças em `src/pages/internal/InternalCosts.tsx`
 
-```tsx
-import { flushSync } from 'react-dom';
+1. **Remover o filtro que oculta projetos sem custos** (linha ~182: `if (projectCosts.length === 0) return null`)
+   - Substituir por retorno do projeto com custos vazios e totais zero
 
-const handleSwitch = () => {
-  flushSync(() => {
-    setActivePortal(targetPortal);
-  });
-  navigate(targetRoute);
-};
-```
+2. **Ordenar projetos**: projetos com custos primeiro (por total desc), seguidos dos sem custos (alfabético)
 
-Single-file, 2-line change. No other files affected.
+3. **Estado vazio por projeto**: quando um projeto não tem custos, exibir uma linha sutil:
+   ```
+   "Nenhum custo registrado neste projeto"
+   ```
+
+4. **Atualizar KPIs globais** para refletir total de projetos listados vs. projetos com custos
+
+### Resultado
+Todos os projetos ativos aparecerão separados na tela, cada um com seu cabeçalho, orçamento e barra de progresso. Projetos sem custos ficarão visíveis mas com indicação clara de que estão vazios.
 
