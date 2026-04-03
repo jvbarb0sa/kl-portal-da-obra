@@ -179,7 +179,11 @@ const InternalCosts = () => {
 
   /* ── Projects with costs ── */
   const projectsWithCosts = useMemo(() => {
-    const mapped = projects.map((project) => {
+    let base = projects;
+    if (projectFilter) {
+      base = projects.filter((p) => p.id === projectFilter);
+    }
+    const mapped = base.map((project) => {
       const projectCosts = filteredCosts.filter((c) => c.projectId === project.id);
       const pending = projectCosts.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
       const approved = projectCosts.filter((c) => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
@@ -188,19 +192,40 @@ const InternalCosts = () => {
       const budgetPct = project.budget > 0 ? (total / project.budget) * 100 : 0;
       return { project, costs: projectCosts, pending, approved, paid, total, budgetPct };
     });
-    // If filters are active, only show projects that have matching costs
-    const visible = hasFilters ? mapped.filter((p) => p.costs.length > 0) : mapped;
-    // Sort: projects with costs first (by total desc), then without (alphabetical)
+    // If text/status/category filters are active (not project filter alone), hide projects with no matching costs
+    const hasContentFilters = statusFilter !== null || categoryFilter !== null || search.length > 0;
+    const visible = hasContentFilters ? mapped.filter((p) => p.costs.length > 0) : mapped;
     return visible.sort((a, b) => {
       if (a.costs.length > 0 && b.costs.length === 0) return -1;
       if (a.costs.length === 0 && b.costs.length > 0) return 1;
       if (a.costs.length > 0 && b.costs.length > 0) return b.total - a.total;
       return a.project.name.localeCompare(b.project.name);
     });
-  }, [projects, filteredCosts, hasFilters]);
+  }, [projects, filteredCosts, hasFilters, projectFilter, statusFilter, categoryFilter, search]);
+
+  // Auto-expand: first project (largest total) expanded by default, rest collapsed
+  useEffect(() => {
+    if (projectsWithCosts.length > 0) {
+      const firstWithCosts = projectsWithCosts.find((p) => p.costs.length > 0);
+      if (projectFilter) {
+        setExpandedProjects(new Set(projectsWithCosts.map((p) => p.project.id)));
+      } else if (firstWithCosts && expandedProjects.size === 0) {
+        setExpandedProjects(new Set([firstWithCosts.project.id]));
+      }
+    }
+  }, [projectsWithCosts.length, projectFilter]);
 
   const totalFilteredCosts = filteredCosts.length;
   const totalProjectsWithCosts = projectsWithCosts.length;
+
+  function toggleProject(id: string) {
+    setExpandedProjects((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   function clearFilters() {
     setStatusFilter(null);
