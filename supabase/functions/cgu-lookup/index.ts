@@ -234,6 +234,8 @@ Deno.serve(async (req) => {
           divergences,
           brasilApiAvailable: !!brasilApi,
           cguFornecedorAvailable: !!fornecedor,
+          cguFornecedorReason,
+          brasilApiReason,
         },
       }),
       {
