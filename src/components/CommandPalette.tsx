@@ -24,6 +24,10 @@ import {
   Settings,
   Users,
   BarChart3,
+  Plus,
+  Upload,
+  UserPlus,
+  Zap,
 } from 'lucide-react';
 
 interface CommandPaletteProps {
@@ -31,25 +35,31 @@ interface CommandPaletteProps {
 }
 
 const internalPages = [
-  { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
-  { title: 'Projetos', url: '/internal/projects', icon: HardHat },
-  { title: 'Custos', url: '/internal/costs', icon: Calculator },
-  { title: 'Equipe', url: '/internal/team', icon: Users },
-  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
-  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
-  { title: 'Chat', url: '/internal/chat', icon: MessageCircle },
-  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
-  { title: 'Configurações', url: '/internal/settings', icon: Settings },
+  { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid, keywords: 'início home visão geral' },
+  { title: 'Projetos', url: '/internal/projects', icon: HardHat, keywords: 'obras construção' },
+  { title: 'Custos', url: '/internal/costs', icon: Calculator, keywords: 'financeiro gastos despesas' },
+  { title: 'Equipe', url: '/internal/team', icon: Users, keywords: 'membros time colaboradores' },
+  { title: 'Timeline', url: '/internal/timeline', icon: LineChart, keywords: 'atualizações histórico' },
+  { title: 'Empresas', url: '/internal/clients', icon: Building2, keywords: 'clientes parceiros' },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, keywords: 'mensagens conversa' },
+  { title: 'Análises', url: '/internal/analytics', icon: BarChart3, keywords: 'relatórios métricas kpi' },
+  { title: 'Configurações', url: '/internal/settings', icon: Settings, keywords: 'preferências conta' },
 ];
 
 const clientPages = [
-  { title: 'Visão Geral', url: '/client/dashboard', icon: LayoutGrid },
-  { title: 'Minhas Obras', url: '/client/projects', icon: HardHat },
-  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays },
-  { title: 'Documentos', url: '/client/documents', icon: FileText },
-  { title: 'Equipe Técnica', url: '/client/team', icon: Users },
-  { title: 'Chamadas', url: '/client/calls', icon: Phone },
-  { title: 'Configurações', url: '/client/settings', icon: Settings },
+  { title: 'Visão Geral', url: '/client/dashboard', icon: LayoutGrid, keywords: 'início home dashboard' },
+  { title: 'Minhas Obras', url: '/client/projects', icon: HardHat, keywords: 'projetos construção' },
+  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, keywords: 'prazos datas etapas' },
+  { title: 'Documentos', url: '/client/documents', icon: FileText, keywords: 'arquivos contratos' },
+  { title: 'Equipe Técnica', url: '/client/team', icon: Users, keywords: 'membros responsáveis' },
+  { title: 'Chamadas', url: '/client/calls', icon: Phone, keywords: 'reuniões ligações' },
+  { title: 'Configurações', url: '/client/settings', icon: Settings, keywords: 'preferências conta' },
+];
+
+const internalActions = [
+  { title: 'Criar novo projeto', icon: Plus, action: 'new-project', keywords: 'adicionar obra' },
+  { title: 'Cadastrar empresa', icon: UserPlus, action: 'new-client', keywords: 'adicionar cliente' },
+  { title: 'Enviar documento', icon: Upload, action: 'upload-doc', keywords: 'arquivo upload' },
 ];
 
 export function CommandPalette({ basePath }: CommandPaletteProps) {
@@ -77,12 +87,33 @@ export function CommandPalette({ basePath }: CommandPaletteProps) {
       navigate(path);
       setOpen(false);
     },
-    [navigate]
+    [navigate],
+  );
+
+  const handleAction = useCallback(
+    (action: string) => {
+      setOpen(false);
+      switch (action) {
+        case 'new-project':
+          navigate(`${basePath}/projects`);
+          setTimeout(() => document.dispatchEvent(new CustomEvent('cmd:new-project')), 200);
+          break;
+        case 'new-client':
+          navigate(`${basePath}/clients`);
+          setTimeout(() => document.dispatchEvent(new CustomEvent('cmd:new-client')), 200);
+          break;
+        case 'upload-doc':
+          if (projects.length > 0) {
+            navigate(`${basePath}/projects/${projects[0].id}`);
+          }
+          break;
+      }
+    },
+    [navigate, basePath, projects],
   );
 
   return (
     <>
-      {/* Trigger button */}
       <button
         onClick={() => setOpen(true)}
         className="flex items-center gap-2 h-[34px] px-3 text-[13px] rounded-lg border transition-all duration-150 bg-accent border-border text-muted-foreground hover:text-foreground hover:border-foreground/20 max-w-[240px] w-full"
@@ -94,36 +125,66 @@ export function CommandPalette({ basePath }: CommandPaletteProps) {
       </button>
 
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Buscar projetos, páginas, empresas..." />
+        <CommandInput placeholder="Buscar projetos, páginas, ações..." />
         <CommandList>
           <CommandEmpty>Nenhum resultado encontrado.</CommandEmpty>
+
+          {/* Quick Actions (internal only) */}
+          {isInternal && (
+            <>
+              <CommandGroup heading="Ações rápidas">
+                {internalActions.map((item) => (
+                  <CommandItem
+                    key={item.action}
+                    onSelect={() => handleAction(item.action)}
+                    className="gap-2.5"
+                    keywords={[item.keywords]}
+                  >
+                    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10">
+                      <item.icon className="h-3.5 w-3.5 text-primary" />
+                    </div>
+                    <span>{item.title}</span>
+                    <Zap className="ml-auto h-3 w-3 text-muted-foreground/50" />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+              <CommandSeparator />
+            </>
+          )}
 
           {/* Pages */}
           <CommandGroup heading="Páginas">
             {pages.map((page) => (
-              <CommandItem key={page.url} onSelect={() => go(page.url)} className="gap-2.5">
+              <CommandItem
+                key={page.url}
+                onSelect={() => go(page.url)}
+                className="gap-2.5"
+                keywords={[page.keywords]}
+              >
                 <page.icon className="h-4 w-4 text-muted-foreground" />
                 <span>{page.title}</span>
               </CommandItem>
             ))}
           </CommandGroup>
 
-          <CommandSeparator />
-
           {/* Projects */}
           {projects.length > 0 && (
-            <CommandGroup heading="Projetos">
-              {projects.map((project) => (
-                <CommandItem
-                  key={project.id}
-                  onSelect={() => go(`${basePath}/projects/${project.id}`)}
-                  className="gap-2.5"
-                >
-                  <HardHat className="h-4 w-4 text-muted-foreground" />
-                  <span>{project.name}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Projetos">
+                {projects.map((project) => (
+                  <CommandItem
+                    key={project.id}
+                    onSelect={() => go(`${basePath}/projects/${project.id}`)}
+                    className="gap-2.5"
+                    keywords={[project.clientId || '']}
+                  >
+                    <HardHat className="h-4 w-4 text-muted-foreground" />
+                    <span>{project.name}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
           )}
 
           {/* Clients (internal only) */}
@@ -136,6 +197,7 @@ export function CommandPalette({ basePath }: CommandPaletteProps) {
                     key={client.id}
                     onSelect={() => go(`${basePath}/clients`)}
                     className="gap-2.5"
+                    keywords={[client.email, client.cnpj || '']}
                   >
                     <Building2 className="h-4 w-4 text-muted-foreground" />
                     <span>{client.company}</span>
