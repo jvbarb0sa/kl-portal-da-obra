@@ -248,8 +248,8 @@ export default function InternalClients() {
               <div className="space-y-2"><Label>Email *</Label><Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} /></div>
               <div className="space-y-2 sm:col-span-2"><Label>Telefone</Label><Input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} /></div>
             </div>
-            <div className="pt-2 border-t border-border">
-              <Label className="mb-2 block">Portal da Transparência (CGU)</Label>
+            <div className="pt-5 mt-1 border-t border-border">
+              <Label className="mb-3 block">Portal da Transparência (CGU)</Label>
               <CguPanel cnpj={editCnpj} />
             </div>
           </div>
