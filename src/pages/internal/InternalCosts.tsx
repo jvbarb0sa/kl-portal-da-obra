@@ -375,7 +375,11 @@ const InternalCosts = () => {
               </div>
 
               {/* Cost rows */}
-              {isMobile ? (
+              {projectCosts.length === 0 ? (
+                <div className="px-4 md:px-5 py-6 text-center">
+                  <p className="text-sm text-muted-foreground">Nenhum custo registrado neste projeto</p>
+                </div>
+              ) : isMobile ? (
                 /* ── Mobile cards ── */
                 <div className="divide-y divide-border">
                   {projectCosts.map((cost) => (
