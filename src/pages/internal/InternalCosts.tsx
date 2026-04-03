@@ -156,7 +156,7 @@ const InternalCosts = () => {
 
   const columns = useCostColumns(setEditingCost);
 
-  const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0;
+  const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0 || projectFilter !== null;
 
   const filteredCosts = useMemo(() => {
     const q = search.toLowerCase();
