@@ -21,8 +21,7 @@ interface PageHeroProps {
 export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
   return (
     <motion.div
-      className="relative overflow-hidden bg-card border border-border"
-      style={{ borderRadius: 16 }}
+      className="relative overflow-hidden bg-card border border-border rounded-[6px]"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={heroTransition}
