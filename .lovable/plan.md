@@ -1,52 +1,39 @@
 
 
-## Melhorar tabs ativas na página de Perfil
+## Notificações em Tempo Real para Mensagens de Chat
 
-### Problema
-As tabs "Minha conta", "Preferências" e "Segurança" usam apenas `text-primary` + `border-b-primary` no estado ativo — ficando só com a cor laranja e um underline simples. Falta destaque visual e não segue os padrões premium do sistema (micro-interações, elevação, fundos sutis).
+### Situação Atual
+O sistema **já possui** notificações realtime robustas para: updates, documents, calls, costs, checklist items e approvals — tudo via Supabase Realtime no `NotificationDropdown.tsx`. O `useRealtimeSync` também invalida caches do React Query para 9 tabelas.
 
-### Solução
-Substituir o estilo flat por um tratamento de tab ativa mais rico e consistente com o design system:
+O que **falta**: notificações para **mensagens de chat** (tabela `messages`) e **mudanças de status de projeto** (UPDATE em `projects`).
 
-**Estado ativo:**
-- Fundo sutil com `bg-primary/8` (coral translúcido a 8%) em rounded pill
-- Texto `text-primary` com `font-semibold`
-- Ícone com fundo circular sutil `bg-primary/12` para destaque
-- Border-bottom de 2px em `primary` mantido como âncora visual
-- Transição suave `transition-all duration-200`
+### Plano
 
-**Estado inativo:**
-- `text-muted-foreground` sem fundo
-- Hover com `bg-muted/50` para feedback tátil
-- `border-b-transparent`
+#### 1. Adicionar listener de mensagens no NotificationDropdown
+- Escutar `INSERT` na tabela `messages`
+- Ignorar mensagens do próprio usuário (`sender_id !== currentUserId`)
+- Buscar o nome da conversa para exibir na notificação
+- Tocar som de notificação para mensagens novas
+- Tipo: `'message'` (novo tipo a adicionar no store)
 
-**Micro-interação:**
-- `active:scale-[0.985]` no press (padrão do sistema)
+#### 2. Adicionar listener de mudança de status de projeto
+- Escutar `UPDATE` na tabela `projects`
+- Detectar mudança no campo `status` comparando `old` vs `new`
+- Gerar notificação: "Projeto X alterado para [status]"
+- Tipo: `'stage'` (reutilizar tipo existente)
 
-### Arquivos alterados
-1. **`src/pages/client/ClientProfile.tsx`** (linhas 83-99) — Atualizar classes do tab button
-2. **`src/pages/internal/InternalProfile.tsx`** (linhas 112-129) — Mesma atualização
+#### 3. Atualizar notificationStore
+- Adicionar `'message'` ao union type de `Notification.type`
 
-### Implementação
-Ambos os arquivos usam o mesmo padrão de tab. A mudança é apenas nas classes CSS do `<button>` dentro do `.map(tab =>`:
+#### 4. Atualizar ícone/cor no NotificationDropdown
+- Adicionar entrada `message` nos mapas `typeIcon` e `typeColor`
+- Deep link: clicar na notificação de mensagem navega para `/internal/chat`
 
-```tsx
-<button
-  key={tab.key}
-  onClick={() => setActiveTab(tab.key)}
-  className={`flex items-center gap-2 px-4 py-2.5 text-sm -mb-px border-b-2 rounded-t-lg
-    transition-all duration-200 cursor-pointer active:scale-[0.985] ${
-    activeTab === tab.key
-      ? 'font-semibold text-primary border-b-primary bg-primary/8'
-      : 'font-medium text-muted-foreground border-b-transparent hover:bg-muted/50 hover:text-foreground'
-  }`}
->
-  <div className={`p-1 rounded-md transition-colors ${
-    activeTab === tab.key ? 'bg-primary/12' : ''
-  }`}>
-    <tab.icon className="h-4 w-4" />
-  </div>
-  {tab.label}
-</button>
-```
+#### 5. Adicionar `messages` ao useRealtimeSync
+- Escutar `INSERT/UPDATE/DELETE` em `messages` para invalidar cache de chat
+
+### Arquivos Alterados
+1. **`src/stores/notificationStore.ts`** — adicionar `'message'` ao type union
+2. **`src/components/NotificationDropdown.tsx`** — adicionar listeners para `messages` e `projects` UPDATE, ícone/cor para message, deep link para chat
+3. **`src/hooks/useRealtimeSync.ts`** — adicionar `messages` e `project_photos` ao canal de sync
 
