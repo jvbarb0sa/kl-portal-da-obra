@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { EmptyState } from '@/components/EmptyState';
@@ -12,9 +12,10 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { DataTable, type ColumnDef } from '@/components/ui/data-table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Cost, CostCategory, CostStatus } from '@/types';
 import { PageHero } from '@/components/PageHero';
-import { ChevronRight, DollarSign, Search, Pencil, X } from 'lucide-react';
+import { ChevronRight, ChevronDown, DollarSign, Search, Pencil, X } from 'lucide-react';
 
 /* ── Labels & options ── */
 const costCategoryLabel: Record<string, string> = {
@@ -150,10 +151,12 @@ const InternalCosts = () => {
   const [statusFilter, setStatusFilter] = useState<CostStatus | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<CostCategory | null>(null);
   const [search, setSearch] = useState('');
+  const [projectFilter, setProjectFilter] = useState<string | null>(null);
+  const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
 
   const columns = useCostColumns(setEditingCost);
 
-  const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0;
+  const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0 || projectFilter !== null;
 
   const filteredCosts = useMemo(() => {
     const q = search.toLowerCase();
@@ -176,7 +179,11 @@ const InternalCosts = () => {
 
   /* ── Projects with costs ── */
   const projectsWithCosts = useMemo(() => {
-    const mapped = projects.map((project) => {
+    let base = projects;
+    if (projectFilter) {
+      base = projects.filter((p) => p.id === projectFilter);
+    }
+    const mapped = base.map((project) => {
       const projectCosts = filteredCosts.filter((c) => c.projectId === project.id);
       const pending = projectCosts.filter((c) => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
       const approved = projectCosts.filter((c) => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
@@ -185,24 +192,46 @@ const InternalCosts = () => {
       const budgetPct = project.budget > 0 ? (total / project.budget) * 100 : 0;
       return { project, costs: projectCosts, pending, approved, paid, total, budgetPct };
     });
-    // If filters are active, only show projects that have matching costs
-    const visible = hasFilters ? mapped.filter((p) => p.costs.length > 0) : mapped;
-    // Sort: projects with costs first (by total desc), then without (alphabetical)
+    // If text/status/category filters are active (not project filter alone), hide projects with no matching costs
+    const hasContentFilters = statusFilter !== null || categoryFilter !== null || search.length > 0;
+    const visible = hasContentFilters ? mapped.filter((p) => p.costs.length > 0) : mapped;
     return visible.sort((a, b) => {
       if (a.costs.length > 0 && b.costs.length === 0) return -1;
       if (a.costs.length === 0 && b.costs.length > 0) return 1;
       if (a.costs.length > 0 && b.costs.length > 0) return b.total - a.total;
       return a.project.name.localeCompare(b.project.name);
     });
-  }, [projects, filteredCosts, hasFilters]);
+  }, [projects, filteredCosts, hasFilters, projectFilter, statusFilter, categoryFilter, search]);
+
+  // Auto-expand: first project (largest total) expanded by default, rest collapsed
+  useEffect(() => {
+    if (projectsWithCosts.length > 0) {
+      const firstWithCosts = projectsWithCosts.find((p) => p.costs.length > 0);
+      if (projectFilter) {
+        setExpandedProjects(new Set(projectsWithCosts.map((p) => p.project.id)));
+      } else if (firstWithCosts && expandedProjects.size === 0) {
+        setExpandedProjects(new Set([firstWithCosts.project.id]));
+      }
+    }
+  }, [projectsWithCosts.length, projectFilter]);
 
   const totalFilteredCosts = filteredCosts.length;
   const totalProjectsWithCosts = projectsWithCosts.length;
+
+  function toggleProject(id: string) {
+    setExpandedProjects((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   function clearFilters() {
     setStatusFilter(null);
     setCategoryFilter(null);
     setSearch('');
+    setProjectFilter(null);
   }
 
   function exportCSV() {
@@ -271,16 +300,27 @@ const InternalCosts = () => {
       {costs.length > 0 && (
         <div className="mb-5 space-y-3">
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative flex-1 min-w-[200px] max-w-[320px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <div className="relative flex-1 min-w-[220px] max-w-[400px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 type="text"
-                placeholder="Buscar por descrição ou fornecedor..."
+                placeholder="Buscar custo ou fornecedor..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 h-9 text-xs"
+                className="pl-10 h-10 text-sm border-border/80 bg-background"
               />
             </div>
+            <Select value={projectFilter || '__all__'} onValueChange={(v) => setProjectFilter(v === '__all__' ? null : v)}>
+              <SelectTrigger className="w-[220px] h-10 text-sm">
+                <SelectValue placeholder="Todos os projetos" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">Todos os projetos</SelectItem>
+                {projects.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {hasFilters && (
               <span className="text-xs text-muted-foreground">
                 {totalFilteredCosts} {totalFilteredCosts === 1 ? 'custo' : 'custos'} em {totalProjectsWithCosts} {totalProjectsWithCosts === 1 ? 'projeto' : 'projetos'}
@@ -335,25 +375,34 @@ const InternalCosts = () => {
         <div className="space-y-5">
           {projectsWithCosts.map(({ project, costs: projectCosts, pending, approved, paid, total, budgetPct }) => (
             <div key={project.id} className="panel overflow-hidden">
-              {/* Project header */}
-              <div className="px-4 md:px-5 pt-4 md:pt-5 pb-3 border-b border-border">
+              {/* Project header — clickable to toggle */}
+              <button
+                onClick={() => toggleProject(project.id)}
+                className="w-full px-4 md:px-5 pt-4 md:pt-5 pb-3 border-b border-border text-left hover:bg-accent/30 transition-colors"
+              >
                 <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex-1 min-w-0">
-                    <button
-                      onClick={() => navigate(`/internal/projects/${project.id}`)}
-                      className="font-display text-sm font-semibold text-foreground hover:text-primary transition-colors truncate block text-left"
-                    >
-                      {project.name}
-                    </button>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {projectCosts.length} {projectCosts.length === 1 ? 'item' : 'itens'} · Orçamento: {formatCurrency(project.budget)}
-                    </p>
+                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${expandedProjects.has(project.id) ? '' : '-rotate-90'}`} />
+                    <div className="min-w-0">
+                      <span className="font-display text-sm font-semibold text-foreground truncate block">{project.name}</span>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {projectCosts.length} {projectCosts.length === 1 ? 'item' : 'itens'} · Orçamento: {formatCurrency(project.budget)}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className={`font-mono-data text-sm font-semibold ${budgetColor(budgetPct)}`}>
-                      {budgetPct.toFixed(0)}%
-                    </p>
-                    <p className="text-[10px] text-muted-foreground">do orçamento</p>
+                  <div className="text-right shrink-0 flex items-center gap-3">
+                    <div>
+                      <p className={`font-mono-data text-sm font-semibold ${budgetColor(budgetPct)}`}>
+                        {budgetPct.toFixed(0)}%
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">do orçamento</p>
+                    </div>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); navigate(`/internal/projects/${project.id}`); }}
+                      className="p-1.5 rounded-md hover:bg-accent"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                    </button>
                   </div>
                 </div>
                 {/* Budget progress */}
@@ -372,48 +421,50 @@ const InternalCosts = () => {
                     </div>
                   ))}
                 </div>
-              </div>
+              </button>
 
-              {/* Cost rows */}
-              {projectCosts.length === 0 ? (
-                <div className="px-4 md:px-5 py-6 text-center">
-                  <p className="text-sm text-muted-foreground">Nenhum custo registrado neste projeto</p>
-                </div>
-              ) : isMobile ? (
-                /* ── Mobile cards ── */
-                <div className="divide-y divide-border">
-                  {projectCosts.map((cost) => (
-                    <div key={cost.id} className="px-4 py-3.5 active:bg-accent/30 transition-colors" onClick={() => setEditingCost(cost)}>
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <p className="text-sm font-medium text-foreground flex-1 leading-snug">{cost.description}</p>
-                        <p className="font-mono-data text-sm font-semibold text-foreground shrink-0">
-                          {formatCurrency(cost.amount)}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium border ${statusColor[cost.status]}`}>
-                          {statusOptions.find(o => o.value === cost.status)?.label}
-                        </span>
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${categoryColor[cost.category]}`}>
-                          {costCategoryLabel[cost.category]}
-                        </span>
-                        {cost.vendor && <span className="text-[10px] text-muted-foreground">· {cost.vendor}</span>}
-                        <span className="font-mono-data text-[10px] text-muted-foreground ml-auto">
-                          {format(new Date(cost.date), 'dd/MM/yy')}
-                        </span>
-                      </div>
+              {/* Collapsible cost rows */}
+              {expandedProjects.has(project.id) && (
+                <>
+                  {projectCosts.length === 0 ? (
+                    <div className="px-4 md:px-5 py-6 text-center">
+                      <p className="text-sm text-muted-foreground">Nenhum custo registrado neste projeto</p>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                /* ── Desktop DataTable ── */
-                <DataTable
-                  columns={columns}
-                  data={projectCosts}
-                  pageSize={10}
-                  onRowClick={(cost) => setEditingCost(cost)}
-                  emptyMessage="Nenhum custo neste projeto."
-                />
+                  ) : isMobile ? (
+                    <div className="divide-y divide-border">
+                      {projectCosts.map((cost) => (
+                        <div key={cost.id} className="px-4 py-3.5 active:bg-accent/30 transition-colors" onClick={() => setEditingCost(cost)}>
+                          <div className="flex items-start justify-between gap-2 mb-2">
+                            <p className="text-sm font-medium text-foreground flex-1 leading-snug">{cost.description}</p>
+                            <p className="font-mono-data text-sm font-semibold text-foreground shrink-0">
+                              {formatCurrency(cost.amount)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium border ${statusColor[cost.status]}`}>
+                              {statusOptions.find(o => o.value === cost.status)?.label}
+                            </span>
+                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${categoryColor[cost.category]}`}>
+                              {costCategoryLabel[cost.category]}
+                            </span>
+                            {cost.vendor && <span className="text-[10px] text-muted-foreground">· {cost.vendor}</span>}
+                            <span className="font-mono-data text-[10px] text-muted-foreground ml-auto">
+                              {format(new Date(cost.date), 'dd/MM/yy')}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <DataTable
+                      columns={columns}
+                      data={projectCosts}
+                      pageSize={10}
+                      onRowClick={(cost) => setEditingCost(cost)}
+                      emptyMessage="Nenhum custo neste projeto."
+                    />
+                  )}
+                </>
               )}
             </div>
           ))}
