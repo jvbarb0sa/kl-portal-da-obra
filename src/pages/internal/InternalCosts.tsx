@@ -375,25 +375,34 @@ const InternalCosts = () => {
         <div className="space-y-5">
           {projectsWithCosts.map(({ project, costs: projectCosts, pending, approved, paid, total, budgetPct }) => (
             <div key={project.id} className="panel overflow-hidden">
-              {/* Project header */}
-              <div className="px-4 md:px-5 pt-4 md:pt-5 pb-3 border-b border-border">
+              {/* Project header — clickable to toggle */}
+              <button
+                onClick={() => toggleProject(project.id)}
+                className="w-full px-4 md:px-5 pt-4 md:pt-5 pb-3 border-b border-border text-left hover:bg-accent/30 transition-colors"
+              >
                 <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex-1 min-w-0">
-                    <button
-                      onClick={() => navigate(`/internal/projects/${project.id}`)}
-                      className="font-display text-sm font-semibold text-foreground hover:text-primary transition-colors truncate block text-left"
-                    >
-                      {project.name}
-                    </button>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {projectCosts.length} {projectCosts.length === 1 ? 'item' : 'itens'} · Orçamento: {formatCurrency(project.budget)}
-                    </p>
+                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <ChevronDown className={`h-4 w-4 text-muted-foreground shrink-0 transition-transform ${expandedProjects.has(project.id) ? '' : '-rotate-90'}`} />
+                    <div className="min-w-0">
+                      <span className="font-display text-sm font-semibold text-foreground truncate block">{project.name}</span>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {projectCosts.length} {projectCosts.length === 1 ? 'item' : 'itens'} · Orçamento: {formatCurrency(project.budget)}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className={`font-mono-data text-sm font-semibold ${budgetColor(budgetPct)}`}>
-                      {budgetPct.toFixed(0)}%
-                    </p>
-                    <p className="text-[10px] text-muted-foreground">do orçamento</p>
+                  <div className="text-right shrink-0 flex items-center gap-3">
+                    <div>
+                      <p className={`font-mono-data text-sm font-semibold ${budgetColor(budgetPct)}`}>
+                        {budgetPct.toFixed(0)}%
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">do orçamento</p>
+                    </div>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); navigate(`/internal/projects/${project.id}`); }}
+                      className="p-1.5 rounded-md hover:bg-accent"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                    </button>
                   </div>
                 </div>
                 {/* Budget progress */}
@@ -412,48 +421,50 @@ const InternalCosts = () => {
                     </div>
                   ))}
                 </div>
-              </div>
+              </button>
 
-              {/* Cost rows */}
-              {projectCosts.length === 0 ? (
-                <div className="px-4 md:px-5 py-6 text-center">
-                  <p className="text-sm text-muted-foreground">Nenhum custo registrado neste projeto</p>
-                </div>
-              ) : isMobile ? (
-                /* ── Mobile cards ── */
-                <div className="divide-y divide-border">
-                  {projectCosts.map((cost) => (
-                    <div key={cost.id} className="px-4 py-3.5 active:bg-accent/30 transition-colors" onClick={() => setEditingCost(cost)}>
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <p className="text-sm font-medium text-foreground flex-1 leading-snug">{cost.description}</p>
-                        <p className="font-mono-data text-sm font-semibold text-foreground shrink-0">
-                          {formatCurrency(cost.amount)}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium border ${statusColor[cost.status]}`}>
-                          {statusOptions.find(o => o.value === cost.status)?.label}
-                        </span>
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${categoryColor[cost.category]}`}>
-                          {costCategoryLabel[cost.category]}
-                        </span>
-                        {cost.vendor && <span className="text-[10px] text-muted-foreground">· {cost.vendor}</span>}
-                        <span className="font-mono-data text-[10px] text-muted-foreground ml-auto">
-                          {format(new Date(cost.date), 'dd/MM/yy')}
-                        </span>
-                      </div>
+              {/* Collapsible cost rows */}
+              {expandedProjects.has(project.id) && (
+                <>
+                  {projectCosts.length === 0 ? (
+                    <div className="px-4 md:px-5 py-6 text-center">
+                      <p className="text-sm text-muted-foreground">Nenhum custo registrado neste projeto</p>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                /* ── Desktop DataTable ── */
-                <DataTable
-                  columns={columns}
-                  data={projectCosts}
-                  pageSize={10}
-                  onRowClick={(cost) => setEditingCost(cost)}
-                  emptyMessage="Nenhum custo neste projeto."
-                />
+                  ) : isMobile ? (
+                    <div className="divide-y divide-border">
+                      {projectCosts.map((cost) => (
+                        <div key={cost.id} className="px-4 py-3.5 active:bg-accent/30 transition-colors" onClick={() => setEditingCost(cost)}>
+                          <div className="flex items-start justify-between gap-2 mb-2">
+                            <p className="text-sm font-medium text-foreground flex-1 leading-snug">{cost.description}</p>
+                            <p className="font-mono-data text-sm font-semibold text-foreground shrink-0">
+                              {formatCurrency(cost.amount)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium border ${statusColor[cost.status]}`}>
+                              {statusOptions.find(o => o.value === cost.status)?.label}
+                            </span>
+                            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${categoryColor[cost.category]}`}>
+                              {costCategoryLabel[cost.category]}
+                            </span>
+                            {cost.vendor && <span className="text-[10px] text-muted-foreground">· {cost.vendor}</span>}
+                            <span className="font-mono-data text-[10px] text-muted-foreground ml-auto">
+                              {format(new Date(cost.date), 'dd/MM/yy')}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <DataTable
+                      columns={columns}
+                      data={projectCosts}
+                      pageSize={10}
+                      onRowClick={(cost) => setEditingCost(cost)}
+                      emptyMessage="Nenhum custo neste projeto."
+                    />
+                  )}
+                </>
               )}
             </div>
           ))}
