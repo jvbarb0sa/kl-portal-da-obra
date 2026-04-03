@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Bell, MessageSquare, CheckSquare, DollarSign, FileText, Settings, Phone, ShieldCheck, Layers } from 'lucide-react';
+import { Bell, MessageSquare, CheckSquare, DollarSign, FileText, Settings, Phone, ShieldCheck, Layers, MessageCircle } from 'lucide-react';
 
 const typeIcon: Record<string, typeof Bell> = {
   update: MessageSquare,
@@ -24,6 +24,7 @@ const typeIcon: Record<string, typeof Bell> = {
   system: Settings,
   checklist: CheckSquare,
   approval: ShieldCheck,
+  message: MessageCircle,
 };
 
 const typeColor: Record<string, string> = {
@@ -35,6 +36,7 @@ const typeColor: Record<string, string> = {
   system: 'bg-muted text-muted-foreground',
   checklist: 'bg-chart-2/10 text-chart-2',
   approval: 'bg-status-warning/10 text-status-warning',
+  message: 'bg-chart-3/10 text-chart-3',
 };
 
 interface NotificationDropdownProps {
