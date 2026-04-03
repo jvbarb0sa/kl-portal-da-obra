@@ -58,7 +58,7 @@
     --input: var(--black-haze-200);
     --ring: 8 81% 53%;
 
-    --radius: 0.5rem;
+    --radius: 6px;
 
     /* Navy sidebar palette */
     --navy: 220 45% 15%;
