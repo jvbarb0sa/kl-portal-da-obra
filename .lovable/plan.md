@@ -1,27 +1,42 @@
 
 
-## Mostrar todos os projetos ativos na página de Custos
+## Custos: Seções Colapsáveis + Filtro por Projeto + Search Mais Visível
 
-### Problema
-Atualmente, a página filtra e só exibe projetos que já possuem custos cadastrados (`projectCosts.length === 0 → return null`). Projetos sem custos ficam invisíveis, dando a impressão de que o sistema só reconhece um projeto.
+### Problemas
+1. **Scroll infinito** — um projeto com 200 itens empurra todos os outros para baixo, obrigando a rolar muito para encontrar outro projeto.
+2. **Search quase invisível** — o input de busca está muito discreto (text-xs, cor apagada, tamanho pequeno).
 
 ### Solução
-Mostrar **todos os projetos ativos** na página de Custos, cada um em sua própria seção, mesmo que ainda não tenha custos. Projetos sem custos exibem um estado vazio inline com CTA para lançar o primeiro custo.
 
-### Mudanças em `src/pages/internal/InternalCosts.tsx`
+#### 1. Seções de projeto colapsáveis (accordion)
+Cada seção de projeto vira um painel que pode ser **expandido/colapsado** com um clique no cabeçalho:
+- Por padrão, projetos **com custos** iniciam **colapsados** mostrando apenas o header (nome, orçamento, % e resumo pendente/aprovado/pago)
+- O primeiro projeto (maior total) inicia **expandido**
+- Ícone ChevronDown/ChevronUp no header indica o estado
+- Clique no header alterna aberto/fechado
+- Isso permite ver todos os projetos de relance sem scroll massivo
 
-1. **Remover o filtro que oculta projetos sem custos** (linha ~182: `if (projectCosts.length === 0) return null`)
-   - Substituir por retorno do projeto com custos vazios e totais zero
+#### 2. Adicionar filtro por projeto
+Adicionar um **Select de projeto** na barra de filtros, ao lado do search:
+- Dropdown com todos os projetos listados
+- Ao selecionar um projeto, só mostra aquele (e auto-expande)
+- Opção "Todos os projetos" para limpar
 
-2. **Ordenar projetos**: projetos com custos primeiro (por total desc), seguidos dos sem custos (alfabético)
+#### 3. Search mais proeminente
+- Aumentar o input: `h-10` em vez de `h-9`, `text-sm` em vez de `text-xs`
+- Aumentar o `max-w` para `max-w-[400px]`
+- Borda mais visível: adicionar `border-border/80` e `bg-background`
+- Ícone de busca maior: `h-4 w-4`
+- Placeholder mais curto e direto: "Buscar custo ou fornecedor..."
 
-3. **Estado vazio por projeto**: quando um projeto não tem custos, exibir uma linha sutil:
-   ```
-   "Nenhum custo registrado neste projeto"
-   ```
+### Mudanças Técnicas
 
-4. **Atualizar KPIs globais** para refletir total de projetos listados vs. projetos com custos
+**Arquivo: `src/pages/internal/InternalCosts.tsx`**
 
-### Resultado
-Todos os projetos ativos aparecerão separados na tela, cada um com seu cabeçalho, orçamento e barra de progresso. Projetos sem custos ficarão visíveis mas com indicação clara de que estão vazios.
+1. Adicionar state `expandedProjects: Set<string>` — inicializa com o ID do primeiro projeto (maior total)
+2. Adicionar state `projectFilter: string | null`
+3. Envolver o conteúdo de custos de cada projeto em um bloco condicional `expandedProjects.has(project.id)`
+4. Tornar o header do projeto clicável para toggle expand/collapse
+5. Adicionar `Select` component na barra de filtros para filtro por projeto
+6. Atualizar estilos do Input de busca
 
