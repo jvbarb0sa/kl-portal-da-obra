@@ -238,17 +238,17 @@ export default function InternalClients() {
 
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
       <Dialog open={!!editId} onOpenChange={(open) => { if (!open) setEditId(null); }}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Editar Empresa</DialogTitle></DialogHeader>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-2">
-            <div className="space-y-4">
+          <div className="space-y-4 py-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Nome do contato *</Label><Input value={editName} onChange={(e) => setEditName(e.target.value)} /></div>
               <div className="space-y-2"><Label>Empresa *</Label><Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></div>
               <div className="space-y-2"><Label>CNPJ</Label><Input value={editCnpj} onChange={(e) => setEditCnpj(e.target.value)} placeholder="00.000.000/0000-00" /></div>
               <div className="space-y-2"><Label>Email *</Label><Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} /></div>
-              <div className="space-y-2"><Label>Telefone</Label><Input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} /></div>
+              <div className="space-y-2 sm:col-span-2"><Label>Telefone</Label><Input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} /></div>
             </div>
-            <div>
+            <div className="pt-2 border-t border-border">
               <Label className="mb-2 block">Portal da Transparência (CGU)</Label>
               <CguPanel cnpj={editCnpj} />
             </div>
