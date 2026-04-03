@@ -83,7 +83,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               className="group relative flex items-center gap-3.5 overflow-hidden transition-all duration-200 active:scale-[0.985] bg-card border border-border hover:border-border/80 hover:shadow-sm"
               style={{
                 padding: '14px 16px',
-                borderRadius: 14,
+                borderRadius: 6,
               }}
             >
               {/* Icon */}
@@ -92,7 +92,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 style={{
                   width: 42,
                   height: 42,
-                  borderRadius: 12,
+                  borderRadius: 6,
                 }}
               >
                 <action.icon className="text-foreground" style={{ width: 20, height: 20, strokeWidth: 1.8 }} />
@@ -110,7 +110,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 <div
                   className="shrink-0 flex items-center gap-1.5 relative bg-secondary border border-border"
                   style={{
-                    borderRadius: 12,
+                    borderRadius: 6,
                     padding: '5px 12px',
                   }}
                 >
@@ -128,7 +128,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
                 <div
                   className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03] bg-secondary hover:bg-accent text-foreground"
                   style={{
-                    borderRadius: 10,
+                    borderRadius: 6,
                     padding: '6px 14px',
                     fontSize: 11,
                     fontWeight: 600,

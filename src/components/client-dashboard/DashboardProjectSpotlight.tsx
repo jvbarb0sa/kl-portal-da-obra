@@ -33,7 +33,7 @@ function OutlineBadge({ status }: { status: string }) {
         border: `1.5px solid ${s.border}`,
         color: s.text,
         background: s.bg,
-        borderRadius: 20,
+        borderRadius: 6,
         padding: '5px 14px',
         fontSize: 12,
         fontWeight: 600,
@@ -155,7 +155,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
   const daysLeft = differenceInCalendarDays(new Date(project.deadline), now);
 
   return (
-    <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 16 }}>
+    <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 6 }}>
       {/* Header */}
       <div
         className="flex items-center justify-between border-b border-border/50"
@@ -169,7 +169,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
           <Link
             to={`/client/projects/${project.id}`}
             className="flex items-center justify-center transition-colors duration-150 bg-accent border border-border hover:bg-accent/80"
-            style={{ width: 32, height: 32, borderRadius: 8 }}
+            style={{ width: 32, height: 32, borderRadius: 6 }}
           >
             <ChevronRight className="text-muted-foreground" style={{ width: 16, height: 16 }} />
           </Link>
@@ -230,7 +230,7 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
     <Link
       to={`/client/projects/${project.id}`}
       className="group block bg-card border border-border transition-all duration-200 hover:shadow-md hover:border-border/80"
-      style={{ borderRadius: 12, padding: '16px 20px' }}
+      style={{ borderRadius: 6, padding: '16px 20px' }}
     >
       <div className="flex items-center justify-between mb-2.5">
         <h4 className="truncate text-foreground" style={{ fontSize: 14, fontWeight: 600 }}>{project.name}</h4>
@@ -251,7 +251,7 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
           style={{
             fontSize: 11, fontWeight: 600,
             ...(daysLeft < 0
-              ? { background: 'rgba(239,68,68,0.1)', color: '#ef4444', padding: '2px 8px', borderRadius: 10 }
+              ? { background: 'rgba(239,68,68,0.1)', color: '#ef4444', padding: '2px 8px', borderRadius: 6 }
               : daysLeft < 30
                 ? { color: '#f59e0b' }
                 : { color: 'hsl(var(--muted-foreground) / 0.6)' }),

@@ -113,7 +113,7 @@ export function DashboardHero({
       className="relative overflow-hidden group cursor-default bg-card border border-border"
       style={{
         width: '100%',
-        borderRadius: 16,
+        borderRadius: 6,
         padding: '34px 38px',
       }}
       initial={{ opacity: 0, y: 18 }}
@@ -183,7 +183,7 @@ export function DashboardHero({
                 className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px active:scale-[0.985] bg-primary text-primary-foreground"
                 style={{
                   marginTop: 20,
-                  borderRadius: 8,
+                  borderRadius: 6,
                   padding: '9px 18px',
                   fontSize: 13,
                   fontWeight: 600,
@@ -201,7 +201,7 @@ export function DashboardHero({
         <motion.div
           className="hidden md:flex items-center shrink-0 bg-secondary border border-border"
           style={{
-            borderRadius: 14,
+            borderRadius: 6,
             padding: '22px 28px',
             alignSelf: 'center',
           }}
