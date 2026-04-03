@@ -151,6 +151,8 @@ const InternalCosts = () => {
   const [statusFilter, setStatusFilter] = useState<CostStatus | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<CostCategory | null>(null);
   const [search, setSearch] = useState('');
+  const [projectFilter, setProjectFilter] = useState<string | null>(null);
+  const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
 
   const columns = useCostColumns(setEditingCost);
 
