@@ -77,6 +77,8 @@ export interface CrossValidation {
   divergences: string[];
   brasilApiAvailable: boolean;
   cguFornecedorAvailable: boolean;
+  cguFornecedorReason?: 'available' | 'not_found' | 'network_error' | 'server_error' | 'unavailable';
+  brasilApiReason?: 'available' | 'not_found' | 'network_error' | 'unavailable';
 }
 
 /* ─── Unified response ─── */

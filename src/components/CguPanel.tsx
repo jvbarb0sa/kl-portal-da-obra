@@ -103,8 +103,16 @@ export function CguPanel({ cnpj }: CguPanelProps) {
                 {!cv.brasilApiAvailable && !cv.cguFornecedorAvailable
                   ? 'Dados cadastrais indisponíveis nas duas fontes'
                   : !cv.cguFornecedorAvailable
-                    ? 'Dados apenas da BrasilAPI (CGU indisponível)'
-                    : 'Dados apenas da CGU (BrasilAPI indisponível)'}
+                    ? cv.cguFornecedorReason === 'not_found'
+                      ? 'Empresa não cadastrada como fornecedora federal — dados apenas da BrasilAPI'
+                      : cv.cguFornecedorReason === 'server_error' || cv.cguFornecedorReason === 'network_error'
+                        ? 'API do Portal da Transparência fora do ar — dados apenas da BrasilAPI'
+                        : 'Dados apenas da BrasilAPI (CGU indisponível)'
+                    : !cv.brasilApiAvailable
+                      ? cv.brasilApiReason === 'not_found'
+                        ? 'CNPJ não encontrado na BrasilAPI — dados apenas da CGU'
+                        : 'BrasilAPI indisponível — dados apenas da CGU'
+                      : 'Validação cruzada parcial'}
               </p>
             </>
           )}
