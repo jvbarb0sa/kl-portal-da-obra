@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/components/AuthProvider';
 import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
@@ -8,6 +9,7 @@ import { DashboardHero } from '@/components/client-dashboard/DashboardHero';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
+import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -31,10 +33,17 @@ const ClientDashboard = () => {
   useChecklistStore();
   const { profile, user } = useAuth();
   const onlineUsers = usePresence(user?.id);
+  const [ready, setReady] = useState(false);
 
   const projects = getStoreProjects();
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
   const allStages = getStoreStages();
+
+  // Brief delay to let stores hydrate and avoid content flash
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 120);
+    return () => clearTimeout(t);
+  }, []);
 
   const allUpdates = projects.flatMap(p => {
     const updates = getProjectUpdates(p.id).filter(u => u.isClientVisible);
@@ -114,6 +123,14 @@ const ClientDashboard = () => {
   const approvalsHref = activeProjects.length === 1
     ? `/client/projects/${activeProjects[0]?.id}?tab=approvals`
     : '/client/projects';
+
+  if (!ready) {
+    return (
+      <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
+        <DashboardSkeleton />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
