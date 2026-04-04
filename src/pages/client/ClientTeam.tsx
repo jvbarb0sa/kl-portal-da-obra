@@ -153,7 +153,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
             <StatusBadge key={stage.id} status={stage.status} className="text-[10px]" />
           ))}
           {memberStages.length > 3 && (
-            <span className="text-muted-foreground" style={{ fontSize: 11, fontWeight: 500 }}>
+            <span className="text-muted-foreground text-[11px] font-medium">
               +{memberStages.length - 3}
             </span>
           )}

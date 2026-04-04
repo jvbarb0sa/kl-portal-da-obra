@@ -44,12 +44,12 @@ const ClientDocuments = () => {
       </PageHero>
 
       {/* Filter tabs */}
-      <div className="flex gap-1 p-1 bg-muted/60 rounded-lg w-max">
+      <div className="flex gap-1 p-1 bg-muted/60 rounded-[6px] w-max">
         {types.map((t) => (
           <button
             key={t}
             onClick={() => setFilter(t)}
-            className={`px-3.5 py-1.5 text-[12px] rounded-md font-medium transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-1.5 text-[12px] rounded-[6px] font-medium transition-colors whitespace-nowrap ${
               filter === t
                 ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground/60 hover:text-foreground'

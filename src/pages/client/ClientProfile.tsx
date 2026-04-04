@@ -75,25 +75,25 @@ export default function ClientProfile() {
   return (
     <>
       <div className="min-h-full bg-background">
-        <div style={{ width: '100%', maxWidth: '100%', padding: '28px 32px', boxSizing: 'border-box' as const }}>
+        <div className="w-full max-w-full p-7 md:px-8 box-border">
           {/* Title */}
-          <h1 className="text-foreground" style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>Minha conta</h1>
+          <h1 className="text-foreground text-2xl font-bold mb-6">Minha conta</h1>
 
           {/* Tabs */}
-          <div className="border-b border-border" style={{ marginBottom: 28 }}>
+          <div className="border-b border-border mb-7">
             <div className="flex gap-0">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-2 px-4 py-2.5 text-sm -mb-px border-b-2 rounded-t-lg
+                  className={`flex items-center gap-2 px-4 py-2.5 text-sm -mb-px border-b-2 rounded-t-[6px]
                     transition-all duration-200 cursor-pointer active:scale-[0.985] ${
                     activeTab === tab.key
                       ? 'font-semibold text-primary border-b-primary bg-primary/8'
                       : 'font-medium text-muted-foreground border-b-transparent hover:bg-muted/50 hover:text-foreground'
                   }`}
                 >
-                  <div className={`p-1 rounded-md transition-colors ${activeTab === tab.key ? 'bg-primary/12' : ''}`}>
+                  <div className={`p-1 rounded-[6px] transition-colors ${activeTab === tab.key ? 'bg-primary/12' : ''}`}>
                     <tab.icon className="h-4 w-4" />
                   </div>
                   {tab.label}
