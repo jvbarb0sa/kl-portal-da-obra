@@ -172,10 +172,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
           className="flex items-center gap-2 transition-colors group/email"
           style={{ textDecoration: 'none' }}
         >
-          <div
-            className="flex items-center justify-center shrink-0 transition-colors bg-muted"
-            style={{ width: 32, height: 32, borderRadius: 8 }}
-          >
+          <div className="flex items-center justify-center shrink-0 transition-colors bg-muted w-8 h-8 rounded-[6px]">
             <Mail className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
           <span className="truncate text-muted-foreground" style={{ fontSize: 12 }}>
