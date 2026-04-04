@@ -112,8 +112,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
 
   return (
     <div
-      className="bg-card border border-border transition-all duration-200 hover:shadow-md group relative flex flex-col"
-      style={{ borderRadius: 14, padding: '20px 20px 16px' }}
+      className="bg-card border border-border transition-all duration-200 hover:shadow-md group relative flex flex-col rounded-[6px] p-5 pb-4"
     >
       <div className="flex items-start gap-3.5 mb-3">
         <div className="relative shrink-0">
