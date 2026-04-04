@@ -137,24 +137,20 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
           )}
         </div>
 
-        <div className="flex-1 min-w-0 pt-0.5">
-          <div className="flex items-center gap-2">
-            <p className="truncate text-foreground" style={{ fontSize: 15, fontWeight: 700 }}>
-              {member.name}
-            </p>
-            {isOnline && (
-              <span style={{ fontSize: 10, fontWeight: 600, color: '#10b981' }}>online</span>
+          <div className="flex-1 min-w-0 pt-0.5">
+            <div className="flex items-center gap-2">
+              <p className="truncate text-foreground text-[15px] font-bold">{member.name}</p>
+              {isOnline && (
+                <span className="text-[10px] font-semibold text-emerald-500">online</span>
+              )}
+            </div>
+            <p className="truncate text-muted-foreground text-[13px] font-medium mt-px">{member.role}</p>
+            {isActive && activeStage && activeProject && (
+              <p className="truncate text-emerald-500 text-xs font-medium mt-0.5">
+                {activeProject.name} · {activeStage.name}
+              </p>
             )}
           </div>
-          <p className="truncate text-muted-foreground" style={{ fontSize: 13, fontWeight: 500, marginTop: 1 }}>
-            {member.role}
-          </p>
-          {isActive && activeStage && activeProject && (
-            <p className="truncate" style={{ fontSize: 12, color: '#10b981', fontWeight: 500, marginTop: 2 }}>
-              {activeProject.name} · {activeStage.name}
-            </p>
-          )}
-        </div>
       </div>
 
       {memberStages.length > 0 && (
