@@ -111,36 +111,50 @@ const ClientCalls = () => {
                 </CardContent>
               </Card>
             ) : (
-              scheduled.map((call) => {
-                const project = clientProjects.find(p => p.id === call.projectId);
-                return (
-                  <Card key={call.id} className="group hover:border-foreground/15 hover:-translate-y-[1px] transition-all duration-200">
-                    <CardContent className="flex items-center gap-4 p-4 md:p-5">
-                      <div className="h-10 w-10 rounded-[6px] bg-primary/8 flex items-center justify-center shrink-0">
-                        <Phone className="h-4 w-4 text-primary/70" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <p className="text-[13px] font-semibold text-foreground truncate">{call.title}</p>
-                          <Badge variant="default" className="text-[10px] h-5 shrink-0">Agendada</Badge>
+              <>
+                {scheduled.map((call) => {
+                  const project = clientProjects.find(p => p.id === call.projectId);
+                  return (
+                    <Card key={call.id} className="group hover:border-foreground/15 hover:-translate-y-[1px] transition-all duration-200">
+                      <CardContent className="flex items-center gap-4 p-4 md:p-5">
+                        <div className="h-10 w-10 rounded-[6px] bg-primary/8 flex items-center justify-center shrink-0">
+                          <Phone className="h-4 w-4 text-primary/70" />
                         </div>
-                        <p className="text-[11px] text-muted-foreground">
-                          {project?.name}{call.notes ? ` · ${call.notes}` : ''}
-                        </p>
-                      </div>
-                      <Separator orientation="vertical" className="h-8 hidden md:block" />
-                      <div className="text-right shrink-0">
-                        <p className="text-[13px] font-semibold text-foreground tabular-nums">
-                          {format(new Date(call.date), "dd MMM", { locale: ptBR })}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground tabular-nums">
-                          {format(new Date(call.date), "HH:mm")}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <p className="text-[13px] font-semibold text-foreground truncate">{call.title}</p>
+                            <Badge variant="default" className="text-[10px] h-5 shrink-0">Agendada</Badge>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground">
+                            {project?.name}{call.notes ? ` · ${call.notes}` : ''}
+                          </p>
+                        </div>
+                        <Separator orientation="vertical" className="h-8 hidden md:block" />
+                        <div className="text-right shrink-0">
+                          <p className="text-[13px] font-semibold text-foreground tabular-nums">
+                            {format(new Date(call.date), "dd MMM", { locale: ptBR })}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground tabular-nums">
+                            {format(new Date(call.date), "HH:mm")}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+                {scheduled.length <= 2 && (
+                  <div className="flex items-center gap-3 bg-muted/40 border border-border/50 rounded-[6px] px-5 py-4">
+                    <div className="h-9 w-9 rounded-[6px] bg-primary/8 flex items-center justify-center shrink-0">
+                      <Plus className="h-4 w-4 text-primary/70" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-medium text-foreground">Precisa alinhar com a equipe?</p>
+                      <p className="text-[12px] text-muted-foreground/60">Solicite uma chamada para discutir andamento, dúvidas ou decisões.</p>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)} className="shrink-0">Solicitar</Button>
+                  </div>
+                )}
+              </>
             )}
           </TabsContent>
 
