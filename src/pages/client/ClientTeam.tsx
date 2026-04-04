@@ -83,8 +83,8 @@ const ClientTeam = () => {
       )}
 
       {clientTeam.length === 0 && (
-        <div className="bg-card border border-border flex flex-col items-center justify-center py-20 text-center" style={{ borderRadius: 16 }}>
-          <div className="h-14 w-14 flex items-center justify-center mb-4 bg-muted" style={{ borderRadius: 14 }}>
+        <div className="bg-card border border-border flex flex-col items-center justify-center py-20 text-center rounded-[6px]">
+          <div className="h-14 w-14 flex items-center justify-center mb-4 bg-muted rounded-[6px]">
             <Briefcase className="h-6 w-6 text-muted-foreground" />
           </div>
           <h3 className="text-foreground" style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>
