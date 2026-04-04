@@ -1,56 +1,28 @@
 
 
-## Padronizar border-radius global para `rounded-[6px]`
+## Plano: Timeline do Projeto como Accordion Colapsavel
 
-O padrão do design system é `rounded-[6px]` (6px). Atualmente, dezenas de componentes usam `rounded-xl` (12px), `rounded-2xl` (16px) e até `rounded-3xl` (24px) em cards, containers, dialogs, drop zones, etc. Apenas elementos circulares (avatares, dots, progress bars) devem manter `rounded-full`.
+### Problema
+A seção "Timeline do Projeto" ocupa muito espaço vertical quando tem muitas entradas (12+ items), empurrando o conteudo importante (tabs de Etapas, Custos, etc.) para muito abaixo.
 
-### O que muda
+### Solucao
+Transformar o bloco "Timeline do Projeto" em um accordion colapsavel usando o componente `Collapsible` ja existente no projeto (`@radix-ui/react-collapsible`). O accordion comeca **aberto por padrao** mas pode ser fechado pelo usuario com um clique no header.
 
-**1. CSS Global (`src/index.css`)**
-- `.panel`: 12px → 6px
-- `.surface-hero`: 14px → 6px
-- `.surface-primary`: 12px → 6px
-- `.surface-support`: 12px → 6px
-- `.surface-stream`: 12px → 6px
-- `table thead th`: 8px → 6px
+### Mudancas
 
-**2. Páginas (~7 arquivos)**
-- `Login.tsx` — tab switcher, card container
-- `ResetPassword.tsx` — icon containers
-- `ClientProfile.tsx` / `InternalProfile.tsx` — avatar containers, theme selector cards
-- `ClientCalls.tsx` — empty state icon, call card icon
-- `ClientDocuments.tsx` — empty state icon
-- `ClientProjects.tsx` — empty state icon
-- `InternalTeam.tsx` — member cards, avatar containers
+**1. `src/pages/internal/InternalProjectDetail.tsx`**
+- Envolver o bloco da Timeline com `Collapsible`, `CollapsibleTrigger` e `CollapsibleContent`
+- Header clicavel com icone de seta (ChevronDown) que rotaciona ao abrir/fechar
+- Mostrar um resumo compacto quando fechado (ex: "12 atualizacoes") ao lado do titulo
+- Estado inicial: aberto
 
-**3. Componentes (~25+ arquivos)**
-- `AddDocumentDialog.tsx` — AI banner, drop zone, file preview
-- `ClientOnboarding.tsx` — onboarding modal, info cards
-- `ClientTour.tsx` — tour card
-- `EmptyState.tsx` — icon container
-- `PortalGuard.tsx` / `ProtectedRoute.tsx` — alert icons
-- `ImportStagesWizard.tsx` — drop zone
-- `ProjectCard.tsx` — card container
-- `CreateProjectWizard.tsx` — step containers
-- Chat components (`AudioRecorder`, `ChatInfoPanel`, `MessageBubble`, etc.)
-- Financial components (`NewInstallmentWizard`, `ImportInstallmentsWizard`, etc.)
-- Dashboard components (various cards)
+**2. `src/pages/client/ClientProjectDetail.tsx`**
+- Aplicar o mesmo padrao accordion na secao "Atualizacoes" do portal do cliente
+- Manter consistencia visual entre os dois portais
 
-**4. UI primitives (`src/components/ui/`)**
-- `dropdown-menu.tsx` — menu containers
-- `alert-dialog.tsx` — dialog container
-- `sidebar.tsx` — inset variant
-
-### O que NÃO muda
-- `rounded-full` em avatares, dots de status, progress bars, badges pill — estes são circulares por design
-- `rounded-lg` em sidebar nav items (8px é aceitável para items de menu internos)
-- `rounded-md` em badges (padrão shadcn)
-
-### Regra aplicada
-`rounded-xl` → `rounded-[6px]`
-`rounded-2xl` → `rounded-[6px]`
-`rounded-3xl` → `rounded-[6px]`
-`border-radius: 12px/14px` → `border-radius: 6px` (no CSS)
-
-Será um sweep sistemático em ~35 arquivos, tocando apenas as classes de border-radius sem alterar nenhuma lógica ou layout.
+### Detalhes tecnicos
+- Usar `Collapsible` de `@radix-ui/react-collapsible` (ja importado em `src/components/ui/collapsible.tsx`)
+- Estado controlado via `useState` com `defaultOpen={true}`
+- Animacao de rotacao no chevron via classe `transition-transform` + `rotate-180`
+- Badge com contagem de entries ao lado do titulo para contexto rapido mesmo quando fechado
 
