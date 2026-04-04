@@ -124,11 +124,10 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
           >
             <span
               className="font-mono-data"
-              style={{
-                fontSize: 16,
-                fontWeight: 800,
-                color: isActive ? '#10b981' : 'hsl(var(--foreground))',
-              }}
+              className={cn(
+                "text-base font-extrabold font-mono-data",
+                isActive ? "text-emerald-500" : "text-foreground"
+              )}
             >
               {member.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
             </span>
