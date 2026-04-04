@@ -117,13 +117,10 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
       <div className="flex items-start gap-3.5 mb-3">
         <div className="relative shrink-0">
           <div
-            className="flex items-center justify-center"
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 14,
-              background: isActive ? 'rgba(16,185,129,0.08)' : 'hsl(var(--muted))',
-            }}
+            className={cn(
+              "flex items-center justify-center w-14 h-14 rounded-[6px]",
+              isActive ? "bg-emerald-500/8" : "bg-muted"
+            )}
           >
             <span
               className="font-mono-data"
