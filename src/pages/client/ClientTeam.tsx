@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { getStoreProjects, getStoreStages } from '@/stores/projectStore';
 import { useTeamStore } from '@/stores/teamStore';
 import { usePresence } from '@/hooks/usePresence';
@@ -6,6 +7,16 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { cn } from '@/lib/utils';
 import { Briefcase, Mail, Users } from 'lucide-react';
+
+const heroMotion = {
+  initial: { opacity: 0, y: -10 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
+};
+
+const contentMotion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, delay: 0.15, ease: 'easeOut' } },
+};
 
 const ClientTeam = () => {
   const { members } = useTeamStore();
@@ -33,62 +44,66 @@ const ClientTeam = () => {
 
   return (
     <div className="p-5 md:p-8 space-y-6">
-      <PageHero title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras" icon={<Users />}>
-        <div className="flex items-center gap-3">
-          <HeroStatChip label="Profissionais" value={clientTeam.length} />
-          {onlineCount > 0 && (
-            <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-[6px] px-3.5 py-2">
-              <div className="h-2 w-2 rounded-full animate-pulse bg-emerald-500" />
-              <span className="tabular-nums text-foreground text-[13px] font-bold">
-                {onlineCount} <span className="text-muted-foreground text-[10px] font-semibold">online</span>
-              </span>
-            </div>
-          )}
-        </div>
-      </PageHero>
+      <motion.div {...heroMotion}>
+        <PageHero title="Equipe Técnica" subtitle="Profissionais responsáveis pelas suas obras" icon={<Users />}>
+          <div className="flex items-center gap-3">
+            <HeroStatChip label="Profissionais" value={clientTeam.length} />
+            {onlineCount > 0 && (
+              <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-[6px] px-3.5 py-2">
+                <div className="h-2 w-2 rounded-full animate-pulse bg-emerald-500" />
+                <span className="tabular-nums text-foreground text-[13px] font-bold">
+                  {onlineCount} <span className="text-muted-foreground text-[10px] font-semibold">online</span>
+                </span>
+              </div>
+            )}
+          </div>
+        </PageHero>
+      </motion.div>
 
-      {activeMembers.length > 0 && (
-        <section>
-          <div className="flex items-center gap-2 mb-3">
-            <div className="h-2 w-2 rounded-full animate-pulse bg-emerald-500" />
-            <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-emerald-500">
-              Ativos na obra
+      <motion.div {...contentMotion} className="space-y-6">
+        {activeMembers.length > 0 && (
+          <section>
+            <div className="flex items-center gap-2 mb-3">
+              <div className="h-2 w-2 rounded-full animate-pulse bg-emerald-500" />
+              <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-emerald-500">
+                Ativos na obra
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {activeMembers.map(member => (
+                <TeamCard key={member.id} member={member} stages={clientStages} projects={projects} isActive isOnline={onlineUsers.has(member.id)} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {otherMembers.length > 0 && (
+          <section>
+            <p className="mb-3 text-muted-foreground text-[13px] font-bold uppercase tracking-[0.06em]">
+              Demais profissionais
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {otherMembers.map(member => (
+                <TeamCard key={member.id} member={member} stages={clientStages} projects={projects} isActive={false} isOnline={onlineUsers.has(member.id)} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {clientTeam.length === 0 && (
+          <div className="bg-card border border-border flex flex-col items-center justify-center py-20 text-center rounded-[6px]">
+            <div className="h-14 w-14 flex items-center justify-center mb-4 bg-muted rounded-[6px]">
+              <Briefcase className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <h3 className="text-foreground text-[15px] font-bold mb-1">
+              Nenhum técnico atribuído
+            </h3>
+            <p className="text-muted-foreground text-[13px] max-w-[340px]">
+              Os profissionais aparecerão aqui quando forem atribuídos às etapas dos seus projetos.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {activeMembers.map(member => (
-              <TeamCard key={member.id} member={member} stages={clientStages} projects={projects} isActive isOnline={onlineUsers.has(member.id)} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {otherMembers.length > 0 && (
-        <section>
-          <p className="mb-3 text-muted-foreground text-[13px] font-bold uppercase tracking-[0.06em]">
-            Demais profissionais
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {otherMembers.map(member => (
-              <TeamCard key={member.id} member={member} stages={clientStages} projects={projects} isActive={false} isOnline={onlineUsers.has(member.id)} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {clientTeam.length === 0 && (
-        <div className="bg-card border border-border flex flex-col items-center justify-center py-20 text-center rounded-[6px]">
-          <div className="h-14 w-14 flex items-center justify-center mb-4 bg-muted rounded-[6px]">
-            <Briefcase className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <h3 className="text-foreground text-[15px] font-bold mb-1">
-            Nenhum técnico atribuído
-          </h3>
-          <p className="text-muted-foreground text-[13px] max-w-[340px]">
-            Os profissionais aparecerão aqui quando forem atribuídos às etapas dos seus projetos.
-          </p>
-        </div>
-      )}
+        )}
+      </motion.div>
     </div>
   );
 };
