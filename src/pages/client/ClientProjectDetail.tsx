@@ -30,7 +30,7 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
-import { ArrowLeft, Camera, ChevronDown, FileDown, Image, ShieldCheck, Loader2 } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronDown, FileDown, Image, MessageSquare, ShieldCheck, Loader2 } from 'lucide-react';
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
