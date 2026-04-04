@@ -108,16 +108,16 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
               {/* Badge chip */}
               {action.badge && (
                 <div
-                  className="shrink-0 flex items-center gap-1.5 relative bg-secondary border border-border"
+                  className="shrink-0 flex items-center gap-1.5 relative"
                   style={{
                     borderRadius: 6,
-                    padding: '5px 12px',
+                    padding: '4px 10px',
                   }}
                 >
-                  <span className="text-muted-foreground" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  <span className="text-muted-foreground/50" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                     {action.badge.text}
                   </span>
-                  <span className="text-foreground" style={{ fontSize: 13, fontWeight: 700 }}>
+                  <span className="text-foreground tabular-nums" style={{ fontSize: 13, fontWeight: 700 }}>
                     {action.badge.value}
                   </span>
                 </div>

@@ -61,7 +61,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
               return (
                 <div
                   key={item.id}
-                  className="flex items-center gap-3 transition-all duration-150 cursor-pointer group hover:bg-accent"
+                  className="flex items-center gap-3 transition-all duration-150 cursor-pointer group hover:bg-accent/50"
                   style={{ padding: '14px 22px', borderBottom: '1px solid hsl(var(--border) / 0.3)', borderLeft: '2px solid transparent' }}
                   onMouseEnter={e => {
                     const el = e.currentTarget as HTMLDivElement;
