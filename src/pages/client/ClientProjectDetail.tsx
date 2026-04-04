@@ -260,23 +260,33 @@ const ClientProjectDetail = () => {
         </div>
       )}
 
-      {/* Timeline */}
-      <div className="panel p-4 md:p-5 mb-4 md:mb-8">
-        <h2 className="text-[13px] font-semibold text-foreground mb-4 md:mb-5">Atualizações</h2>
-        <UpdateTimeline entries={timeline} />
-        <div className="mt-4 md:mt-6 pt-4 border-t border-border">
-          <p className="text-sm font-medium text-foreground mb-2">Comentário</p>
-          <MentionTextarea
-            value={comment}
-            onChange={setComment}
-            members={getTeamMembers()}
-            placeholder="Escreva sua dúvida ou use @ para mencionar..."
-            rows={3}
-            className="mb-3"
-          />
-          <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment}>Enviar</Button>
-        </div>
-      </div>
+      {/* Timeline — collapsible */}
+      <Collapsible defaultOpen className="panel mb-4 md:mb-8">
+        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 md:px-5 py-3 md:py-4 cursor-pointer hover:bg-muted/30 transition-colors group">
+          <h2 className="text-[13px] font-semibold text-foreground">Atualizações</h2>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground tabular-nums">{timeline.length} registro{timeline.length !== 1 ? 's' : ''}</span>
+            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="px-4 md:px-5 pb-4 md:pb-5">
+            <UpdateTimeline entries={timeline} />
+            <div className="mt-4 md:mt-6 pt-4 border-t border-border">
+              <p className="text-sm font-medium text-foreground mb-2">Comentário</p>
+              <MentionTextarea
+                value={comment}
+                onChange={setComment}
+                members={getTeamMembers()}
+                placeholder="Escreva sua dúvida ou use @ para mencionar..."
+                rows={3}
+                className="mb-3"
+              />
+              <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment}>Enviar</Button>
+            </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       {/* Secondary tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
