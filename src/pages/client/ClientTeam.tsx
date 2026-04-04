@@ -117,7 +117,6 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
             )}
           >
             <span
-              className="font-mono-data"
               className={cn(
                 "text-base font-extrabold font-mono-data",
                 isActive ? "text-emerald-500" : "text-foreground"
