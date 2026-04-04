@@ -87,10 +87,10 @@ const ClientTeam = () => {
           <div className="h-14 w-14 flex items-center justify-center mb-4 bg-muted rounded-[6px]">
             <Briefcase className="h-6 w-6 text-muted-foreground" />
           </div>
-          <h3 className="text-foreground" style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>
+          <h3 className="text-foreground text-[15px] font-bold mb-1">
             Nenhum técnico atribuído
           </h3>
-          <p className="text-muted-foreground" style={{ fontSize: 13, maxWidth: 340 }}>
+          <p className="text-muted-foreground text-[13px] max-w-[340px]">
             Os profissionais aparecerão aqui quando forem atribuídos às etapas dos seus projetos.
           </p>
         </div>
