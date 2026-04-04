@@ -424,7 +424,7 @@ export default function ClientProfile() {
 
 function SectionCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-card border border-border rounded-[14px] p-6">
+    <div className="bg-card border border-border rounded-[6px] p-6">
       {children}
     </div>
   );
