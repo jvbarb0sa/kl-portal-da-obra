@@ -11,7 +11,7 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
   if (portalRoles.length <= 1) return null;
 
   const targetPortal = activePortal === 'internal' ? 'client' : 'internal';
-  const label = targetPortal === 'client' ? 'Portal Cliente' : 'Portal Gestão';
+  const label = targetPortal === 'client' ? 'Portal Cliente' : 'Portal Interno';
   const targetRoute = targetPortal === 'client' ? '/client/projects' : '/internal/dashboard';
 
   const handleSwitch = () => {

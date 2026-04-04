@@ -56,7 +56,7 @@ function StageSegments({ stages }: { stages: Stage[] }) {
 
           const colorMap: Record<string, string> = {
             completed: '#0f1f3d',
-            in_progress: '#e8472a',
+            in_progress: 'hsl(var(--primary))',
             pending: 'hsl(var(--border))',
             blocked: '#ef4444',
           };
@@ -223,8 +223,11 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
 
 /* ── Compact card ── */
 function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
+  const stages = getProjectStages(project.id);
   const progress = getProjectProgressWithChecklist(project.id);
   const daysLeft = differenceInCalendarDays(new Date(project.deadline), now);
+  const currentStage = stages.find(s => s.status === 'in_progress');
+  const nextStage = stages.find(s => s.status === 'pending');
 
   return (
     <Link
@@ -236,7 +239,7 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
         <h4 className="truncate text-foreground" style={{ fontSize: 14, fontWeight: 600 }}>{project.name}</h4>
         <OutlineBadge status={project.status} />
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 mb-2.5">
         <div className="flex-1 overflow-hidden bg-muted" style={{ height: 5, borderRadius: 3 }}>
           <div
             className="h-full transition-all duration-500"
@@ -259,6 +262,20 @@ function CompactProjectCard({ project, now }: { project: Project; now: Date }) {
         >
           {daysLeft < 0 ? `${Math.abs(daysLeft)}d` : `${daysLeft}d`}
         </span>
+      </div>
+      <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
+        {currentStage && (
+          <span className="truncate">
+            <span className="text-muted-foreground/50">Etapa: </span>
+            <span className="text-foreground/80 font-medium">{currentStage.name}</span>
+          </span>
+        )}
+        {nextStage && !currentStage && (
+          <span className="truncate">
+            <span className="text-muted-foreground/50">Próxima: </span>
+            <span className="text-foreground/80 font-medium">{nextStage.name}</span>
+          </span>
+        )}
       </div>
     </Link>
   );

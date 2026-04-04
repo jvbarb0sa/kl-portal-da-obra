@@ -73,9 +73,22 @@ const ClientDocuments = () => {
           </p>
         </div>
       ) : (
-        <div className="surface-primary overflow-hidden">
-          <DocumentList documents={filtered} />
-        </div>
+        <>
+          <div className="surface-primary overflow-hidden">
+            <DocumentList documents={filtered} />
+          </div>
+          {filtered.length > 0 && filtered.length <= 3 && (
+            <div className="flex items-center gap-3 bg-muted/40 border border-border/50 rounded-[6px] px-5 py-4 mt-4">
+              <div className="h-9 w-9 rounded-[6px] bg-primary/8 flex items-center justify-center shrink-0">
+                <Upload className="h-4 w-4 text-primary/70" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-medium text-foreground">Precisa enviar um documento?</p>
+                <p className="text-[12px] text-muted-foreground/60">Clique em "Enviar" para fazer upload de contratos, projetos ou relatórios.</p>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       <AddDocumentDialog
