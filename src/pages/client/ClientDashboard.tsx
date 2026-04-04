@@ -124,6 +124,14 @@ const ClientDashboard = () => {
     ? `/client/projects/${activeProjects[0]?.id}?tab=approvals`
     : '/client/projects';
 
+  if (!ready) {
+    return (
+      <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
   return (
     <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
       <div className="w-full p-5 md:p-8 flex flex-col space-y-5">
