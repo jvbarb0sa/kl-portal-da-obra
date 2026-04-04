@@ -133,18 +133,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
             </span>
           </div>
           {isOnline && (
-            <div
-              className="absolute"
-              style={{
-                top: -2,
-                right: -2,
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                background: '#10b981',
-                border: '2.5px solid hsl(var(--card))',
-              }}
-            />
+            <div className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-[2.5px] border-card" />
           )}
         </div>
 
