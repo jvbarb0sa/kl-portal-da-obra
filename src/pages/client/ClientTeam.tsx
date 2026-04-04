@@ -56,8 +56,8 @@ const ClientTeam = () => {
       {activeMembers.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-3">
-            <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
-            <p style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#10b981' }}>
+            <div className="h-2 w-2 rounded-full animate-pulse bg-emerald-500" />
+            <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-emerald-500">
               Ativos na obra
             </p>
           </div>
