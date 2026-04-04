@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useProjectStore } from '@/stores/projectStore';
+import { useState, useMemo } from 'react';
+import { useProjectStore, getProjectSpent } from '@/stores/projectStore';
 import { useClientStore } from '@/stores/clientStore';
-import { useChecklistStore } from '@/stores/checklistStore';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -14,8 +14,10 @@ import { ProjectMobileCard } from '@/components/projects/ProjectMobileCard';
 import { EditProjectDialog } from '@/components/projects/EditProjectDialog';
 import { DeleteProjectDialog } from '@/components/projects/DeleteProjectDialog';
 import { getClient } from '@/stores/clientStore';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, ArrowUpDown } from 'lucide-react';
 import type { Project } from '@/types';
+
+type SortKey = 'name' | 'client' | 'status' | 'progress' | 'budget' | 'deadline';
 
 const InternalProjects = () => {
   useChecklistStore();
@@ -28,6 +30,8 @@ const InternalProjects = () => {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey>('name');
+  const [sortAsc, setSortAsc] = useState(true);
 
   // Filter by status
   const statusFiltered = statusFilter === 'all'
@@ -40,6 +44,44 @@ const InternalProjects = () => {
   const filtered = statusFiltered.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
     getClient(p.clientId)?.company.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // Sort
+  const sorted = useMemo(() => {
+    return [...filtered].sort((a, b) => {
+      let va: string | number;
+      let vb: string | number;
+      switch (sortKey) {
+        case 'name': va = a.name.toLowerCase(); vb = b.name.toLowerCase(); break;
+        case 'client': va = (getClient(a.clientId)?.company || '').toLowerCase(); vb = (getClient(b.clientId)?.company || '').toLowerCase(); break;
+        case 'status': va = a.status; vb = b.status; break;
+        case 'progress': va = getProjectProgressWithChecklist(a.id); vb = getProjectProgressWithChecklist(b.id); break;
+        case 'budget': va = a.budget; vb = b.budget; break;
+        case 'deadline': va = a.deadline; vb = b.deadline; break;
+        default: va = a.name; vb = b.name;
+      }
+      if (typeof va === 'string' && typeof vb === 'string') {
+        return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+      }
+      return sortAsc ? (va as number) - (vb as number) : (vb as number) - (va as number);
+    });
+  }, [filtered, sortKey, sortAsc]);
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) setSortAsc(!sortAsc);
+    else { setSortKey(key); setSortAsc(true); }
+  };
+
+  const SortableHead = ({ label, field, className = '' }: { label: string; field: SortKey; className?: string }) => (
+    <th
+      className={`text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors ${className}`}
+      onClick={() => handleSort(field)}
+    >
+      <span className="flex items-center gap-1">
+        {label}
+        <ArrowUpDown className={`h-3 w-3 transition-opacity ${sortKey === field ? 'opacity-80' : 'opacity-30'}`} />
+      </span>
+    </th>
   );
 
   return (
@@ -86,7 +128,7 @@ const InternalProjects = () => {
             <>
               {/* Mobile cards */}
               <div className="md:hidden space-y-2.5">
-                {filtered.map((project, i) => (
+                {sorted.map((project, i) => (
                   <ProjectMobileCard
                     key={project.id}
                     project={project}
@@ -103,18 +145,18 @@ const InternalProjects = () => {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-border">
-                        <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Projeto</th>
-                        <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Cliente</th>
-                        <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Status</th>
+                        <SortableHead label="Projeto" field="name" />
+                        <SortableHead label="Cliente" field="client" />
+                        <SortableHead label="Status" field="status" />
                         <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Etapa Atual</th>
-                        <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Progresso</th>
-                        <th className="text-right px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground hidden lg:table-cell">Orçamento</th>
-                        <th className="text-right px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground hidden lg:table-cell">Prazo</th>
+                        <SortableHead label="Progresso" field="progress" />
+                        <SortableHead label="Orçamento" field="budget" className="text-right hidden lg:table-cell" />
+                        <SortableHead label="Prazo" field="deadline" className="text-right hidden lg:table-cell" />
                         <th className="w-10 px-3 py-2.5"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/50">
-                      {filtered.map(project => (
+                      {sorted.map(project => (
                         <ProjectTableRow
                           key={project.id}
                           project={project}
