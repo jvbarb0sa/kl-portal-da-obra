@@ -142,11 +142,21 @@ const InternalProjectDetail = () => {
         <StageProgress stages={stages} currentStageId={project.currentStageId} />
       </div>
 
-      {/* Timeline, PRIMARY BLOCK */}
-      <div className="panel p-5 mb-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-5">Timeline do Projeto</h2>
-        <UpdateTimeline entries={timeline} showVisibility />
-      </div>
+      {/* Timeline, PRIMARY BLOCK — collapsible */}
+      <Collapsible defaultOpen className="panel mb-8">
+        <CollapsibleTrigger className="flex items-center justify-between w-full px-5 py-4 cursor-pointer hover:bg-muted/30 transition-colors group">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Timeline do Projeto</h2>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-muted-foreground tabular-nums">{timeline.length} registro{timeline.length !== 1 ? 's' : ''}</span>
+            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="px-5 pb-5">
+            <UpdateTimeline entries={timeline} showVisibility />
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       {/* Secondary tabs */}
       <Tabs defaultValue="stages">
