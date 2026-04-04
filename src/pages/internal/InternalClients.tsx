@@ -13,8 +13,13 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
-import { Building2, MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { CguPanel } from '@/components/CguPanel';
+import { ClientAvatar } from '@/components/clients/ClientAvatar';
+import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
+
+type SortKey = 'company' | 'name' | 'projects';
+type SortDir = 'asc' | 'desc';
 
 export default function InternalClients() {
   const { clients } = useClientStore();
@@ -34,18 +39,70 @@ export default function InternalClients() {
   const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey>('company');
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
 
-  const filtered = search.trim()
-    ? clients.filter((c) => {
-        const q = search.toLowerCase();
-        return c.company.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q);
-      })
-    : clients;
+  const projectCountMap = useMemo(() =>
+    projects.reduce<Record<string, number>>((acc, p) => {
+      acc[p.clientId] = (acc[p.clientId] || 0) + 1;
+      return acc;
+    }, {}),
+  [projects]);
 
-  const projectCountMap = projects.reduce<Record<string, number>>((acc, p) => {
-    acc[p.clientId] = (acc[p.clientId] || 0) + 1;
-    return acc;
-  }, {});
+  const activeProjectCountMap = useMemo(() =>
+    projects.reduce<Record<string, number>>((acc, p) => {
+      if (p.status === 'active' || p.status === 'risk') {
+        acc[p.clientId] = (acc[p.clientId] || 0) + 1;
+      }
+      return acc;
+    }, {}),
+  [projects]);
+
+  const riskProjectCountMap = useMemo(() =>
+    projects.reduce<Record<string, number>>((acc, p) => {
+      if (p.status === 'risk') {
+        acc[p.clientId] = (acc[p.clientId] || 0) + 1;
+      }
+      return acc;
+    }, {}),
+  [projects]);
+
+  // KPIs
+  const totalProjects = projects.length;
+  const clientsWithoutProject = clients.filter(c => !projectCountMap[c.id]).length;
+
+  const filtered = useMemo(() => {
+    let result = clients;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter((c) =>
+        c.company.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)
+      );
+    }
+    // Sort
+    result = [...result].sort((a, b) => {
+      let cmp = 0;
+      if (sortKey === 'company') cmp = a.company.localeCompare(b.company);
+      else if (sortKey === 'name') cmp = a.name.localeCompare(b.name);
+      else if (sortKey === 'projects') cmp = (projectCountMap[a.id] || 0) - (projectCountMap[b.id] || 0);
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+    return result;
+  }, [clients, search, sortKey, sortDir, projectCountMap]);
+
+  function toggleSort(key: SortKey) {
+    if (sortKey === key) {
+      setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
+  }
+
+  function SortIcon({ col }: { col: SortKey }) {
+    if (sortKey !== col) return <ArrowUpDown className="h-3 w-3 opacity-40" />;
+    return sortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />;
+  }
 
   function openEdit(id: string) {
     const c = clients.find((x) => x.id === id);
@@ -74,6 +131,35 @@ export default function InternalClients() {
     deleteClientMutation.mutate(deleteId, { onSuccess: () => setDeleteId(null), onError: () => setDeleteId(null) });
   }
 
+  function ProjectMiniStatus({ clientId }: { clientId: string }) {
+    const total = projectCountMap[clientId] || 0;
+    const active = activeProjectCountMap[clientId] || 0;
+    const risk = riskProjectCountMap[clientId] || 0;
+
+    if (total === 0) {
+      return <span className="text-xs text-muted-foreground italic">Nenhum</span>;
+    }
+
+    return (
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-muted text-xs font-mono tabular-nums">
+          <LayoutGrid className="h-3 w-3" />
+          {total}
+        </span>
+        {active > 0 && (
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold tabular-nums">
+            {active} ativo{active > 1 ? 's' : ''}
+          </span>
+        )}
+        {risk > 0 && (
+          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-destructive/10 text-destructive text-[10px] font-semibold tabular-nums">
+            {risk} risco
+          </span>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Gestão de Empresas" subtitle={`${clients.length} empresas cadastradas`}>
@@ -83,6 +169,13 @@ export default function InternalClients() {
           <span className="sm:hidden">Nova</span>
         </Button>
       </PageHero>
+
+      {/* Summary Strip */}
+      <ClientSummaryStrip
+        totalClients={clients.length}
+        totalProjects={totalProjects}
+        clientsWithoutProject={clientsWithoutProject}
+      />
 
       <div className="relative md:max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -96,7 +189,7 @@ export default function InternalClients() {
             <div className="text-center py-12">
               {clients.length === 0 ? (
                 <div className="flex flex-col items-center gap-3">
-                  <Building2 className="h-10 w-10 text-muted-foreground/40" />
+                  <ClientAvatar company="?" className="h-10 w-10 text-muted-foreground/40" />
                   <p className="text-sm text-muted-foreground">Nenhuma empresa cadastrada.</p>
                   <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
                     <Plus className="h-4 w-4" /> Nova Empresa
@@ -111,9 +204,7 @@ export default function InternalClients() {
             <div key={c.id} className="panel p-4">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="h-9 w-9 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-                    <Building2 className="h-4 w-4 text-primary" />
-                  </div>
+                  <ClientAvatar company={c.company} className="h-9 w-9" />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground truncate">{c.company}</p>
                     <p className="text-xs text-muted-foreground">{c.name}</p>
@@ -137,22 +228,19 @@ export default function InternalClients() {
                 </DropdownMenu>
               </div>
               <div className="space-y-1 text-xs text-muted-foreground">
-                {c.cnpj && <p className="font-mono-data">{c.cnpj}</p>}
+                {c.cnpj && <p className="font-mono tabular-nums">{c.cnpj}</p>}
                 <div className="flex items-center gap-1.5">
                   <Mail className="h-3 w-3" />
-                  <span className="font-mono-data">{c.email}</span>
+                  <span className="font-mono tabular-nums">{c.email}</span>
                 </div>
                 {c.phone && (
                   <div className="flex items-center gap-1.5">
                     <Phone className="h-3 w-3" />
-                    <span className="font-mono-data">{c.phone}</span>
+                    <span className="font-mono tabular-nums">{c.phone}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-end mt-1">
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
-                    <LayoutGrid className="h-3 w-3" />
-                    {projectCountMap[c.id] || 0} projetos
-                  </span>
+                  <ProjectMiniStatus clientId={c.id} />
                 </div>
               </div>
             </div>
@@ -160,16 +248,28 @@ export default function InternalClients() {
         </div>
       ) : (
         /* Desktop: Table */
-        <div className="border border-border rounded-lg bg-card">
+        <div className="border border-border rounded-[6px] bg-card">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Empresa</TableHead>
+                <TableHead>
+                  <button onClick={() => toggleSort('company')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    Empresa <SortIcon col="company" />
+                  </button>
+                </TableHead>
                 <TableHead>CNPJ</TableHead>
-                <TableHead>Contato</TableHead>
+                <TableHead>
+                  <button onClick={() => toggleSort('name')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    Contato <SortIcon col="name" />
+                  </button>
+                </TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Telefone</TableHead>
-                <TableHead>Projetos</TableHead>
+                <TableHead>
+                  <button onClick={() => toggleSort('projects')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    Projetos <SortIcon col="projects" />
+                  </button>
+                </TableHead>
                 <TableHead className="w-10" />
               </TableRow>
             </TableHeader>
@@ -179,7 +279,7 @@ export default function InternalClients() {
                   <TableCell colSpan={7} className="text-center text-muted-foreground py-12">
                     {clients.length === 0 ? (
                       <div className="flex flex-col items-center gap-3">
-                        <Building2 className="h-10 w-10 text-muted-foreground/40" />
+                        <ClientAvatar company="?" className="h-10 w-10" />
                         <p>Nenhuma empresa cadastrada ainda.</p>
                         <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
                           <Plus className="h-4 w-4" /> Nova Empresa
@@ -192,29 +292,24 @@ export default function InternalClients() {
                 </TableRow>
               )}
               {filtered.map((c) => (
-                <TableRow key={c.id}>
+                <TableRow key={c.id} className="group hover:bg-muted/50 transition-colors cursor-default">
                   <TableCell>
                     <div className="flex items-center gap-2.5">
-                      <div className="h-8 w-8 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-                        <Building2 className="h-4 w-4 text-primary" />
-                      </div>
+                      <ClientAvatar company={c.company} className="h-8 w-8" />
                       <span className="font-medium">{c.company}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono-data text-xs">{c.cnpj || '-'}</TableCell>
+                  <TableCell className="font-mono tabular-nums text-xs">{c.cnpj || '-'}</TableCell>
                   <TableCell>{c.name}</TableCell>
-                  <TableCell className="font-mono-data text-xs">{c.email}</TableCell>
-                  <TableCell className="font-mono-data text-xs">{c.phone || '-'}</TableCell>
+                  <TableCell className="font-mono tabular-nums text-xs">{c.email}</TableCell>
+                  <TableCell className="font-mono tabular-nums text-xs">{c.phone || '-'}</TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-muted text-xs font-mono-data">
-                      <LayoutGrid className="h-3 w-3" />
-                      {projectCountMap[c.id] || 0}
-                    </span>
+                    <ProjectMiniStatus clientId={c.id} />
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
