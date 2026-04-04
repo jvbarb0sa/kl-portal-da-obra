@@ -144,7 +144,7 @@ const InternalProjectDetail = () => {
 
       {/* Timeline — collapsible accordion */}
       <Collapsible className="mb-8 rounded-xl border border-border/60 bg-card overflow-hidden">
-        <CollapsibleTrigger className="flex items-center justify-between w-full px-5 py-3.5 cursor-pointer hover:bg-muted/40 transition-colors group">
+        <CollapsibleTrigger className="flex items-center justify-between w-full px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
           <div className="flex items-center gap-2.5">
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
             <span className="text-sm font-medium text-foreground">Timeline do Projeto</span>
