@@ -148,12 +148,7 @@ const ClientDashboard = () => {
         {/* ZONA 3 — Feed + Quick Access */}
         <motion.div
           {...zone3Motion}
-          className="w-full"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) 320px',
-            gap: 16,
-          }}
+          className="w-full grid grid-cols-1 md:grid-cols-[1fr_320px] gap-4"
         >
           <DashboardActivityFeed items={sortedActivity} />
           <DashboardQuickAccess
