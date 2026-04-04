@@ -33,10 +33,17 @@ const ClientDashboard = () => {
   useChecklistStore();
   const { profile, user } = useAuth();
   const onlineUsers = usePresence(user?.id);
+  const [ready, setReady] = useState(false);
 
   const projects = getStoreProjects();
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
   const allStages = getStoreStages();
+
+  // Brief delay to let stores hydrate and avoid content flash
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 120);
+    return () => clearTimeout(t);
+  }, []);
 
   const allUpdates = projects.flatMap(p => {
     const updates = getProjectUpdates(p.id).filter(u => u.isClientVisible);
