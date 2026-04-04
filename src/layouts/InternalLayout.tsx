@@ -28,12 +28,12 @@ const principalItems = [
 
 const operacionalItems = [
   { title: 'Equipe', url: '/internal/team', icon: Users },
+  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
 const comunicacaoItems = [
-  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
   { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
 ];
