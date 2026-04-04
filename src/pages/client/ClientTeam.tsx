@@ -71,7 +71,7 @@ const ClientTeam = () => {
 
       {otherMembers.length > 0 && (
         <section>
-          <p className="mb-3 text-muted-foreground" style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          <p className="mb-3 text-muted-foreground text-[13px] font-bold uppercase tracking-[0.06em]">
             Demais profissionais
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
