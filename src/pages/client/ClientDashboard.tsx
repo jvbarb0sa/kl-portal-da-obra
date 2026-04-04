@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/components/AuthProvider';
 import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
@@ -8,6 +9,7 @@ import { DashboardHero } from '@/components/client-dashboard/DashboardHero';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
+import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
