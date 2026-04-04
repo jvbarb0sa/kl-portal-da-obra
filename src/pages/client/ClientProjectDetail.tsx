@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ProjectGallery } from '@/components/ProjectGallery';
 import { ClientApprovals } from '@/components/ClientApprovals';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -29,7 +30,7 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
-import { ArrowLeft, Camera, FileDown, Image, ShieldCheck, Loader2 } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronDown, FileDown, Image, ShieldCheck, Loader2 } from 'lucide-react';
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
