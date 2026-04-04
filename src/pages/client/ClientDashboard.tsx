@@ -117,7 +117,7 @@ const ClientDashboard = () => {
 
   return (
     <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
-      <div className="w-full p-5 md:p-8 flex flex-col space-y-6">
+      <div className="w-full p-5 md:p-8 flex flex-col space-y-5">
         {/* ZONA 1 — Hero */}
         <motion.div {...heroMotion} style={{ width: '100%' }}>
           <DashboardHero

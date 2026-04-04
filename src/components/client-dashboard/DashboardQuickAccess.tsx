@@ -9,10 +9,10 @@ interface DashboardQuickAccessProps {
 }
 
 const rowVariants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 10 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
-    transition: { type: 'spring', stiffness: 260, damping: 24, delay: i * 0.06 },
+    transition: { type: 'spring', stiffness: 280, damping: 26, delay: i * 0.05 },
   }),
 };
 
@@ -27,13 +27,14 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
     icon: typeof CheckSquare;
     label: string;
     href: string;
-    badge?: { text: string; value: string | number } | null;
+    badge?: { value: string | number } | null;
     actionLabel?: string;
+    urgent?: boolean;
   }[] = [
     {
       icon: Briefcase, label: 'Minhas Obras',
       href: '/client/projects',
-      badge: activeProjects.length > 0 ? { text: 'OBRAS', value: activeProjects.length } : null,
+      badge: activeProjects.length > 0 ? { value: activeProjects.length } : null,
     },
     {
       icon: Phone, label: 'Chamadas',
@@ -43,7 +44,6 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
     {
       icon: Users, label: 'Equipe Técnica',
       href: '/client/team',
-      badge: { text: 'PROFISSIONAIS', value: 3 },
     },
     {
       icon: FolderOpen, label: 'Documentos',
@@ -60,7 +60,8 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
     actions.unshift({
       icon: CheckSquare, label: 'Aprovações',
       href: approvalsHref,
-      badge: { text: 'PENDENTES', value: totalPendingApprovals },
+      badge: { value: totalPendingApprovals },
+      urgent: true,
     });
   }
 
@@ -80,56 +81,71 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
           >
             <Link
               to={action.href}
-              className="group relative flex items-center gap-3.5 overflow-hidden transition-all duration-200 active:scale-[0.985] bg-card border border-border hover:border-border/80 hover:shadow-sm"
+              className={`group relative flex items-center gap-3.5 overflow-hidden transition-all duration-200 active:scale-[0.985] bg-card border hover:shadow-sm hover:-translate-y-px ${
+                action.urgent
+                  ? 'border-primary/30 hover:border-primary/50'
+                  : 'border-border hover:border-border/80'
+              }`}
               style={{
-                padding: '14px 16px',
+                padding: '13px 16px',
                 borderRadius: 6,
               }}
             >
+              {/* Urgent accent */}
+              {action.urgent && (
+                <div
+                  className="absolute left-0 top-0 bottom-0"
+                  style={{ width: 2, background: 'hsl(var(--primary))' }}
+                />
+              )}
+
               {/* Icon */}
               <div
-                className="flex items-center justify-center shrink-0 bg-secondary"
+                className={`flex items-center justify-center shrink-0 ${action.urgent ? 'bg-primary/8' : 'bg-secondary'}`}
                 style={{
-                  width: 42,
-                  height: 42,
+                  width: 38,
+                  height: 38,
                   borderRadius: 6,
                 }}
               >
-                <action.icon className="text-foreground" style={{ width: 20, height: 20, strokeWidth: 1.8 }} />
+                <action.icon
+                  className={action.urgent ? 'text-primary' : 'text-foreground'}
+                  style={{ width: 18, height: 18, strokeWidth: 1.8 }}
+                />
               </div>
 
               {/* Label */}
-              <div className="flex-1 min-w-0 relative">
-                <span className="text-foreground" style={{ fontSize: 13, fontWeight: 600, display: 'block' }}>
+              <div className="flex-1 min-w-0">
+                <span className={`text-foreground ${action.urgent ? 'font-semibold' : ''}`} style={{ fontSize: 13, fontWeight: action.urgent ? 600 : 500, display: 'block' }}>
                   {action.label}
                 </span>
               </div>
 
-              {/* Badge chip */}
+              {/* Badge */}
               {action.badge && (
-                <div
-                  className="shrink-0 flex items-center gap-1.5 relative"
+                <span
+                  className={`shrink-0 tabular-nums ${
+                    action.urgent
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-foreground'
+                  }`}
                   style={{
-                    borderRadius: 6,
-                    padding: '4px 10px',
+                    fontSize: action.urgent ? 11 : 13,
+                    fontWeight: 700,
+                    ...(action.urgent ? { padding: '2px 8px', borderRadius: 6 } : {}),
                   }}
                 >
-                  <span className="text-muted-foreground/50" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    {action.badge.text}
-                  </span>
-                  <span className="text-foreground tabular-nums" style={{ fontSize: 13, fontWeight: 700 }}>
-                    {action.badge.value}
-                  </span>
-                </div>
+                  {action.badge.value}
+                </span>
               )}
 
               {/* Action button */}
               {action.actionLabel && (
                 <div
-                  className="shrink-0 relative transition-all duration-150 group-hover:scale-[1.03] bg-secondary hover:bg-accent text-foreground"
+                  className="shrink-0 transition-all duration-150 group-hover:scale-[1.03] bg-secondary hover:bg-accent text-foreground"
                   style={{
                     borderRadius: 6,
-                    padding: '6px 14px',
+                    padding: '5px 12px',
                     fontSize: 11,
                     fontWeight: 600,
                   }}
@@ -140,7 +156,7 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
 
               {/* Arrow if no badge or action */}
               {!action.badge && !action.actionLabel && (
-                <ChevronRight className="relative text-muted-foreground" style={{ width: 14, height: 14 }} />
+                <ChevronRight className="text-muted-foreground/40 transition-transform duration-150 group-hover:translate-x-0.5" style={{ width: 14, height: 14 }} />
               )}
             </Link>
           </motion.div>
