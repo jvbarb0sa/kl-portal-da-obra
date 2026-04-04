@@ -56,7 +56,7 @@ function StageSegments({ stages }: { stages: Stage[] }) {
 
           const colorMap: Record<string, string> = {
             completed: '#0f1f3d',
-            in_progress: '#e8472a',
+            in_progress: 'hsl(var(--primary))',
             pending: 'hsl(var(--border))',
             blocked: '#ef4444',
           };
