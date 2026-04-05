@@ -23,7 +23,7 @@ export interface SystemUser {
   invitedAt: string;
   activatedAt?: string;
   lastAccessAt?: string;
-  password?: string;
+  
 }
 
 export interface TimelineEntry {
