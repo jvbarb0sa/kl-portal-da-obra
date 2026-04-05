@@ -35,7 +35,7 @@ const fadeUp = {
 };
 
 const ClientCalls = () => {
-  const { calls, projects, loading } = useProjectStore();
+  const { calls, projects } = useProjectStore();
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [title, setTitle] = useState('');
