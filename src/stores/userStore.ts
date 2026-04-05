@@ -83,36 +83,11 @@ export function findUserByToken(token: string) {
   return users.find((u) => u.id === token) || null;
 }
 
-export function activateUserByToken(token: string, data: { name: string; role: string; password: string }) {
+export function activateUserByToken(token: string, data: { name: string; role: string }) {
   const user = users.find((u) => u.id === token);
   if (!user || user.status !== 'invited') return null;
-  const updated = { ...user, ...data, status: 'active' as const, activatedAt: new Date().toISOString().slice(0, 10), password: data.password };
+  const updated = { ...user, ...data, status: 'active' as const, activatedAt: new Date().toISOString().slice(0, 10) };
   users = users.map((u) => (u.id === token ? updated : u));
   emit();
   return updated;
-}
-
-export function authenticateUser(email: string, password: string) {
-  const user = users.find((u) => u.email === email && u.password === password && u.status === 'active');
-  return user || null;
-}
-
-export type LoginResult =
-  | { ok: true; user: SystemUser }
-  | { ok: false; reason: 'not_found' }
-  | { ok: false; reason: 'wrong_portal'; correctPortal: 'client' | 'internal' }
-  | { ok: false; reason: 'invited' }
-  | { ok: false; reason: 'suspended' }
-  | { ok: false; reason: 'revoked' }
-  | { ok: false; reason: 'wrong_password' };
-
-export function smartLogin(email: string, password: string, selectedPortal: 'client' | 'internal'): LoginResult {
-  const user = users.find((u) => u.email === email);
-  if (!user) return { ok: false, reason: 'not_found' };
-  if (user.status === 'invited') return { ok: false, reason: 'invited' };
-  if (user.status === 'suspended') return { ok: false, reason: 'suspended' };
-  if (user.status === 'revoked') return { ok: false, reason: 'revoked' };
-  if (user.accountType !== selectedPortal) return { ok: false, reason: 'wrong_portal', correctPortal: user.accountType };
-  if (user.password !== password) return { ok: false, reason: 'wrong_password' };
-  return { ok: true, user };
 }
