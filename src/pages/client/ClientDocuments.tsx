@@ -18,7 +18,7 @@ const fadeUp = {
 };
 
 const ClientDocuments = () => {
-  const { documents, projects, loading } = useProjectStore();
+  const { documents, projects } = useProjectStore();
   const clientProjects = projects;
   const clientProjectIds = clientProjects.map(p => p.id);
   const clientDocuments = documents.filter(d => clientProjectIds.includes(d.projectId));
