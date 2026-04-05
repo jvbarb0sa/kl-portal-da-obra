@@ -20,7 +20,7 @@ const fadeUp = {
 };
 
 const ClientTeam = () => {
-  const { members, loading: teamLoading } = useTeamStore();
+  const { members } = useTeamStore();
   const { user } = useAuth();
   const onlineUsers = usePresence(user?.id);
   const projects = getStoreProjects();
