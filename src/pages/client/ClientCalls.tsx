@@ -89,7 +89,7 @@ const ClientCalls = () => {
     });
   };
 
-  if (loading || !ready) return <PageSkeleton variant="cards" />;
+  if (!ready) return <PageSkeleton variant="cards" />;
 
   return (
     <div className="p-5 md:p-8 space-y-6">

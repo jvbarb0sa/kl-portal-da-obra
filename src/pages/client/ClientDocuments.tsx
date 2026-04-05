@@ -56,7 +56,7 @@ const ClientDocuments = () => {
     return docs;
   }, [clientDocuments, filter, search]);
 
-  if (loading || !ready) return <PageSkeleton variant="table" />;
+  if (!ready) return <PageSkeleton variant="table" />;
 
   return (
     <div className="p-5 md:p-8 space-y-6">

@@ -57,7 +57,7 @@ const ClientTeam = () => {
     };
   }, [clientTeam, activeLeaderIds, search]);
 
-  if (teamLoading || !ready) return <PageSkeleton variant="cards" />;
+  if (!ready) return <PageSkeleton variant="cards" />;
 
   return (
     <div className="p-5 md:p-8 space-y-6">
