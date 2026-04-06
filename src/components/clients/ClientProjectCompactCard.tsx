@@ -1,0 +1,218 @@
+import { Link } from 'react-router-dom';
+import { differenceInCalendarDays, formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { getProjectStages, getProjectUpdates } from '@/stores/projectStore';
+import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
+import { getOperationalInsight, type InsightTone } from '@/components/OperationalInsight';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import type { Project } from '@/types';
+import { ArrowRight, Clock, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+/* ── Tone configs ── */
+const insightDot: Record<InsightTone, string> = {
+  positive: 'bg-status-success',
+  neutral: 'bg-muted-foreground/50',
+  warning: 'bg-status-warning',
+};
+
+const insightText: Record<InsightTone, string> = {
+  positive: 'text-status-success',
+  neutral: 'text-muted-foreground',
+  warning: 'text-status-warning',
+};
+
+/* ── Stage Segments ── */
+function StageSegments({ projectId }: { projectId: string }) {
+  const stages = getProjectStages(projectId);
+  if (stages.length === 0) return null;
+
+  return (
+    <TooltipProvider delayDuration={200}>
+      <div className="flex gap-[3px] w-full">
+        {stages.map(stage => {
+          const progress = getStageProgressWithChecklist(stage);
+          const effectiveStatus = progress === 100 ? 'completed' : stage.status;
+          const showPartial = effectiveStatus === 'in_progress' && progress > 0 && progress < 100;
+
+          const colorMap: Record<string, string> = {
+            completed: 'hsl(var(--foreground))',
+            in_progress: 'hsl(var(--primary))',
+            pending: 'hsl(var(--border))',
+            blocked: 'hsl(var(--destructive))',
+          };
+          const color = colorMap[effectiveStatus] || 'hsl(var(--border))';
+
+          return (
+            <Tooltip key={stage.id}>
+              <TooltipTrigger asChild>
+                <div className="flex-1 cursor-default">
+                  <div
+                    className="w-full overflow-hidden"
+                    style={{ height: 5, borderRadius: 3, background: 'hsl(var(--border))' }}
+                  >
+                    <div
+                      className="h-full transition-all duration-700"
+                      style={{
+                        width: showPartial ? `${progress}%` : effectiveStatus === 'pending' ? '0%' : '100%',
+                        background: color,
+                        borderRadius: 3,
+                      }}
+                    />
+                  </div>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="text-[11px]" style={{ borderRadius: 6 }}>
+                {stage.name} · {progress}%
+              </TooltipContent>
+            </Tooltip>
+          );
+        })}
+      </div>
+    </TooltipProvider>
+  );
+}
+
+/* ── Card Component ── */
+interface ClientProjectCompactCardProps {
+  project: Project;
+  index: number;
+}
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 260, damping: 24, delay: 0.08 + i * 0.06 },
+  }),
+};
+
+export function ClientProjectCompactCard({ project, index }: ClientProjectCompactCardProps) {
+  const stages = getProjectStages(project.id);
+  const progress = getProjectProgressWithChecklist(project.id);
+  const currentStage = stages.find(s => s.status === 'in_progress');
+  const nextStage = stages.find(s => s.status === 'pending');
+  const stageLabel = currentStage?.name || nextStage?.name;
+  const done = stages.filter(s => s.status === 'completed' || getStageProgressWithChecklist(s) === 100).length;
+  const total = stages.length;
+
+  const deadline = new Date(project.deadline);
+  const daysLeft = differenceInCalendarDays(deadline, new Date());
+
+  const insight = getOperationalInsight(stages, progress, project);
+
+  const updates = getProjectUpdates(project.id).filter(u => u.isClientVisible);
+  const latestUpdate = updates[0];
+  const micro = latestUpdate
+    ? `Atualizado ${formatDistanceToNow(new Date(latestUpdate.createdAt), { locale: ptBR, addSuffix: true })}`
+    : null;
+
+  /* Status config */
+  const statusLabels: Record<string, string> = {
+    active: 'Em andamento', cooling: 'Aguardando', risk: 'Atenção',
+    lost: 'Cancelado', completed: 'Concluído', paused: 'Pausado',
+  };
+  const statusDot: Record<string, string> = {
+    active: 'bg-status-success', completed: 'bg-status-success',
+    cooling: 'bg-status-warning', paused: 'bg-muted-foreground/40',
+    risk: 'bg-destructive', lost: 'bg-destructive',
+  };
+
+  return (
+    <motion.div
+      custom={index}
+      initial="hidden"
+      animate="visible"
+      variants={cardVariants}
+    >
+      <Link
+        to={`/client/projects/${project.id}`}
+        className="group block bg-card border border-border rounded-[6px] overflow-hidden transition-all duration-200 hover:shadow-[0_6px_24px_rgba(0,0,0,0.08)] hover:border-border/70 hover:-translate-y-px active:scale-[0.985]"
+      >
+        {/* Top section */}
+        <div style={{ padding: '20px 24px 16px' }}>
+          {/* Header: Name + Status + Progress */}
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div className="min-w-0 flex-1">
+              <h3 className="text-[15px] font-semibold text-foreground truncate leading-tight tracking-[-0.02em]">
+                {project.name}
+              </h3>
+              {stageLabel && (
+                <div className="flex items-center gap-1.5 mt-1.5">
+                  <div
+                    className="rounded-full shrink-0"
+                    style={{
+                      width: 5, height: 5,
+                      background: currentStage ? 'hsl(var(--primary))' : 'hsl(var(--border))',
+                    }}
+                  />
+                  <span className="text-[11px] text-muted-foreground truncate">
+                    {currentStage ? 'Em andamento' : 'Próxima'}: <span className="text-foreground/80 font-medium">{stageLabel}</span>
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Progress number */}
+            <div className="text-right shrink-0">
+              <span className="text-[22px] font-semibold text-foreground tabular-nums leading-none tracking-tight">
+                {progress}
+              </span>
+              <span className="text-[11px] font-semibold text-muted-foreground">%</span>
+              {total > 0 && (
+                <p className="text-[10px] text-muted-foreground/60 mt-0.5">{done}/{total} etapas</p>
+              )}
+            </div>
+          </div>
+
+          {/* Stage segments */}
+          <div className="mb-4">
+            <StageSegments projectId={project.id} />
+          </div>
+
+          {/* Insight + Deadline row */}
+          <div className="flex items-center justify-between gap-3">
+            {/* Insight inline */}
+            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+              <div className={`w-[5px] h-[5px] rounded-full shrink-0 ${insightDot[insight.tone]}`} />
+              <span className={`text-[11px] font-medium truncate ${insightText[insight.tone]}`}>
+                {insight.text}
+              </span>
+            </div>
+
+            {/* Deadline */}
+            <div className="flex items-center gap-1 shrink-0">
+              <Clock className="h-3 w-3 text-muted-foreground/40" />
+              <span className={`text-[11px] font-semibold tabular-nums ${
+                daysLeft < 0 ? 'text-destructive' : daysLeft < 30 ? 'text-status-warning' : 'text-muted-foreground'
+              }`}>
+                {daysLeft < 0 ? `${Math.abs(daysLeft)}d atraso` : daysLeft === 0 ? 'Hoje' : `${daysLeft}d`}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between bg-secondary/40 border-t border-border/50" style={{ padding: '10px 24px' }}>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider`}>
+              <span className={`w-[4px] h-[4px] rounded-full ${statusDot[project.status] || 'bg-muted-foreground/40'}`} />
+              <span className="text-muted-foreground/60">{statusLabels[project.status] || project.status}</span>
+            </span>
+            {micro && (
+              <>
+                <span className="text-muted-foreground/20">·</span>
+                <span className="text-[10px] text-muted-foreground/50 truncate">{micro}</span>
+              </>
+            )}
+          </div>
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-200 shrink-0">
+            Ver obra
+            <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </span>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}

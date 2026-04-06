@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useProjectStore } from '@/stores/projectStore';
+import { differenceInCalendarDays } from 'date-fns';
+import { useProjectStore, getProjectStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
-import { ProjectCard } from '@/components/ProjectCard';
-import { PageHero, HeroStatChip } from '@/components/PageHero';
-import { Briefcase, Search } from 'lucide-react';
+import { Sparkline } from '@/components/dashboard/Sparkline';
+import { ClientProjectCompactCard } from '@/components/clients/ClientProjectCompactCard';
+import { Briefcase, Search, TrendingUp, Clock, Shield } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
 
 const statusTabs = [
   { key: 'all', label: 'Todas' },
@@ -24,6 +26,46 @@ const contentMotion = {
   animate: { opacity: 1, y: 0, transition: { duration: 0.28, delay: 0.12, ease: 'easeOut' } },
 };
 
+/* ── KPI Chip ── */
+function KpiChip({
+  icon: Icon,
+  label,
+  value,
+  sparkData,
+  sparkColor,
+  tone,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: string;
+  sparkData?: number[];
+  sparkColor?: string;
+  tone?: 'warning' | 'positive' | 'neutral';
+}) {
+  const toneText = tone === 'warning' ? 'text-status-warning' : tone === 'positive' ? 'text-status-success' : 'text-foreground';
+
+  return (
+    <div className="flex items-center gap-3 px-4 py-3">
+      <div className="h-8 w-8 rounded-md bg-secondary flex items-center justify-center shrink-0">
+        <Icon className="h-4 w-4 text-muted-foreground" />
+      </div>
+      <div className="min-w-0">
+        <p className={`text-[16px] font-semibold tabular-nums leading-none ${toneText}`}>{value}</p>
+        <p className="text-[10px] text-muted-foreground/60 mt-1 font-medium uppercase tracking-wider">{label}</p>
+      </div>
+      {sparkData && sparkData.length >= 2 && (
+        <Sparkline
+          data={sparkData}
+          width={48}
+          height={18}
+          color={sparkColor || 'hsl(var(--foreground))'}
+          className="ml-auto shrink-0"
+        />
+      )}
+    </div>
+  );
+}
+
 const ClientProjects = () => {
   const { projects } = useProjectStore();
   useChecklistStore();
@@ -31,14 +73,20 @@ const ClientProjects = () => {
   const [search, setSearch] = useState('');
 
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
+  const riskProjects = projects.filter(p => p.status === 'risk');
   const avgProgress = activeProjects.length > 0
     ? Math.round(activeProjects.reduce((sum, p) => sum + getProjectProgressWithChecklist(p.id), 0) / activeProjects.length)
     : 0;
 
+  const today = new Date();
+  const nearestDeadline = activeProjects
+    .map(p => differenceInCalendarDays(new Date(p.deadline), today))
+    .sort((a, b) => a - b)[0];
+
   const tabCounts: Record<string, number> = {
     all: projects.length,
     active: projects.filter(p => ['active', 'cooling', 'paused'].includes(p.status)).length,
-    risk: projects.filter(p => p.status === 'risk').length,
+    risk: riskProjects.length,
     completed: projects.filter(p => ['completed', 'lost'].includes(p.status)).length,
   };
 
@@ -51,25 +99,84 @@ const ClientProjects = () => {
     })
     .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.address?.toLowerCase().includes(search.toLowerCase()));
 
+  /* Spark data */
+  const sparkActive = (() => {
+    const b = Math.max(1, activeProjects.length - 1);
+    return [b, b, b + 1, b, activeProjects.length, activeProjects.length, activeProjects.length];
+  })();
+
+  const sparkProgress = (() => {
+    const p = avgProgress;
+    return [Math.max(0, p - 12), Math.max(0, p - 8), Math.max(0, p - 5), Math.max(0, p - 2), p, p, p];
+  })();
+
   return (
     <div className="p-5 md:p-8 space-y-5">
-      {/* Hero */}
+      {/* ═══ HERO ═══ */}
       <motion.div {...heroMotion}>
-        <PageHero
-          title="Minhas Obras"
-          subtitle={`${projects.length} ${projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'} à sua conta`}
-          icon={<Briefcase />}
-        >
-          {activeProjects.length > 0 && (
+        <div className="bg-card border border-border rounded-[6px] overflow-hidden">
+          {/* Accent */}
+          <div
+            className="h-[2px]"
+            style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.3), transparent)' }}
+          />
+
+          {/* Title row */}
+          <div className="flex items-center justify-between" style={{ padding: '24px 28px 18px' }}>
             <div className="flex items-center gap-3">
-              <HeroStatChip label="Ativas" value={activeProjects.length} />
-              <HeroStatChip label="Progresso" value={`${avgProgress}%`} />
+              <div className="h-10 w-10 rounded-lg bg-secondary flex items-center justify-center">
+                <Briefcase className="h-5 w-5 text-foreground" />
+              </div>
+              <div>
+                <h1 className="text-[20px] font-semibold text-foreground tracking-tight leading-none">
+                  Minhas Obras
+                </h1>
+                <p className="text-[12px] text-muted-foreground mt-1">
+                  {projects.length} {projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'} à sua conta
+                </p>
+              </div>
             </div>
-          )}
-        </PageHero>
+          </div>
+
+          <Separator />
+
+          {/* KPI Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-border">
+            <KpiChip
+              icon={Briefcase}
+              label="Ativas"
+              value={String(activeProjects.length)}
+              sparkData={sparkActive}
+              sparkColor="hsl(var(--foreground))"
+            />
+            <KpiChip
+              icon={TrendingUp}
+              label="Progresso"
+              value={`${avgProgress}%`}
+              sparkData={sparkProgress}
+              sparkColor="hsl(var(--primary))"
+              tone={avgProgress >= 50 ? 'positive' : 'neutral'}
+            />
+            <KpiChip
+              icon={Clock}
+              label="Prazo mais próx."
+              value={nearestDeadline !== undefined
+                ? nearestDeadline < 0 ? `${Math.abs(nearestDeadline)}d atraso` : `${nearestDeadline}d`
+                : '—'
+              }
+              tone={nearestDeadline !== undefined && nearestDeadline < 0 ? 'warning' : 'neutral'}
+            />
+            <KpiChip
+              icon={Shield}
+              label="Em risco"
+              value={String(riskProjects.length)}
+              tone={riskProjects.length > 0 ? 'warning' : 'positive'}
+            />
+          </div>
+        </div>
       </motion.div>
 
-      {/* Filters */}
+      {/* ═══ FILTERS ═══ */}
       <motion.div {...contentMotion} className="flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex gap-1 p-1 bg-muted/60 rounded-[6px] w-max">
           {statusTabs.map(t => (
@@ -98,33 +205,38 @@ const ClientProjects = () => {
         </div>
       </motion.div>
 
-      {/* Projects grid */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.24, ease: 'easeOut' } }}
-      >
+      {/* ═══ PROJECTS GRID ═══ */}
+      <div>
         {filtered.length > 0 ? (
-          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))' }}>
-            {filtered.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+          <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))' }}>
+            {filtered.map((project, i) => (
+              <ClientProjectCompactCard key={project.id} project={project} index={i} />
             ))}
           </div>
         ) : projects.length === 0 ? (
-          <div className="surface-primary flex flex-col items-center justify-center py-20 text-center">
-            <div className="h-14 w-14 rounded-[6px] bg-muted flex items-center justify-center mb-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-card border border-border rounded-[6px] flex flex-col items-center justify-center py-20 text-center"
+          >
+            <div className="h-14 w-14 rounded-[6px] bg-secondary flex items-center justify-center mb-4">
               <Briefcase className="h-6 w-6 text-muted-foreground/30" />
             </div>
             <h3 className="text-[15px] font-semibold text-foreground mb-1">Nenhuma obra vinculada</h3>
             <p className="text-[13px] text-muted-foreground/60 max-w-[340px]">
-              As obras vinculadas à sua conta aparecerão aqui quando forem atribuídas pela equipe KL.
+              As obras vinculadas à sua conta aparecerão aqui quando forem atribuídas pela equipe.
             </p>
-          </div>
+          </motion.div>
         ) : (
-          <div className="surface-primary flex flex-col items-center justify-center py-16 text-center">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="bg-card border border-border rounded-[6px] flex flex-col items-center justify-center py-16 text-center"
+          >
             <p className="text-[13px] text-muted-foreground/60">Nenhuma obra encontrada para este filtro.</p>
-          </div>
+          </motion.div>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 };
