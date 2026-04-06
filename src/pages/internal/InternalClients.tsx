@@ -429,6 +429,59 @@ export default function InternalClients() {
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Editar Empresa</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
+            {/* Logo upload */}
+            <div className="space-y-2">
+              <Label>Logo da empresa</Label>
+              <div className="flex items-center gap-4">
+                <div className="relative h-16 w-16 rounded-md border border-border bg-muted/30 flex items-center justify-center overflow-hidden shrink-0">
+                  {editLogoPreview ? (
+                    <>
+                      <img src={editLogoPreview} alt="Logo" className="h-full w-full object-contain" />
+                      <button
+                        type="button"
+                        onClick={() => { setEditLogoFile(null); setEditLogoPreview(null); setEditLogoUrl(null); }}
+                        className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </>
+                  ) : (
+                    <Upload className="h-5 w-5 text-muted-foreground" />
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 text-xs"
+                    onClick={() => logoInputRef.current?.click()}
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    {editLogoPreview ? 'Trocar logo' : 'Enviar logo'}
+                  </Button>
+                  <p className="text-[10px] text-muted-foreground">PNG, JPG ou SVG. Máx 2MB.</p>
+                </div>
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > 2 * 1024 * 1024) {
+                      toast({ title: 'Arquivo muito grande', description: 'O logo deve ter no máximo 2MB.', variant: 'destructive' });
+                      return;
+                    }
+                    setEditLogoFile(file);
+                    setEditLogoPreview(URL.createObjectURL(file));
+                    e.target.value = '';
+                  }}
+                />
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Nome do contato *</Label><Input value={editName} onChange={(e) => setEditName(e.target.value)} /></div>
               <div className="space-y-2"><Label>Empresa *</Label><Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></div>
