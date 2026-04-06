@@ -83,18 +83,6 @@ const InternalAnalytics = () => {
     });
   }, [projectCosts, effectiveDates]);
 
-  if (projects.length === 0) {
-    return (
-      <div className="p-7">
-        <EmptyState
-          icon={BarChart3}
-          title="Sem dados para análise"
-          description="Crie projetos e registre custos para visualizar os dashboards analíticos."
-        />
-      </div>
-    );
-  }
-
   const filteredStages = selectedProject ? getProjectStages(selectedProject.id) : [];
 
   // KPI calculations
@@ -103,7 +91,7 @@ const InternalAnalytics = () => {
   const balance = totalBudget - totalSpent;
   const progress = selectedProject
     ? getProjectProgressWithChecklist(selectedProject.id)
-    : Math.round(projects.reduce((s, p) => s + getProjectProgressWithChecklist(p.id), 0) / projects.length);
+    : projects.length > 0 ? Math.round(projects.reduce((s, p) => s + getProjectProgressWithChecklist(p.id), 0) / projects.length) : 0;
   const budgetUsed = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
   const deviation = budgetUsed - progress;
   const pendingCosts = filteredCosts.filter(c => c.status === 'pending').length;
