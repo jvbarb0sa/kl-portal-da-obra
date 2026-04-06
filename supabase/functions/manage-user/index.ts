@@ -1,0 +1,218 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.23.8/mod.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+const actionSchema = z.object({
+  action: z.enum(["ban", "unban", "delete", "resend_invite", "list"]),
+  userId: z.string().uuid().optional(),
+});
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Missing authorization" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    // Verify caller
+    const callerClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const callerId = claimsData.claims.sub;
+    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+
+    // Check caller is internal
+    const { data: roleData } = await adminClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", callerId)
+      .eq("role", "internal")
+      .maybeSingle();
+
+    if (!roleData) {
+      return new Response(JSON.stringify({ error: "Forbidden: internal role required" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const rawBody = await req.json();
+    const parseResult = actionSchema.safeParse(rawBody);
+    if (!parseResult.success) {
+      return new Response(JSON.stringify({ error: "Invalid input", details: parseResult.error.flatten() }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { action, userId } = parseResult.data;
+
+    // LIST action: return all managed users
+    if (action === "list") {
+      const { data: users, error: listError } = await adminClient.rpc("list_managed_users");
+      if (listError) {
+        console.error("list_managed_users error:", listError);
+        return new Response(JSON.stringify({ error: "Failed to list users" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Group by user_id (a user may appear multiple times if linked to multiple clients)
+      const grouped: Record<string, any> = {};
+      for (const row of users || []) {
+        if (!grouped[row.user_id]) {
+          grouped[row.user_id] = {
+            id: row.user_id,
+            email: row.email,
+            fullName: row.full_name,
+            title: row.title,
+            phone: row.phone,
+            avatarUrl: row.avatar_url,
+            accountType: row.account_type,
+            portalRole: row.portal_role,
+            clientId: row.client_id,
+            company: row.company,
+            createdAt: row.created_at,
+            lastSignInAt: row.last_sign_in_at,
+            emailConfirmedAt: row.email_confirmed_at,
+            isBanned: row.is_banned,
+            onboardingCompleted: row.onboarding_completed,
+            clients: [],
+          };
+        }
+        if (row.client_id) {
+          grouped[row.user_id].clients.push({
+            clientId: row.client_id,
+            company: row.company,
+            portalRole: row.portal_role,
+          });
+        }
+      }
+
+      return new Response(JSON.stringify({ users: Object.values(grouped) }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // For other actions, userId is required
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "userId is required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Prevent self-action
+    if (userId === callerId) {
+      return new Response(JSON.stringify({ error: "Cannot perform action on yourself" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    switch (action) {
+      case "ban": {
+        // Ban for 100 years (effectively permanent)
+        const banUntil = new Date(Date.now() + 100 * 365 * 24 * 60 * 60 * 1000).toISOString();
+        const { error } = await adminClient.auth.admin.updateUserById(userId, {
+          ban_duration: "876000h", // ~100 years
+        });
+        if (error) throw error;
+        return new Response(JSON.stringify({ success: true, message: "User banned" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      case "unban": {
+        const { error } = await adminClient.auth.admin.updateUserById(userId, {
+          ban_duration: "none",
+        });
+        if (error) throw error;
+        return new Response(JSON.stringify({ success: true, message: "User unbanned" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      case "delete": {
+        const { error } = await adminClient.auth.admin.deleteUser(userId);
+        if (error) throw error;
+        return new Response(JSON.stringify({ success: true, message: "User deleted" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      case "resend_invite": {
+        // Get user email
+        const { data: userData, error: userError } = await adminClient.auth.admin.getUserById(userId);
+        if (userError || !userData?.user) {
+          return new Response(JSON.stringify({ error: "User not found" }), {
+            status: 404,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+
+        const { error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(userData.user.email!, {
+          redirectTo: `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/activate`,
+        });
+
+        if (inviteError) {
+          // If already confirmed, just generate a magic link
+          if (inviteError.message?.includes("already been registered") || inviteError.message?.includes("already confirmed")) {
+            const { error: linkError } = await adminClient.auth.admin.generateLink({
+              type: "magiclink",
+              email: userData.user.email!,
+              options: {
+                redirectTo: `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/activate`,
+              },
+            });
+            if (linkError) throw linkError;
+          } else {
+            throw inviteError;
+          }
+        }
+
+        return new Response(JSON.stringify({ success: true, message: "Invite resent" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      default:
+        return new Response(JSON.stringify({ error: "Unknown action" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+    }
+  } catch (err) {
+    console.error("manage-user error:", err);
+    return new Response(JSON.stringify({ error: (err as Error).message || "Internal server error" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

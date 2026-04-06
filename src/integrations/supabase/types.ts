@@ -187,16 +187,19 @@ export type Database = {
         Row: {
           client_id: string
           id: string
+          portal_role: Database["public"]["Enums"]["portal_role"]
           user_id: string
         }
         Insert: {
           client_id: string
           id?: string
+          portal_role?: Database["public"]["Enums"]["portal_role"]
           user_id: string
         }
         Update: {
           client_id?: string
           id?: string
+          portal_role?: Database["public"]["Enums"]["portal_role"]
           user_id?: string
         }
         Relationships: [
@@ -958,6 +961,26 @@ export type Database = {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
       }
+      list_managed_users: {
+        Args: never
+        Returns: {
+          account_type: string
+          avatar_url: string
+          client_id: string
+          company: string
+          created_at: string
+          email: string
+          email_confirmed_at: string
+          full_name: string
+          is_banned: boolean
+          last_sign_in_at: string
+          onboarding_completed: boolean
+          phone: string
+          portal_role: string
+          title: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "client" | "internal"
@@ -975,6 +998,11 @@ export type Database = {
       document_type: "contract" | "technical" | "report" | "photo" | "other"
       installment_status: "pending" | "partial" | "paid" | "overdue"
       message_type: "text" | "image" | "pdf" | "file" | "system" | "audio"
+      portal_role:
+        | "contato_principal"
+        | "acompanhante"
+        | "aprovador"
+        | "observador"
       project_status:
         | "active"
         | "cooling"
@@ -1120,6 +1148,12 @@ export const Constants = {
       document_type: ["contract", "technical", "report", "photo", "other"],
       installment_status: ["pending", "partial", "paid", "overdue"],
       message_type: ["text", "image", "pdf", "file", "system", "audio"],
+      portal_role: [
+        "contato_principal",
+        "acompanhante",
+        "aprovador",
+        "observador",
+      ],
       project_status: [
         "active",
         "cooling",
