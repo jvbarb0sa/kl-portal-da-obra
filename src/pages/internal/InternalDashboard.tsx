@@ -385,7 +385,7 @@ const InternalDashboard = () => {
         ) : (
           <motion.div
             className="flex items-center gap-4 px-5 py-4 rounded-xl text-white shadow-lg"
-            style={{ background: 'hsl(160, 40%, 16%)', boxShadow: '0 4px 20px hsla(160, 40%, 10%, 0.35)' }}
+            style={{ background: 'hsl(160, 40%, 16%)' }}
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, delay: 0.3 }}
