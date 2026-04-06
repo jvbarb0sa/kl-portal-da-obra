@@ -76,7 +76,15 @@ export function useClientsQuery() {
     queryFn: async (): Promise<Client[]> => {
       const { data, error } = await supabase.from('clients').select('*');
       if (error) throw error;
-      return (data || []) as Client[];
+      return (data || []).map((d: any) => ({
+        id: d.id,
+        name: d.name,
+        company: d.company,
+        cnpj: d.cnpj ?? undefined,
+        email: d.email,
+        phone: d.phone ?? undefined,
+        logoUrl: d.logo_url ?? undefined,
+      }));
     },
   });
 }

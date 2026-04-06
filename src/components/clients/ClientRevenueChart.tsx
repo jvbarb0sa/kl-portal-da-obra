@@ -7,7 +7,7 @@ import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import type { Project } from '@/types';
 
 interface ClientRevenueChartProps {
-  clients: { id: string; company: string }[];
+  clients: { id: string; company: string; logoUrl?: string }[];
   projects: Project[];
 }
 
