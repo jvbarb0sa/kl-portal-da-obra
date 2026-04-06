@@ -23,9 +23,6 @@ function getStatusBadge(pct: number) {
   return { bg: 'bg-muted', text: 'text-muted-foreground' };
 }
 
-function getInitials(name: string): string {
-  return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-}
 
 export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
