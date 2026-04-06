@@ -1,14 +1,16 @@
 
 
-## Plano: Corrigir hover do accordion da Timeline
+## Plano: Melhorar visibilidade do fundo verde no "Operação sob controle"
 
-O hover atual usa `hover:bg-muted/40` que se confunde com o fundo do card. Trocar para um hover mais sutil com leve destaque de borda ou opacidade invertida.
+O problema está na linha 387 do `InternalDashboard.tsx` — o fundo usa `bg-status-success/5` (5% de opacidade), que é praticamente invisível, especialmente no modo claro com fundo acinzentado.
 
-### Mudancas
+### Alteração
 
-**1. `src/pages/internal/InternalProjectDetail.tsx` (linha 147)**
-- Trocar `hover:bg-muted/40` por `hover:bg-accent/60` para um contraste visivel contra o `bg-card`
+No arquivo `src/pages/internal/InternalDashboard.tsx`, linha 387:
 
-**2. `src/pages/client/ClientProjectDetail.tsx` (linha 265)**
-- Mesma mudanca para manter consistencia
+- Aumentar `bg-status-success/5` para `bg-status-success/10` (dobrar a opacidade do fundo)
+- Aumentar `border-status-success/20` para `border-status-success/30` (borda acompanha)
+- Aumentar o ícone container de `bg-status-success/10` para `bg-status-success/15`
+
+Isso mantém a sutileza premium mas torna o fundo verde claramente perceptível como um estado positivo.
 
