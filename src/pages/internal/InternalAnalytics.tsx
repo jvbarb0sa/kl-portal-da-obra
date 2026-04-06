@@ -142,6 +142,18 @@ const InternalAnalytics = () => {
     }
   }, [drilldownKpi, projects, costs, selectedProjectId]);
 
+  if (projects.length === 0) {
+    return (
+      <div className="p-7">
+        <EmptyState
+          icon={BarChart3}
+          title="Sem dados para análise"
+          description="Crie projetos e registre custos para visualizar os dashboards analíticos."
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Análises Avançadas" subtitle="Performance operacional, diagnóstico físico-financeiro e indicadores preditivos">
