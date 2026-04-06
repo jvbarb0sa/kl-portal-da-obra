@@ -224,6 +224,27 @@ const InternalDashboard = () => {
     ? 'Monitorar de perto'
     : 'Consumo sob controle';
 
+  /* ── Simulated sparkline data (trend based on real values) ── */
+  const sparkActive = useMemo(() => {
+    const base = Math.max(1, activeProjects.length - 2);
+    return [base, base + 1, base, base + 1, activeProjects.length, activeProjects.length, activeProjects.length];
+  }, [activeProjects.length]);
+
+  const sparkRisk = useMemo(() => {
+    const base = Math.max(0, riskProjects.length);
+    return [base + 1, base + 2, base + 1, base, base, base, base];
+  }, [riskProjects.length]);
+
+  const sparkProgress = useMemo(() => {
+    const p = Math.round(avgProgress);
+    return [Math.max(0, p - 15), Math.max(0, p - 10), Math.max(0, p - 8), Math.max(0, p - 4), Math.max(0, p - 2), p, p];
+  }, [avgProgress]);
+
+  const sparkBudget = useMemo(() => {
+    const b = budgetPercent;
+    return [Math.max(0, b - 12), Math.max(0, b - 9), Math.max(0, b - 6), Math.max(0, b - 3), Math.max(0, b - 1), b, b];
+  }, [budgetPercent]);
+
   return (
     <div className="p-5 md:p-7 space-y-5">
 
