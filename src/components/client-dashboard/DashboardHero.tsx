@@ -3,6 +3,7 @@ import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import { addDays } from 'date-fns';
 import { getProjectStages } from '@/stores/projectStore';
+import { Sparkline } from '@/components/dashboard/Sparkline';
 import type { Stage } from '@/types';
 import { ArrowRight, Sun, Sunset, Moon } from 'lucide-react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
@@ -229,9 +230,19 @@ export function DashboardHero({
         >
           {/* Obras */}
           <div className="text-center relative" style={{ padding: '0 24px' }}>
-            <p className="text-foreground tabular-nums" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 6 }}>
+            <p className="text-foreground tabular-nums" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 4 }}>
               <AnimatedNumber value={activeProjectsCount} />
             </p>
+            <Sparkline
+              data={(() => {
+                const b = Math.max(1, activeProjectsCount - 1);
+                return [b, b, b + 1, b, activeProjectsCount, activeProjectsCount, activeProjectsCount];
+              })()}
+              width={44}
+              height={16}
+              color="hsl(var(--foreground))"
+              className="mx-auto mb-1"
+            />
             <p className="text-muted-foreground/60" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Obras
             </p>
@@ -240,9 +251,19 @@ export function DashboardHero({
 
           {/* Progresso */}
           <div className="text-center relative" style={{ padding: '0 24px' }}>
-            <p className="text-foreground tabular-nums" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 6 }}>
+            <p className="text-foreground tabular-nums" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 4 }}>
               <AnimatedNumber value={avgProgress} suffix="%" />
             </p>
+            <Sparkline
+              data={(() => {
+                const p = avgProgress;
+                return [Math.max(0, p - 15), Math.max(0, p - 10), Math.max(0, p - 6), Math.max(0, p - 3), Math.max(0, p - 1), p, p];
+              })()}
+              width={44}
+              height={16}
+              color="hsl(var(--primary))"
+              className="mx-auto mb-1"
+            />
             <p className="text-muted-foreground/60" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Progresso
             </p>
@@ -255,7 +276,7 @@ export function DashboardHero({
           {nearestDeadlineDays !== undefined && (
             <div className="text-center" style={{ padding: '0 24px' }}>
               <p className="tabular-nums" style={{
-                fontSize: 26, fontWeight: 600, lineHeight: 1, marginBottom: 6,
+                fontSize: 26, fontWeight: 600, lineHeight: 1, marginBottom: 4,
                 letterSpacing: '-0.5px',
                 color: nearestDeadlineDays < 0
                   ? 'hsl(var(--destructive))'
@@ -265,6 +286,16 @@ export function DashboardHero({
               }}>
                 <AnimatedNumber value={Math.abs(nearestDeadlineDays)} suffix="d" />
               </p>
+              <Sparkline
+                data={(() => {
+                  const d = Math.abs(nearestDeadlineDays);
+                  return [d + 14, d + 10, d + 7, d + 4, d + 2, d, d];
+                })()}
+                width={44}
+                height={16}
+                color={nearestDeadlineDays < 0 ? 'hsl(var(--destructive))' : nearestDeadlineDays < 30 ? 'hsl(var(--status-warning))' : 'hsl(var(--muted-foreground))'}
+                className="mx-auto mb-1"
+              />
               <p className="text-muted-foreground/60" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                 {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
               </p>

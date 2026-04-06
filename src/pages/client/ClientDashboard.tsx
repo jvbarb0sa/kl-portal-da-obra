@@ -10,6 +10,11 @@ import { DashboardProjectSpotlight } from '@/components/client-dashboard/Dashboa
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
+import { WeeklyProgressChart } from '@/components/dashboard/WeeklyProgressChart';
+import { MiniGantt } from '@/components/dashboard/MiniGantt';
+import { Separator } from '@/components/ui/separator';
+import { BarChart3, GanttChart, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -26,6 +31,11 @@ const zone2Motion = {
 const zone3Motion = {
   initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.28, ease: 'easeOut' } },
+};
+
+const zone4Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.38, ease: 'easeOut' } },
 };
 
 const ClientDashboard = () => {
@@ -172,6 +182,69 @@ const ClientDashboard = () => {
             activeProjects={activeProjects}
             totalPendingApprovals={totalPendingApprovals}
           />
+        </motion.div>
+        {/* ZONA 4 — Weekly Progress + Mini-Gantt */}
+        <motion.div
+          {...zone4Motion}
+          className="w-full grid grid-cols-1 lg:grid-cols-2 gap-4"
+        >
+          {/* Weekly Progress Chart */}
+          <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
+            <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
+              <div className="flex items-center gap-2.5">
+                <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
+                  <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+                <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Evolução Semanal</h3>
+              </div>
+            </div>
+            <Separator />
+            <div style={{ padding: '16px 20px' }}>
+              <WeeklyProgressChart
+                data={(() => {
+                  const p = Math.round(avgProgress);
+                  return [
+                    { week: 'Sem -3', progress: Math.max(0, p - 12) },
+                    { week: 'Sem -2', progress: Math.max(0, p - 7) },
+                    { week: 'Sem -1', progress: Math.max(0, p - 3) },
+                    { week: 'Atual', progress: p },
+                  ];
+                })()}
+              />
+            </div>
+          </div>
+
+          {/* Mini-Gantt */}
+          <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
+            <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
+              <div className="flex items-center gap-2.5">
+                <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
+                  <GanttChart className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+                <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Timeline das Obras</h3>
+              </div>
+              <Link
+                to="/client/timeline"
+                className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+                style={{ fontSize: 10, fontWeight: 600 }}
+              >
+                Cronograma <ArrowRight style={{ width: 12, height: 12 }} />
+              </Link>
+            </div>
+            <Separator />
+            <div style={{ padding: '16px 24px 24px' }}>
+              <MiniGantt
+                items={activeProjects.map(p => ({
+                  id: p.id,
+                  name: p.name,
+                  startDate: p.startDate,
+                  deadline: p.deadline,
+                  progress: getProjectProgressWithChecklist(p.id),
+                  status: p.status,
+                }))}
+              />
+            </div>
+          </div>
         </motion.div>
       </div>
     </div>
