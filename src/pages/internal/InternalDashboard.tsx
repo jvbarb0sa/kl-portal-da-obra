@@ -389,7 +389,7 @@ const InternalDashboard = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, delay: 0.3 }}
           >
-            <div className="h-8 w-8 rounded-lg bg-status-success/15 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-status-success/25 flex items-center justify-center">
               <CheckCircle2 className="h-4 w-4 text-status-success" />
             </div>
             <div>
