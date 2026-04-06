@@ -25,6 +25,7 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Camera, ChevronDown, ClipboardList, DollarSign, FileText, Image, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { ProjectDetailHero } from '@/components/client-project/ProjectDetailHero';
 import { ProjectCallDialog } from '@/components/client-project/ProjectCallDialog';
 import { ClientFinancialTab } from '@/components/client-project/ClientFinancialTab';

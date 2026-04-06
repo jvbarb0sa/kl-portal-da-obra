@@ -41,10 +41,12 @@ export function StageProgress({ stages, currentStageId, className, compact }: St
                 <TooltipTrigger asChild>
                   <div
                     className={cn(
-                      'flex-1 rounded-full transition-all duration-500',
+                      'flex-1 rounded-full transition-all duration-300 cursor-pointer',
+                      'hover:scale-y-[2] hover:brightness-110',
                       isCurrent ? 'h-[5px]' : 'h-[4px]',
                       stageStatusColor[effectiveStatus]
                     )}
+                    style={{ transformOrigin: 'center bottom' }}
                   />
                 </TooltipTrigger>
                 <TooltipContent side="top" className="text-xs">
