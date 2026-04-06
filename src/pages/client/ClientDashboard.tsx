@@ -10,6 +10,11 @@ import { DashboardProjectSpotlight } from '@/components/client-dashboard/Dashboa
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
+import { WeeklyProgressChart } from '@/components/dashboard/WeeklyProgressChart';
+import { MiniGantt } from '@/components/dashboard/MiniGantt';
+import { Separator } from '@/components/ui/separator';
+import { BarChart3, GanttChart, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
