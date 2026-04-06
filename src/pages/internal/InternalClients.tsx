@@ -134,12 +134,30 @@ export default function InternalClients() {
     setEditLogoPreview(c.logoUrl || null);
   }
 
-  function handleEditSave() {
+  async function handleEditSave() {
     if (!editId || !editName.trim() || !editCompany.trim() || !editEmail.trim()) {
       toast({ title: 'Preencha os campos obrigatórios', variant: 'destructive' }); return;
     }
+
+    let logoUrl = editLogoUrl;
+
+    if (editLogoFile) {
+      setUploadingLogo(true);
+      const ext = editLogoFile.name.split('.').pop() || 'png';
+      const path = `logos/${editId}_${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from('company-assets').upload(path, editLogoFile, { upsert: true });
+      if (uploadError) {
+        setUploadingLogo(false);
+        toast({ title: 'Erro no upload do logo', description: uploadError.message, variant: 'destructive' });
+        return;
+      }
+      const { data: urlData } = supabase.storage.from('company-assets').getPublicUrl(path);
+      logoUrl = urlData.publicUrl;
+      setUploadingLogo(false);
+    }
+
     updateClientMutation.mutate(
-      { id: editId, name: editName.trim(), company: editCompany.trim(), cnpj: editCnpj.trim() || undefined, email: editEmail.trim(), phone: editPhone.trim() || undefined },
+      { id: editId, name: editName.trim(), company: editCompany.trim(), cnpj: editCnpj.trim() || undefined, email: editEmail.trim(), phone: editPhone.trim() || undefined, logo_url: logoUrl },
       { onSuccess: () => setEditId(null) }
     );
   }
