@@ -392,6 +392,23 @@
   }
 }
 
+/* Smooth Collapsible Animations */
+[data-state="open"][data-radix-collapsible-content] {
+  animation: collapsible-open 0.25s ease-out;
+}
+[data-state="closed"][data-radix-collapsible-content] {
+  animation: collapsible-close 0.2s ease-in;
+}
+
+@keyframes collapsible-open {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-collapsible-content-height); opacity: 1; }
+}
+@keyframes collapsible-close {
+  from { height: var(--radix-collapsible-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+
 @layer utilities {
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
