@@ -17,15 +17,27 @@ import { ClientApprovals } from '@/components/ClientApprovals';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
 import { MentionTextarea } from '@/components/MentionTextarea';
+import { EmptyState } from '@/components/EmptyState';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { format, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Camera, ChevronDown, DollarSign, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Camera, ChevronDown, ClipboardList, DollarSign, FileText, Image, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
 import { ProjectDetailHero } from '@/components/client-project/ProjectDetailHero';
 import { ProjectCallDialog } from '@/components/client-project/ProjectCallDialog';
 import { ClientFinancialTab } from '@/components/client-project/ClientFinancialTab';
+import { motion } from 'framer-motion';
+
+const fadeUp = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+};
+
+const stagger = {
+  animate: { transition: { staggerChildren: 0.06 } },
+};
 
 const ClientProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -44,6 +56,13 @@ const ClientProjectDetail = () => {
 
   const [callDialogOpen, setCallDialogOpen] = useState(false);
   const [generatingReport, setGeneratingReport] = useState(false);
+
+  // Hydration delay for skeleton
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 120);
+    return () => clearTimeout(t);
+  }, []);
 
   const { data: approvals } = useApprovals(id || '');
   const pendingApprovals = approvals?.filter(a => a.status === 'pending').length || 0;
@@ -72,6 +91,10 @@ const ClientProjectDetail = () => {
     } finally {
       setGeneratingReport(false);
     }
+  }
+
+  if (!ready) {
+    return <PageSkeleton variant="detail" />;
   }
 
   if (!project) {
@@ -108,153 +131,193 @@ const ClientProjectDetail = () => {
     setComment('');
   };
 
+  const tabConfig = [
+    { value: 'gallery', label: 'Galeria', icon: Camera, badge: newPhotosCount > 0 ? newPhotosCount : undefined, badgeColor: 'bg-primary' },
+    { value: 'documents', label: 'Documentos', icon: FileText, count: documents.length },
+    { value: 'calls', label: 'Chamadas', icon: Phone, count: projectCalls.length },
+    { value: 'financial', label: 'Financeiro', icon: DollarSign },
+    { value: 'approvals', label: 'Aprovações', icon: ShieldCheck, badge: pendingApprovals > 0 ? pendingApprovals : undefined, badgeColor: 'bg-destructive' },
+  ];
+
   return (
-    <div className="p-5 md:p-8 space-y-6">
-      <ProjectDetailHero
-        project={project}
-        stages={stages}
-        progress={progress}
-        currentStage={currentStage}
-        nextStage={nextStage}
-        daysLeft={daysLeft}
-        generatingReport={generatingReport}
-        onGenerateReport={handleGenerateReport}
-      />
+    <motion.div className="p-5 md:p-8 space-y-6" initial="initial" animate="animate" variants={stagger}>
+      <motion.div variants={fadeUp}>
+        <ProjectDetailHero
+          project={project}
+          stages={stages}
+          progress={progress}
+          currentStage={currentStage}
+          nextStage={nextStage}
+          daysLeft={daysLeft}
+          generatingReport={generatingReport}
+          onGenerateReport={handleGenerateReport}
+        />
+      </motion.div>
 
       {/* Checklist read-only */}
       {stages.some(s => s.checklist && s.checklist.length > 0) && (
-        <div className="panel p-4 md:p-5 mb-4 md:mb-8">
-          <h2 className="text-[13px] font-semibold text-foreground mb-3">Checklist das Etapas</h2>
-          <ClientStageChecklist stages={stages} />
-        </div>
+        <motion.div variants={fadeUp}>
+          <Collapsible className="rounded-xl border border-border/60 bg-card overflow-hidden">
+            <CollapsibleTrigger className="flex items-center justify-between w-full px-4 md:px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
+              <div className="flex items-center gap-2.5">
+                <div className="p-1 rounded-[6px] bg-primary/10">
+                  <ClipboardList className="h-4 w-4 text-primary" />
+                </div>
+                <span className="text-sm font-medium text-foreground">Checklist das Etapas</span>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                  {stages.filter(s => s.checklist && s.checklist.length > 0).length}
+                </span>
+              </div>
+              <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="border-t border-border/40 px-4 md:px-5 py-4 md:py-5">
+                <ClientStageChecklist stages={stages} />
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        </motion.div>
       )}
 
       {/* Timeline — collapsible */}
-      <Collapsible className="mb-4 md:mb-8 rounded-xl border border-border/60 bg-card overflow-hidden">
-        <CollapsibleTrigger className="flex items-center justify-between w-full px-4 md:px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
-          <div className="flex items-center gap-2.5">
-            <MessageSquare className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium text-foreground">Atualizações</span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
-              {timeline.length}
-            </span>
-          </div>
-          <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <div className="border-t border-border/40 px-4 md:px-5 py-4 md:py-5">
-            <UpdateTimeline entries={timeline} />
-            <div className="mt-4 md:mt-6 pt-4 border-t border-border">
-              <p className="text-sm font-medium text-foreground mb-2">Comentário</p>
-              <MentionTextarea
-                value={comment}
-                onChange={setComment}
-                members={getTeamMembers()}
-                placeholder="Escreva sua dúvida ou use @ para mencionar..."
-                rows={3}
-                className="mb-3"
-              />
-              <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment}>Enviar</Button>
-            </div>
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
-
-      {/* Secondary tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="mb-4 md:mb-6 w-full md:w-auto">
-          <TabsTrigger value="gallery" className="flex-1 md:flex-initial gap-1.5 relative">
-            <Camera className="h-3.5 w-3.5" />Galeria
-            {newPhotosCount > 0 && (
-              <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                {newPhotosCount}
+      <motion.div variants={fadeUp}>
+        <Collapsible className="rounded-xl border border-border/60 bg-card overflow-hidden">
+          <CollapsibleTrigger className="flex items-center justify-between w-full px-4 md:px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
+            <div className="flex items-center gap-2.5">
+              <div className="p-1 rounded-[6px] bg-blue-500/10">
+                <MessageSquare className="h-4 w-4 text-blue-500" />
+              </div>
+              <span className="text-sm font-medium text-foreground">Atualizações</span>
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                {timeline.length}
               </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="documents" className="flex-1 md:flex-initial">Documentos ({documents.length})</TabsTrigger>
-          <TabsTrigger value="calls" className="flex-1 md:flex-initial">Chamadas ({projectCalls.length})</TabsTrigger>
-          <TabsTrigger value="financial" className="flex-1 md:flex-initial gap-1.5">
-            <DollarSign className="h-3.5 w-3.5" />Financeiro
-          </TabsTrigger>
-          <TabsTrigger value="approvals" className="flex-1 md:flex-initial gap-1.5 relative">
-            <ShieldCheck className="h-3.5 w-3.5" />Aprovações
-            {pendingApprovals > 0 && (
-              <span className="ml-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
-                {pendingApprovals}
-              </span>
-            )}
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="gallery">
-          <div className="panel p-4 md:p-5">
-            <ProjectGallery projectId={project.id} />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="documents">
-          <div className="panel">
-            <DocumentList documents={documents} />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="calls">
-          <div className="space-y-4">
-            <div className="flex justify-end">
-              <Button variant="outline" size="sm" onClick={() => setCallDialogOpen(true)}>Solicitar Chamada</Button>
             </div>
-            <div className="panel divide-y divide-border">
-              {projectCalls.length === 0 ? (
-                <div className="text-center py-12 text-sm text-muted-foreground">Nenhuma chamada agendada.</div>
+            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="border-t border-border/40 px-4 md:px-5 py-4 md:py-5">
+              <UpdateTimeline entries={timeline} />
+              <div className="mt-4 md:mt-6 pt-4 border-t border-border">
+                <p className="text-sm font-medium text-foreground mb-2">Comentário</p>
+                <MentionTextarea
+                  value={comment}
+                  onChange={setComment}
+                  members={getTeamMembers()}
+                  placeholder="Escreva sua dúvida ou use @ para mencionar..."
+                  rows={3}
+                  className="mb-3"
+                />
+                <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment}>Enviar</Button>
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      </motion.div>
+
+      {/* Secondary tabs — premium pattern */}
+      <motion.div variants={fadeUp}>
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-4 md:mb-6 w-full md:w-auto">
+            {tabConfig.map(tab => (
+              <TabsTrigger key={tab.value} value={tab.value} className="flex-1 md:flex-initial gap-1.5 relative">
+                <tab.icon className="h-3.5 w-3.5" />
+                {tab.label}
+                {tab.count !== undefined && <span className="text-[10px] text-muted-foreground ml-0.5">({tab.count})</span>}
+                {tab.badge && (
+                  <span className={`ml-1 flex h-4 min-w-4 items-center justify-center rounded-full ${tab.badgeColor} px-1 text-[10px] font-semibold text-primary-foreground`}>
+                    {tab.badge}
+                  </span>
+                )}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          <TabsContent value="gallery">
+            <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+              <ProjectGallery projectId={project.id} />
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="documents">
+            <motion.div className="panel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+              {documents.length === 0 ? (
+                <EmptyState
+                  icon={FileText}
+                  title="Nenhum documento"
+                  description="Os documentos do seu projeto aparecerão aqui assim que forem enviados pela equipe."
+                />
               ) : (
-                projectCalls.map((call) => {
-                  const attendeeNames = call.attendees.map((aid) => {
-                    const member = getTeamMember(aid);
-                    if (member) return member.name;
-                    const cl = getStoreClients().find(c => c.id === aid);
-                    return cl?.name || aid;
-                  });
-
-                  return (
-                    <div key={call.id} className="flex items-center px-4 md:px-5 py-3 md:py-4 gap-3 md:gap-4">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground">{call.title}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{call.notes || 'Sem notas'}</p>
-                      </div>
-                      <StatusBadge status={call.status} />
-                      <div className="text-right shrink-0">
-                        <p className="font-mono-data text-sm text-foreground">
-                          {format(new Date(call.date), "dd MMM", { locale: ptBR })}
-                        </p>
-                        {call.duration && <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>}
-                      </div>
-                    </div>
-                  );
-                })
+                <DocumentList documents={documents} />
               )}
-            </div>
-          </div>
-        </TabsContent>
+            </motion.div>
+          </TabsContent>
 
-        <TabsContent value="financial">
-          <div className="panel p-4 md:p-5">
-            <ClientFinancialTab projectId={project.id} budget={project.budget} />
-          </div>
-        </TabsContent>
+          <TabsContent value="calls">
+            <motion.div className="space-y-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+              <div className="flex justify-end">
+                <Button variant="outline" size="sm" onClick={() => setCallDialogOpen(true)}>Solicitar Chamada</Button>
+              </div>
+              {projectCalls.length === 0 ? (
+                <div className="panel">
+                  <EmptyState
+                    icon={Phone}
+                    title="Nenhuma chamada"
+                    description="Agende uma chamada com a equipe para discutir o andamento do seu projeto."
+                    actionLabel="Solicitar Chamada"
+                    onAction={() => setCallDialogOpen(true)}
+                  />
+                </div>
+              ) : (
+                <div className="panel divide-y divide-border">
+                  {projectCalls.map((call) => {
+                    const attendeeNames = call.attendees.map((aid) => {
+                      const member = getTeamMember(aid);
+                      if (member) return member.name;
+                      const cl = getStoreClients().find(c => c.id === aid);
+                      return cl?.name || aid;
+                    });
 
-        <TabsContent value="approvals">
-          <div className="panel p-4 md:p-5">
-            <ClientApprovals projectId={project.id} />
-          </div>
-        </TabsContent>
-      </Tabs>
+                    return (
+                      <div key={call.id} className="flex items-center px-4 md:px-5 py-3 md:py-4 gap-3 md:gap-4 hover:bg-accent/40 transition-colors">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground">{call.title}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{call.notes || 'Sem notas'}</p>
+                        </div>
+                        <StatusBadge status={call.status} />
+                        <div className="text-right shrink-0">
+                          <p className="font-mono-data text-sm text-foreground">
+                            {format(new Date(call.date), "dd MMM", { locale: ptBR })}
+                          </p>
+                          {call.duration && <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="financial">
+            <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+              <ClientFinancialTab projectId={project.id} budget={project.budget} />
+            </motion.div>
+          </TabsContent>
+
+          <TabsContent value="approvals">
+            <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+              <ClientApprovals projectId={project.id} />
+            </motion.div>
+          </TabsContent>
+        </Tabs>
+      </motion.div>
 
       <ProjectCallDialog
         open={callDialogOpen}
         onOpenChange={setCallDialogOpen}
         projectId={project.id}
       />
-    </div>
+    </motion.div>
   );
 };
 
