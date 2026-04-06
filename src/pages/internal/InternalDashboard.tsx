@@ -384,17 +384,20 @@ const InternalDashboard = () => {
           </div>
         ) : (
           <motion.div
-            className="flex items-center gap-3 px-4 py-3.5 rounded-[6px] border border-status-success/40 bg-status-success/20"
+            className="flex items-center gap-4 px-5 py-4 rounded-xl bg-status-success text-white shadow-lg shadow-status-success/25"
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, delay: 0.3 }}
           >
-            <div className="h-8 w-8 rounded-lg bg-status-success/25 flex items-center justify-center">
-              <CheckCircle2 className="h-4 w-4 text-status-success" />
+            <div className="h-10 w-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+              <CheckCircle2 className="h-5 w-5 text-white" />
             </div>
-            <div>
-              <p className="text-[13px] font-semibold text-foreground">Operação sob controle</p>
-              <p className="text-[11px] text-muted-foreground">Nenhum item crítico hoje</p>
+            <div className="flex-1">
+              <p className="text-sm font-bold tracking-tight">Operação sob controle</p>
+              <p className="text-xs text-white/75">Nenhum item crítico identificado hoje</p>
+            </div>
+            <div className="text-[10px] font-semibold uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full">
+              Tudo OK
             </div>
           </motion.div>
         )}
