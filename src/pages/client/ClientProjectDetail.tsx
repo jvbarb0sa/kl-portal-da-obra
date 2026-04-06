@@ -337,6 +337,7 @@ const ClientProjectDetail = () => {
         onOpenChange={setCallDialogOpen}
         projectId={project.id}
       />
+      <SuccessAnimation show={showSuccess} message="Comentário enviado!" />
     </motion.div>
   );
 };
