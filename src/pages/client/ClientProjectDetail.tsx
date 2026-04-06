@@ -58,6 +58,7 @@ const ClientProjectDetail = () => {
 
   const [callDialogOpen, setCallDialogOpen] = useState(false);
   const [generatingReport, setGeneratingReport] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   // Hydration delay for skeleton
   const [ready, setReady] = useState(false);
