@@ -71,7 +71,7 @@ export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, op
           </div>
         </DialogHeader>
 
-        <div className="px-4 pb-6 space-y-5 overflow-y-auto">
+        <div className="px-6 pb-6 space-y-5">
           {/* KPI Row */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-[6px] p-3 text-center">
