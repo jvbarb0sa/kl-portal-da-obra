@@ -18,6 +18,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Button } from '@/components/ui/button';
 import { MentionTextarea } from '@/components/MentionTextarea';
 import { EmptyState } from '@/components/EmptyState';
+import { SuccessAnimation } from '@/components/SuccessAnimation';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { format, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
