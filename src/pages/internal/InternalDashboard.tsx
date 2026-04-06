@@ -384,7 +384,7 @@ const InternalDashboard = () => {
           </div>
         ) : (
           <motion.div
-            className="flex items-center gap-4 px-5 py-4 rounded-xl text-white shadow-lg"
+            className="flex items-center gap-4 px-5 py-4 rounded-[var(--radius)] text-white"
             style={{ background: 'hsl(160, 40%, 16%)' }}
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
