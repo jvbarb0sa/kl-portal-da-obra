@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { EmptyState } from '@/components/EmptyState';
@@ -14,7 +14,8 @@ import type { Cost, CostCategory, CostStatus } from '@/types';
 import { PageHero } from '@/components/PageHero';
 import { CostHeroPanel } from '@/components/costs/CostHeroPanel';
 import { ProjectCostAccordion } from '@/components/costs/ProjectCostAccordion';
-import { DollarSign, Search, X } from 'lucide-react';
+import { exportCostsPdf } from '@/components/costs/CostPdfExport';
+import { DollarSign, Search, X, Download, FileText } from 'lucide-react';
 
 const statusOptions: { value: CostStatus; label: string }[] = [
   { value: 'pending', label: 'Pendente' },
@@ -39,19 +40,25 @@ const InternalCosts = () => {
   const [categoryFilter, setCategoryFilter] = useState<CostCategory | null>(null);
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState<string | null>(null);
+  const [vendorFilter, setVendorFilter] = useState<string | null>(null);
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
 
-  const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0 || projectFilter !== null;
+  const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0 || projectFilter !== null || vendorFilter !== null;
 
   const filteredCosts = useMemo(() => {
     const q = search.toLowerCase();
     return costs.filter((c) => {
       if (statusFilter && c.status !== statusFilter) return false;
       if (categoryFilter && c.category !== categoryFilter) return false;
+      if (vendorFilter !== null) {
+        const vendor = c.vendor?.trim() || '';
+        if (vendorFilter === '' && vendor !== '') return false;
+        if (vendorFilter !== '' && vendor !== vendorFilter) return false;
+      }
       if (q && !c.description.toLowerCase().includes(q) && !(c.vendor || '').toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [costs, statusFilter, categoryFilter, search]);
+  }, [costs, statusFilter, categoryFilter, search, vendorFilter]);
 
   const projectsWithCosts = useMemo(() => {
     let base = projects;
@@ -67,7 +74,7 @@ const InternalCosts = () => {
       return { project, costs: projectCosts, pending, approved, paid, total, budgetPct };
     });
 
-    const hasContentFilters = statusFilter !== null || categoryFilter !== null || search.length > 0;
+    const hasContentFilters = statusFilter !== null || categoryFilter !== null || search.length > 0 || vendorFilter !== null;
     const visible = hasContentFilters ? mapped.filter((p) => p.costs.length > 0) : mapped;
     return visible.sort((a, b) => {
       if (a.costs.length > 0 && b.costs.length === 0) return -1;
@@ -75,7 +82,7 @@ const InternalCosts = () => {
       if (a.costs.length > 0 && b.costs.length > 0) return b.total - a.total;
       return a.project.name.localeCompare(b.project.name);
     });
-  }, [projects, filteredCosts, projectFilter, statusFilter, categoryFilter, search]);
+  }, [projects, filteredCosts, projectFilter, statusFilter, categoryFilter, search, vendorFilter]);
 
   useEffect(() => {
     if (projectsWithCosts.length > 0) {
@@ -106,6 +113,7 @@ const InternalCosts = () => {
     setCategoryFilter(null);
     setSearch('');
     setProjectFilter(null);
+    setVendorFilter(null);
   }
 
   function exportCSV() {
@@ -123,19 +131,34 @@ const InternalCosts = () => {
     URL.revokeObjectURL(url);
   }
 
+  const handleVendorDrillDown = useCallback((vendor: string) => {
+    setVendorFilter(prev => prev === vendor ? null : vendor);
+    // Expand all projects when drilling down
+    setExpandedProjects(new Set(projects.map(p => p.id)));
+  }, [projects]);
+
   return (
     <div className="p-5 md:p-7 space-y-6">
       <PageHero title="Custos e Compras" subtitle="Controle financeiro consolidado">
         {costs.length > 0 && (
-          <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={exportCSV}>
-            Exportar CSV
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={exportCSV}>
+              <Download className="h-3 w-3" /> CSV
+            </Button>
+            <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={() => exportCostsPdf(costs, projects)}>
+              <FileText className="h-3 w-3" /> PDF
+            </Button>
+          </div>
         )}
       </PageHero>
 
-      {/* Hero Panel with animated KPIs, donut, vendors, sparkline */}
+      {/* Hero Panel */}
       {costs.length > 0 && (
-        <CostHeroPanel costs={costs} projectCount={projectCountWithCosts} />
+        <CostHeroPanel
+          costs={costs}
+          projectCount={projectCountWithCosts}
+          onVendorDrillDown={handleVendorDrillDown}
+        />
       )}
 
       {/* Filters */}
@@ -194,6 +217,15 @@ const InternalCosts = () => {
                 {opt.label}
               </Badge>
             ))}
+            {vendorFilter !== null && (
+              <>
+                <span className="text-border mx-1">|</span>
+                <Badge variant="default" className="text-[11px] px-2.5 py-0.5 gap-1">
+                  Fornecedor: {vendorFilter || 'Sem fornecedor'}
+                  <button onClick={() => setVendorFilter(null)} className="ml-0.5 hover:opacity-70"><X className="h-2.5 w-2.5" /></button>
+                </Badge>
+              </>
+            )}
             {hasFilters && (
               <Button variant="ghost" size="sm" className="text-xs text-muted-foreground gap-1 h-7 ml-1" onClick={clearFilters}>
                 <X className="h-3 w-3" /> Limpar
