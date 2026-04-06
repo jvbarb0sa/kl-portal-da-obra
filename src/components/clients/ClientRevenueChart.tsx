@@ -99,7 +99,7 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
       </div>
 
       {/* Rows */}
-      <div className="divide-y divide-border/35">
+      <div className="divide-y divide-border/50">
         {data.map((item, i) => {
           const spentPct = item.budget > 0 ? Math.round((item.spent / item.budget) * 100) : 0;
           const relWidth = (item.budget / maxBudget) * 100;
