@@ -215,6 +215,7 @@ export type Database = {
           company: string
           email: string
           id: string
+          logo_url: string | null
           name: string
           phone: string | null
         }
@@ -223,6 +224,7 @@ export type Database = {
           company: string
           email: string
           id: string
+          logo_url?: string | null
           name: string
           phone?: string | null
         }
@@ -231,6 +233,7 @@ export type Database = {
           company?: string
           email?: string
           id?: string
+          logo_url?: string | null
           name?: string
           phone?: string | null
         }
