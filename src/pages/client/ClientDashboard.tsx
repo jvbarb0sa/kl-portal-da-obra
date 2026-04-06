@@ -33,6 +33,11 @@ const zone3Motion = {
   animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.28, ease: 'easeOut' } },
 };
 
+const zone4Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.38, ease: 'easeOut' } },
+};
+
 const ClientDashboard = () => {
   useProjectStore();
   useChecklistStore();
