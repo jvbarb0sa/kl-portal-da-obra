@@ -1,29 +1,23 @@
 
 
-## Redesign do "Orçamento por Empresa" — Estilo Dashboard Premium
+## Unificar Avatares no Gráfico de Orçamento
 
 ### Problema
-O gráfico atual usa Recharts com barras brutas em vermelho coral (`--primary: 8 81% 53%`) e navy sobrepostas. Isso cria um visual pesado e desalinhado do dashboard, que usa superfícies sutis, gradientes controlados e barras customizadas em CSS.
+O `ClientRevenueChart` usa um avatar cinza genérico (`bg-black-haze-200` com iniciais cinzas) em vez do `ClientAvatar` colorido que já existe no sistema. O resultado é o visual apagado da image-181.png, quando deveria ser o colorido da image-182.png.
 
 ### Solução
-Substituir o BarChart do Recharts por **barras customizadas em CSS** — exatamente como o `ProjectProgressChart` do dashboard faz. Isso garante controle total sobre cores, tamanhos, hover effects e tipografia.
+Substituir o avatar inline cinza no `ClientRevenueChart` pelo componente `ClientAvatar` que já possui cores consistentes via hash do nome da empresa. O `ClientAvatar` usa `rounded-[6px]` (quadrado arredondado) com fundo colorido e texto branco — exatamente o padrão desejado.
 
-### Alterações em `src/components/clients/ClientRevenueChart.tsx`
+### Alteração em `src/components/clients/ClientRevenueChart.tsx`
 
-**Remover**: Recharts (BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer)
+1. Importar `ClientAvatar` de `@/components/clients/ClientAvatar`
+2. Remover a função `getInitials` (não mais necessária)
+3. Substituir o bloco do avatar (linhas 125-129):
+   - **De**: `<div className="w-7 h-7 rounded-full bg-black-haze-200 ...">` com iniciais cinzas
+   - **Para**: `<ClientAvatar company={item.company} className="w-7 h-7" />`
 
-**Novo layout**:
-- Header mantém o padrão `panel` com ícone + título + KPIs inline + ChartExportButton
-- Corpo: lista de empresas, cada uma com:
-  - Nome da empresa à esquerda (text-[12px] font-medium)
-  - Duas barras horizontais em CSS (uma para "Orçado" em `bg-primary/20` com borda `bg-primary`, outra para "Realizado" em `bg-navy` com opacity)
-  - Barra de orçado como fundo (track) e barra de realizado sobreposta — estilo progress bar
-  - Percentual consumido à direita em `font-mono-data`
-  - Valores em hover (tooltip via `group-hover` CSS ou title attribute)
-- Cores: Orçado = track claro (`bg-muted/40`), Realizado = `bg-[hsl(var(--navy))]` preenchimento
-- Hover: `hover:bg-muted/50` na linha, transição 0.15s
-- Animação: staggered fade-in por linha
+Isso garante que cada empresa terá a mesma cor consistente em todas as listagens (tabela de clientes, gráfico de orçamento, spotlight drawer, etc.), usando o hash do nome da empresa para atribuição de cor.
 
-### Resultado esperado
-Visual idêntico ao `ProjectProgressChart` — barras horizontais limpas, tipografia refinada, sem dependência de Recharts para este componente.
+### Sobre logos de empresa
+O sistema atualmente não possui um campo `logo` na interface `Client` nem na tabela do banco. Quando essa funcionalidade for adicionada (upload de logo via Settings), o `ClientAvatar` poderá ser estendido para exibir a imagem quando disponível, com fallback para as iniciais coloridas.
 
