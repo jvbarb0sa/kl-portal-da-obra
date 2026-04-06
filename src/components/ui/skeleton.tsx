@@ -1,8 +1,10 @@
+import * as React from "react";
 import { cn } from "@/lib/utils";
 
-function Skeleton({ className, shimmer = true, ...props }: React.HTMLAttributes<HTMLDivElement> & { shimmer?: boolean }) {
-  return (
+const Skeleton = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { shimmer?: boolean }>(
+  ({ className, shimmer = true, ...props }, ref) => (
     <div
+      ref={ref}
       className={cn(
         "animate-pulse rounded-md bg-muted relative overflow-hidden",
         className
@@ -19,7 +21,8 @@ function Skeleton({ className, shimmer = true, ...props }: React.HTMLAttributes<
         />
       )}
     </div>
-  );
-}
+  )
+);
+Skeleton.displayName = "Skeleton";
 
 export { Skeleton };

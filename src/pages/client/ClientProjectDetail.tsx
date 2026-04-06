@@ -47,6 +47,8 @@ const ClientProjectDetail = () => {
   const [comment, setComment] = useState('');
   const { toast } = useToast();
   useProjectStore();
+  useChecklistStore();
+  const addCommentMutation = useAddComment();
   const project = getStoreProjects().find(p => p.id === id);
 
   const tabParam = searchParams.get('tab');
@@ -114,15 +116,12 @@ const ClientProjectDetail = () => {
   const documents = getProjectDocuments(project.id);
   const projectCalls = getProjectCalls(project.id);
   const projectUpdates = getProjectUpdates(project.id);
-  useChecklistStore();
   const progress = getProjectProgressWithChecklist(project.id);
   const currentStage = stages.find(s => s.id === project.currentStageId)
     || stages.find(s => s.status === 'in_progress')
     || stages.find(s => s.status === 'pending');
   const nextStage = stages.find(s => s.status === 'pending');
   const daysLeft = differenceInDays(new Date(project.deadline), new Date());
-
-  const addCommentMutation = useAddComment();
 
   const handleSendComment = () => {
     if (!comment.trim()) return;

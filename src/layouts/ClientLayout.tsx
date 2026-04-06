@@ -1,5 +1,4 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import { PageTransition } from '@/components/PageTransition';
 import { NavLink } from '@/components/NavLink';
 import { CommandPalette } from '@/components/CommandPalette';
@@ -248,11 +247,9 @@ export default function ClientLayout() {
           </header>
 
           <main className="flex-1 overflow-auto pb-20 md:pb-0 w-full max-w-full min-w-0">
-            <AnimatePresence mode="wait">
-              <PageTransition key={location.pathname}>
-                <Outlet />
-              </PageTransition>
-            </AnimatePresence>
+            <PageTransition key={location.pathname}>
+              <Outlet />
+            </PageTransition>
           </main>
         </div>
       </div>
