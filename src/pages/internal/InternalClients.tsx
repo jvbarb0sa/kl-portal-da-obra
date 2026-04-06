@@ -130,6 +130,8 @@ export default function InternalClients() {
     if (!c) return;
     setEditId(id); setEditName(c.name); setEditCompany(c.company);
     setEditCnpj(c.cnpj || ''); setEditEmail(c.email); setEditPhone(c.phone || '');
+    setEditLogoUrl(c.logoUrl || null); setEditLogoFile(null);
+    setEditLogoPreview(c.logoUrl || null);
   }
 
   function handleEditSave() {
