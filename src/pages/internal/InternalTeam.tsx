@@ -10,6 +10,7 @@ import { PageHero } from '@/components/PageHero';
 import { TeamSummaryStrip } from '@/components/team/TeamSummaryStrip';
 import { TeamMemberCard } from '@/components/team/TeamMemberCard';
 import { TeamSpotlightDrawer } from '@/components/team/TeamSpotlightDrawer';
+import { TeamWorkloadChart } from '@/components/team/TeamWorkloadChart';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -140,6 +141,9 @@ const InternalTeam = () => {
             overloadedCount={overloadedCount}
             idleCount={idleCount}
           />
+
+          {/* Workload Distribution Chart */}
+          <TeamWorkloadChart members={teamMembers} stages={stages} overloadThreshold={OVERLOAD_THRESHOLD} />
 
           {/* Search + Role Filters */}
           <motion.div
