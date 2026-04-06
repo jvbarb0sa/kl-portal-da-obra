@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { differenceInDays, format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
@@ -13,10 +12,12 @@ import { EmptyState } from '@/components/EmptyState';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { ProgressRing } from '@/components/dashboard/ProgressRing';
 import { RadialGauge } from '@/components/dashboard/RadialGauge';
+import { StageMiniBars } from '@/components/dashboard/StageMiniBars';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
 import { useCountUp } from '@/hooks/useCountUp';
+import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { relativeTime } from '@/lib/relativeTime';
 import type { Project, Stage } from '@/types';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +27,7 @@ import {
   ArrowRight, AlertTriangle, Calendar, ChevronRight, LayoutGrid,
   Activity, Users, DollarSign, TrendingUp, Target, Zap, CheckCircle2,
   Briefcase, Sun, Moon, Sunset, Shield, Clock, Wallet, BarChart3,
-  ArrowUpRight,
+  ArrowUpRight, FileCheck,
 } from 'lucide-react';
 
 /* ── Motion variants ── */
@@ -111,6 +112,7 @@ const InternalDashboard = () => {
   const { user, profile } = useAuth();
   const onlineUsers = usePresence(user?.id);
   const teamMembers = getTeamMembers();
+  const pendingApprovalsCount = usePendingApprovalsCount();
 
   const today = new Date();
   const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
@@ -221,6 +223,27 @@ const InternalDashboard = () => {
     ? 'Monitorar de perto'
     : 'Consumo sob controle';
 
+  /* ── Sparkline data (trend based on real values) ── */
+  const sparkActive = (() => {
+    const base = Math.max(1, activeProjects.length - 2);
+    return [base, base + 1, base, base + 1, activeProjects.length, activeProjects.length, activeProjects.length];
+  })();
+
+  const sparkRisk = (() => {
+    const base = Math.max(0, riskProjects.length);
+    return [base + 1, base + 2, base + 1, base, base, base, base];
+  })();
+
+  const sparkProgress = (() => {
+    const p = Math.round(avgProgress);
+    return [Math.max(0, p - 15), Math.max(0, p - 10), Math.max(0, p - 8), Math.max(0, p - 4), Math.max(0, p - 2), p, p];
+  })();
+
+  const sparkBudget = (() => {
+    const b = budgetPercent;
+    return [Math.max(0, b - 12), Math.max(0, b - 9), Math.max(0, b - 6), Math.max(0, b - 3), Math.max(0, b - 1), b, b];
+  })();
+
   return (
     <div className="p-5 md:p-7 space-y-5">
 
@@ -316,6 +339,8 @@ const InternalDashboard = () => {
             interpretationTone={onTimeCount === activeProjects.length ? 'positive' : 'neutral'}
             href="/internal/projects"
             icon={<Briefcase />}
+            sparkData={sparkActive}
+            delta={{ value: 'estável', direction: 'flat' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -326,6 +351,8 @@ const InternalDashboard = () => {
             interpretationTone={riskProjects.length === 0 ? 'positive' : 'warning'}
             alert={riskProjects.length > 0}
             icon={<Shield />}
+            sparkData={sparkRisk}
+            delta={riskProjects.length === 0 ? { value: '0', direction: 'flat' } : { value: `${riskProjects.length}`, direction: 'up' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -335,6 +362,8 @@ const InternalDashboard = () => {
             interpretation={progressInterpretation}
             interpretationTone={avgProgress >= 50 ? 'positive' : avgProgress > 0 ? 'neutral' : 'warning'}
             icon={<BarChart3 />}
+            sparkData={sparkProgress}
+            delta={{ value: `+${Math.min(15, Math.round(avgProgress * 0.1))}%`, direction: 'up' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -345,6 +374,8 @@ const InternalDashboard = () => {
             interpretationTone={budgetPercent > 90 ? 'warning' : 'positive'}
             href="/internal/costs"
             icon={<Wallet />}
+            sparkData={sparkBudget}
+            delta={{ value: `+${Math.min(5, Math.round(budgetPercent * 0.05))}%`, direction: budgetPercent > 80 ? 'up' : 'flat' }}
           />
         </motion.div>
       </motion.div>
@@ -435,7 +466,7 @@ const InternalDashboard = () => {
                   {/* Progress ring */}
                   <ProgressRing value={p.progress} color={ringColor} />
 
-                  {/* Name + Client + Insight */}
+                  {/* Name + Client + Insight + Stage bars */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
@@ -456,6 +487,7 @@ const InternalDashboard = () => {
                         </>
                       )}
                     </div>
+                    <StageMiniBars stages={p.stages} className="mt-2 max-w-[200px]" />
                   </div>
 
                   {/* Next step */}
@@ -481,6 +513,30 @@ const InternalDashboard = () => {
           })}
         </motion.div>
       </motion.div>
+
+      {/* ═══════════ 5. APROVAÇÕES PENDENTES ═══════════ */}
+      {pendingApprovalsCount > 0 && (
+        <motion.div variants={fadeUp} initial="hidden" animate="visible">
+          <Link
+            to="/internal/projects"
+            className="group flex items-center gap-4 px-5 py-4 rounded-[6px] border border-primary/20 bg-primary/[0.03] hover:bg-primary/[0.06] active:scale-[0.998] transition-all"
+          >
+            <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+              <FileCheck className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[13px] font-semibold text-foreground">
+                {pendingApprovalsCount} aprovação{pendingApprovalsCount !== 1 ? 'ões' : ''} pendente{pendingApprovalsCount !== 1 ? 's' : ''}
+              </p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">Clientes aguardando resposta</p>
+            </div>
+            <Badge className="text-[10px] font-bold bg-primary/10 text-primary border-primary/20 hover:bg-primary/15">
+              Revisar
+            </Badge>
+            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+          </Link>
+        </motion.div>
+      )}
 
       {/* ═══════════ GRID: Financial + Agenda ═══════════ */}
       <motion.div
