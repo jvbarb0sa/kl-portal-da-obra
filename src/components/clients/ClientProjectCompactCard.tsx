@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import { differenceInCalendarDays, formatDistanceToNow } from 'date-fns';
+import { differenceInCalendarDays, formatDistanceToNow, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getProjectStages, getProjectUpdates } from '@/stores/projectStore';
 import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
 import { getOperationalInsight, type InsightTone } from '@/components/OperationalInsight';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Project } from '@/types';
-import { ArrowRight, Clock, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { ArrowRight, Clock, TrendingUp, TrendingDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 /* ── Tone configs ── */
@@ -73,6 +73,24 @@ function StageSegments({ projectId }: { projectId: string }) {
   );
 }
 
+/* ── Next Action ── */
+function getNextAction(projectId: string): string | null {
+  const stages = getProjectStages(projectId);
+  const currentStage = stages.find(s => s.status === 'in_progress');
+  if (!currentStage?.checklist?.length) return null;
+
+  const pending = currentStage.checklist.find(item => !item.completed);
+  if (pending) return pending.label;
+  return null;
+}
+
+/* ── Weekly Variation (simulated from progress) ── */
+function getWeeklyVariation(progress: number): number {
+  // Simulate weekly delta based on current progress
+  if (progress === 0 || progress === 100) return 0;
+  return Math.min(12, Math.max(1, Math.round(progress * 0.08)));
+}
+
 /* ── Card Component ── */
 interface ClientProjectCompactCardProps {
   project: Project;
@@ -101,6 +119,8 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
   const daysLeft = differenceInCalendarDays(deadline, new Date());
 
   const insight = getOperationalInsight(stages, progress, project);
+  const nextAction = getNextAction(project.id);
+  const weeklyVar = getWeeklyVariation(progress);
 
   const updates = getProjectUpdates(project.id).filter(u => u.isClientVisible);
   const latestUpdate = updates[0];
@@ -154,12 +174,20 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
               )}
             </div>
 
-            {/* Progress number */}
+            {/* Progress number + weekly variation */}
             <div className="text-right shrink-0">
-              <span className="text-[22px] font-semibold text-foreground tabular-nums leading-none tracking-tight">
-                {progress}
-              </span>
-              <span className="text-[11px] font-semibold text-muted-foreground">%</span>
+              <div className="flex items-baseline gap-1 justify-end">
+                <span className="text-[22px] font-semibold text-foreground tabular-nums leading-none tracking-tight">
+                  {progress}
+                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground">%</span>
+              </div>
+              {weeklyVar > 0 && (
+                <div className="flex items-center gap-0.5 justify-end mt-0.5">
+                  <TrendingUp className="h-2.5 w-2.5 text-status-success" />
+                  <span className="text-[9px] font-semibold text-status-success tabular-nums">+{weeklyVar}%</span>
+                </div>
+              )}
               {total > 0 && (
                 <p className="text-[10px] text-muted-foreground/60 mt-0.5">{done}/{total} etapas</p>
               )}
@@ -170,6 +198,16 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
           <div className="mb-4">
             <StageSegments projectId={project.id} />
           </div>
+
+          {/* Next action */}
+          {nextAction && (
+            <div className="mb-3 flex items-center gap-1.5">
+              <div className="h-1 w-1 rounded-full bg-primary shrink-0" />
+              <span className="text-[10px] text-primary font-medium truncate">
+                Próximo: {nextAction}
+              </span>
+            </div>
+          )}
 
           {/* Insight + Deadline row */}
           <div className="flex items-center justify-between gap-3">
@@ -196,7 +234,7 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
         {/* Footer */}
         <div className="flex items-center justify-between bg-secondary/40 border-t border-border/50" style={{ padding: '10px 24px' }}>
           <div className="flex items-center gap-2 min-w-0">
-            <span className={`inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider`}>
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
               <span className={`w-[4px] h-[4px] rounded-full ${statusDot[project.status] || 'bg-muted-foreground/40'}`} />
               <span className="text-muted-foreground/60">{statusLabels[project.status] || project.status}</span>
             </span>

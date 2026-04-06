@@ -1,19 +1,22 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { differenceInCalendarDays } from 'date-fns';
 import { useProjectStore, getProjectStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { Sparkline } from '@/components/dashboard/Sparkline';
 import { ClientProjectCompactCard } from '@/components/clients/ClientProjectCompactCard';
-import { Briefcase, Search, TrendingUp, Clock, Shield } from 'lucide-react';
+import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
+import { useCountUp } from '@/hooks/useCountUp';
+import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 
 const statusTabs = [
-  { key: 'all', label: 'Todas' },
-  { key: 'active', label: 'Em andamento' },
-  { key: 'risk', label: 'Atenção' },
-  { key: 'completed', label: 'Concluídas' },
+  { key: 'all', label: 'Todas', icon: Briefcase },
+  { key: 'active', label: 'Em andamento', icon: TrendingUp },
+  { key: 'pending', label: 'Pendências', icon: AlertCircle },
+  { key: 'risk', label: 'Atenção', icon: Shield },
+  { key: 'completed', label: 'Concluídas', icon: null },
 ] as const;
 
 const heroMotion = {
@@ -26,22 +29,25 @@ const contentMotion = {
   animate: { opacity: 1, y: 0, transition: { duration: 0.28, delay: 0.12, ease: 'easeOut' } },
 };
 
-/* ── KPI Chip ── */
+/* ── Animated KPI Chip ── */
 function KpiChip({
   icon: Icon,
   label,
   value,
+  suffix,
   sparkData,
   sparkColor,
   tone,
 }: {
   icon: React.ElementType;
   label: string;
-  value: string;
+  value: number;
+  suffix?: string;
   sparkData?: number[];
   sparkColor?: string;
   tone?: 'warning' | 'positive' | 'neutral';
 }) {
+  const animated = useCountUp(value);
   const toneText = tone === 'warning' ? 'text-status-warning' : tone === 'positive' ? 'text-status-success' : 'text-foreground';
 
   return (
@@ -50,7 +56,9 @@ function KpiChip({
         <Icon className="h-4 w-4 text-muted-foreground" />
       </div>
       <div className="min-w-0">
-        <p className={`text-[16px] font-semibold tabular-nums leading-none ${toneText}`}>{value}</p>
+        <p className={`text-[16px] font-semibold tabular-nums leading-none ${toneText}`}>
+          {animated}{suffix || ''}
+        </p>
         <p className="text-[10px] text-muted-foreground/60 mt-1 font-medium uppercase tracking-wider">{label}</p>
       </div>
       {sparkData && sparkData.length >= 2 && (
@@ -71,6 +79,7 @@ const ClientProjects = () => {
   useChecklistStore();
   const [tab, setTab] = useState<string>('all');
   const [search, setSearch] = useState('');
+  const [showGantt, setShowGantt] = useState(false);
 
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
   const riskProjects = projects.filter(p => p.status === 'risk');
@@ -83,21 +92,58 @@ const ClientProjects = () => {
     .map(p => differenceInCalendarDays(new Date(p.deadline), today))
     .sort((a, b) => a - b)[0];
 
+  /* ── Pending projects (blocked stages or overdue) ── */
+  const pendingProjects = useMemo(() => projects.filter(p => {
+    const stages = getProjectStages(p.id);
+    const hasBlocked = stages.some(s => s.status === 'blocked');
+    const isOverdue = differenceInCalendarDays(new Date(p.deadline), today) < 0;
+    return hasBlocked || isOverdue || p.status === 'risk';
+  }), [projects]);
+
   const tabCounts: Record<string, number> = {
     all: projects.length,
     active: projects.filter(p => ['active', 'cooling', 'paused'].includes(p.status)).length,
+    pending: pendingProjects.length,
     risk: riskProjects.length,
     completed: projects.filter(p => ['completed', 'lost'].includes(p.status)).length,
   };
 
-  const filtered = projects
-    .filter(p => {
-      if (tab === 'active') return ['active', 'cooling', 'paused'].includes(p.status);
-      if (tab === 'risk') return p.status === 'risk';
-      if (tab === 'completed') return ['completed', 'lost'].includes(p.status);
-      return true;
-    })
-    .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.address?.toLowerCase().includes(search.toLowerCase()));
+  /* ── Smart sorting: risk first, then overdue, then by deadline ── */
+  const filtered = useMemo(() => {
+    const base = projects
+      .filter(p => {
+        if (tab === 'active') return ['active', 'cooling', 'paused'].includes(p.status);
+        if (tab === 'risk') return p.status === 'risk';
+        if (tab === 'pending') return pendingProjects.some(pp => pp.id === p.id);
+        if (tab === 'completed') return ['completed', 'lost'].includes(p.status);
+        return true;
+      })
+      .filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()) || p.address?.toLowerCase().includes(search.toLowerCase()));
+
+    return base.sort((a, b) => {
+      const riskOrder = (p: typeof a) => p.status === 'risk' ? 0 : 1;
+      const rDiff = riskOrder(a) - riskOrder(b);
+      if (rDiff !== 0) return rDiff;
+
+      const dA = differenceInCalendarDays(new Date(a.deadline), today);
+      const dB = differenceInCalendarDays(new Date(b.deadline), today);
+      const overdueOrder = (d: number) => d < 0 ? 0 : 1;
+      const oDiff = overdueOrder(dA) - overdueOrder(dB);
+      if (oDiff !== 0) return oDiff;
+
+      return dA - dB;
+    });
+  }, [projects, tab, search, pendingProjects]);
+
+  /* ── Gantt items ── */
+  const ganttItems = useMemo(() => activeProjects.map(p => ({
+    id: p.id,
+    name: p.name,
+    startDate: p.startDate,
+    deadline: p.deadline,
+    progress: getProjectProgressWithChecklist(p.id),
+    status: p.status,
+  })), [activeProjects]);
 
   /* Spark data */
   const sparkActive = (() => {
@@ -136,6 +182,20 @@ const ClientProjects = () => {
                 </p>
               </div>
             </div>
+            {/* Gantt toggle */}
+            {activeProjects.length > 0 && (
+              <button
+                onClick={() => setShowGantt(v => !v)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-[11px] font-medium transition-colors ${
+                  showGantt
+                    ? 'bg-primary/10 text-primary'
+                    : 'bg-secondary text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+                Cronograma
+              </button>
+            )}
           </div>
 
           <Separator />
@@ -145,14 +205,15 @@ const ClientProjects = () => {
             <KpiChip
               icon={Briefcase}
               label="Ativas"
-              value={String(activeProjects.length)}
+              value={activeProjects.length}
               sparkData={sparkActive}
               sparkColor="hsl(var(--foreground))"
             />
             <KpiChip
               icon={TrendingUp}
               label="Progresso"
-              value={`${avgProgress}%`}
+              value={avgProgress}
+              suffix="%"
               sparkData={sparkProgress}
               sparkColor="hsl(var(--primary))"
               tone={avgProgress >= 50 ? 'positive' : 'neutral'}
@@ -160,25 +221,44 @@ const ClientProjects = () => {
             <KpiChip
               icon={Clock}
               label="Prazo mais próx."
-              value={nearestDeadline !== undefined
-                ? nearestDeadline < 0 ? `${Math.abs(nearestDeadline)}d atraso` : `${nearestDeadline}d`
-                : '—'
+              value={nearestDeadline !== undefined ? Math.abs(nearestDeadline) : 0}
+              suffix={nearestDeadline !== undefined
+                ? nearestDeadline < 0 ? 'd atraso' : 'd'
+                : ''
               }
               tone={nearestDeadline !== undefined && nearestDeadline < 0 ? 'warning' : 'neutral'}
             />
             <KpiChip
               icon={Shield}
               label="Em risco"
-              value={String(riskProjects.length)}
+              value={riskProjects.length}
               tone={riskProjects.length > 0 ? 'warning' : 'positive'}
             />
           </div>
+
+          {/* Mini Gantt (collapsible) */}
+          {showGantt && ganttItems.length > 0 && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="border-t border-border overflow-hidden"
+            >
+              <div style={{ padding: '16px 28px 20px' }}>
+                <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-medium mb-2">
+                  Visão temporal
+                </p>
+                <ClientMiniGantt items={ganttItems} />
+              </div>
+            </motion.div>
+          )}
         </div>
       </motion.div>
 
       {/* ═══ FILTERS ═══ */}
       <motion.div {...contentMotion} className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <div className="flex gap-1 p-1 bg-muted/60 rounded-[6px] w-max">
+        <div className="flex gap-1 p-1 bg-muted/60 rounded-[6px] w-max overflow-x-auto">
           {statusTabs.map(t => (
             <button
               key={t.key}
@@ -190,7 +270,11 @@ const ClientProjects = () => {
               }`}
             >
               {t.label}
-              <span className="ml-1 tabular-nums text-[10px] text-muted-foreground/40">{tabCounts[t.key]}</span>
+              <span className={`ml-1 tabular-nums text-[10px] ${
+                t.key === 'pending' && tabCounts[t.key] > 0 ? 'text-status-warning' : 'text-muted-foreground/40'
+              }`}>
+                {tabCounts[t.key]}
+              </span>
             </button>
           ))}
         </div>
