@@ -515,6 +515,30 @@ const InternalDashboard = () => {
         </motion.div>
       </motion.div>
 
+      {/* ═══════════ 5. APROVAÇÕES PENDENTES ═══════════ */}
+      {pendingApprovalsCount > 0 && (
+        <motion.div variants={fadeUp} initial="hidden" animate="visible">
+          <Link
+            to="/internal/projects"
+            className="group flex items-center gap-4 px-5 py-4 rounded-[6px] border border-primary/20 bg-primary/[0.03] hover:bg-primary/[0.06] active:scale-[0.998] transition-all"
+          >
+            <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+              <FileCheck className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[13px] font-semibold text-foreground">
+                {pendingApprovalsCount} aprovação{pendingApprovalsCount !== 1 ? 'ões' : ''} pendente{pendingApprovalsCount !== 1 ? 's' : ''}
+              </p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">Clientes aguardando resposta</p>
+            </div>
+            <Badge className="text-[10px] font-bold bg-primary/10 text-primary border-primary/20 hover:bg-primary/15">
+              Revisar
+            </Badge>
+            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+          </Link>
+        </motion.div>
+      )}
+
       {/* ═══════════ GRID: Financial + Agenda ═══════════ */}
       <motion.div
         className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-4"
