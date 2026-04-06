@@ -19,7 +19,13 @@ function hashStr(str: string) {
   return Math.abs(hash);
 }
 
-export function ClientAvatar({ company, className = '' }: { company: string; className?: string }) {
+interface ClientAvatarProps {
+  company: string;
+  logoUrl?: string | null;
+  className?: string;
+}
+
+export function ClientAvatar({ company, logoUrl, className = '' }: ClientAvatarProps) {
   const { initials, color } = useMemo(() => {
     const words = company.trim().split(/\s+/);
     const init = words.length >= 2
@@ -27,6 +33,30 @@ export function ClientAvatar({ company, className = '' }: { company: string; cla
       : company.slice(0, 2).toUpperCase();
     return { initials: init, color: AVATAR_COLORS[hashStr(company) % AVATAR_COLORS.length] };
   }, [company]);
+
+  if (logoUrl) {
+    return (
+      <div
+        className={`flex items-center justify-center shrink-0 overflow-hidden ${className}`}
+        style={{ borderRadius: 6 }}
+      >
+        <img
+          src={logoUrl}
+          alt={company}
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            // Hide broken image, show fallback
+            (e.target as HTMLImageElement).style.display = 'none';
+            const parent = (e.target as HTMLImageElement).parentElement;
+            if (parent) {
+              parent.style.backgroundColor = color;
+              parent.innerHTML = `<span style="color:white;font-size:inherit" class="font-mono font-bold">${initials}</span>`;
+            }
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
