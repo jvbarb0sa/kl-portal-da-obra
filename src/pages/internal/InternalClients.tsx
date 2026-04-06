@@ -495,8 +495,10 @@ export default function InternalClients() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditId(null)}>Cancelar</Button>
-            <Button onClick={handleEditSave}>Salvar</Button>
+            <Button variant="outline" onClick={() => setEditId(null)} disabled={uploadingLogo}>Cancelar</Button>
+            <Button onClick={handleEditSave} disabled={uploadingLogo || updateClientMutation.isPending}>
+              {uploadingLogo ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" />Enviando logo...</> : 'Salvar'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
