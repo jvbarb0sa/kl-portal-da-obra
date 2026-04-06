@@ -384,22 +384,15 @@ const InternalDashboard = () => {
           </div>
         ) : (
           <motion.div
-            className="flex items-center gap-4 px-5 py-4 rounded-[var(--radius)] text-white"
+            className="flex items-center gap-3 px-4 py-3 rounded-[var(--radius)] text-white"
             style={{ background: 'hsl(160, 40%, 16%)' }}
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, delay: 0.3 }}
           >
-            <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'hsla(160, 50%, 40%, 0.2)' }}>
-              <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-bold tracking-tight">Operação sob controle</p>
-              <p className="text-xs text-white/60">Nenhum item crítico identificado hoje</p>
-            </div>
-            <div className="text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full" style={{ background: 'hsla(160, 50%, 40%, 0.15)', color: 'hsl(160, 60%, 65%)' }}>
-              Tudo OK
-            </div>
+            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+            <p className="text-[13px] font-medium flex-1">Operação sob controle</p>
+            <span className="text-[11px] text-white/50">Verificado agora</span>
           </motion.div>
         )}
       </motion.div>
