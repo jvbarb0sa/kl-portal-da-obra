@@ -1,6 +1,6 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { DollarSign } from 'lucide-react';
+import { DollarSign, Download } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { ChartExportButton } from '@/components/dashboard/ChartExportButton';
 import type { Project } from '@/types';
@@ -10,24 +10,36 @@ interface ClientRevenueChartProps {
   projects: Project[];
 }
 
-function getConsumptionColor(pct: number): string {
-  if (pct > 90) return 'text-destructive';
-  if (pct > 70) return 'text-amber-500';
-  return 'text-emerald-600 dark:text-emerald-400';
+function getBarColor(pct: number): string {
+  if (pct >= 75) return 'hsl(var(--status-success))';
+  if (pct > 0) return 'hsl(var(--navy))';
+  return 'hsl(var(--muted-foreground) / 0.2)';
+}
+
+function getStatusBadge(pct: number) {
+  if (pct >= 80) return { bg: 'bg-emerald-500/10', text: 'text-emerald-600 dark:text-emerald-400' };
+  if (pct >= 40) return { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400' };
+  return { bg: 'bg-muted', text: 'text-muted-foreground' };
+}
+
+function getInitials(name: string): string {
+  return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 }
 
 export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const { data, totalBudget, totalSpent, pct, maxBudget } = useMemo(() => {
-    const map: Record<string, { budget: number; spent: number; company: string }> = {};
+  const { data, totalBudget, totalSpent, pct } = useMemo(() => {
+    const map: Record<string, { budget: number; spent: number; company: string; projectCount: number }> = {};
     projects.forEach(p => {
       if (!map[p.clientId]) {
         const client = clients.find(c => c.id === p.clientId);
-        map[p.clientId] = { budget: 0, spent: 0, company: client?.company || '?' };
+        map[p.clientId] = { budget: 0, spent: 0, company: client?.company || '?', projectCount: 0 };
       }
       map[p.clientId].budget += p.budget;
       map[p.clientId].spent += p.spent;
+      map[p.clientId].projectCount += 1;
     });
     const sorted = Object.entries(map)
       .map(([id, v]) => ({ id, ...v }))
@@ -36,85 +48,162 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
 
     const tb = sorted.reduce((a, c) => a + c.budget, 0);
     const ts = sorted.reduce((a, c) => a + c.spent, 0);
-    const mb = Math.max(...sorted.map(d => d.budget), 1);
-    return { data: sorted, totalBudget: tb, totalSpent: ts, pct: tb > 0 ? Math.round((ts / tb) * 100) : 0, maxBudget: mb };
+    return { data: sorted, totalBudget: tb, totalSpent: ts, pct: tb > 0 ? Math.round((ts / tb) * 100) : 0 };
   }, [clients, projects]);
 
   if (data.length === 0) return null;
+
+  const maxBudget = Math.max(...data.map(d => d.budget), 1);
 
   return (
     <div className="panel overflow-hidden" ref={chartRef}>
       {/* Header */}
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <DollarSign className="h-3.5 w-3.5 text-foreground/40" />
+          <div className="w-6 h-6 rounded-md bg-secondary flex items-center justify-center">
+            <DollarSign className="h-3.5 w-3.5 text-muted-foreground/60" />
+          </div>
           <h2 className="text-[14px] font-semibold text-foreground">Orçamento por Empresa</h2>
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex items-center gap-4">
+          {/* Total + badge */}
           <div className="hidden sm:flex items-center gap-3">
-            <span className="text-[11px] text-muted-foreground">
-              Total: <span className="font-semibold text-foreground">{formatCurrency(totalBudget)}</span>
-            </span>
-            <span className={`text-[11px] font-semibold ${getConsumptionColor(pct)}`}>
+            <div className="flex flex-col items-end">
+              <span className="text-[10px] text-muted-foreground/50">Total</span>
+              <span className="text-[13px] font-semibold text-foreground font-mono-data">{formatCurrency(totalBudget)}</span>
+            </div>
+            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+              pct >= 80 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+              : pct >= 40 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+              : 'bg-muted text-muted-foreground'
+            }`}>
               {pct}% utilizado
             </span>
           </div>
+
           {/* Legend */}
-          <div className="hidden md:flex items-center gap-3 ml-1">
+          <div className="hidden md:flex items-center gap-3">
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-muted-foreground/20" />
-              <span className="text-[10px] text-muted-foreground">Orçado</span>
+              <span className="text-[10px] text-muted-foreground/60">Orçado</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-[hsl(var(--navy))]" />
-              <span className="text-[10px] text-muted-foreground">Realizado</span>
+              <div className="w-2 h-2 rounded-full bg-navy" />
+              <span className="text-[10px] text-muted-foreground/60">Realizado</span>
             </div>
           </div>
+
           <ChartExportButton chartRef={chartRef} filename="orcamento-empresa" title="Orçamento por Empresa" />
         </div>
       </div>
 
-      {/* Body — custom CSS bars */}
-      <div className="px-5 py-4 space-y-1">
+      {/* Rows */}
+      <div className="divide-y divide-border/35">
         {data.map((item, i) => {
           const spentPct = item.budget > 0 ? Math.round((item.spent / item.budget) * 100) : 0;
-          const barWidth = (item.budget / maxBudget) * 100;
-          const spentWidth = item.budget > 0 ? (item.spent / item.budget) * 100 : 0;
+          const relWidth = (item.budget / maxBudget) * 100;
+          const fillWidth = item.budget > 0 ? Math.min((item.spent / item.budget) * 100, 100) : 0;
+          const isHovered = hoveredIdx === i;
+          const badge = getStatusBadge(spentPct);
 
           return (
             <motion.div
               key={item.id}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, delay: i * 0.04 }}
-              className="group py-2 rounded-[4px] hover:bg-muted/30 transition-colors duration-150 px-1 -mx-1"
-              title={`${item.company}: Orçado ${formatCurrency(item.budget)} · Realizado ${formatCurrency(item.spent)} (${spentPct}%)`}
+              className="grid grid-cols-[1fr_auto] items-center gap-4 px-5 py-3.5 cursor-default transition-colors duration-150"
+              style={{ background: isHovered ? 'hsl(var(--muted) / 0.25)' : 'transparent' }}
+              onMouseEnter={() => setHoveredIdx(i)}
+              onMouseLeave={() => setHoveredIdx(null)}
             >
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[12px] font-medium text-foreground truncate max-w-[40%]">
-                  {item.company}
-                </span>
+              {/* Left: avatar + name + bar */}
+              <div className="min-w-0 space-y-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-[10px] text-muted-foreground/50 hidden sm:inline">
-                    {formatCurrency(item.spent)} / {formatCurrency(item.budget)}
+                  {/* Avatar */}
+                  <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center shrink-0">
+                    <span className="text-[10px] font-semibold text-muted-foreground">
+                      {getInitials(item.company)}
+                    </span>
+                  </div>
+                  <span className="text-[12.5px] font-medium text-foreground truncate">
+                    {item.company}
                   </span>
-                  <span className={`text-[12px] font-semibold font-mono-data tabular-nums min-w-[32px] text-right ${getConsumptionColor(spentPct)}`}>
-                    {spentPct}%
+                  <span className="text-[10px] text-muted-foreground/40 shrink-0">
+                    {item.projectCount} {item.projectCount === 1 ? 'projeto' : 'projetos'}
                   </span>
                 </div>
+
+                {/* Progress bar */}
+                <div style={{ width: `${Math.max(relWidth, 12)}%` }}>
+                  <div className="h-[7px] rounded-full bg-muted/50 overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${fillWidth}%`,
+                        backgroundColor: getBarColor(spentPct),
+                        opacity: spentPct >= 75 ? 0.85 : 0.7,
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
-              {/* Progress track */}
-              <div className="relative" style={{ width: `${Math.max(barWidth, 8)}%` }}>
-                <div className="h-2 rounded-full bg-muted/40 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-[hsl(var(--navy))] transition-all duration-500"
-                    style={{ width: `${Math.min(spentWidth, 100)}%`, opacity: spentPct > 100 ? 1 : 0.7 }}
-                  />
+
+              {/* Right: values + badge */}
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="text-right">
+                  <div className="flex items-center gap-1 justify-end">
+                    <span className="text-[12px] font-semibold text-foreground font-mono-data">
+                      {formatCurrency(item.spent)}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground/40">/</span>
+                    <span className="text-[12px] text-muted-foreground/60 font-mono-data">
+                      {formatCurrency(item.budget)}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground/40 mt-0.5">
+                    Restante: {formatCurrency(item.budget - item.spent)}
+                  </p>
+                </div>
+
+                {/* Percentage badge */}
+                <div className={`min-w-[44px] text-center px-2 py-1 rounded-md ${badge.bg}`}>
+                  <span className={`text-[13px] font-bold font-mono-data ${badge.text}`}>
+                    {spentPct}%
+                  </span>
                 </div>
               </div>
             </motion.div>
           );
         })}
+      </div>
+
+      {/* Footer summary */}
+      <div className="px-5 py-3 border-t border-border/50 flex items-center justify-between">
+        <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-navy" />
+            <span className="text-[10px] text-muted-foreground/50">Realizado total</span>
+            <span className="text-[11px] font-semibold text-foreground font-mono-data">{formatCurrency(totalSpent)}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/20" />
+            <span className="text-[10px] text-muted-foreground/50">Disponível</span>
+            <span className="text-[11px] font-semibold text-foreground font-mono-data">{formatCurrency(totalBudget - totalSpent)}</span>
+          </div>
+        </div>
+
+        {/* Mini overall bar */}
+        <div className="flex items-center gap-2">
+          <div className="w-24 h-1.5 rounded-full bg-muted/40 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-navy transition-all duration-500"
+              style={{ width: `${pct}%`, opacity: 0.6 }}
+            />
+          </div>
+          <span className="text-[10px] font-semibold text-muted-foreground/50 font-mono-data">{pct}%</span>
+        </div>
       </div>
     </div>
   );
