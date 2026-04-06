@@ -120,8 +120,10 @@ export function useUpdateClient() {
     },
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: ['clients'] });
+      const { logo_url, ...rest } = vars;
+      const mapped = { ...rest, ...(logo_url !== undefined ? { logoUrl: logo_url } : {}) };
       return optimistic<Client>(qc, ['clients'], (old) =>
-        old.map((c) => c.id === vars.id ? { ...c, ...vars } : c)
+        old.map((c) => c.id === vars.id ? { ...c, ...mapped } : c)
       );
     },
     onError: (_err, _vars, ctx) => {
