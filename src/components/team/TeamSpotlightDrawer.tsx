@@ -62,8 +62,8 @@ export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, op
               )}
             </div>
             <div>
-              <DrawerTitle className="text-lg">{member.name}</DrawerTitle>
-              <DrawerDescription className="text-[13px]">{member.role}</DrawerDescription>
+              <DialogTitle className="text-lg">{member.name}</DialogTitle>
+              <DialogDescription className="text-[13px]">{member.role}</DialogDescription>
               <a href={`mailto:${member.email}`} className="flex items-center gap-1.5 mt-1 text-[12px] text-muted-foreground hover:text-foreground transition-colors" style={{ textDecoration: 'none' }}>
                 <Mail className="h-3 w-3" />{member.email}
               </a>
