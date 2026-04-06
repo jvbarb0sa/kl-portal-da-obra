@@ -85,12 +85,12 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
           {/* Legend */}
           <div className="hidden md:flex items-center gap-3">
             <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-muted-foreground/20" />
-              <span className="text-[10px] text-muted-foreground/60">Orçado</span>
+              <div className="w-2 h-2 rounded-full bg-black-haze-300 dark:bg-black-haze-600" />
+              <span className="text-[10px] text-muted-foreground">Orçado</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-navy" />
-              <span className="text-[10px] text-muted-foreground/60">Realizado</span>
+              <span className="text-[10px] text-muted-foreground">Realizado</span>
             </div>
           </div>
 
@@ -99,7 +99,7 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
       </div>
 
       {/* Rows */}
-      <div className="divide-y divide-border/35">
+      <div className="divide-y divide-border/50">
         {data.map((item, i) => {
           const spentPct = item.budget > 0 ? Math.round((item.spent / item.budget) * 100) : 0;
           const relWidth = (item.budget / maxBudget) * 100;
@@ -122,28 +122,28 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
               <div className="min-w-0 space-y-2">
                 <div className="flex items-center gap-2.5">
                   {/* Avatar */}
-                  <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center shrink-0">
-                    <span className="text-[10px] font-semibold text-muted-foreground">
+                  <div className="w-7 h-7 rounded-full bg-black-haze-200 dark:bg-black-haze-800 flex items-center justify-center shrink-0">
+                    <span className="text-[10px] font-semibold text-black-haze-600 dark:text-black-haze-300">
                       {getInitials(item.company)}
                     </span>
                   </div>
                   <span className="text-[12.5px] font-medium text-foreground truncate">
                     {item.company}
                   </span>
-                  <span className="text-[10px] text-muted-foreground/40 shrink-0">
+                  <span className="text-[10px] text-muted-foreground/60 shrink-0">
                     {item.projectCount} {item.projectCount === 1 ? 'projeto' : 'projetos'}
                   </span>
                 </div>
 
                 {/* Progress bar */}
                 <div style={{ width: `${Math.max(relWidth, 12)}%` }}>
-                  <div className="h-[7px] rounded-full bg-muted/50 overflow-hidden">
+                  <div className="h-[7px] rounded-full bg-black-haze-200 dark:bg-black-haze-800 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${fillWidth}%`,
                         backgroundColor: getBarColor(spentPct),
-                        opacity: spentPct >= 75 ? 0.85 : 0.7,
+                        opacity: spentPct >= 75 ? 0.9 : 0.8,
                       }}
                     />
                   </div>
@@ -157,12 +157,12 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
                     <span className="text-[12px] font-semibold text-foreground font-mono-data">
                       {formatCurrency(item.spent)}
                     </span>
-                    <span className="text-[11px] text-muted-foreground/40">/</span>
-                    <span className="text-[12px] text-muted-foreground/60 font-mono-data">
+                    <span className="text-[11px] text-muted-foreground/60">/</span>
+                    <span className="text-[12px] text-muted-foreground/80 font-mono-data">
                       {formatCurrency(item.budget)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground/40 mt-0.5">
+                  <p className="text-[10px] text-muted-foreground/60 mt-0.5">
                     Restante: {formatCurrency(item.budget - item.spent)}
                   </p>
                 </div>
@@ -180,29 +180,29 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
       </div>
 
       {/* Footer summary */}
-      <div className="px-5 py-3 border-t border-border/50 flex items-center justify-between">
+      <div className="px-5 py-3 border-t border-border flex items-center justify-between bg-secondary/40">
         <div className="flex items-center gap-5">
           <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-navy" />
-            <span className="text-[10px] text-muted-foreground/50">Realizado total</span>
+            <div className="w-2 h-2 rounded-full bg-navy" />
+            <span className="text-[10px] text-muted-foreground">Realizado total</span>
             <span className="text-[11px] font-semibold text-foreground font-mono-data">{formatCurrency(totalSpent)}</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/20" />
-            <span className="text-[10px] text-muted-foreground/50">Disponível</span>
+            <div className="w-2 h-2 rounded-full bg-black-haze-300 dark:bg-black-haze-600" />
+            <span className="text-[10px] text-muted-foreground">Disponível</span>
             <span className="text-[11px] font-semibold text-foreground font-mono-data">{formatCurrency(totalBudget - totalSpent)}</span>
           </div>
         </div>
 
         {/* Mini overall bar */}
         <div className="flex items-center gap-2">
-          <div className="w-24 h-1.5 rounded-full bg-muted/40 overflow-hidden">
+          <div className="w-24 h-1.5 rounded-full bg-black-haze-200 dark:bg-black-haze-800 overflow-hidden">
             <div
               className="h-full rounded-full bg-navy transition-all duration-500"
-              style={{ width: `${pct}%`, opacity: 0.6 }}
+              style={{ width: `${pct}%`, opacity: 0.75 }}
             />
           </div>
-          <span className="text-[10px] font-semibold text-muted-foreground/50 font-mono-data">{pct}%</span>
+          <span className="text-[10px] font-semibold text-muted-foreground font-mono-data">{pct}%</span>
         </div>
       </div>
     </div>
