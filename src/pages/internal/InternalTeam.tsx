@@ -142,6 +142,9 @@ const InternalTeam = () => {
             idleCount={idleCount}
           />
 
+          {/* Workload Distribution Chart */}
+          <TeamWorkloadChart members={teamMembers} stages={stages} overloadThreshold={OVERLOAD_THRESHOLD} />
+
           {/* Search + Role Filters */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
