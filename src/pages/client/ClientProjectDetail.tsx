@@ -47,6 +47,8 @@ const ClientProjectDetail = () => {
   const [comment, setComment] = useState('');
   const { toast } = useToast();
   useProjectStore();
+  useChecklistStore();
+  const addCommentMutation = useAddComment();
   const project = getStoreProjects().find(p => p.id === id);
 
   const tabParam = searchParams.get('tab');
