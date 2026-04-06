@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { Sparkline } from './Sparkline';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 interface SmartKpiCardProps {
   label: string;
@@ -9,6 +11,8 @@ interface SmartKpiCardProps {
   href?: string;
   alert?: boolean;
   icon?: React.ReactNode;
+  sparkData?: number[];
+  delta?: { value: string; direction: 'up' | 'down' | 'flat' };
 }
 
 export function SmartKpiCard({
@@ -19,6 +23,8 @@ export function SmartKpiCard({
   href,
   alert,
   icon,
+  sparkData,
+  delta,
 }: SmartKpiCardProps) {
   const toneStyles = {
     neutral: {
@@ -34,6 +40,14 @@ export function SmartKpiCard({
       dot: 'bg-emerald-500',
     },
   }[interpretationTone];
+
+  const deltaConfig = delta ? {
+    up: { icon: TrendingUp, color: 'text-emerald-600 dark:text-emerald-400' },
+    down: { icon: TrendingDown, color: 'text-destructive' },
+    flat: { icon: Minus, color: 'text-muted-foreground' },
+  }[delta.direction] : null;
+
+  const DeltaIcon = deltaConfig?.icon;
 
   const content = (
     <div
@@ -65,9 +79,27 @@ export function SmartKpiCard({
         )}
       </div>
 
-      <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
-        {value}
-      </p>
+      <div className="flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
+            {value}
+          </p>
+          {delta && DeltaIcon && (
+            <div className={cn('flex items-center gap-1 mt-1.5', deltaConfig?.color)}>
+              <DeltaIcon className="h-3 w-3" />
+              <span className="text-[10px] font-semibold">{delta.value} esta semana</span>
+            </div>
+          )}
+        </div>
+        {sparkData && sparkData.length >= 2 && (
+          <Sparkline
+            data={sparkData}
+            width={56}
+            height={22}
+            color={interpretationTone === 'warning' ? 'hsl(var(--status-warning))' : interpretationTone === 'positive' ? 'hsl(var(--status-success))' : 'hsl(var(--primary))'}
+          />
+        )}
+      </div>
 
       <div className="flex items-center gap-1.5 mt-3">
         <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', toneStyles.dot)} />
