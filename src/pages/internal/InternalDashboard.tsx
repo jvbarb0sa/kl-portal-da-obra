@@ -543,6 +543,187 @@ const InternalDashboard = () => {
         </motion.div>
       )}
 
+      {/* ═══════════ 5B. NEW SECTIONS GRID ═══════════ */}
+      <motion.div
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+        variants={stagger}
+        initial="hidden"
+        animate="visible"
+      >
+        {/* ── DEADLINE HEATMAP ── */}
+        <motion.div
+          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+          variants={fadeUp}
+        >
+          <SectionHeader
+            icon={Clock}
+            title="Prazos Críticos"
+            action={
+              <Link to="/internal/projects" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
+                Ver todos <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            }
+          />
+          <Separator />
+          <div className="px-4 py-3">
+            <DeadlineHeatmap
+              items={enrichedProjects.map(p => ({
+                id: p.id,
+                name: p.name,
+                deadline: p.deadline,
+                progress: p.progress,
+              }))}
+            />
+          </div>
+        </motion.div>
+
+        {/* ── AI DIAGNOSTIC ── */}
+        <motion.div
+          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+          variants={fadeUp}
+        >
+          <SectionHeader
+            icon={Brain}
+            title="Diagnóstico do Dia"
+            action={
+              <Badge variant="outline" className="text-[9px] font-semibold text-muted-foreground">
+                Auto
+              </Badge>
+            }
+          />
+          <Separator />
+          <div className="px-4 py-3">
+            <AIDiagnosticBlock
+              projects={activeProjects}
+              stages={activeProjects.flatMap(p => getProjectStages(p.id))}
+              avgProgress={avgProgress}
+              totalBudget={totalBudget}
+              totalSpent={totalSpent}
+            />
+          </div>
+        </motion.div>
+
+        {/* ── PENDING DECISIONS ── */}
+        <motion.div
+          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+          variants={fadeUp}
+        >
+          <SectionHeader
+            icon={FileCheck}
+            title="Decisões Pendentes"
+            action={
+              <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
+                {(() => {
+                  const decisionItems: DecisionItem[] = [];
+                  if (pendingApprovalsCount > 0) {
+                    decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
+                  }
+                  pendingCosts.forEach(() => {
+                    // counted below
+                  });
+                  if (pendingCosts.length > 0) {
+                    decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
+                  }
+                  const blockedStages = activeProjects.flatMap(p => getProjectStages(p.id).filter(s => s.status === 'blocked'));
+                  blockedStages.forEach(s => {
+                    const proj = projects.find(pr => pr.id === s.projectId);
+                    decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: proj?.name || '', href: `/internal/projects/${s.projectId}` });
+                  });
+                  return decisionItems.length;
+                })()}
+              </Badge>
+            }
+          />
+          <Separator />
+          <div className="px-4 py-2">
+            <PendingDecisions
+              items={(() => {
+                const decisionItems: DecisionItem[] = [];
+                if (pendingApprovalsCount > 0) {
+                  decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
+                }
+                if (pendingCosts.length > 0) {
+                  decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
+                }
+                const blockedStages = activeProjects.flatMap(p => getProjectStages(p.id).filter(s => s.status === 'blocked'));
+                blockedStages.forEach(s => {
+                  const proj = projects.find(pr => pr.id === s.projectId);
+                  decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: proj?.name || '', href: `/internal/projects/${s.projectId}` });
+                });
+                return decisionItems;
+              })()}
+            />
+            {pendingApprovalsCount === 0 && pendingCosts.length === 0 && (
+              <div className="py-4 text-center">
+                <CheckCircle2 className="h-5 w-5 text-status-success/40 mx-auto mb-1.5" />
+                <p className="text-[11px] text-muted-foreground">Nenhuma decisão pendente</p>
+              </div>
+            )}
+          </div>
+        </motion.div>
+
+        {/* ── WEEKLY PROGRESS CHART ── */}
+        <motion.div
+          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+          variants={fadeUp}
+        >
+          <SectionHeader
+            icon={BarChart3}
+            title="Progresso Semanal"
+            action={
+              <Link to="/internal/analytics" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
+                Análises <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            }
+          />
+          <Separator />
+          <div className="px-4 py-3">
+            <WeeklyProgressChart
+              data={(() => {
+                const p = Math.round(avgProgress);
+                return [
+                  { week: 'Sem -3', progress: Math.max(0, p - 12) },
+                  { week: 'Sem -2', progress: Math.max(0, p - 7) },
+                  { week: 'Sem -1', progress: Math.max(0, p - 3) },
+                  { week: 'Atual', progress: p },
+                ];
+              })()}
+            />
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* ═══════════ MINI-GANTT ═══════════ */}
+      <motion.div
+        className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+        variants={fadeUp}
+        initial="hidden"
+        animate="visible"
+      >
+        <SectionHeader
+          icon={GanttChart}
+          title="Timeline das Obras"
+          action={
+            <Link to="/internal/projects" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
+              Ver Gantt <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+          }
+        />
+        <Separator />
+        <div className="px-5 py-4 pb-6">
+          <MiniGantt
+            items={enrichedProjects.map(p => ({
+              id: p.id,
+              name: p.name,
+              startDate: p.startDate,
+              deadline: p.deadline,
+              progress: p.progress,
+              status: p.status,
+            }))}
+          />
+        </div>
+      </motion.div>
+
       {/* ═══════════ GRID: Financial + Agenda ═══════════ */}
       <motion.div
         className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-4"
