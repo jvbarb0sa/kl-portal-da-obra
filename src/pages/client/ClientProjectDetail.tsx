@@ -18,6 +18,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Button } from '@/components/ui/button';
 import { MentionTextarea } from '@/components/MentionTextarea';
 import { EmptyState } from '@/components/EmptyState';
+import { SuccessAnimation } from '@/components/SuccessAnimation';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { format, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -57,6 +58,7 @@ const ClientProjectDetail = () => {
 
   const [callDialogOpen, setCallDialogOpen] = useState(false);
   const [generatingReport, setGeneratingReport] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   // Hydration delay for skeleton
   const [ready, setReady] = useState(false);
@@ -128,8 +130,10 @@ const ClientProjectDetail = () => {
     if (latestUpdate) {
       addCommentMutation.mutate({ updateId: latestUpdate.id, content: comment.trim() });
     }
-    toast({ title: 'Comentário enviado', description: 'Sua mensagem foi registrada.' });
     setComment('');
+    setShowSuccess(true);
+    setTimeout(() => setShowSuccess(false), 1200);
+    toast({ title: 'Comentário enviado', description: 'Sua mensagem foi registrada.' });
   };
 
   const tabConfig = [
@@ -333,6 +337,7 @@ const ClientProjectDetail = () => {
         onOpenChange={setCallDialogOpen}
         projectId={project.id}
       />
+      <SuccessAnimation show={showSuccess} message="Comentário enviado!" />
     </motion.div>
   );
 };
