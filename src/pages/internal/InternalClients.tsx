@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
@@ -14,13 +14,14 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2 } from 'lucide-react';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
 import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
 import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 
 type SortKey = 'company' | 'name' | 'projects';
 type SortDir = 'asc' | 'desc';
@@ -49,6 +50,11 @@ export default function InternalClients() {
   const [editCnpj, setEditCnpj] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
+  const [editLogoUrl, setEditLogoUrl] = useState<string | null>(null);
+  const [editLogoFile, setEditLogoFile] = useState<File | null>(null);
+  const [editLogoPreview, setEditLogoPreview] = useState<string | null>(null);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>('company');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
@@ -124,14 +130,34 @@ export default function InternalClients() {
     if (!c) return;
     setEditId(id); setEditName(c.name); setEditCompany(c.company);
     setEditCnpj(c.cnpj || ''); setEditEmail(c.email); setEditPhone(c.phone || '');
+    setEditLogoUrl(c.logoUrl || null); setEditLogoFile(null);
+    setEditLogoPreview(c.logoUrl || null);
   }
 
-  function handleEditSave() {
+  async function handleEditSave() {
     if (!editId || !editName.trim() || !editCompany.trim() || !editEmail.trim()) {
       toast({ title: 'Preencha os campos obrigatórios', variant: 'destructive' }); return;
     }
+
+    let logoUrl = editLogoUrl;
+
+    if (editLogoFile) {
+      setUploadingLogo(true);
+      const ext = editLogoFile.name.split('.').pop() || 'png';
+      const path = `logos/${editId}_${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from('company-assets').upload(path, editLogoFile, { upsert: true });
+      if (uploadError) {
+        setUploadingLogo(false);
+        toast({ title: 'Erro no upload do logo', description: uploadError.message, variant: 'destructive' });
+        return;
+      }
+      const { data: urlData } = supabase.storage.from('company-assets').getPublicUrl(path);
+      logoUrl = urlData.publicUrl;
+      setUploadingLogo(false);
+    }
+
     updateClientMutation.mutate(
-      { id: editId, name: editName.trim(), company: editCompany.trim(), cnpj: editCnpj.trim() || undefined, email: editEmail.trim(), phone: editPhone.trim() || undefined },
+      { id: editId, name: editName.trim(), company: editCompany.trim(), cnpj: editCnpj.trim() || undefined, email: editEmail.trim(), phone: editPhone.trim() || undefined, logo_url: logoUrl },
       { onSuccess: () => setEditId(null) }
     );
   }
@@ -403,6 +429,59 @@ export default function InternalClients() {
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Editar Empresa</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
+            {/* Logo upload */}
+            <div className="space-y-2">
+              <Label>Logo da empresa</Label>
+              <div className="flex items-center gap-4">
+                <div className="relative h-16 w-16 rounded-md border border-border bg-muted/30 flex items-center justify-center overflow-hidden shrink-0">
+                  {editLogoPreview ? (
+                    <>
+                      <img src={editLogoPreview} alt="Logo" className="h-full w-full object-contain" />
+                      <button
+                        type="button"
+                        onClick={() => { setEditLogoFile(null); setEditLogoPreview(null); setEditLogoUrl(null); }}
+                        className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </>
+                  ) : (
+                    <Upload className="h-5 w-5 text-muted-foreground" />
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 text-xs"
+                    onClick={() => logoInputRef.current?.click()}
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    {editLogoPreview ? 'Trocar logo' : 'Enviar logo'}
+                  </Button>
+                  <p className="text-[10px] text-muted-foreground">PNG, JPG ou SVG. Máx 2MB.</p>
+                </div>
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > 2 * 1024 * 1024) {
+                      toast({ title: 'Arquivo muito grande', description: 'O logo deve ter no máximo 2MB.', variant: 'destructive' });
+                      return;
+                    }
+                    setEditLogoFile(file);
+                    setEditLogoPreview(URL.createObjectURL(file));
+                    e.target.value = '';
+                  }}
+                />
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Nome do contato *</Label><Input value={editName} onChange={(e) => setEditName(e.target.value)} /></div>
               <div className="space-y-2"><Label>Empresa *</Label><Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} /></div>
@@ -416,8 +495,10 @@ export default function InternalClients() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditId(null)}>Cancelar</Button>
-            <Button onClick={handleEditSave}>Salvar</Button>
+            <Button variant="outline" onClick={() => setEditId(null)} disabled={uploadingLogo}>Cancelar</Button>
+            <Button onClick={handleEditSave} disabled={uploadingLogo || updateClientMutation.isPending}>
+              {uploadingLogo ? <><Loader2 className="h-4 w-4 animate-spin mr-1.5" />Enviando logo...</> : 'Salvar'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
