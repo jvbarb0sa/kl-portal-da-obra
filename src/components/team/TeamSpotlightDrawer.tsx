@@ -1,4 +1,4 @@
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Mail, Briefcase, Activity } from 'lucide-react';
@@ -42,9 +42,9 @@ export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, op
   const uniqueProjects = [...new Set(stages.map(s => s.projectId))];
 
   return (
-    <Drawer open={open} onOpenChange={(v) => !v && onClose()}>
-      <DrawerContent className="max-h-[85vh]">
-        <DrawerHeader className="pb-2">
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto p-0">
+        <DialogHeader className="px-6 pt-6 pb-2">
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className={cn(
@@ -62,16 +62,16 @@ export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, op
               )}
             </div>
             <div>
-              <DrawerTitle className="text-lg">{member.name}</DrawerTitle>
-              <DrawerDescription className="text-[13px]">{member.role}</DrawerDescription>
+              <DialogTitle className="text-lg">{member.name}</DialogTitle>
+              <DialogDescription className="text-[13px]">{member.role}</DialogDescription>
               <a href={`mailto:${member.email}`} className="flex items-center gap-1.5 mt-1 text-[12px] text-muted-foreground hover:text-foreground transition-colors" style={{ textDecoration: 'none' }}>
                 <Mail className="h-3 w-3" />{member.email}
               </a>
             </div>
           </div>
-        </DrawerHeader>
+        </DialogHeader>
 
-        <div className="px-4 pb-6 space-y-5 overflow-y-auto">
+        <div className="px-6 pb-6 space-y-5">
           {/* KPI Row */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-[6px] p-3 text-center">
@@ -153,7 +153,7 @@ export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, op
             </div>
           )}
         </div>
-      </DrawerContent>
-    </Drawer>
+      </DialogContent>
+    </Dialog>
   );
 }
