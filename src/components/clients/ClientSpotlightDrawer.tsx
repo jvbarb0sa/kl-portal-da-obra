@@ -1,4 +1,4 @@
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
@@ -35,14 +35,14 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose }: Clien
   const riskCount = clientProjects.filter(p => p.status === 'risk').length;
 
   return (
-    <Drawer open={open} onOpenChange={(v) => !v && onClose()}>
-      <DrawerContent className="max-h-[85vh]">
-        <DrawerHeader className="pb-2">
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+        <DialogHeader className="pb-2">
           <div className="flex items-center gap-4">
             <ClientAvatar company={client.company} logoUrl={client.logoUrl} className="h-14 w-14 text-lg" />
             <div>
-              <DrawerTitle className="text-lg">{client.company}</DrawerTitle>
-              <DrawerDescription className="text-[13px]">{client.name}</DrawerDescription>
+              <DialogTitle className="text-lg">{client.company}</DialogTitle>
+              <DialogDescription className="text-[13px]">{client.name}</DialogDescription>
               <div className="flex items-center gap-3 mt-1 text-[12px] text-muted-foreground">
                 <a href={`mailto:${client.email}`} className="flex items-center gap-1 hover:text-foreground transition-colors" style={{ textDecoration: 'none' }}>
                   <Mail className="h-3 w-3" />{client.email}
@@ -53,9 +53,9 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose }: Clien
               </div>
             </div>
           </div>
-        </DrawerHeader>
+        </DialogHeader>
 
-        <div className="px-4 pb-6 space-y-5 overflow-y-auto">
+        <div className="space-y-5">
           {/* KPI Row */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-[6px] p-3 text-center">
@@ -135,7 +135,7 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose }: Clien
             </div>
           )}
         </div>
-      </DrawerContent>
-    </Drawer>
+      </DialogContent>
+    </Dialog>
   );
 }
