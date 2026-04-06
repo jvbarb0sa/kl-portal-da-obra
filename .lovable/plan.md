@@ -1,16 +1,29 @@
 
 
-## Converter TeamSpotlightDrawer de Drawer para Dialog
+## Redesign do "Orçamento por Empresa" — Estilo Dashboard Premium
 
-O drawer (bottom sheet) atual fica estranho no desktop. Vamos trocar para um `Dialog` (modal centralizado), mantendo todo o conteúdo interno igual.
+### Problema
+O gráfico atual usa Recharts com barras brutas em vermelho coral (`--primary: 8 81% 53%`) e navy sobrepostas. Isso cria um visual pesado e desalinhado do dashboard, que usa superfícies sutis, gradientes controlados e barras customizadas em CSS.
 
-### Alterações
+### Solução
+Substituir o BarChart do Recharts por **barras customizadas em CSS** — exatamente como o `ProjectProgressChart` do dashboard faz. Isso garante controle total sobre cores, tamanhos, hover effects e tipografia.
 
-**`src/components/team/TeamSpotlightDrawer.tsx`**
-- Substituir `Drawer`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`, `DrawerDescription` por `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`
-- Ajustar o `onOpenChange` para usar a mesma lógica de fechar
-- Manter `max-h-[85vh] overflow-y-auto` no conteúdo interno
-- Definir `sm:max-w-lg` no `DialogContent` para largura controlada
+### Alterações em `src/components/clients/ClientRevenueChart.tsx`
 
-Nenhuma alteração nos componentes que consomem (InternalTeam, ClientTeam) — as props `open`, `onClose`, `member` permanecem idênticas.
+**Remover**: Recharts (BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer)
+
+**Novo layout**:
+- Header mantém o padrão `panel` com ícone + título + KPIs inline + ChartExportButton
+- Corpo: lista de empresas, cada uma com:
+  - Nome da empresa à esquerda (text-[12px] font-medium)
+  - Duas barras horizontais em CSS (uma para "Orçado" em `bg-primary/20` com borda `bg-primary`, outra para "Realizado" em `bg-navy` com opacity)
+  - Barra de orçado como fundo (track) e barra de realizado sobreposta — estilo progress bar
+  - Percentual consumido à direita em `font-mono-data`
+  - Valores em hover (tooltip via `group-hover` CSS ou title attribute)
+- Cores: Orçado = track claro (`bg-muted/40`), Realizado = `bg-[hsl(var(--navy))]` preenchimento
+- Hover: `hover:bg-muted/50` na linha, transição 0.15s
+- Animação: staggered fade-in por linha
+
+### Resultado esperado
+Visual idêntico ao `ProjectProgressChart` — barras horizontais limpas, tipografia refinada, sem dependência de Recharts para este componente.
 
