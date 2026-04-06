@@ -180,29 +180,29 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
       </div>
 
       {/* Footer summary */}
-      <div className="px-5 py-3 border-t border-border/50 flex items-center justify-between">
+      <div className="px-5 py-3 border-t border-border flex items-center justify-between bg-secondary/40">
         <div className="flex items-center gap-5">
           <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-navy" />
-            <span className="text-[10px] text-muted-foreground/50">Realizado total</span>
+            <div className="w-2 h-2 rounded-full bg-navy" />
+            <span className="text-[10px] text-muted-foreground">Realizado total</span>
             <span className="text-[11px] font-semibold text-foreground font-mono-data">{formatCurrency(totalSpent)}</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/20" />
-            <span className="text-[10px] text-muted-foreground/50">Disponível</span>
+            <div className="w-2 h-2 rounded-full bg-black-haze-300 dark:bg-black-haze-600" />
+            <span className="text-[10px] text-muted-foreground">Disponível</span>
             <span className="text-[11px] font-semibold text-foreground font-mono-data">{formatCurrency(totalBudget - totalSpent)}</span>
           </div>
         </div>
 
         {/* Mini overall bar */}
         <div className="flex items-center gap-2">
-          <div className="w-24 h-1.5 rounded-full bg-muted/40 overflow-hidden">
+          <div className="w-24 h-1.5 rounded-full bg-black-haze-200 dark:bg-black-haze-800 overflow-hidden">
             <div
               className="h-full rounded-full bg-navy transition-all duration-500"
-              style={{ width: `${pct}%`, opacity: 0.6 }}
+              style={{ width: `${pct}%`, opacity: 0.75 }}
             />
           </div>
-          <span className="text-[10px] font-semibold text-muted-foreground/50 font-mono-data">{pct}%</span>
+          <span className="text-[10px] font-semibold text-muted-foreground font-mono-data">{pct}%</span>
         </div>
       </div>
     </div>
