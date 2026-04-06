@@ -467,7 +467,7 @@ const InternalDashboard = () => {
                   {/* Progress ring */}
                   <ProgressRing value={p.progress} color={ringColor} />
 
-                  {/* Name + Client + Insight */}
+                  {/* Name + Client + Insight + Stage bars */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
@@ -488,6 +488,7 @@ const InternalDashboard = () => {
                         </>
                       )}
                     </div>
+                    <StageMiniBars stages={p.stages} className="mt-2 max-w-[200px]" />
                   </div>
 
                   {/* Next step */}
