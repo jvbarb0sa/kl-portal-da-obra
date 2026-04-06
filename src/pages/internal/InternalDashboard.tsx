@@ -384,19 +384,20 @@ const InternalDashboard = () => {
           </div>
         ) : (
           <motion.div
-            className="flex items-center gap-4 px-5 py-4 rounded-xl bg-status-success text-white shadow-lg shadow-status-success/25"
+            className="flex items-center gap-4 px-5 py-4 rounded-xl text-white shadow-lg"
+            style={{ background: 'hsl(160, 40%, 16%)', boxShadow: '0 4px 20px hsla(160, 40%, 10%, 0.35)' }}
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, delay: 0.3 }}
           >
-            <div className="h-10 w-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
-              <CheckCircle2 className="h-5 w-5 text-white" />
+            <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'hsla(160, 50%, 40%, 0.2)' }}>
+              <CheckCircle2 className="h-5 w-5 text-emerald-400" />
             </div>
             <div className="flex-1">
               <p className="text-sm font-bold tracking-tight">Operação sob controle</p>
-              <p className="text-xs text-white/75">Nenhum item crítico identificado hoje</p>
+              <p className="text-xs text-white/60">Nenhum item crítico identificado hoje</p>
             </div>
-            <div className="text-[10px] font-semibold uppercase tracking-widest bg-white/15 px-2.5 py-1 rounded-full">
+            <div className="text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full" style={{ background: 'hsla(160, 50%, 40%, 0.15)', color: 'hsl(160, 60%, 65%)' }}>
               Tudo OK
             </div>
           </motion.div>
