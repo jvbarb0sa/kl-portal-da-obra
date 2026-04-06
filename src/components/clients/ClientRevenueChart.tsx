@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { DollarSign, Download } from 'lucide-react';
+import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { ChartExportButton } from '@/components/dashboard/ChartExportButton';
+import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import type { Project } from '@/types';
 
 interface ClientRevenueChartProps {
@@ -22,9 +23,6 @@ function getStatusBadge(pct: number) {
   return { bg: 'bg-muted', text: 'text-muted-foreground' };
 }
 
-function getInitials(name: string): string {
-  return name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-}
 
 export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
@@ -122,11 +120,7 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
               <div className="min-w-0 space-y-2">
                 <div className="flex items-center gap-2.5">
                   {/* Avatar */}
-                  <div className="w-7 h-7 rounded-full bg-black-haze-200 dark:bg-black-haze-800 flex items-center justify-center shrink-0">
-                    <span className="text-[10px] font-semibold text-black-haze-600 dark:text-black-haze-300">
-                      {getInitials(item.company)}
-                    </span>
-                  </div>
+                    <ClientAvatar company={item.company} className="w-7 h-7" />
                   <span className="text-[12.5px] font-medium text-foreground truncate">
                     {item.company}
                   </span>
