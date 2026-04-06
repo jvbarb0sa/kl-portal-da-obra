@@ -120,11 +120,7 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
               <div className="min-w-0 space-y-2">
                 <div className="flex items-center gap-2.5">
                   {/* Avatar */}
-                  <div className="w-7 h-7 rounded-full bg-black-haze-200 dark:bg-black-haze-800 flex items-center justify-center shrink-0">
-                    <span className="text-[10px] font-semibold text-black-haze-600 dark:text-black-haze-300">
-                      {getInitials(item.company)}
-                    </span>
-                  </div>
+                    <ClientAvatar company={item.company} className="w-7 h-7" />
                   <span className="text-[12.5px] font-medium text-foreground truncate">
                     {item.company}
                   </span>
