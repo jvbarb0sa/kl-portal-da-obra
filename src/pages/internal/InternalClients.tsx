@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { useUpdateClient, useDeleteClient } from '@/hooks/useSupabaseMutations';
@@ -17,9 +18,18 @@ import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, 
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
+import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
+import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
+import { cn } from '@/lib/utils';
 
 type SortKey = 'company' | 'name' | 'projects';
 type SortDir = 'asc' | 'desc';
+type StatusFilter = 'all' | 'risk' | 'no_project';
+
+const fadeUp = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+};
 
 export default function InternalClients() {
   const { clients } = useClientStore();
@@ -30,6 +40,7 @@ export default function InternalClients() {
   const deleteClientMutation = useDeleteClient();
 
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
@@ -41,28 +52,22 @@ export default function InternalClients() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>('company');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
+  const [spotlightClient, setSpotlightClient] = useState<typeof clients[0] | null>(null);
 
   const projectCountMap = useMemo(() =>
-    projects.reduce<Record<string, number>>((acc, p) => {
-      acc[p.clientId] = (acc[p.clientId] || 0) + 1;
-      return acc;
-    }, {}),
+    projects.reduce<Record<string, number>>((acc, p) => { acc[p.clientId] = (acc[p.clientId] || 0) + 1; return acc; }, {}),
   [projects]);
 
   const activeProjectCountMap = useMemo(() =>
     projects.reduce<Record<string, number>>((acc, p) => {
-      if (p.status === 'active' || p.status === 'risk') {
-        acc[p.clientId] = (acc[p.clientId] || 0) + 1;
-      }
+      if (p.status === 'active' || p.status === 'risk') acc[p.clientId] = (acc[p.clientId] || 0) + 1;
       return acc;
     }, {}),
   [projects]);
 
   const riskProjectCountMap = useMemo(() =>
     projects.reduce<Record<string, number>>((acc, p) => {
-      if (p.status === 'risk') {
-        acc[p.clientId] = (acc[p.clientId] || 0) + 1;
-      }
+      if (p.status === 'risk') acc[p.clientId] = (acc[p.clientId] || 0) + 1;
       return acc;
     }, {}),
   [projects]);
@@ -70,16 +75,30 @@ export default function InternalClients() {
   // KPIs
   const totalProjects = projects.length;
   const clientsWithoutProject = clients.filter(c => !projectCountMap[c.id]).length;
+  const totalBudget = projects.reduce((a, p) => a + p.budget, 0);
+  const avgTicket = clients.length > 0 ? totalBudget / clients.length : 0;
+  const riskClients = clients.filter(c => (riskProjectCountMap[c.id] || 0) > 0).length;
+
+  // Health score per client
+  const healthScore = useCallback((clientId: string) => {
+    const total = projectCountMap[clientId] || 0;
+    if (total === 0) return -1; // no projects
+    const risk = riskProjectCountMap[clientId] || 0;
+    if (risk > 0) return 0; // red
+    const active = activeProjectCountMap[clientId] || 0;
+    if (active > 0) return 2; // green
+    return 1; // neutral
+  }, [projectCountMap, riskProjectCountMap, activeProjectCountMap]);
 
   const filtered = useMemo(() => {
     let result = clients;
     if (search.trim()) {
       const q = search.toLowerCase();
-      result = result.filter((c) =>
-        c.company.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)
-      );
+      result = result.filter(c => c.company.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q));
     }
-    // Sort
+    if (statusFilter === 'risk') result = result.filter(c => (riskProjectCountMap[c.id] || 0) > 0);
+    if (statusFilter === 'no_project') result = result.filter(c => !projectCountMap[c.id]);
+
     result = [...result].sort((a, b) => {
       let cmp = 0;
       if (sortKey === 'company') cmp = a.company.localeCompare(b.company);
@@ -88,15 +107,11 @@ export default function InternalClients() {
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return result;
-  }, [clients, search, sortKey, sortDir, projectCountMap]);
+  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap]);
 
   function toggleSort(key: SortKey) {
-    if (sortKey === key) {
-      setSortDir(d => d === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortKey(key);
-      setSortDir('asc');
-    }
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortKey(key); setSortDir('asc'); }
   }
 
   function SortIcon({ col }: { col: SortKey }) {
@@ -105,7 +120,7 @@ export default function InternalClients() {
   }
 
   function openEdit(id: string) {
-    const c = clients.find((x) => x.id === id);
+    const c = clients.find(x => x.id === id);
     if (!c) return;
     setEditId(id); setEditName(c.name); setEditCompany(c.company);
     setEditCnpj(c.cnpj || ''); setEditEmail(c.email); setEditPhone(c.phone || '');
@@ -123,7 +138,7 @@ export default function InternalClients() {
 
   function handleDelete() {
     if (!deleteId) return;
-    const c = clients.find((x) => x.id === deleteId);
+    const c = clients.find(x => x.id === deleteId);
     if ((projectCountMap[deleteId] || 0) > 0) {
       toast({ title: 'Não é possível excluir', description: `"${c?.company}" possui projetos vinculados.`, variant: 'destructive' });
       setDeleteId(null); return;
@@ -131,20 +146,23 @@ export default function InternalClients() {
     deleteClientMutation.mutate(deleteId, { onSuccess: () => setDeleteId(null), onError: () => setDeleteId(null) });
   }
 
+  function HealthDot({ clientId }: { clientId: string }) {
+    const score = healthScore(clientId);
+    if (score === -1) return <div className="w-2 h-2 rounded-full bg-muted-foreground/30" title="Sem projeto" />;
+    if (score === 0) return <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" title="Em risco" />;
+    if (score === 2) return <div className="w-2 h-2 rounded-full bg-emerald-500" title="Saudável" />;
+    return <div className="w-2 h-2 rounded-full bg-muted-foreground/40" title="Neutro" />;
+  }
+
   function ProjectMiniStatus({ clientId }: { clientId: string }) {
     const total = projectCountMap[clientId] || 0;
     const active = activeProjectCountMap[clientId] || 0;
     const risk = riskProjectCountMap[clientId] || 0;
-
-    if (total === 0) {
-      return <span className="text-xs text-muted-foreground italic">Nenhum</span>;
-    }
-
+    if (total === 0) return <span className="text-xs text-muted-foreground italic">Nenhum</span>;
     return (
       <div className="flex items-center gap-1.5 flex-wrap">
         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-muted text-xs font-mono tabular-nums">
-          <LayoutGrid className="h-3 w-3" />
-          {total}
+          <LayoutGrid className="h-3 w-3" />{total}
         </span>
         {active > 0 && (
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold tabular-nums">
@@ -160,27 +178,68 @@ export default function InternalClients() {
     );
   }
 
+  const filterChips: { key: StatusFilter; label: string; count?: number }[] = [
+    { key: 'all', label: 'Todas' },
+    { key: 'risk', label: 'Com risco', count: riskClients },
+    { key: 'no_project', label: 'Sem projeto', count: clientsWithoutProject },
+  ];
+
   return (
     <div className="p-5 md:p-7 space-y-6">
-      <PageHero title="Gestão de Empresas" subtitle={`${clients.length} empresas cadastradas`}>
-        <Button onClick={() => setCreateOpen(true)} className="gap-2" size={isMobile ? 'sm' : 'default'}>
-          <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">Nova Empresa</span>
-          <span className="sm:hidden">Nova</span>
-        </Button>
-      </PageHero>
+      <motion.div {...fadeUp}>
+        <PageHero title="Gestão de Empresas" subtitle={`${clients.length} empresa${clients.length !== 1 ? 's' : ''} cadastrada${clients.length !== 1 ? 's' : ''}`}>
+          <Button onClick={() => setCreateOpen(true)} className="gap-2" size={isMobile ? 'sm' : 'default'}>
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">Nova Empresa</span>
+            <span className="sm:hidden">Nova</span>
+          </Button>
+        </PageHero>
+      </motion.div>
 
       {/* Summary Strip */}
       <ClientSummaryStrip
         totalClients={clients.length}
         totalProjects={totalProjects}
         clientsWithoutProject={clientsWithoutProject}
+        totalBudget={totalBudget}
+        avgTicket={avgTicket}
+        riskClients={riskClients}
       />
 
-      <div className="relative md:max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar empresa, contato ou email..." className="pl-9" />
-      </div>
+      {/* Revenue Chart */}
+      <ClientRevenueChart clients={clients} projects={projects} />
+
+      {/* Search + Status Filters */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, delay: 0.16 }}
+        className="flex flex-col sm:flex-row items-start sm:items-center gap-3"
+      >
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar empresa, contato ou email..." className="pl-9 h-9 text-[13px]" />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {filterChips.map(chip => (
+            <button
+              key={chip.key}
+              onClick={() => setStatusFilter(statusFilter === chip.key ? 'all' : chip.key)}
+              className={cn(
+                "px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors border",
+                statusFilter === chip.key
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card text-muted-foreground border-border hover:bg-muted"
+              )}
+            >
+              {chip.label}
+              {chip.count !== undefined && chip.count > 0 && (
+                <span className="ml-1 opacity-70">{chip.count}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </motion.div>
 
       {/* Mobile: Cards */}
       {isMobile ? (
@@ -191,67 +250,67 @@ export default function InternalClients() {
                 <div className="flex flex-col items-center gap-3">
                   <ClientAvatar company="?" className="h-10 w-10 text-muted-foreground/40" />
                   <p className="text-sm text-muted-foreground">Nenhuma empresa cadastrada.</p>
-                  <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
-                    <Plus className="h-4 w-4" /> Nova Empresa
-                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5"><Plus className="h-4 w-4" /> Nova Empresa</Button>
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">Nenhuma empresa encontrada.</p>
               )}
             </div>
           )}
-          {filtered.map((c) => (
-            <div key={c.id} className="panel p-4">
+          {filtered.map((c, i) => (
+            <motion.div
+              key={c.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: i * 0.05, ease: 'easeOut' }}
+              onClick={() => setSpotlightClient(c)}
+              className="bg-card border border-border rounded-[6px] p-4 cursor-pointer transition-all hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] active:scale-[0.985]"
+            >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <ClientAvatar company={c.company} className="h-9 w-9" />
+                  <div className="relative">
+                    <ClientAvatar company={c.company} className="h-10 w-10" />
+                    <div className="absolute -top-0.5 -right-0.5"><HealthDot clientId={c.id} /></div>
+                  </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground truncate">{c.company}</p>
+                    <p className="text-sm font-bold text-foreground truncate">{c.company}</p>
                     <p className="text-xs text-muted-foreground">{c.name}</p>
                   </div>
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={(e) => e.stopPropagation()}>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => openEdit(c.id)}>
-                      <Pencil className="h-4 w-4 mr-2" /> Editar
-                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => openEdit(c.id)}><Pencil className="h-4 w-4 mr-2" /> Editar</DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(c.id)}>
-                      <Trash2 className="h-4 w-4 mr-2" /> Excluir
-                    </DropdownMenuItem>
+                    <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(c.id)}><Trash2 className="h-4 w-4 mr-2" /> Excluir</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
               <div className="space-y-1 text-xs text-muted-foreground">
                 {c.cnpj && <p className="font-mono tabular-nums">{c.cnpj}</p>}
-                <div className="flex items-center gap-1.5">
-                  <Mail className="h-3 w-3" />
-                  <span className="font-mono tabular-nums">{c.email}</span>
-                </div>
-                {c.phone && (
-                  <div className="flex items-center gap-1.5">
-                    <Phone className="h-3 w-3" />
-                    <span className="font-mono tabular-nums">{c.phone}</span>
-                  </div>
-                )}
-                <div className="flex items-center justify-end mt-1">
-                  <ProjectMiniStatus clientId={c.id} />
-                </div>
+                <div className="flex items-center gap-1.5"><Mail className="h-3 w-3" /><span className="truncate">{c.email}</span></div>
+                {c.phone && <div className="flex items-center gap-1.5"><Phone className="h-3 w-3" /><span>{c.phone}</span></div>}
+                <div className="flex items-center justify-end mt-1"><ProjectMiniStatus clientId={c.id} /></div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       ) : (
         /* Desktop: Table */
-        <div className="border border-border rounded-[6px] bg-card">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, delay: 0.2 }}
+          className="border border-border rounded-[6px] bg-card"
+        >
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-8" />
                 <TableHead>
                   <button onClick={() => toggleSort('company')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
                     Empresa <SortIcon col="company" />
@@ -276,62 +335,70 @@ export default function InternalClients() {
             <TableBody>
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-12">
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-12">
                     {clients.length === 0 ? (
                       <div className="flex flex-col items-center gap-3">
                         <ClientAvatar company="?" className="h-10 w-10" />
                         <p>Nenhuma empresa cadastrada ainda.</p>
-                        <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
-                          <Plus className="h-4 w-4" /> Nova Empresa
-                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5"><Plus className="h-4 w-4" /> Nova Empresa</Button>
                       </div>
-                    ) : (
-                      'Nenhuma empresa encontrada.'
-                    )}
+                    ) : 'Nenhuma empresa encontrada.'}
                   </TableCell>
                 </TableRow>
               )}
-              {filtered.map((c) => (
-                <TableRow key={c.id} className="group hover:bg-muted/50 transition-colors cursor-default">
+              {filtered.map((c, i) => (
+                <motion.tr
+                  key={c.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: i * 0.03 }}
+                  onClick={() => setSpotlightClient(c)}
+                  className="group hover:bg-muted/50 transition-colors cursor-pointer border-b border-border last:border-0"
+                >
+                  <TableCell className="w-8 pr-0"><HealthDot clientId={c.id} /></TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2.5">
                       <ClientAvatar company={c.company} className="h-8 w-8" />
-                      <span className="font-medium">{c.company}</span>
+                      <span className="font-semibold text-[13px]">{c.company}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono tabular-nums text-xs">{c.cnpj || '-'}</TableCell>
-                  <TableCell>{c.name}</TableCell>
+                  <TableCell className="font-mono tabular-nums text-xs">{c.cnpj || '—'}</TableCell>
+                  <TableCell className="text-[13px]">{c.name}</TableCell>
                   <TableCell className="font-mono tabular-nums text-xs">{c.email}</TableCell>
-                  <TableCell className="font-mono tabular-nums text-xs">{c.phone || '-'}</TableCell>
-                  <TableCell>
-                    <ProjectMiniStatus clientId={c.id} />
-                  </TableCell>
+                  <TableCell className="font-mono tabular-nums text-xs">{c.phone || '—'}</TableCell>
+                  <TableCell><ProjectMiniStatus clientId={c.id} /></TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => openEdit(c.id)}>
-                          <Pencil className="h-4 w-4 mr-2" /> Editar
-                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openEdit(c.id); }}><Pencil className="h-4 w-4 mr-2" /> Editar</DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(c.id)}>
-                          <Trash2 className="h-4 w-4 mr-2" /> Excluir
-                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive" onClick={(e) => { e.stopPropagation(); setDeleteId(c.id); }}><Trash2 className="h-4 w-4 mr-2" /> Excluir</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
-                </TableRow>
+                </motion.tr>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </motion.div>
       )}
 
+      {/* Spotlight Drawer */}
+      <ClientSpotlightDrawer
+        client={spotlightClient}
+        projects={projects}
+        open={!!spotlightClient}
+        onClose={() => setSpotlightClient(null)}
+      />
+
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
+
+      {/* Edit Dialog */}
       <Dialog open={!!editId} onOpenChange={(open) => { if (!open) setEditId(null); }}>
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Editar Empresa</DialogTitle></DialogHeader>
@@ -354,6 +421,8 @@ export default function InternalClients() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation */}
       <AlertDialog open={!!deleteId} onOpenChange={(open) => { if (!open) { setDeleteId(null); setDeleteConfirmName(''); } }}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -363,13 +432,7 @@ export default function InternalClients() {
               <span className="block text-sm">Para confirmar, digite <span className="font-semibold text-foreground">"{clients.find(c => c.id === deleteId)?.company}"</span> abaixo:</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <Input
-            value={deleteConfirmName}
-            onChange={(e) => setDeleteConfirmName(e.target.value)}
-            placeholder="Digite o nome da empresa"
-            className="mt-1"
-            autoFocus
-          />
+          <Input value={deleteConfirmName} onChange={(e) => setDeleteConfirmName(e.target.value)} placeholder="Digite o nome da empresa" className="mt-1" autoFocus />
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setDeleteConfirmName('')}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
