@@ -1,11 +1,18 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
 import { useAuth } from '@/components/AuthProvider';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
 import { ProfileAccountTab } from '@/components/profile/ProfileAccountTab';
 import { ProfilePreferencesTab } from '@/components/profile/ProfilePreferencesTab';
 import { ProfileSecurityTab } from '@/components/profile/ProfileSecurityTab';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { Settings, Shield, User } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const fadeUp = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+};
 
 export default function ClientProfile() {
   const { user, profile } = useAuth();
@@ -25,19 +32,29 @@ export default function ClientProfile() {
   const [dailySummary, setDailySummary] = useState(true);
   const [notifications, setNotifications] = useState({ push: true, sms: false, email: true });
 
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 120);
+    return () => clearTimeout(t);
+  }, []);
+
   const tabs = [
     { key: 'account' as const, label: 'Minha conta', icon: User },
     { key: 'preferences' as const, label: 'Preferências', icon: Settings },
     { key: 'security' as const, label: 'Segurança', icon: Shield },
   ];
 
+  if (!ready) return <PageSkeleton variant="profile" />;
+
   return (
     <>
-      <div className="min-h-full bg-background">
+      <motion.div className="min-h-full bg-background" initial="initial" animate="animate">
         <div className="w-full max-w-full p-7 md:px-8 box-border">
-          <h1 className="text-foreground text-2xl font-bold mb-6">Minha conta</h1>
+          <motion.h1 className="text-foreground text-2xl font-bold mb-6" variants={fadeUp} initial="initial" animate="animate">
+            Minha conta
+          </motion.h1>
 
-          <div className="border-b border-border mb-7">
+          <motion.div className="border-b border-border mb-7" variants={fadeUp} initial="initial" animate="animate">
             <div className="flex gap-0">
               {tabs.map(tab => (
                 <button
@@ -57,40 +74,42 @@ export default function ClientProfile() {
                 </button>
               ))}
             </div>
-          </div>
+          </motion.div>
 
-          {activeTab === 'account' && (
-            <ProfileAccountTab
-              profileName={profileName}
-              profileEmail={profileEmail}
-              profilePhone={profilePhone}
-              profileTitle={profileTitle}
-              profileAvatar={profileAvatar}
-              initials={initials}
-              onEditOpen={() => setEditOpen(true)}
-            />
-          )}
+          <motion.div variants={fadeUp} initial="initial" animate="animate">
+            {activeTab === 'account' && (
+              <ProfileAccountTab
+                profileName={profileName}
+                profileEmail={profileEmail}
+                profilePhone={profilePhone}
+                profileTitle={profileTitle}
+                profileAvatar={profileAvatar}
+                initials={initials}
+                onEditOpen={() => setEditOpen(true)}
+              />
+            )}
 
-          {activeTab === 'preferences' && (
-            <ProfilePreferencesTab
-              theme={theme}
-              setTheme={setTheme}
-              language={language}
-              setLanguage={setLanguage}
-              timezone={timezone}
-              setTimezone={setTimezone}
-              dailySummary={dailySummary}
-              setDailySummary={setDailySummary}
-              notifications={notifications}
-              setNotifications={setNotifications}
-            />
-          )}
+            {activeTab === 'preferences' && (
+              <ProfilePreferencesTab
+                theme={theme}
+                setTheme={setTheme}
+                language={language}
+                setLanguage={setLanguage}
+                timezone={timezone}
+                setTimezone={setTimezone}
+                dailySummary={dailySummary}
+                setDailySummary={setDailySummary}
+                notifications={notifications}
+                setNotifications={setNotifications}
+              />
+            )}
 
-          {activeTab === 'security' && (
-            <ProfileSecurityTab profileEmail={profileEmail} />
-          )}
+            {activeTab === 'security' && (
+              <ProfileSecurityTab profileEmail={profileEmail} />
+            )}
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       <ProfileEditDrawer open={editOpen} onOpenChange={setEditOpen} />
     </>
