@@ -3,6 +3,7 @@ import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import { addDays } from 'date-fns';
 import { getProjectStages } from '@/stores/projectStore';
+import { Sparkline } from '@/components/dashboard/Sparkline';
 import type { Stage } from '@/types';
 import { ArrowRight, Sun, Sunset, Moon } from 'lucide-react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
