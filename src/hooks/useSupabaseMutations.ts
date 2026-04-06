@@ -106,13 +106,14 @@ export function useAddClient() {
 export function useUpdateClient() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...data }: { id: string; name?: string; company?: string; cnpj?: string; email?: string; phone?: string }) => {
+    mutationFn: async ({ id, ...data }: { id: string; name?: string; company?: string; cnpj?: string; email?: string; phone?: string; logo_url?: string | null }) => {
       const mapped: Record<string, any> = {};
       if (data.name !== undefined) mapped.name = data.name;
       if (data.company !== undefined) mapped.company = data.company;
       if (data.cnpj !== undefined) mapped.cnpj = data.cnpj || null;
       if (data.email !== undefined) mapped.email = data.email;
       if (data.phone !== undefined) mapped.phone = data.phone || null;
+      if (data.logo_url !== undefined) mapped.logo_url = data.logo_url;
       const { error } = await supabase.from('clients').update(mapped).eq('id', id);
       if (error) throw error;
       return { id, ...data };
