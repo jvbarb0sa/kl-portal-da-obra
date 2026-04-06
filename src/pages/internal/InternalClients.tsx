@@ -269,7 +269,7 @@ export default function InternalClients() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="relative">
-                    <ClientAvatar company={c.company} className="h-10 w-10" />
+                    <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-10 w-10" />
                     <div className="absolute -top-0.5 -right-0.5"><HealthDot clientId={c.id} /></div>
                   </div>
                   <div className="min-w-0">
@@ -358,7 +358,7 @@ export default function InternalClients() {
                   <TableCell className="w-8 pr-0"><HealthDot clientId={c.id} /></TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2.5">
-                      <ClientAvatar company={c.company} className="h-8 w-8" />
+                      <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-8 w-8" />
                       <span className="font-semibold text-[13px]">{c.company}</span>
                     </div>
                   </TableCell>

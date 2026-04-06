@@ -3,16 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { Building2, Mail, Phone, HardHat, DollarSign } from 'lucide-react';
-import type { Project } from '@/types';
-
-interface Client {
-  id: string;
-  name: string;
-  company: string;
-  email: string;
-  phone?: string;
-  cnpj?: string;
-}
+import type { Client, Project } from '@/types';
 
 interface ClientSpotlightDrawerProps {
   client: Client | null;
@@ -48,7 +39,7 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose }: Clien
       <DrawerContent className="max-h-[85vh]">
         <DrawerHeader className="pb-2">
           <div className="flex items-center gap-4">
-            <ClientAvatar company={client.company} className="h-14 w-14 text-lg" />
+            <ClientAvatar company={client.company} logoUrl={client.logoUrl} className="h-14 w-14 text-lg" />
             <div>
               <DrawerTitle className="text-lg">{client.company}</DrawerTitle>
               <DrawerDescription className="text-[13px]">{client.name}</DrawerDescription>

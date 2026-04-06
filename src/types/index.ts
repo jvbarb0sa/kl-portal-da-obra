@@ -55,6 +55,7 @@ export interface Client {
   cnpj?: string;
   email: string;
   phone?: string;
+  logoUrl?: string;
 }
 
 export interface TeamMember {

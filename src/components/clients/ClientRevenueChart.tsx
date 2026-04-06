@@ -7,7 +7,7 @@ import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import type { Project } from '@/types';
 
 interface ClientRevenueChartProps {
-  clients: { id: string; company: string }[];
+  clients: { id: string; company: string; logoUrl?: string }[];
   projects: Project[];
 }
 
@@ -29,11 +29,11 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const { data, totalBudget, totalSpent, pct } = useMemo(() => {
-    const map: Record<string, { budget: number; spent: number; company: string; projectCount: number }> = {};
+    const map: Record<string, { budget: number; spent: number; company: string; logoUrl?: string; projectCount: number }> = {};
     projects.forEach(p => {
       if (!map[p.clientId]) {
         const client = clients.find(c => c.id === p.clientId);
-        map[p.clientId] = { budget: 0, spent: 0, company: client?.company || '?', projectCount: 0 };
+        map[p.clientId] = { budget: 0, spent: 0, company: client?.company || '?', logoUrl: client?.logoUrl, projectCount: 0 };
       }
       map[p.clientId].budget += p.budget;
       map[p.clientId].spent += p.spent;
@@ -120,7 +120,7 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
               <div className="min-w-0 space-y-2">
                 <div className="flex items-center gap-2.5">
                   {/* Avatar */}
-                    <ClientAvatar company={item.company} className="w-7 h-7" />
+                    <ClientAvatar company={item.company} logoUrl={item.logoUrl} className="w-7 h-7" />
                   <span className="text-[12.5px] font-medium text-foreground truncate">
                     {item.company}
                   </span>
