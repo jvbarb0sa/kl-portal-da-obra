@@ -157,12 +157,12 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
                     <span className="text-[12px] font-semibold text-foreground font-mono-data">
                       {formatCurrency(item.spent)}
                     </span>
-                    <span className="text-[11px] text-muted-foreground/40">/</span>
-                    <span className="text-[12px] text-muted-foreground/60 font-mono-data">
+                    <span className="text-[11px] text-muted-foreground/60">/</span>
+                    <span className="text-[12px] text-muted-foreground/80 font-mono-data">
                       {formatCurrency(item.budget)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground/40 mt-0.5">
+                  <p className="text-[10px] text-muted-foreground/60 mt-0.5">
                     Restante: {formatCurrency(item.budget - item.spent)}
                   </p>
                 </div>
