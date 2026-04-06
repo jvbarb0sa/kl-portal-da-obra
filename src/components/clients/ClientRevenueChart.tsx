@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { DollarSign, Download } from 'lucide-react';
+import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { ChartExportButton } from '@/components/dashboard/ChartExportButton';
+import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import type { Project } from '@/types';
 
 interface ClientRevenueChartProps {
