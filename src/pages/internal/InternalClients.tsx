@@ -358,7 +358,7 @@ export default function InternalClients() {
                   <TableCell className="w-8 pr-0"><HealthDot clientId={c.id} /></TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2.5">
-                      <ClientAvatar company={c.company} className="h-8 w-8" />
+                      <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-8 w-8" />
                       <span className="font-semibold text-[13px]">{c.company}</span>
                     </div>
                   </TableCell>

@@ -48,7 +48,7 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose }: Clien
       <DrawerContent className="max-h-[85vh]">
         <DrawerHeader className="pb-2">
           <div className="flex items-center gap-4">
-            <ClientAvatar company={client.company} className="h-14 w-14 text-lg" />
+            <ClientAvatar company={client.company} logoUrl={client.logoUrl} className="h-14 w-14 text-lg" />
             <div>
               <DrawerTitle className="text-lg">{client.company}</DrawerTitle>
               <DrawerDescription className="text-[13px]">{client.name}</DrawerDescription>
