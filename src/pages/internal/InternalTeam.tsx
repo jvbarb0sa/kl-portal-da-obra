@@ -1,32 +1,32 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import { getStoreStages, useProjectStore } from '@/stores/projectStore';
 import { useTeamStore } from '@/stores/teamStore';
 import { useAddTeamMember, useUpdateTeamMember, useDeleteTeamMember } from '@/hooks/useSupabaseMutations';
+import { usePresence } from '@/hooks/usePresence';
+import { useAuth } from '@/components/AuthProvider';
 import { EmptyState } from '@/components/EmptyState';
 import { PageHero } from '@/components/PageHero';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { TeamSummaryStrip } from '@/components/team/TeamSummaryStrip';
+import { TeamMemberCard } from '@/components/team/TeamMemberCard';
+import { TeamSpotlightDrawer } from '@/components/team/TeamSpotlightDrawer';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { DataTable, type ColumnDef } from '@/components/ui/data-table';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { TeamMember } from '@/types';
-import { Mail, Pencil, Plus, Trash2, Users } from 'lucide-react';
+import { Plus, Search, Users } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-const statusLabel: Record<string, string> = {
-  pending: 'Pendente',
-  in_progress: 'Em andamento',
-  completed: 'Concluída',
-  blocked: 'Bloqueada',
-};
+const OVERLOAD_THRESHOLD = 4;
 
 const InternalTeam = () => {
   const { members: teamMembers } = useTeamStore();
   const { projects } = useProjectStore();
   const stages = getStoreStages();
-  const isMobile = useIsMobile();
+  const { user } = useAuth();
+  const onlineUsers = usePresence(user?.id);
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -39,6 +39,10 @@ const InternalTeam = () => {
   const [editEmail, setEditEmail] = useState('');
 
   const [deleteMember, setDeleteMember] = useState<TeamMember | null>(null);
+  const [spotlightMember, setSpotlightMember] = useState<TeamMember | null>(null);
+
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState<string | null>(null);
 
   const addMember = useAddTeamMember();
   const updateMember = useUpdateTeamMember();
@@ -48,20 +52,16 @@ const InternalTeam = () => {
     if (!name.trim() || !role.trim() || !email.trim()) return;
     addMember.mutate(
       { name: name.trim(), role: role.trim(), email: email.trim() },
-      {
-        onSuccess: () => {
-          setName(''); setRole(''); setEmail(''); setOpen(false);
-        },
-      }
+      { onSuccess: () => { setName(''); setRole(''); setEmail(''); setOpen(false); } }
     );
   };
 
-  const openEdit = (member: TeamMember) => {
+  const openEdit = useCallback((member: TeamMember) => {
     setEditMember(member);
     setEditName(member.name);
     setEditRole(member.role);
     setEditEmail(member.email);
-  };
+  }, []);
 
   const handleEdit = () => {
     if (!editMember || !editName.trim() || !editRole.trim() || !editEmail.trim()) return;
@@ -75,132 +75,157 @@ const InternalTeam = () => {
     setDeleteMember(null);
   };
 
-  /* ── DataTable columns ── */
-  const columns = useMemo<ColumnDef<TeamMember, unknown>[]>(() => [
-    {
-      accessorKey: 'name',
-      header: 'Membro',
-      cell: ({ row }) => {
-        const initials = row.original.name.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase();
-        return (
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0 bg-muted">
-              <span className="font-mono-data font-bold text-xs text-foreground">{initials}</span>
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground truncate">{row.original.name}</p>
-              <p className="text-xs text-muted-foreground truncate">{row.original.role}</p>
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      accessorKey: 'email',
-      header: 'E-mail',
-      cell: ({ row }) => (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Mail className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{row.original.email}</span>
-        </div>
-      ),
-    },
-    {
-      id: 'stages',
-      header: 'Etapas',
-      enableSorting: false,
-      cell: ({ row }) => {
-        const memberStages = stages.filter(s => s.leaderId === row.original.id);
-        if (memberStages.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
-        return (
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <Badge variant="secondary" className="text-[10px] px-2 py-0.5">
-              {memberStages.length} {memberStages.length === 1 ? 'etapa' : 'etapas'}
-            </Badge>
-            {memberStages.slice(0, 2).map(s => (
-              <Badge key={s.id} variant="outline" className="text-[10px] px-2 py-0.5 max-w-[120px] truncate">
-                {s.name}
-              </Badge>
-            ))}
-            {memberStages.length > 2 && (
-              <span className="text-[10px] text-muted-foreground">+{memberStages.length - 2}</span>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      id: 'actions',
-      header: '',
-      enableSorting: false,
-      cell: ({ row }) => (
-        <div className="flex items-center gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-          <button
-            onClick={(e) => { e.stopPropagation(); openEdit(row.original); }}
-            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"
-          >
-            <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); setDeleteMember(row.original); }}
-            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-destructive/10 transition-colors"
-          >
-            <Trash2 className="h-3.5 w-3.5 text-destructive" />
-          </button>
-        </div>
-      ),
-    },
-  ], [stages]);
+  // Derived data
+  const projectNames = useMemo(() => {
+    const map: Record<string, string> = {};
+    projects.forEach(p => { map[p.id] = p.name; });
+    return map;
+  }, [projects]);
 
-  /* ── Mobile card view ── */
-  const mobileCards = (
-    <div className="space-y-3">
-      {teamMembers.map((member) => {
-        const initials = member.name.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase();
-        const memberStages = stages.filter(s => s.leaderId === member.id);
-        return (
-          <div key={member.id} className="bg-card border border-border rounded-[6px] p-4 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-[6px] flex items-center justify-center shrink-0 bg-muted">
-                <span className="font-mono-data font-bold text-sm text-foreground">{initials}</span>
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-foreground truncate">{member.name}</p>
-                <p className="text-xs text-muted-foreground truncate">{member.role}</p>
-              </div>
-              <div className="flex gap-1 shrink-0">
-                <button onClick={() => openEdit(member)} className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-muted"><Pencil className="h-3.5 w-3.5 text-muted-foreground" /></button>
-                <button onClick={() => setDeleteMember(member)} className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-destructive/10"><Trash2 className="h-3.5 w-3.5 text-destructive" /></button>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Mail className="h-3.5 w-3.5" />
-              <span className="truncate">{member.email}</span>
-            </div>
-            {memberStages.length > 0 && (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <Badge variant="secondary" className="text-[10px]">{memberStages.length} etapa{memberStages.length > 1 ? 's' : ''}</Badge>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+  const memberStagesMap = useMemo(() => {
+    const map: Record<string, typeof stages> = {};
+    teamMembers.forEach(m => {
+      map[m.id] = stages.filter(s => s.leaderId === m.id || s.memberIds.includes(m.id));
+    });
+    return map;
+  }, [teamMembers, stages]);
+
+  const uniqueRoles = useMemo(() => {
+    const set = new Set(teamMembers.map(m => m.role));
+    return [...set].sort();
+  }, [teamMembers]);
+
+  const filteredMembers = useMemo(() => {
+    const q = search.toLowerCase();
+    return teamMembers.filter(m => {
+      if (search.trim() && !m.name.toLowerCase().includes(q) && !m.role.toLowerCase().includes(q) && !m.email.toLowerCase().includes(q)) return false;
+      if (roleFilter && m.role !== roleFilter) return false;
+      return true;
+    });
+  }, [teamMembers, search, roleFilter]);
+
+  // KPI calculations
+  const activeCount = useMemo(() =>
+    teamMembers.filter(m => (memberStagesMap[m.id] || []).some(s => s.status === 'in_progress')).length,
+    [teamMembers, memberStagesMap]
   );
+  const overloadedCount = useMemo(() =>
+    teamMembers.filter(m => (memberStagesMap[m.id] || []).filter(s => s.status === 'in_progress').length >= OVERLOAD_THRESHOLD).length,
+    [teamMembers, memberStagesMap]
+  );
+  const idleCount = useMemo(() =>
+    teamMembers.filter(m => (memberStagesMap[m.id] || []).length === 0).length,
+    [teamMembers, memberStagesMap]
+  );
+
+  const spotlightStages = spotlightMember ? (memberStagesMap[spotlightMember.id] || []) : [];
 
   return (
     <div className="p-5 md:p-7 space-y-6">
-      <PageHero
-        title="Equipe"
-        subtitle={`${teamMembers.length} membro${teamMembers.length !== 1 ? 's' : ''} ativo${teamMembers.length !== 1 ? 's' : ''}`}
-      >
-        <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5">
-          <Plus className="h-4 w-4" />
-          Novo Membro
-        </Button>
-      </PageHero>
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
+        <PageHero title="Equipe" subtitle={`${teamMembers.length} profissiona${teamMembers.length !== 1 ? 'is' : 'l'} na equipe`}>
+          <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5">
+            <Plus className="h-4 w-4" />
+            Novo Membro
+          </Button>
+        </PageHero>
+      </motion.div>
 
-      {teamMembers.length === 0 ? (
+      {teamMembers.length > 0 && (
+        <>
+          {/* Summary Strip */}
+          <TeamSummaryStrip
+            totalMembers={teamMembers.length}
+            activeMembers={activeCount}
+            overloadedCount={overloadedCount}
+            idleCount={idleCount}
+          />
+
+          {/* Search + Role Filters */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, delay: 0.12 }}
+            className="flex flex-col sm:flex-row items-start sm:items-center gap-3"
+          >
+            <div className="relative w-full sm:max-w-xs">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+              <Input
+                placeholder="Buscar por nome, cargo ou e-mail…"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="pl-9 h-9 text-[13px]"
+              />
+            </div>
+            {uniqueRoles.length > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  onClick={() => setRoleFilter(null)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors border",
+                    !roleFilter ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground border-border hover:bg-muted"
+                  )}
+                >
+                  Todos
+                </button>
+                {uniqueRoles.map(r => (
+                  <button
+                    key={r}
+                    onClick={() => setRoleFilter(roleFilter === r ? null : r)}
+                    className={cn(
+                      "px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors border truncate max-w-[140px]",
+                      roleFilter === r ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground border-border hover:bg-muted"
+                    )}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+            )}
+          </motion.div>
+
+          {/* Workload Balance Alert */}
+          {overloadedCount > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: 0.16 }}
+              className="flex items-center gap-3 px-4 py-3 rounded-[6px] bg-amber-500/8 border border-amber-500/20"
+            >
+              <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <p className="text-[13px] text-amber-700 dark:text-amber-400 font-medium">
+                <span className="font-bold">{overloadedCount} membro{overloadedCount > 1 ? 's' : ''}</span> com carga elevada (≥{OVERLOAD_THRESHOLD} etapas ativas simultâneas). Considere redistribuir tarefas.
+              </p>
+            </motion.div>
+          )}
+
+          {/* Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredMembers.map((member, i) => (
+              <TeamMemberCard
+                key={member.id}
+                member={member}
+                stages={memberStagesMap[member.id] || []}
+                projectNames={projectNames}
+                isOnline={onlineUsers.has(member.id)}
+                index={i}
+                onEdit={openEdit}
+                onDelete={setDeleteMember}
+                onSpotlight={setSpotlightMember}
+              />
+            ))}
+          </div>
+
+          {filteredMembers.length === 0 && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border border-dashed border-border rounded-[6px] flex flex-col items-center justify-center py-12 text-center">
+              <Search className="h-5 w-5 text-muted-foreground/30 mb-2" />
+              <p className="text-sm text-muted-foreground">Nenhum profissional corresponde à busca.</p>
+            </motion.div>
+          )}
+        </>
+      )}
+
+      {teamMembers.length === 0 && (
         <EmptyState
           icon={Users}
           title="Nenhum membro na equipe"
@@ -208,19 +233,17 @@ const InternalTeam = () => {
           actionLabel="Adicionar membro"
           onAction={() => setOpen(true)}
         />
-      ) : isMobile ? (
-        mobileCards
-      ) : (
-        <div className="panel overflow-hidden">
-          <DataTable
-            columns={columns}
-            data={teamMembers}
-            pageSize={15}
-            onRowClick={openEdit}
-            emptyMessage="Nenhum membro encontrado."
-          />
-        </div>
       )}
+
+      {/* Spotlight Drawer */}
+      <TeamSpotlightDrawer
+        member={spotlightMember}
+        stages={spotlightStages}
+        projectNames={projectNames}
+        isOnline={spotlightMember ? onlineUsers.has(spotlightMember.id) : false}
+        open={!!spotlightMember}
+        onClose={() => setSpotlightMember(null)}
+      />
 
       {/* Add Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
@@ -230,18 +253,9 @@ const InternalTeam = () => {
             <DialogDescription>Preencha os dados do novo integrante.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Nome</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome completo" />
-            </div>
-            <div className="space-y-2">
-              <Label>Cargo</Label>
-              <Input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Ex: Engenheiro Civil" />
-            </div>
-            <div className="space-y-2">
-              <Label>E-mail</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@empresa.com" />
-            </div>
+            <div className="space-y-2"><Label>Nome</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome completo" /></div>
+            <div className="space-y-2"><Label>Cargo</Label><Input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Ex: Engenheiro Civil" /></div>
+            <div className="space-y-2"><Label>E-mail</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@empresa.com" /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
@@ -258,18 +272,9 @@ const InternalTeam = () => {
             <DialogDescription>Atualize os dados do integrante.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Nome</Label>
-              <Input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Nome completo" />
-            </div>
-            <div className="space-y-2">
-              <Label>Cargo</Label>
-              <Input value={editRole} onChange={(e) => setEditRole(e.target.value)} placeholder="Ex: Engenheiro Civil" />
-            </div>
-            <div className="space-y-2">
-              <Label>E-mail</Label>
-              <Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} placeholder="email@empresa.com" />
-            </div>
+            <div className="space-y-2"><Label>Nome</Label><Input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Nome completo" /></div>
+            <div className="space-y-2"><Label>Cargo</Label><Input value={editRole} onChange={(e) => setEditRole(e.target.value)} placeholder="Ex: Engenheiro Civil" /></div>
+            <div className="space-y-2"><Label>E-mail</Label><Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} placeholder="email@empresa.com" /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditMember(null)}>Cancelar</Button>
@@ -283,15 +288,11 @@ const InternalTeam = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remover membro?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleteMember?.name} será removido da equipe. Essa ação não pode ser desfeita.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{deleteMember?.name} será removido da equipe. Essa ação não pode ser desfeita.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              Remover
-            </AlertDialogAction>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Remover</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
