@@ -29,11 +29,11 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const { data, totalBudget, totalSpent, pct } = useMemo(() => {
-    const map: Record<string, { budget: number; spent: number; company: string; projectCount: number }> = {};
+    const map: Record<string, { budget: number; spent: number; company: string; logoUrl?: string; projectCount: number }> = {};
     projects.forEach(p => {
       if (!map[p.clientId]) {
         const client = clients.find(c => c.id === p.clientId);
-        map[p.clientId] = { budget: 0, spent: 0, company: client?.company || '?', projectCount: 0 };
+        map[p.clientId] = { budget: 0, spent: 0, company: client?.company || '?', logoUrl: client?.logoUrl, projectCount: 0 };
       }
       map[p.clientId].budget += p.budget;
       map[p.clientId].spent += p.spent;
