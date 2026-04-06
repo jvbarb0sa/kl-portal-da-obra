@@ -32,7 +32,7 @@ import {
   ArrowRight, AlertTriangle, Calendar, ChevronRight, LayoutGrid,
   Activity, Users, DollarSign, TrendingUp, Target, Zap, CheckCircle2,
   Briefcase, Sun, Moon, Sunset, Shield, Clock, Wallet, BarChart3,
-  ArrowUpRight, FileCheck,
+  ArrowUpRight, FileCheck, Brain, GanttChart, TrendingDown,
 } from 'lucide-react';
 
 /* ── Motion variants ── */
