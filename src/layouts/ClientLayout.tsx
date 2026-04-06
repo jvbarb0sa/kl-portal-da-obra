@@ -248,11 +248,9 @@ export default function ClientLayout() {
           </header>
 
           <main className="flex-1 overflow-auto pb-20 md:pb-0 w-full max-w-full min-w-0">
-            <AnimatePresence mode="wait">
-              <PageTransition key={location.pathname}>
-                <Outlet />
-              </PageTransition>
-            </AnimatePresence>
+            <PageTransition key={location.pathname}>
+              <Outlet />
+            </PageTransition>
           </main>
         </div>
       </div>

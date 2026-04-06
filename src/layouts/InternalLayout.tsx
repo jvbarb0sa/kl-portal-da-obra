@@ -263,11 +263,9 @@ export default function InternalLayout() {
             </main>
           ) : (
             <main className="flex-1 overflow-auto relative pb-20 md:pb-0">
-              <AnimatePresence mode="wait">
-                <PageTransition key={location.pathname}>
-                  <Outlet />
-                </PageTransition>
-              </AnimatePresence>
+              <PageTransition key={location.pathname}>
+                <Outlet />
+              </PageTransition>
             </main>
           )}
         </div>
