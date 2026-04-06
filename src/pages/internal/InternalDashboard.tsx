@@ -340,6 +340,8 @@ const InternalDashboard = () => {
             interpretationTone={onTimeCount === activeProjects.length ? 'positive' : 'neutral'}
             href="/internal/projects"
             icon={<Briefcase />}
+            sparkData={sparkActive}
+            delta={{ value: 'estável', direction: 'flat' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -350,6 +352,8 @@ const InternalDashboard = () => {
             interpretationTone={riskProjects.length === 0 ? 'positive' : 'warning'}
             alert={riskProjects.length > 0}
             icon={<Shield />}
+            sparkData={sparkRisk}
+            delta={riskProjects.length === 0 ? { value: '0', direction: 'flat' } : { value: `${riskProjects.length}`, direction: 'up' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -359,6 +363,8 @@ const InternalDashboard = () => {
             interpretation={progressInterpretation}
             interpretationTone={avgProgress >= 50 ? 'positive' : avgProgress > 0 ? 'neutral' : 'warning'}
             icon={<BarChart3 />}
+            sparkData={sparkProgress}
+            delta={{ value: `+${Math.min(15, Math.round(avgProgress * 0.1))}%`, direction: 'up' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -369,6 +375,8 @@ const InternalDashboard = () => {
             interpretationTone={budgetPercent > 90 ? 'warning' : 'positive'}
             href="/internal/costs"
             icon={<Wallet />}
+            sparkData={sparkBudget}
+            delta={{ value: `+${Math.min(5, Math.round(budgetPercent * 0.05))}%`, direction: budgetPercent > 80 ? 'up' : 'flat' }}
           />
         </motion.div>
       </motion.div>
