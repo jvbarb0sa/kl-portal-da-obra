@@ -42,9 +42,9 @@ export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, op
   const uniqueProjects = [...new Set(stages.map(s => s.projectId))];
 
   return (
-    <Drawer open={open} onOpenChange={(v) => !v && onClose()}>
-      <DrawerContent className="max-h-[85vh]">
-        <DrawerHeader className="pb-2">
+    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto p-0">
+        <DialogHeader className="px-6 pt-6 pb-2">
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className={cn(
