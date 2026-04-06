@@ -25,6 +25,7 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Camera, ChevronDown, ClipboardList, DollarSign, FileText, Image, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { ProjectDetailHero } from '@/components/client-project/ProjectDetailHero';
 import { ProjectCallDialog } from '@/components/client-project/ProjectCallDialog';
 import { ClientFinancialTab } from '@/components/client-project/ClientFinancialTab';
@@ -217,19 +218,34 @@ const ClientProjectDetail = () => {
       {/* Secondary tabs — premium pattern */}
       <motion.div variants={fadeUp}>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="mb-4 md:mb-6 w-full md:w-auto">
-            {tabConfig.map(tab => (
-              <TabsTrigger key={tab.value} value={tab.value} className="flex-1 md:flex-initial gap-1.5 relative">
-                <tab.icon className="h-3.5 w-3.5" />
-                {tab.label}
-                {tab.count !== undefined && <span className="text-[10px] text-muted-foreground ml-0.5">({tab.count})</span>}
-                {tab.badge && (
-                  <span className={`ml-1 flex h-4 min-w-4 items-center justify-center rounded-full ${tab.badgeColor} px-1 text-[10px] font-semibold text-primary-foreground`}>
-                    {tab.badge}
-                  </span>
-                )}
-              </TabsTrigger>
-            ))}
+          <TabsList className="mb-4 md:mb-6 w-full md:w-auto h-auto p-1 gap-0.5">
+            {tabConfig.map(tab => {
+              const isActive = activeTab === tab.value;
+              return (
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  className={cn(
+                    'flex-1 md:flex-initial gap-1.5 relative py-2 px-3 transition-all duration-200 active:scale-[0.985]',
+                    isActive && 'bg-primary/8 font-semibold shadow-none'
+                  )}
+                >
+                  <div className={cn(
+                    'flex items-center justify-center rounded-[4px] p-0.5 transition-colors',
+                    isActive ? 'bg-primary/12' : 'bg-transparent'
+                  )}>
+                    <tab.icon className={cn('h-3.5 w-3.5', isActive && 'text-primary')} />
+                  </div>
+                  {tab.label}
+                  {tab.count !== undefined && <span className="text-[10px] text-muted-foreground ml-0.5">({tab.count})</span>}
+                  {tab.badge && (
+                    <span className={`ml-1 flex h-4 min-w-4 items-center justify-center rounded-full ${tab.badgeColor} px-1 text-[10px] font-semibold text-primary-foreground`}>
+                      {tab.badge}
+                    </span>
+                  )}
+                </TabsTrigger>
+              );
+            })}
           </TabsList>
 
           <TabsContent value="gallery">
