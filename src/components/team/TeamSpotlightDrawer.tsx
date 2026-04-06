@@ -153,7 +153,7 @@ export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, op
             </div>
           )}
         </div>
-      </DrawerContent>
-    </Drawer>
+      </DialogContent>
+    </Dialog>
   );
 }
