@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { differenceInDays, format, isToday } from 'date-fns';
+import { differenceInDays, format, isToday, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { getProjectStages, getProjectSpent } from '@/stores/projectStore';
@@ -13,10 +13,12 @@ import { EmptyState } from '@/components/EmptyState';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { ProgressRing } from '@/components/dashboard/ProgressRing';
 import { RadialGauge } from '@/components/dashboard/RadialGauge';
+import { StageMiniBars } from '@/components/dashboard/StageMiniBars';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
 import { useCountUp } from '@/hooks/useCountUp';
+import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { relativeTime } from '@/lib/relativeTime';
 import type { Project, Stage } from '@/types';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +28,7 @@ import {
   ArrowRight, AlertTriangle, Calendar, ChevronRight, LayoutGrid,
   Activity, Users, DollarSign, TrendingUp, Target, Zap, CheckCircle2,
   Briefcase, Sun, Moon, Sunset, Shield, Clock, Wallet, BarChart3,
-  ArrowUpRight,
+  ArrowUpRight, FileCheck,
 } from 'lucide-react';
 
 /* ── Motion variants ── */
