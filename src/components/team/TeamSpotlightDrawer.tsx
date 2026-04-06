@@ -69,7 +69,7 @@ export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, op
               </a>
             </div>
           </div>
-        </DrawerHeader>
+        </DialogHeader>
 
         <div className="px-4 pb-6 space-y-5 overflow-y-auto">
           {/* KPI Row */}
