@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { PageTransition } from '@/components/PageTransition';
 import { PageTransition } from '@/components/PageTransition';
 import { NavLink } from '@/components/NavLink';
 import { CommandPalette } from '@/components/CommandPalette';
