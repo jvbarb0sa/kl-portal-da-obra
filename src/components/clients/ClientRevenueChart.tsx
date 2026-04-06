@@ -85,12 +85,12 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
           {/* Legend */}
           <div className="hidden md:flex items-center gap-3">
             <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-muted-foreground/20" />
-              <span className="text-[10px] text-muted-foreground/60">Orçado</span>
+              <div className="w-2 h-2 rounded-full bg-black-haze-300 dark:bg-black-haze-600" />
+              <span className="text-[10px] text-muted-foreground">Orçado</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-navy" />
-              <span className="text-[10px] text-muted-foreground/60">Realizado</span>
+              <span className="text-[10px] text-muted-foreground">Realizado</span>
             </div>
           </div>
 
