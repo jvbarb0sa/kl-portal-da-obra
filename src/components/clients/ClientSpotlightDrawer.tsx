@@ -1,0 +1,150 @@
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { ClientAvatar } from '@/components/clients/ClientAvatar';
+import { Building2, Mail, Phone, HardHat, DollarSign } from 'lucide-react';
+import type { Project } from '@/types';
+
+interface Client {
+  id: string;
+  name: string;
+  company: string;
+  email: string;
+  phone?: string;
+  cnpj?: string;
+}
+
+interface ClientSpotlightDrawerProps {
+  client: Client | null;
+  projects: Project[];
+  open: boolean;
+  onClose: () => void;
+}
+
+const statusLabel: Record<string, string> = {
+  active: 'Ativo', cooling: 'Esfriando', risk: 'Em risco', lost: 'Perdido', completed: 'Concluído', paused: 'Pausado',
+};
+const statusColor: Record<string, string> = {
+  active: 'text-emerald-600 bg-emerald-500/10',
+  cooling: 'text-amber-600 bg-amber-500/10',
+  risk: 'text-destructive bg-destructive/10',
+  lost: 'text-muted-foreground bg-muted',
+  completed: 'text-primary bg-primary/10',
+  paused: 'text-muted-foreground bg-muted',
+};
+
+export function ClientSpotlightDrawer({ client, projects, open, onClose }: ClientSpotlightDrawerProps) {
+  if (!client) return null;
+
+  const clientProjects = projects.filter(p => p.clientId === client.id);
+  const totalBudget = clientProjects.reduce((a, p) => a + p.budget, 0);
+  const totalSpent = clientProjects.reduce((a, p) => a + p.spent, 0);
+  const pctSpent = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+  const activeCount = clientProjects.filter(p => p.status === 'active').length;
+  const riskCount = clientProjects.filter(p => p.status === 'risk').length;
+
+  return (
+    <Drawer open={open} onOpenChange={(v) => !v && onClose()}>
+      <DrawerContent className="max-h-[85vh]">
+        <DrawerHeader className="pb-2">
+          <div className="flex items-center gap-4">
+            <ClientAvatar company={client.company} className="h-14 w-14 text-lg" />
+            <div>
+              <DrawerTitle className="text-lg">{client.company}</DrawerTitle>
+              <DrawerDescription className="text-[13px]">{client.name}</DrawerDescription>
+              <div className="flex items-center gap-3 mt-1 text-[12px] text-muted-foreground">
+                <a href={`mailto:${client.email}`} className="flex items-center gap-1 hover:text-foreground transition-colors" style={{ textDecoration: 'none' }}>
+                  <Mail className="h-3 w-3" />{client.email}
+                </a>
+                {client.phone && (
+                  <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{client.phone}</span>
+                )}
+              </div>
+            </div>
+          </div>
+        </DrawerHeader>
+
+        <div className="px-4 pb-6 space-y-5 overflow-y-auto">
+          {/* KPI Row */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="bg-muted/50 rounded-[6px] p-3 text-center">
+              <p className="text-xl font-bold font-mono-data text-foreground">{clientProjects.length}</p>
+              <p className="text-[10px] text-muted-foreground font-medium">Projetos</p>
+            </div>
+            <div className="bg-emerald-500/5 rounded-[6px] p-3 text-center">
+              <p className="text-xl font-bold font-mono-data text-emerald-600">{activeCount}</p>
+              <p className="text-[10px] text-muted-foreground font-medium">Ativos</p>
+            </div>
+            <div className={`rounded-[6px] p-3 text-center ${riskCount > 0 ? 'bg-destructive/5' : 'bg-muted/50'}`}>
+              <p className={`text-xl font-bold font-mono-data ${riskCount > 0 ? 'text-destructive' : 'text-foreground'}`}>{riskCount}</p>
+              <p className="text-[10px] text-muted-foreground font-medium">Em risco</p>
+            </div>
+          </div>
+
+          {/* Financial summary */}
+          {totalBudget > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <DollarSign className="h-3 w-3" /> Financeiro
+                </span>
+                <span className="text-[13px] font-bold font-mono-data text-foreground">{pctSpent}% utilizado</span>
+              </div>
+              <Progress value={pctSpent} className="h-2" />
+              <div className="flex justify-between mt-1.5 text-[11px] text-muted-foreground font-mono-data">
+                <span>R$ {totalSpent.toLocaleString('pt-BR')}</span>
+                <span>R$ {totalBudget.toLocaleString('pt-BR')}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Project list */}
+          {clientProjects.length > 0 && (
+            <div>
+              <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <HardHat className="h-3 w-3" /> Projetos ({clientProjects.length})
+              </p>
+              <div className="space-y-2">
+                {clientProjects.map(p => {
+                  const budgetPct = p.budget > 0 ? Math.round((p.spent / p.budget) * 100) : 0;
+                  const sc = statusColor[p.status] || '';
+                  return (
+                    <div key={p.id} className="flex items-center gap-3 p-3 rounded-[6px] bg-muted/30 border border-border">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
+                        <div className="flex items-center gap-2 mt-1">
+                          <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${sc}`}>
+                            {statusLabel[p.status] || p.status}
+                          </Badge>
+                          <span className="text-[10px] text-muted-foreground font-mono-data">
+                            R$ {p.budget.toLocaleString('pt-BR')}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="w-16 text-right">
+                        <p className="text-[11px] font-bold font-mono-data text-foreground">{budgetPct}%</p>
+                        <div className="h-1 w-full bg-muted rounded-full overflow-hidden mt-1">
+                          <div
+                            className={`h-full rounded-full ${budgetPct > 100 ? 'bg-destructive' : 'bg-emerald-500'}`}
+                            style={{ width: `${Math.min(budgetPct, 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {clientProjects.length === 0 && (
+            <div className="text-center py-8">
+              <Building2 className="h-6 w-6 text-muted-foreground/30 mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">Nenhum projeto vinculado</p>
+            </div>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
