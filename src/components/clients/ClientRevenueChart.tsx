@@ -122,28 +122,28 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
               <div className="min-w-0 space-y-2">
                 <div className="flex items-center gap-2.5">
                   {/* Avatar */}
-                  <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center shrink-0">
-                    <span className="text-[10px] font-semibold text-muted-foreground">
+                  <div className="w-7 h-7 rounded-full bg-black-haze-200 dark:bg-black-haze-800 flex items-center justify-center shrink-0">
+                    <span className="text-[10px] font-semibold text-black-haze-600 dark:text-black-haze-300">
                       {getInitials(item.company)}
                     </span>
                   </div>
                   <span className="text-[12.5px] font-medium text-foreground truncate">
                     {item.company}
                   </span>
-                  <span className="text-[10px] text-muted-foreground/40 shrink-0">
+                  <span className="text-[10px] text-muted-foreground/60 shrink-0">
                     {item.projectCount} {item.projectCount === 1 ? 'projeto' : 'projetos'}
                   </span>
                 </div>
 
                 {/* Progress bar */}
                 <div style={{ width: `${Math.max(relWidth, 12)}%` }}>
-                  <div className="h-[7px] rounded-full bg-muted/50 overflow-hidden">
+                  <div className="h-[7px] rounded-full bg-black-haze-200 dark:bg-black-haze-800 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${fillWidth}%`,
                         backgroundColor: getBarColor(spentPct),
-                        opacity: spentPct >= 75 ? 0.85 : 0.7,
+                        opacity: spentPct >= 75 ? 0.9 : 0.8,
                       }}
                     />
                   </div>
