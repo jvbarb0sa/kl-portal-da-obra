@@ -1,8 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { DollarSign } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
+import { ChartExportButton } from '@/components/dashboard/ChartExportButton';
 import type { Project } from '@/types';
 
 interface ClientRevenueChartProps {
@@ -10,8 +10,16 @@ interface ClientRevenueChartProps {
   projects: Project[];
 }
 
+function getConsumptionColor(pct: number): string {
+  if (pct > 90) return 'text-destructive';
+  if (pct > 70) return 'text-amber-500';
+  return 'text-emerald-600 dark:text-emerald-400';
+}
+
 export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProps) {
-  const { data, totalBudget, totalSpent, pct } = useMemo(() => {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  const { data, totalBudget, totalSpent, pct, maxBudget } = useMemo(() => {
     const map: Record<string, { budget: number; spent: number; company: string }> = {};
     projects.forEach(p => {
       if (!map[p.clientId]) {
@@ -28,113 +36,86 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
 
     const tb = sorted.reduce((a, c) => a + c.budget, 0);
     const ts = sorted.reduce((a, c) => a + c.spent, 0);
-    return { data: sorted, totalBudget: tb, totalSpent: ts, pct: tb > 0 ? Math.round((ts / tb) * 100) : 0 };
+    const mb = Math.max(...sorted.map(d => d.budget), 1);
+    return { data: sorted, totalBudget: tb, totalSpent: ts, pct: tb > 0 ? Math.round((ts / tb) * 100) : 0, maxBudget: mb };
   }, [clients, projects]);
 
   if (data.length === 0) return null;
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (!active || !payload?.length) return null;
-    const budget = payload.find((p: any) => p.dataKey === 'budget')?.value ?? 0;
-    const spent = payload.find((p: any) => p.dataKey === 'spent')?.value ?? 0;
-    const spentPct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
-    return (
-      <div className="bg-card border border-border rounded-[6px] shadow-lg px-4 py-3 min-w-[180px]">
-        <p className="text-[11px] font-semibold text-foreground mb-2">{label}</p>
-        <div className="space-y-1.5">
-          <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-primary" />
-            Orçado: <span className="font-semibold text-foreground">{formatCurrency(budget)}</span>
-          </p>
-          <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full" style={{ background: 'hsl(var(--navy))' }} />
-            Realizado: <span className="font-semibold text-foreground">{formatCurrency(spent)}</span>
-          </p>
-        </div>
-        <div className="mt-2 pt-2 border-t border-border">
-          <p className="text-[10px] font-semibold text-muted-foreground">
-            {spentPct}% do orçamento consumido
-          </p>
-        </div>
-      </div>
-    );
-  };
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay: 0.12 }}
-      className="panel overflow-hidden"
-    >
-      {/* Header — same pattern as dashboard charts */}
+    <div className="panel overflow-hidden" ref={chartRef}>
+      {/* Header */}
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <DollarSign className="h-3.5 w-3.5 text-foreground/40" />
           <h2 className="text-[14px] font-semibold text-foreground">Orçamento por Empresa</h2>
         </div>
-        <div className="flex items-center gap-4">
-          {/* Summary KPIs */}
-          <div className="hidden sm:flex items-center gap-3 mr-2">
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-3">
             <span className="text-[11px] text-muted-foreground">
               Total: <span className="font-semibold text-foreground">{formatCurrency(totalBudget)}</span>
             </span>
-            <span className={`text-[11px] font-semibold ${pct > 90 ? 'text-destructive' : pct > 70 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+            <span className={`text-[11px] font-semibold ${getConsumptionColor(pct)}`}>
               {pct}% utilizado
             </span>
           </div>
           {/* Legend */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3 ml-1">
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-primary" />
-              <span className="text-[10px] font-semibold text-primary">Orçado</span>
+              <div className="w-2 h-2 rounded-full bg-muted-foreground/20" />
+              <span className="text-[10px] text-muted-foreground">Orçado</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'hsl(var(--navy))' }} />
-              <span className="text-[10px] font-semibold" style={{ color: 'hsl(var(--navy))' }}>Realizado</span>
+              <div className="w-2 h-2 rounded-full bg-[hsl(var(--navy))]" />
+              <span className="text-[10px] text-muted-foreground">Realizado</span>
             </div>
           </div>
+          <ChartExportButton chartRef={chartRef} filename="orcamento-empresa" title="Orçamento por Empresa" />
         </div>
       </div>
 
-      {/* Chart body */}
-      <div className="px-2 pt-4 pb-2">
-        <ResponsiveContainer width="100%" height={data.length * 48 + 32}>
-          <BarChart data={data} layout="vertical" barGap={4} margin={{ top: 4, right: 20, bottom: 0, left: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" strokeOpacity={0.4} horizontal={false} />
-            <XAxis
-              type="number"
-              tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', opacity: 0.6 }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(v) => v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)}
-            />
-            <YAxis
-              type="category"
-              dataKey="company"
-              tick={{ fontSize: 11, fill: 'hsl(var(--foreground))' }}
-              axisLine={false}
-              tickLine={false}
-              width={110}
-            />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted))', opacity: 0.3 }} />
-            <Bar
-              dataKey="budget"
-              radius={[0, 3, 3, 0]}
-              maxBarSize={14}
-              fill="hsl(var(--primary))"
-              fillOpacity={0.85}
-            />
-            <Bar
-              dataKey="spent"
-              radius={[0, 3, 3, 0]}
-              maxBarSize={14}
-              fill="hsl(var(--navy))"
-              fillOpacity={0.7}
-            />
-          </BarChart>
-        </ResponsiveContainer>
+      {/* Body — custom CSS bars */}
+      <div className="px-5 py-4 space-y-1">
+        {data.map((item, i) => {
+          const spentPct = item.budget > 0 ? Math.round((item.spent / item.budget) * 100) : 0;
+          const barWidth = (item.budget / maxBudget) * 100;
+          const spentWidth = item.budget > 0 ? (item.spent / item.budget) * 100 : 0;
+
+          return (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.2, delay: i * 0.04 }}
+              className="group py-2 rounded-[4px] hover:bg-muted/30 transition-colors duration-150 px-1 -mx-1"
+              title={`${item.company}: Orçado ${formatCurrency(item.budget)} · Realizado ${formatCurrency(item.spent)} (${spentPct}%)`}
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[12px] font-medium text-foreground truncate max-w-[40%]">
+                  {item.company}
+                </span>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-[10px] text-muted-foreground/50 hidden sm:inline">
+                    {formatCurrency(item.spent)} / {formatCurrency(item.budget)}
+                  </span>
+                  <span className={`text-[12px] font-semibold font-mono-data tabular-nums min-w-[32px] text-right ${getConsumptionColor(spentPct)}`}>
+                    {spentPct}%
+                  </span>
+                </div>
+              </div>
+              {/* Progress track */}
+              <div className="relative" style={{ width: `${Math.max(barWidth, 8)}%` }}>
+                <div className="h-2 rounded-full bg-muted/40 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[hsl(var(--navy))] transition-all duration-500"
+                    style={{ width: `${Math.min(spentWidth, 100)}%`, opacity: spentPct > 100 ? 1 : 0.7 }}
+                  />
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
-    </motion.div>
+    </div>
   );
 }
