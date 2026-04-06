@@ -130,8 +130,10 @@ const ClientProjectDetail = () => {
     if (latestUpdate) {
       addCommentMutation.mutate({ updateId: latestUpdate.id, content: comment.trim() });
     }
-    toast({ title: 'Comentário enviado', description: 'Sua mensagem foi registrada.' });
     setComment('');
+    setShowSuccess(true);
+    setTimeout(() => setShowSuccess(false), 1200);
+    toast({ title: 'Comentário enviado', description: 'Sua mensagem foi registrada.' });
   };
 
   const tabConfig = [
