@@ -384,12 +384,12 @@ const InternalDashboard = () => {
           </div>
         ) : (
           <motion.div
-            className="flex items-center gap-3 px-4 py-3.5 rounded-[6px] border border-status-success/20 bg-status-success/5"
+            className="flex items-center gap-3 px-4 py-3.5 rounded-[6px] border border-status-success/30 bg-status-success/10"
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.3, delay: 0.3 }}
           >
-            <div className="h-8 w-8 rounded-lg bg-status-success/10 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-status-success/15 flex items-center justify-center">
               <CheckCircle2 className="h-4 w-4 text-status-success" />
             </div>
             <div>
