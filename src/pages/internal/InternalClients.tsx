@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
@@ -14,13 +14,14 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2 } from 'lucide-react';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
 import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
 import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
 import { cn } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 
 type SortKey = 'company' | 'name' | 'projects';
 type SortDir = 'asc' | 'desc';
