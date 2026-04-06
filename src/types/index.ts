@@ -26,6 +26,34 @@ export interface SystemUser {
   
 }
 
+export type ManagedUserStatus = 'invited' | 'active' | 'banned';
+
+export interface ManagedUserClient {
+  clientId: string;
+  company: string;
+  portalRole: string;
+}
+
+export interface ManagedUser {
+  id: string;
+  email: string;
+  fullName: string;
+  title: string;
+  phone: string;
+  avatarUrl: string | null;
+  accountType: AccountType;
+  portalRole: PortalRole;
+  clientId: string | null;
+  company: string | null;
+  createdAt: string;
+  lastSignInAt: string | null;
+  emailConfirmedAt: string | null;
+  isBanned: boolean;
+  onboardingCompleted: boolean;
+  clients: ManagedUserClient[];
+  status: ManagedUserStatus;
+}
+
 export interface TimelineEntry {
   id: string;
   projectId: string;
