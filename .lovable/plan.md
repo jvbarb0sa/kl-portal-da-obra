@@ -1,16 +1,16 @@
 
 
-## Plano: Melhorar visibilidade do fundo verde no "Operação sob controle"
+## Converter TeamSpotlightDrawer de Drawer para Dialog
 
-O problema está na linha 387 do `InternalDashboard.tsx` — o fundo usa `bg-status-success/5` (5% de opacidade), que é praticamente invisível, especialmente no modo claro com fundo acinzentado.
+O drawer (bottom sheet) atual fica estranho no desktop. Vamos trocar para um `Dialog` (modal centralizado), mantendo todo o conteúdo interno igual.
 
-### Alteração
+### Alterações
 
-No arquivo `src/pages/internal/InternalDashboard.tsx`, linha 387:
+**`src/components/team/TeamSpotlightDrawer.tsx`**
+- Substituir `Drawer`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`, `DrawerDescription` por `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`
+- Ajustar o `onOpenChange` para usar a mesma lógica de fechar
+- Manter `max-h-[85vh] overflow-y-auto` no conteúdo interno
+- Definir `sm:max-w-lg` no `DialogContent` para largura controlada
 
-- Aumentar `bg-status-success/5` para `bg-status-success/10` (dobrar a opacidade do fundo)
-- Aumentar `border-status-success/20` para `border-status-success/30` (borda acompanha)
-- Aumentar o ícone container de `bg-status-success/10` para `bg-status-success/15`
-
-Isso mantém a sutileza premium mas torna o fundo verde claramente perceptível como um estado positivo.
+Nenhuma alteração nos componentes que consomem (InternalTeam, ClientTeam) — as props `open`, `onClose`, `member` permanecem idênticas.
 
