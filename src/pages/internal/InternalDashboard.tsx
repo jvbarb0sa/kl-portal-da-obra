@@ -113,6 +113,7 @@ const InternalDashboard = () => {
   const { user, profile } = useAuth();
   const onlineUsers = usePresence(user?.id);
   const teamMembers = getTeamMembers();
+  const pendingApprovalsCount = usePendingApprovalsCount();
 
   const today = new Date();
   const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
