@@ -68,6 +68,7 @@ const App = () => (
                 <Route path="/login" element={<Login />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/activate" element={<Activate />} />
+                <Route path="/design-system" element={<DesignSystem />} />
 
                 <Route path="/internal" element={
                   <ProtectedRoute expectedPortal="internal">
