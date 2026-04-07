@@ -20,6 +20,7 @@ import { SCurveDiagnostic } from '@/components/dashboard/SCurveDiagnostic';
 import { ABCDetailTable } from '@/components/dashboard/ABCDetailTable';
 import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { AnalyticsInsightsPanel } from '@/components/dashboard/AnalyticsInsightsPanel';
+import { ProjectRadarChart } from '@/components/dashboard/ProjectRadarChart';
 import { EmptyState } from '@/components/EmptyState';
 import { cn } from '@/lib/utils';
 import { PageHero } from '@/components/PageHero';
@@ -319,6 +320,9 @@ const InternalAnalytics = () => {
             costs={costs}
             selectedProjectId={selectedProjectId}
           />
+
+          {/* Radar chart */}
+          <ProjectRadarChart projects={projects} costs={costs} selectedProjectId={selectedProjectId} />
 
           {/* S-curve diagnostic for selected project */}
           {selectedProject && (
