@@ -321,6 +321,9 @@ const InternalAnalytics = () => {
             selectedProjectId={selectedProjectId}
           />
 
+          {/* Radar chart */}
+          <ProjectRadarChart projects={projects} costs={costs} selectedProjectId={selectedProjectId} />
+
           {/* S-curve diagnostic for selected project */}
           {selectedProject && (
             <SCurveDiagnostic project={selectedProject} costs={filteredCosts} />
