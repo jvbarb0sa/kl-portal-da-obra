@@ -110,21 +110,19 @@ export default function InternalProfile() {
 
           {/* Tabs */}
           <div className="border-b border-border" style={{ marginBottom: 28 }}>
-            <div className="flex gap-0">
+           <div className="flex gap-1">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-2 px-4 py-2.5 text-sm -mb-px border-b-2 rounded-t-lg
+                  className={`flex items-center gap-2.5 px-5 py-3 text-sm -mb-px border-b-[2.5px]
                     transition-all duration-200 cursor-pointer active:scale-[0.985] ${
                     activeTab === tab.key
-                      ? 'font-semibold text-primary border-b-primary bg-primary/8'
-                      : 'font-medium text-muted-foreground border-b-transparent hover:bg-muted/50 hover:text-foreground'
+                      ? 'font-semibold text-primary border-b-primary'
+                      : 'font-medium text-muted-foreground border-b-transparent hover:text-foreground'
                   }`}
                 >
-                  <div className={`p-1 rounded-md transition-colors ${activeTab === tab.key ? 'bg-primary/12' : ''}`}>
-                    <tab.icon className="h-4 w-4" />
-                  </div>
+                  <tab.icon className={`h-4 w-4 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`} />
                   {tab.label}
                 </button>
               ))}
