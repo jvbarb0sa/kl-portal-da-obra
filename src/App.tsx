@@ -14,6 +14,7 @@ const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Activate = lazy(() => import("./pages/Activate"));
+const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
 const ClientLayout = lazy(() => import("./layouts/ClientLayout"));
 
