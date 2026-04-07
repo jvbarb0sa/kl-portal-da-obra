@@ -14,6 +14,7 @@ const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Activate = lazy(() => import("./pages/Activate"));
+const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
 const ClientLayout = lazy(() => import("./layouts/ClientLayout"));
 
@@ -67,6 +68,7 @@ const App = () => (
                 <Route path="/login" element={<Login />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/activate" element={<Activate />} />
+                <Route path="/design-system" element={<DesignSystem />} />
 
                 <Route path="/internal" element={
                   <ProtectedRoute expectedPortal="internal">
