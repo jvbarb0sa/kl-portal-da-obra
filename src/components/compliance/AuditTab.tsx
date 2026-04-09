@@ -152,8 +152,8 @@ export default function AuditTab() {
   const [actionFilter, setActionFilter] = useState<AuditAction | 'ALL'>('ALL');
   const [tableFilter, setTableFilter] = useState('all');
   const [period, setPeriod] = useState<AuditPeriod>('30');
-
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(50);
 
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
 
@@ -162,7 +162,7 @@ export default function AuditTab() {
   const availableTables = data?.tables || [];
 
   // Text search filter
-  const entries = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!searchQuery.trim()) return allEntries;
     const q = searchQuery.toLowerCase();
     return allEntries.filter(e =>
@@ -173,6 +173,13 @@ export default function AuditTab() {
       ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
     );
   }, [allEntries, searchQuery]);
+
+  // Paginated entries
+  const entries = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+  const hasMore = filtered.length > visibleCount;
+
+  // Reset page when filters change
+  useMemo(() => { setVisibleCount(50); }, [actionFilter, tableFilter, period, searchQuery]);
 
   // Group by date
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
