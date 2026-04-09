@@ -407,7 +407,7 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
                   className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2"
                   style={{
                     background: 'hsl(142 71% 45%)',
-                    ringColor: 'hsl(var(--background))',
+                    '--tw-ring-color': 'hsl(var(--background))',
                   }}
                 />
               </div>
