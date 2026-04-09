@@ -434,6 +434,9 @@ export default function InternalProfile() {
 
           {/* ═══ TAB: COMPLIANCE ═══ */}
           {activeTab === 'compliance' && <AuditTab />}
+
+          {/* ═══ TAB: INTEGRAÇÕES ═══ */}
+          {activeTab === 'integrations' && <IntegrationsTab />}
         </div>
       </div>
 
