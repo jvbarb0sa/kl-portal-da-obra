@@ -26,8 +26,9 @@ import { cn } from '@/lib/utils';
 import { PageHero } from '@/components/PageHero';
 import {
   Calendar as CalendarIcon, BarChart3, CheckCircle2, Clock, Scale,
-  TrendingUp, Wallet, AlertTriangle, X, Activity, Zap, Target,
+  TrendingUp, Wallet, AlertTriangle, X, Activity, Zap, Target, Sparkles,
 } from 'lucide-react';
+import { AIAnalyticsTab } from '@/components/dashboard/AIAnalyticsTab';
 
 type PeriodPreset = 'all' | '7d' | '30d' | '90d' | 'ytd' | 'custom';
 
