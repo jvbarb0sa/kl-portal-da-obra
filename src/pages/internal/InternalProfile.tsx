@@ -126,6 +126,9 @@ export default function InternalProfile() {
                 >
                   <tab.icon className={`h-4 w-4 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`} />
                   {tab.label}
+                  {'badge' in tab && tab.badge && (
+                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-medium">{tab.badge}</Badge>
+                  )}
                 </button>
               ))}
             </div>
