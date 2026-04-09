@@ -11,8 +11,6 @@ import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
-import { EditCostDialog } from '@/components/EditCostDialog';
-import { CostStatusSelect } from '@/components/CostStatusSelect';
 import { StageStatusSelect } from '@/components/StageStatusSelect';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
