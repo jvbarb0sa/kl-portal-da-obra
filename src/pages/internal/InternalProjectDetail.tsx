@@ -171,6 +171,10 @@ const InternalProjectDetail = () => {
           <TabsTrigger value="approvals" className="gap-1.5"><ShieldCheck className="h-3.5 w-3.5" />Aprovações</TabsTrigger>
         </TabsList>
 
+        <TabsContent value="stages">
+          <StagesTab stages={stages} projectId={project.id} />
+        </TabsContent>
+
         <TabsContent value="documents">
           <div className="panel">
             <div className="px-5 py-3 border-b border-border flex items-center justify-between">
