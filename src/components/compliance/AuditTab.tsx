@@ -295,7 +295,10 @@ export default function AuditTab() {
 
         {/* Counter */}
         <span className="text-xs text-muted-foreground font-mono-data">
-          {entries.length} registro{entries.length !== 1 ? 's' : ''}
+          {filtered.length > entries.length
+            ? `${entries.length} de ${filtered.length} registros`
+            : `${entries.length} registro${entries.length !== 1 ? 's' : ''}`}
+        </span>
         </span>
       </div>
 
