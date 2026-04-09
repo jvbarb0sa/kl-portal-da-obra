@@ -193,7 +193,7 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
   ];
 
   return (
-    <div className="w-full h-full flex flex-col overflow-hidden bg-card" style={{ borderRight: '1px solid hsl(var(--border))' }}>
+    <div className="w-full h-full flex flex-col overflow-hidden bg-black-haze-50 dark:bg-black-haze-950" style={{ borderRight: '1px solid hsl(var(--border))' }}>
       {/* Header */}
       <div style={{ padding: '16px 16px 12px' }}>
         <div className="flex items-center justify-between">
@@ -212,7 +212,7 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
             className={`text-[13px] font-medium transition-colors ${
               filter === f.key
                 ? 'bg-foreground text-card'
-                : 'bg-muted text-muted-foreground'
+                : 'bg-white/60 dark:bg-black-haze-800 text-muted-foreground'
             }`}
             style={{
               height: '28px', borderRadius: '14px', padding: '0 12px',
@@ -226,7 +226,7 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
       <div style={{ margin: '0 12px 10px', position: 'relative' }}>
         <Search className="absolute h-4 w-4 text-muted-foreground" style={{ left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
         <input type="text" placeholder="Buscar" value={search} onChange={(e) => setSearch(e.target.value)}
-          className="w-full outline-none text-[14px] bg-muted text-foreground placeholder:text-muted-foreground"
+          className="w-full outline-none text-[14px] bg-white dark:bg-black-haze-900 text-foreground placeholder:text-muted-foreground"
           style={{ borderRadius: '10px', padding: '8px 12px 8px 34px', border: 'none' }} />
       </div>
 
@@ -294,7 +294,7 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
   return (
     <button onClick={onClick}
       className={`w-full flex items-center text-left transition-colors duration-75 ${
-        isActive ? 'bg-muted' : 'hover:bg-muted/60'
+        isActive ? 'bg-white dark:bg-black-haze-900' : 'hover:bg-white/50 dark:hover:bg-black-haze-900/50'
       }`}
       style={{ padding: '10px 14px', borderRadius: '12px', gap: '10px', margin: '2px 6px' }}
     >
@@ -372,8 +372,8 @@ function ChatAreaMock({ conversation, messages, onToggleInfo, onSendMessage, onS
   return (
     <div className="flex-1 flex flex-col min-w-0 h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-[18px] shrink-0 border-b border-border"
-        style={{ height: '56px', background: 'hsl(var(--card) / 0.85)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', zIndex: 10 }}>
+      <div className="flex items-center justify-between px-[18px] shrink-0 border-b border-border bg-card"
+        style={{ height: '56px', zIndex: 10 }}>
         <div className="flex items-center gap-3 min-w-0">
           {conversation.type === 'channel' ? (
             <div className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: '#e8472a' }}>
@@ -634,7 +634,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
   const otherUser = !isGroup ? getUserById(conversation.memberIds.find((id) => id !== CURRENT_USER_ID) || '') : null;
 
   return (
-    <div className="w-full h-full flex flex-col bg-card border-l border-border">
+    <div className="w-full h-full flex flex-col bg-black-haze-50 dark:bg-black-haze-950 border-l border-border">
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <div className="flex gap-1">
           {tabs.map((tab) => (
