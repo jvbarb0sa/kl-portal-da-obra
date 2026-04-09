@@ -1,72 +1,41 @@
 
+Objetivo: padronizar toda a página de Configurações no border-radius global de 6px, removendo os outliers que hoje quebram o padrão visual.
 
-# Integrações — Nova aba nas Configurações
+Diagnóstico do que está fora do padrão
+- A barra de abas no topo já está próxima do padrão; o problema principal está nas superfícies internas.
+- `src/pages/internal/InternalProfile.tsx`
+  - `SectionCard` está com `rounded-[14px]`, então Minha conta, Preferências e Segurança ficam mais arredondadas que o resto do sistema.
+  - O preview da logo usa `rounded-lg` (8px), também fora do padrão.
+- `src/components/compliance/AuditTab.tsx`
+  - O hero ainda usa `style={{ borderRadius: 16 }}`.
+  - Alguns micro-elementos usam `rounded-[4px]` e `rounded-[5px]`, criando inconsistência dentro da própria aba.
+- `src/components/settings/IntegrationsTab.tsx`
+  - Já está no padrão com `rounded-[6px]`, então a ideia é só manter.
 
-## Contexto
-A página de Configurações tem 4 abas hoje (Minha conta, Preferências, Segurança, Compliance). Não há conectores configurados no workspace ainda. A aba será visual/informativa inicialmente, com cards para cada integração e status de conexão.
+Plano de implementação
+1. Padronizar os cards-base da Settings page
+- Trocar o `SectionCard` para `rounded-[6px]`.
+- Com isso, corrigir de uma vez todas as seções das abas Minha conta, Preferências e Segurança.
 
-## O que será criado
+2. Corrigir os outliers locais
+- Ajustar o box da logo de `rounded-lg` para `rounded-[6px]`.
+- Revisar os blocos visuais da página de Configurações para garantir que nenhum container continue com raio diferente.
 
-### 1. Nova aba "Integrações" no InternalProfile
-- Adicionar `'integrations'` ao tipo do `activeTab`
-- Nova tab com ícone `Plug` (lucide) e label "Integrações"
-- Renderizar componente `IntegrationsTab` quando ativo
+3. Corrigir a aba Compliance dentro de Configurações
+- Remover o `borderRadius: 16` inline do hero e aplicar `rounded-[6px]`.
+- Uniformizar badges/segmented controls locais que estão em `4px/5px` para 6px, sem mudar layout nem hierarquia.
 
-### 2. Criar `src/components/settings/IntegrationsTab.tsx`
+4. Fechamento visual
+- Validar consistência entre todas as abas: Minha conta, Preferências, Segurança, Compliance & Auditoria e Integrações.
+- Preservar apenas formas circulares funcionais quando fizer sentido visual, sem alterar a estrutura da página.
 
-**Hero:**
-- Título "Integrações" + descrição "Conecte ferramentas externas para automatizar fluxos"
-- Mesmo padrão visual das outras abas (surface com border-radius 16)
+Resultado esperado
+- Toda a página de Configurações passa a seguir o padrão global de 6px.
+- Sai a sensação de “bordas diferentes” entre as abas.
+- A tela fica alinhada com o design system e com o restante do produto.
 
-**Grid de cards de integração (2 colunas):**
-Cada card mostra: logo/ícone, nome, descrição curta, status (Conectado/Disponível/Em breve), botão de ação.
-
-Integrações previstas:
-| Integração | Status | Descrição |
-|---|---|---|
-| Google Calendar | Disponível em breve | Sincronizar chamadas e prazos |
-| WhatsApp Business | Disponível em breve | Notificações via WhatsApp |
-| Slack | Disponível em breve | Alertas em canais do Slack |
-| Zapier | Funcional | Webhook para automações externas |
-| Google Drive | Disponível em breve | Sincronizar documentos |
-| n8n | Disponível em breve | Automações avançadas |
-
-**Zapier — funcional desde o início:**
-- Campo de input para URL do webhook
-- Botão "Testar webhook"
-- Salva a URL no `localStorage` (ou futuramente no banco)
-- Único card com ação real; os demais mostram badge "Em breve"
-
-### 3. Detalhes visuais
-- Cards com `bg-card border border-border rounded-[6px]`
-- Badge "Em breve" em `bg-muted text-muted-foreground`
-- Badge "Conectado" em `bg-green-500/10 text-green-600`
-- Ícones das marcas usando lucide genéricos (Calendar, MessageSquare, Hash, Zap, FolderSync, Workflow)
-- Botões desabilitados para integrações "Em breve"
-
-## Resultado
-```text
-┌──────────────────────────────────────────────────────────────┐
-│  Minha conta │ Preferências │ Segurança │ Compliance │ Integrações │
-├──────────────────────────────────────────────────────────────┤
-│  Integrações                                                 │
-│  Conecte ferramentas externas para automatizar fluxos        │
-│                                                              │
-│  ┌─────────────────────┐  ┌─────────────────────┐           │
-│  │ 📅 Google Calendar  │  │ 💬 WhatsApp Business│           │
-│  │ Sincronizar prazos  │  │ Notificações via WA │           │
-│  │ [Em breve]          │  │ [Em breve]          │           │
-│  └─────────────────────┘  └─────────────────────┘           │
-│  ┌─────────────────────┐  ┌─────────────────────┐           │
-│  │ # Slack             │  │ ⚡ Zapier            │           │
-│  │ Alertas em canais   │  │ Webhook automações   │           │
-│  │ [Em breve]          │  │ [Configurar]         │           │
-│  └─────────────────────┘  └─────────────────────┘           │
-│  ...                                                         │
-└──────────────────────────────────────────────────────────────┘
-```
-
-## Arquivos modificados
-- `src/pages/internal/InternalProfile.tsx` — nova tab + import
-- `src/components/settings/IntegrationsTab.tsx` — componente novo
-
+Detalhes técnicos
+- Arquivos a ajustar:
+  - `src/pages/internal/InternalProfile.tsx`
+  - `src/components/compliance/AuditTab.tsx`
+- Não envolve backend nem lógica nova; é uma correção visual de UI.
