@@ -218,7 +218,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
       />
 
       {/* Card container */}
-      <div className="rounded-[6px] border border-border/70 bg-card shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-border/50 bg-card/80 shadow-[0_-1px_12px_hsl(var(--foreground)/0.04)] overflow-hidden backdrop-blur-sm">
         {/* Reply preview */}
         {replyingTo && (
           <div className="px-4 pt-3">

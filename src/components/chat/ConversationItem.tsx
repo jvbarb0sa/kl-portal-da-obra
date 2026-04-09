@@ -1,6 +1,6 @@
 import { ChatConversation, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
-import { HardHat, Hash } from 'lucide-react';
+import { HardHat, Hash, Pin } from 'lucide-react';
 
 interface ConversationItemProps {
   conversation: ChatConversation;
@@ -14,8 +14,8 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
   if (conversation.type === 'channel') {
     return (
       <div
-        className="h-[42px] w-[42px] rounded-full flex items-center justify-center flex-shrink-0"
-        style={{ background: '#e8472a' }}
+        className="h-[44px] w-[44px] rounded-xl flex items-center justify-center flex-shrink-0"
+        style={{ background: 'linear-gradient(135deg, #e8472a, #d03d22)' }}
       >
         <Hash className="h-[18px] w-[18px] text-white" />
       </div>
@@ -24,9 +24,10 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
   if (conversation.type === 'group') {
     return (
       <div
-        className="h-[42px] w-[42px] rounded-full flex items-center justify-center flex-shrink-0 bg-foreground"
+        className="h-[44px] w-[44px] rounded-xl flex items-center justify-center flex-shrink-0"
+        style={{ background: 'linear-gradient(135deg, hsl(var(--navy)), hsl(var(--navy-light)))' }}
       >
-        <HardHat className="h-[18px] w-[18px] text-white/80" />
+        <HardHat className="h-[18px] w-[18px] text-white/90" />
       </div>
     );
   }
@@ -34,10 +35,10 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
   const isOnline = other ? onlineUsers?.has(other.userId) : false;
   return (
     <div className="relative">
-      <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-[42px] w-[42px] rounded-full" initialsClassName="text-xs" />
+      <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-[44px] w-[44px] rounded-xl" initialsClassName="text-xs" />
       <div
-        className="absolute bottom-0 right-0 h-[10px] w-[10px] rounded-full"
-        style={{ background: isOnline ? '#34c759' : 'hsl(var(--border))', border: '2.5px solid hsl(var(--card))' }}
+        className="absolute -bottom-0.5 -right-0.5 h-[11px] w-[11px] rounded-full ring-[2.5px] ring-background"
+        style={{ background: isOnline ? '#34c759' : 'hsl(var(--muted-foreground) / 0.25)' }}
       />
     </div>
   );
@@ -68,45 +69,52 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-[10px] text-left transition-colors duration-75 mx-2 rounded-[6px] ${
-        isActive ? 'bg-muted' : 'hover:bg-muted/60'
+      className={`flex items-center gap-3 text-left transition-all duration-150 mx-1.5 rounded-xl relative group ${
+        isActive
+          ? 'bg-primary/[0.07] shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.12)]'
+          : 'hover:bg-muted/60'
       }`}
-      style={{
-        padding: '10px 14px',
-        width: 'calc(100% - 16px)',
-      }}
+      style={{ padding: '10px 12px', width: 'calc(100% - 12px)' }}
     >
+      {/* Active indicator bar */}
+      {isActive && (
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-7 rounded-r-full bg-primary" />
+      )}
+
       <ConversationIcon conversation={conversation} currentUserId={currentUserId} onlineUsers={onlineUsers} />
+
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span
-            className="text-[14px] truncate text-foreground"
-            style={{
-              fontWeight: hasUnread ? 600 : 400,
-            }}
-          >
-            {conversation.name}
-          </span>
-          <span className="text-[12px] flex-shrink-0 tabular-nums text-muted-foreground">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span
+              className={`text-[13.5px] truncate ${hasUnread ? 'font-semibold text-foreground' : 'font-medium text-foreground/90'}`}
+            >
+              {conversation.name}
+            </span>
+            {conversation.isPinned && (
+              <Pin className="h-2.5 w-2.5 text-muted-foreground/30 shrink-0 rotate-45" />
+            )}
+          </div>
+          <span className={`text-[11px] flex-shrink-0 tabular-nums ${hasUnread ? 'text-primary font-semibold' : 'text-muted-foreground/50'}`}>
             {lastTime}
           </span>
         </div>
         {lastMsg && (
           <div className="flex items-center gap-1.5 mt-0.5">
-            <p className="text-[13px] truncate flex-1 text-muted-foreground">
+            <p className={`text-[12.5px] truncate flex-1 ${hasUnread ? 'text-foreground/70 font-medium' : 'text-muted-foreground/55'}`}>
               {preview}
             </p>
             {hasUnread && (
               <div
-                className="flex-shrink-0 flex items-center justify-center bg-foreground"
+                className="flex-shrink-0 flex items-center justify-center rounded-full shadow-sm"
                 style={{
                   minWidth: '20px',
                   height: '20px',
-                  borderRadius: '10px',
                   padding: '0 5px',
+                  background: '#e8472a',
                 }}
               >
-                <span className="text-[11px] font-semibold text-card">{conversation.unreadCount}</span>
+                <span className="text-[10px] font-bold text-white">{conversation.unreadCount}</span>
               </div>
             )}
           </div>

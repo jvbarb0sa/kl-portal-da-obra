@@ -192,44 +192,62 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
     <div className="flex-1 flex min-w-0 h-full">
       {/* Main chat column */}
       <div className={`flex-1 flex flex-col min-w-0 h-full ${threadMessage ? 'max-w-[calc(100%-340px)]' : ''}`}>
-      {/* Header, frosted glass */}
+      {/* Header - premium frosted glass */}
       <div
-        className="flex items-center justify-between px-[18px] shrink-0 sticky top-0 z-10 border-b border-border"
-        style={{ height: '56px', background: 'hsl(var(--background) / 0.85)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+        className="flex items-center justify-between px-5 shrink-0 sticky top-0 z-10"
+        style={{
+          height: '60px',
+          background: 'hsl(var(--background) / 0.8)',
+          backdropFilter: 'blur(16px) saturate(1.5)',
+          WebkitBackdropFilter: 'blur(16px) saturate(1.5)',
+          borderBottom: '1px solid hsl(var(--border) / 0.6)',
+        }}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3.5 min-w-0">
           {isGroup ? (
-            <div className="h-9 w-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: '#1c1c1e' }}>
+            <div className="h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm"
+              style={{ background: 'linear-gradient(135deg, hsl(var(--navy)), hsl(var(--navy-light)))' }}>
               <HardHat className="h-[18px] w-[18px] text-white" />
             </div>
           ) : (
-            <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-9 w-9 rounded-full" initialsClassName="text-[11px]" />
+            <div className="relative">
+              <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-10 w-10 rounded-xl" initialsClassName="text-[11px]" />
+              <div className="absolute -bottom-0.5 -right-0.5 h-[10px] w-[10px] rounded-full ring-[2px] ring-background" style={{ background: '#34c759' }} />
+            </div>
           )}
           <div className="min-w-0">
-            <h3 className="text-[15px] font-semibold truncate text-foreground">{conversation.name}</h3>
+            <h3 className="text-[15px] font-semibold truncate text-foreground tracking-tight">{conversation.name}</h3>
             {subtitle ? (
-              <p className="text-[12px] text-muted-foreground">{subtitle}</p>
+              <p className="text-[11px] text-muted-foreground/60 font-medium">{subtitle}</p>
             ) : (
-              <p className="text-[12px]" style={{ color: '#34c759' }}>Online agora</p>
+              <div className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34c759]" />
+                <p className="text-[11px] font-medium" style={{ color: '#34c759' }}>Online</p>
+              </div>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           {pinnedMessages.length > 0 && (
             <button onClick={() => setPinnedOpen(!pinnedOpen)}
-              className="h-8 px-2.5 rounded-full flex items-center gap-1.5 transition-colors"
-              style={{ background: pinnedOpen ? 'hsl(var(--accent))' : 'transparent', color: '#ff9f0a' }}>
+              className="h-8 px-2.5 rounded-lg flex items-center gap-1.5 transition-all duration-200"
+              style={{
+                background: pinnedOpen ? 'rgba(255,159,10,0.12)' : 'transparent',
+                color: '#e08a00',
+              }}>
               <Pin className="h-3.5 w-3.5" />
-              <span className="text-[12px] font-semibold">{pinnedMessages.length}</span>
+              <span className="text-[11px] font-bold">{pinnedMessages.length}</span>
             </button>
           )}
           <button onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) { setSearchQuery(''); setSearchIndex(0); } }}
-            className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
-            <Search className="h-[18px] w-[18px]" />
+            className={`h-8 w-8 rounded-lg flex items-center justify-center transition-all duration-200 ${
+              searchOpen ? 'bg-muted text-foreground' : 'text-muted-foreground/60 hover:bg-muted hover:text-foreground'
+            }`}>
+            <Search className="h-[17px] w-[17px]" />
           </button>
           <button onClick={onToggleInfo}
-            className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
-            <Users className="h-[18px] w-[18px]" />
+            className="h-8 w-8 rounded-lg flex items-center justify-center transition-all duration-200 text-muted-foreground/60 hover:bg-muted hover:text-foreground">
+            <Users className="h-[17px] w-[17px]" />
           </button>
         </div>
       </div>
@@ -312,21 +330,20 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         </ScrollArea>
 
         <button onClick={scrollToBottom}
-          className={`absolute bottom-4 right-4 h-9 w-9 rounded-full flex items-center justify-center transition-all duration-200 bg-card border border-border text-muted-foreground ${showScrollBtn ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'}`}
-          style={{ boxShadow: '0 2px 12px hsl(var(--foreground) / 0.12)' }}>
+          className={`absolute bottom-4 right-4 h-10 w-10 rounded-xl flex items-center justify-center transition-all duration-300 bg-card/90 backdrop-blur-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-card shadow-lg ${showScrollBtn ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-90 translate-y-2 pointer-events-none'}`}>
           <ChevronDown className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Typing indicator */}
+      {/* Typing indicator - premium */}
       {typingUsers.length > 0 && (
-        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: 'hsl(var(--background) / 0.9)' }}>
-          <div className="flex gap-0.5">
-            <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '0ms' }} />
-            <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '150ms' }} />
-            <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '300ms' }} />
+        <div className="px-5 py-2 flex items-center gap-2.5" style={{ background: 'hsl(var(--background) / 0.95)', borderTop: '1px solid hsl(var(--border) / 0.3)' }}>
+          <div className="flex items-center gap-[3px]">
+            <span className="h-[5px] w-[5px] rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms', animationDuration: '1s' }} />
+            <span className="h-[5px] w-[5px] rounded-full bg-primary animate-bounce" style={{ animationDelay: '200ms', animationDuration: '1s' }} />
+            <span className="h-[5px] w-[5px] rounded-full bg-primary animate-bounce" style={{ animationDelay: '400ms', animationDuration: '1s' }} />
           </div>
-          <span className="text-[12px] italic text-muted-foreground">
+          <span className="text-[12px] font-medium text-muted-foreground/70">
             {typingUsers.length === 1 ? `${typingUsers[0]} está digitando...` : `${typingUsers.join(', ')} estão digitando...`}
           </span>
         </div>
