@@ -403,11 +403,8 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
               <div className="relative">
                 <UserAvatar avatarUrl={member.avatarUrl} name={member.profileName} className="h-8 w-8 rounded-full" initialsClassName="text-[10px]" />
                 <div
-                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2"
-                  style={{
-                    background: 'hsl(142 71% 45%)',
-                    '--tw-ring-color': 'hsl(var(--background))',
-                  }}
+                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-background"
+                  style={{ background: 'hsl(142 71% 45%)' }}
                 />
               </div>
               <div className="min-w-0 flex-1">
