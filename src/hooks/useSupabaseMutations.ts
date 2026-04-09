@@ -114,7 +114,7 @@ export function useUpdateClient() {
       if (data.email !== undefined) mapped.email = data.email;
       if (data.phone !== undefined) mapped.phone = data.phone || null;
       if (data.logo_url !== undefined) mapped.logo_url = data.logo_url;
-      const { error } = await supabase.from('clients').update(mapped).eq('id', id);
+      const { error } = await supabase.from('clients').update(mapped as any).eq('id', id);
       if (error) throw error;
       return { id, ...data };
     },
@@ -176,7 +176,7 @@ export function useUpdateProject() {
       if (data.address !== undefined) mapped.address = data.address;
       if (data.clientId !== undefined) mapped.client_id = data.clientId;
       if (data.startDate !== undefined) mapped.start_date = data.startDate;
-      const { error } = await supabase.from('projects').update(mapped).eq('id', id);
+      const { error } = await supabase.from('projects').update(mapped as any).eq('id', id);
       if (error) throw error;
       return { id, ...data };
     },
@@ -432,7 +432,7 @@ export function useUpdateCost() {
       if (data.date !== undefined) mapped.date = data.date;
       if (data.status !== undefined) mapped.status = data.status;
       if (data.vendor !== undefined) mapped.vendor = data.vendor || null;
-      const { error } = await supabase.from('costs').update(mapped).eq('id', id);
+      const { error } = await supabase.from('costs').update(mapped as any).eq('id', id);
       if (error) throw error;
     },
     onMutate: async (vars) => {
@@ -485,7 +485,7 @@ export function useUpdateStage() {
       if (data.startDate !== undefined) mapped.start_date = data.startDate;
       if (data.endDate !== undefined) mapped.end_date = data.endDate;
       if (data.order !== undefined) mapped.order = data.order;
-      const { error } = await supabase.from('stages').update(mapped).eq('id', id);
+      const { error } = await supabase.from('stages').update(mapped as any).eq('id', id);
       if (error) throw error;
     },
     onMutate: async (vars) => {
