@@ -179,7 +179,7 @@ export default function AuditTab() {
   const hasMore = filtered.length > visibleCount;
 
   // Reset page when filters change
-  useMemo(() => { setVisibleCount(50); }, [actionFilter, tableFilter, period, searchQuery]);
+  useEffect(() => { setVisibleCount(50); }, [actionFilter, tableFilter, period, searchQuery]);
 
   // Group by date
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
