@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { playNotificationSound } from '@/lib/notificationSound';
@@ -38,11 +38,20 @@ export function useNotifications(userId: string | null) {
   });
 
   // Realtime subscription for new notifications
+  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+
   useEffect(() => {
     if (!userId) return;
 
+    // Remove previous channel if it exists
+    if (channelRef.current) {
+      supabase.removeChannel(channelRef.current);
+      channelRef.current = null;
+    }
+
+    const channelName = `notif-rt-${userId}-${Date.now()}`;
     const channel = supabase
-      .channel(`notif-realtime-${userId}`)
+      .channel(channelName)
       .on(
         'postgres_changes',
         {
@@ -57,7 +66,6 @@ export function useNotifications(userId: string | null) {
             ['db-notifications', userId],
             (old = []) => [newNotif, ...old].slice(0, 50)
           );
-          // Play sound for high/critical
           if (newNotif.priority === 'high' || newNotif.priority === 'critical') {
             playNotificationSound();
           }
@@ -78,11 +86,14 @@ export function useNotifications(userId: string | null) {
             (old = []) => old.map((n) => (n.id === updated.id ? updated : n))
           );
         }
-      )
-      .subscribe();
+      );
+
+    channel.subscribe();
+    channelRef.current = channel;
 
     return () => {
       supabase.removeChannel(channel);
+      channelRef.current = null;
     };
   }, [userId, queryClient]);
 
