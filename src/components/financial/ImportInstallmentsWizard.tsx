@@ -301,12 +301,12 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
               <div className="bg-muted/40 rounded-lg p-4 text-[11px] text-muted-foreground space-y-1.5">
                 <p className="font-medium text-foreground flex items-center gap-1.5"><Info className="h-3.5 w-3.5" /> Colunas reconhecidas</p>
                 <ul className="list-disc list-inside space-y-0.5 ml-1">
-                  <li><strong>Descrição</strong> — nome da parcela (obrigatório)</li>
-                  <li><strong>Valor</strong> — valor em R$ (obrigatório)</li>
-                  <li><strong>Vencimento</strong> — data dd/mm/aaaa (obrigatório)</li>
-                  <li><strong>Bloqueia Produção</strong> — Sim/Não (opcional)</li>
-                  <li><strong>Bloqueia Entrega</strong> — Sim/Não (opcional)</li>
-                  <li><strong>Observações</strong> — texto livre (opcional)</li>
+                  <li><strong>Descrição</strong> - nome da parcela (obrigatório)</li>
+                  <li><strong>Valor</strong> - valor em R$ (obrigatório)</li>
+                  <li><strong>Vencimento</strong> - data dd/mm/aaaa (obrigatório)</li>
+                  <li><strong>Bloqueia Produção</strong> - Sim/Não (opcional)</li>
+                  <li><strong>Bloqueia Entrega</strong> - Sim/Não (opcional)</li>
+                  <li><strong>Observações</strong> - texto livre (opcional)</li>
                 </ul>
               </div>
             </div>
@@ -373,18 +373,18 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                             />
                           </td>
                           <td className="px-2 py-2 font-mono text-muted-foreground">{r.rowNum}</td>
-                          <td className="px-2 py-2 font-medium max-w-[160px] truncate">{r.description || '—'}</td>
+                          <td className="px-2 py-2 font-medium max-w-[160px] truncate">{r.description || '-'}</td>
                           <td className="px-2 py-2 text-right font-mono tabular-nums">
-                            {r.amount > 0 ? formatCurrency(r.amount) : '—'}
+                            {r.amount > 0 ? formatCurrency(r.amount) : '-'}
                           </td>
                           <td className="px-2 py-2 text-center tabular-nums">
-                            {r.due_date ? format(new Date(r.due_date + 'T12:00:00'), 'dd/MM/yyyy') : '—'}
+                            {r.due_date ? format(new Date(r.due_date + 'T12:00:00'), 'dd/MM/yyyy') : '-'}
                           </td>
                           <td className="px-2 py-2 text-center">
                             <div className="flex items-center justify-center gap-1">
                               {r.blocks_production && <Badge variant="outline" className="text-[9px] px-1 py-0">Prod</Badge>}
                               {r.blocks_delivery && <Badge variant="outline" className="text-[9px] px-1 py-0">Entrega</Badge>}
-                              {!r.blocks_production && !r.blocks_delivery && <span className="text-muted-foreground/40">—</span>}
+                              {!r.blocks_production && !r.blocks_delivery && <span className="text-muted-foreground/40">-</span>}
                             </div>
                           </td>
                           <td className="px-2 py-2 text-center">

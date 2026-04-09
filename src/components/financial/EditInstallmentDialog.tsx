@@ -368,7 +368,7 @@ export function EditInstallmentDialog({
                   )}
                 </div>
 
-                {/* Observations — reduced visual weight */}
+                {/* Observations - reduced visual weight */}
                 <div>
                   <Label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                     Observações
@@ -381,7 +381,7 @@ export function EditInstallmentDialog({
                   />
                 </div>
 
-                {/* Budget impact — consequence block */}
+                {/* Budget impact - consequence block */}
                 {budget > 0 && (
                   <div className={`rounded-lg border p-3 ${computed.overBudget ? 'border-destructive/30 bg-destructive/5' : 'border-border bg-muted/10'}`}>
                     <div className="flex items-center gap-2 mb-2">

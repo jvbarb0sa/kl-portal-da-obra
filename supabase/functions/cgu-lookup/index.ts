@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
         }
       }
     } else if (brasilApi && !fornecedor) {
-      // Only BrasilAPI returned data — cannot cross-validate
+      // Only BrasilAPI returned data - cannot cross-validate
       validated = false;
     }
 

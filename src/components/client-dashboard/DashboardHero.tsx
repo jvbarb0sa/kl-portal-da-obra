@@ -131,7 +131,7 @@ export function DashboardHero({
       />
 
       <div className="relative flex items-center justify-between gap-8 w-full" style={{ padding: '32px 36px' }}>
-        {/* Left — text */}
+        {/* Left - text */}
         <div className="min-w-0 flex-1">
           {/* Date + online */}
           <motion.div
@@ -215,7 +215,7 @@ export function DashboardHero({
           )}
         </div>
 
-        {/* Right — KPI widget */}
+        {/* Right - KPI widget */}
         <motion.div
           className="hidden md:flex items-center shrink-0 bg-secondary/70 border border-border/60"
           style={{

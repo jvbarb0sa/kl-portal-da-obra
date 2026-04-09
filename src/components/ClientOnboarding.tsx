@@ -110,7 +110,7 @@ export default function ClientOnboarding() {
       try {
         await Promise.race([saveOp(), timeout]);
       } catch {
-        // ignore errors — close modal regardless
+        // ignore errors - close modal regardless
       }
       setSaving(false);
     }

@@ -65,7 +65,7 @@ export default function InternalOnboarding() {
   useEffect(() => {
     if (!user?.id) return;
     if (localStorage.getItem(storageKey)) return;
-    // Check DB flag first — durable across browsers/devices
+    // Check DB flag first - durable across browsers/devices
     if ((profile as any)?.onboarding_completed === true) {
       localStorage.setItem(storageKey, 'true');
       return;
@@ -112,7 +112,7 @@ export default function InternalOnboarding() {
       try {
         await Promise.race([saveOp(), timeout]);
       } catch {
-        // ignore errors — close modal regardless
+        // ignore errors - close modal regardless
       }
       setSaving(false);
     }

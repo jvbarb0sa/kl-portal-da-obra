@@ -1,6 +1,6 @@
 /**
  * Subtle UI sound for the client tour using Web Audio API.
- * Single consistent chime — clean and institutional.
+ * Single consistent chime - clean and institutional.
  */
 
 let ctx: AudioContext | null = null;
@@ -10,7 +10,7 @@ function getCtx(): AudioContext {
   return ctx;
 }
 
-/** Single soft two-note chime — used for all tour interactions */
+/** Single soft two-note chime - used for all tour interactions */
 function playChime() {
   try {
     const c = getCtx();

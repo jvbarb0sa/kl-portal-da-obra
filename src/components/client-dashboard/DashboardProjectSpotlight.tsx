@@ -15,7 +15,7 @@ interface DashboardProjectSpotlightProps {
   now: Date;
 }
 
-/* ── Stage segments — elevated as primary visualization ── */
+/* ── Stage segments - elevated as primary visualization ── */
 function StageSegments({ stages }: { stages: Stage[] }) {
   return (
     <TooltipProvider delayDuration={200}>
@@ -104,7 +104,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
 
   return (
     <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 6 }}>
-      {/* Header — project name + status + progress */}
+      {/* Header - project name + status + progress */}
       <div
         className="flex items-center justify-between"
         style={{ padding: '24px 28px 20px' }}
@@ -146,12 +146,12 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
         </div>
       </div>
 
-      {/* Stage segments — primary visualization */}
+      {/* Stage segments - primary visualization */}
       <div style={{ padding: '0 28px 20px' }}>
         <StageSegments stages={stages} />
       </div>
 
-      {/* Footer — insight + deadline */}
+      {/* Footer - insight + deadline */}
       <div
         className="flex items-center justify-between bg-secondary/50 border-t border-border/50"
         style={{ padding: '14px 28px' }}

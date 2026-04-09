@@ -58,7 +58,7 @@ const InternalProjectFinancial = () => {
         <PageSkeleton variant="financial" />
       ) : (
         <>
-          {/* Financial Hero — replaces PageHero + FinancialSummary + RiskScoreCard */}
+          {/* Financial Hero - replaces PageHero + FinancialSummary + RiskScoreCard */}
           <FinancialHero
             installments={installments}
             payments={payments}

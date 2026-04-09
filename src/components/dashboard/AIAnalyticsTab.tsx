@@ -246,7 +246,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               </div>
               <p className="text-[12px] text-muted-foreground leading-relaxed">
                 Análise completa de {activeProjects.length} projeto{activeProjects.length !== 1 ? 's' : ''} com
-                {' '}{costs.length} registro{costs.length !== 1 ? 's' : ''} de custo — IDP, IDC, alertas de risco e recomendações priorizadas.
+                {' '}{costs.length} registro{costs.length !== 1 ? 's' : ''} de custo - IDP, IDC, alertas de risco e recomendações priorizadas.
               </p>
             </div>
           </div>
