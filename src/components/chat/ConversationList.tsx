@@ -72,7 +72,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
               className={`text-[12px] font-semibold transition-all duration-200 flex items-center gap-1.5 ${
                 filter === f.key
                   ? 'bg-foreground text-card shadow-sm'
-                  : 'bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground'
+                  : 'bg-white/60 dark:bg-black-haze-800 text-muted-foreground hover:bg-white/80 dark:hover:bg-black-haze-700 hover:text-foreground'
               }`}
               style={{ height: '28px', borderRadius: '14px', padding: '0 12px' }}
             >
