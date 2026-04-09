@@ -12,8 +12,9 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Shield, LogOut, Smartphone, Loader2, Sun, Trash2, Upload, User } from 'lucide-react';
+import { Activity, Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Shield, LogOut, Smartphone, Loader2, Sun, Trash2, Upload, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import AuditTab from '@/components/compliance/AuditTab';
 
 /* ── Static data ──────────────────────────────────────── */
 
