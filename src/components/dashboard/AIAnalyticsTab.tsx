@@ -721,8 +721,6 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               transition={{ delay: 0.45 }}
               className="panel p-6 relative overflow-hidden"
             >
-              {/* Decorative bg icon */}
-              <TrendingUp className="absolute right-4 bottom-2 h-24 w-24 text-primary/[0.04] rotate-[-8deg] pointer-events-none" />
 
               <div className="flex items-center gap-2.5 mb-3 relative z-10">
                 <div className="h-6 w-6 rounded-md bg-primary/10 flex items-center justify-center">
