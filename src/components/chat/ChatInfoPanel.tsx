@@ -59,7 +59,6 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
       <div
         className="shrink-0 bg-black-haze-50 dark:bg-black-haze-950 border-b border-border"
       >
-      >
         {/* Title row */}
         <div className="flex items-center justify-between px-4 pt-3 pb-1">
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
