@@ -328,7 +328,7 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
               background: conversation.type === 'channel'
                 ? 'linear-gradient(135deg, #e8472a, #d03d22)'
                 : 'linear-gradient(135deg, #1a2b5e, #243d7a)',
-              ringColor: 'hsl(var(--background))',
+              '--tw-ring-color': 'hsl(var(--background))',
             }}
           >
             {conversation.type === 'channel'
