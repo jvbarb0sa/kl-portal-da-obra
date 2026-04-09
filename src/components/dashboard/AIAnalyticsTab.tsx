@@ -231,10 +231,6 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
         animate={{ opacity: 1, y: 0 }}
         className="surface-hero p-6 relative overflow-hidden"
       >
-        {/* Decorative bg */}
-        <div className="absolute inset-0 pointer-events-none">
-          <Brain className="absolute -right-4 -bottom-4 h-32 w-32 text-primary/[0.04] rotate-12" />
-        </div>
 
         <div className="relative z-10">
           <div className="flex items-start gap-4 mb-5">
