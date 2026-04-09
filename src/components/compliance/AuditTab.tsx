@@ -358,5 +358,6 @@ export default function AuditTab() {
           </div>
         )}
       </div>
+    </div>
   );
 }
