@@ -44,7 +44,6 @@ const InternalProjectDetail = () => {
   const addDocumentMutation = useAddDocument();
   const addStageMutation = useAddStage();
   const addCallMutation = useAddCall();
-  const addCostMutation = useAddCost();
   const [uploadOpen, setUploadOpen] = useState(false);
 
   const project = projects.find((p) => p.id === id);
