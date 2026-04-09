@@ -429,6 +429,9 @@ export default function InternalProfile() {
               </SectionCard>
             </div>
           )}
+
+          {/* ═══ TAB: COMPLIANCE ═══ */}
+          {activeTab === 'compliance' && <AuditTab />}
         </div>
       </div>
 
