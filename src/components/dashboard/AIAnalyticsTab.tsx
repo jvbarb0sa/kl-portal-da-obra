@@ -263,24 +263,111 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
             <HeroKpi icon={CalendarDays} label="Dias Restantes (Méd)" value={String(heroStats.avgDays)} delay={0.2} />
           </div>
 
-          <Button
-            onClick={generate}
-            disabled={loading || activeProjects.length === 0}
-            size="lg"
-            className="gap-2.5 shadow-md hover:shadow-lg transition-shadow"
-            style={{
-              background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.85))',
-            }}
-          >
-            {loading ? (
-              <RefreshCw className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
+          <div className="flex items-center gap-4">
+            <Button
+              onClick={generate}
+              disabled={loading || activeProjects.length === 0}
+              size="lg"
+              className="gap-2.5 shadow-md hover:shadow-lg transition-shadow text-white"
+              style={{
+                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.85))',
+              }}
+            >
+              {loading ? (
+                <RefreshCw className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              {loading ? 'Analisando portfólio…' : diagnostico ? 'Regenerar Diagnóstico' : 'Gerar Diagnóstico com IA'}
+            </Button>
+            {!diagnostico && !loading && (
+              <span className="text-[11px] text-muted-foreground/50 hidden md:block">~ 15-30 segundos de análise</span>
             )}
-            {loading ? 'Analisando portfólio…' : diagnostico ? 'Regenerar Diagnóstico' : 'Gerar Diagnóstico com IA'}
-          </Button>
+          </div>
         </div>
       </motion.div>
+
+      {/* ─── EMPTY STATE (preview do que será gerado) ─── */}
+      {!diagnostico && !loading && !error && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 }}
+          className="space-y-4"
+        >
+          {/* Feature highlights */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { icon: BarChart3, title: 'IDP & IDC', desc: 'Índices de desempenho de prazo e custo por projeto' },
+              { icon: ShieldAlert, title: 'Alertas de Risco', desc: 'Identificação automática de projetos em risco' },
+              { icon: Lightbulb, title: 'Recomendações', desc: 'Ações priorizadas com prazos sugeridos pela IA' },
+              { icon: TrendingUp, title: 'Tendências', desc: 'Análise preditiva da evolução do portfólio' },
+            ].map((feat, i) => (
+              <motion.div
+                key={feat.title}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 + i * 0.06 }}
+                className="panel p-4 space-y-2"
+              >
+                <div className="h-8 w-8 rounded-md bg-primary/8 flex items-center justify-center">
+                  <feat.icon className="h-4 w-4 text-primary/70" />
+                </div>
+                <p className="text-[12px] font-semibold text-foreground">{feat.title}</p>
+                <p className="text-[11px] text-muted-foreground/60 leading-relaxed">{feat.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Ghost preview cards (blurred) */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="relative"
+          >
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center">
+              <div className="glass rounded-lg px-6 py-4 text-center border border-border/50 shadow-lg">
+                <Brain className="h-8 w-8 text-primary/60 mx-auto mb-2" />
+                <p className="text-[13px] font-semibold text-foreground">Clique em "Gerar Diagnóstico" para começar</p>
+                <p className="text-[11px] text-muted-foreground mt-1">A KLia vai analisar seus {activeProjects.length} projetos em detalhes</p>
+              </div>
+            </div>
+            <div className="filter blur-[2px] opacity-40 pointer-events-none select-none" aria-hidden>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="panel p-5 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="h-4 w-28 bg-muted rounded" />
+                      <div className="h-5 w-14 bg-[hsl(var(--status-success))]/10 rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-md bg-[hsl(var(--status-success))]/5 p-2.5">
+                        <div className="h-3 w-8 bg-muted rounded mb-1" />
+                        <div className="h-6 w-12 bg-[hsl(var(--status-success))]/20 rounded" />
+                      </div>
+                      <div className="rounded-md bg-[hsl(var(--status-warning))]/5 p-2.5">
+                        <div className="h-3 w-8 bg-muted rounded mb-1" />
+                        <div className="h-6 w-12 bg-[hsl(var(--status-warning))]/20 rounded" />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="h-1.5 w-full bg-muted rounded-full">
+                        <div className="h-full bg-primary/20 rounded-full" style={{ width: `${40 + i * 20}%` }} />
+                      </div>
+                      <div className="h-1.5 w-full bg-muted rounded-full">
+                        <div className="h-full bg-[hsl(var(--status-warning))]/20 rounded-full" style={{ width: `${30 + i * 15}%` }} />
+                      </div>
+                    </div>
+                    <div className="h-3 w-full bg-muted/60 rounded" />
+                    <div className="h-3 w-3/4 bg-muted/40 rounded" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
 
       {/* ─── LOADING SKELETON ─── */}
       <AnimatePresence>
