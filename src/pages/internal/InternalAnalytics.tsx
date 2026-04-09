@@ -26,8 +26,9 @@ import { cn } from '@/lib/utils';
 import { PageHero } from '@/components/PageHero';
 import {
   Calendar as CalendarIcon, BarChart3, CheckCircle2, Clock, Scale,
-  TrendingUp, Wallet, AlertTriangle, X, Activity, Zap, Target,
+  TrendingUp, Wallet, AlertTriangle, X, Activity, Zap, Target, Sparkles,
 } from 'lucide-react';
+import { AIAnalyticsTab } from '@/components/dashboard/AIAnalyticsTab';
 
 type PeriodPreset = 'all' | '7d' | '30d' | '90d' | 'ytd' | 'custom';
 
@@ -236,6 +237,10 @@ const InternalAnalytics = () => {
             <Scale className="h-3.5 w-3.5" />
             Curva ABC
           </TabsTrigger>
+          <TabsTrigger value="ai" className="text-[12px] gap-1.5 px-4">
+            <Sparkles className="h-3.5 w-3.5" />
+            Análise IA
+          </TabsTrigger>
         </TabsList>
 
         {/* ─── OVERVIEW TAB ─── */}
@@ -363,6 +368,15 @@ const InternalAnalytics = () => {
         <TabsContent value="abc" className="space-y-5">
           <ABCCostChart costs={filteredCosts} />
           <ABCDetailTable costs={filteredCosts} />
+        </TabsContent>
+
+        {/* ─── AI TAB ─── */}
+        <TabsContent value="ai" className="space-y-5">
+          <AIAnalyticsTab
+            projects={selectedProjectId === 'all' ? projects : projects.filter(p => p.id === selectedProjectId)}
+            costs={filteredCosts}
+            selectedProjectId={selectedProjectId}
+          />
         </TabsContent>
       </Tabs>
 
