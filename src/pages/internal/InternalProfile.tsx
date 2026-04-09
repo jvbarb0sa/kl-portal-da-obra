@@ -206,7 +206,7 @@ export default function InternalProfile() {
                   <div className="flex items-center justify-between py-3">
                     <span className="text-[13px] font-medium text-muted-foreground">Logo</span>
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center border border-border overflow-hidden">
+                      <div className="h-10 w-10 rounded-[6px] bg-muted flex items-center justify-center border border-border overflow-hidden">
                         {logoUrl ? (
                           <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" />
                         ) : (
@@ -473,7 +473,7 @@ export default function InternalProfile() {
 
 function SectionCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-card border border-border rounded-[14px] p-6">
+    <div className="bg-card border border-border rounded-[6px] p-6">
       {children}
     </div>
   );

@@ -120,7 +120,7 @@ function EntryRow({ entry }: { entry: AuditLogEntry }) {
         <span className={cn('shrink-0 w-2 h-2 rounded-full', DOT_COLORS[entry.action])} />
 
         {/* Action badge */}
-        <span className={cn('shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold rounded-[4px] px-2 py-0.5', cfg.bg, cfg.color)}>
+        <span className={cn('shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold rounded-[6px] px-2 py-0.5', cfg.bg, cfg.color)}>
           <cfg.Icon className="h-3 w-3" />
           {cfg.label}
         </span>
@@ -261,7 +261,7 @@ export default function AuditTab() {
   return (
     <div className="space-y-6">
       {/* ═══ HERO ═══ */}
-      <div className="relative overflow-hidden bg-card border border-border" style={{ borderRadius: 16 }}>
+      <div className="relative overflow-hidden bg-card border border-border rounded-[6px]">
         <div className="px-6 py-5 md:px-7 md:py-6">
           <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
             Compliance & Auditoria
@@ -330,7 +330,7 @@ export default function AuditTab() {
                 key={tab.key}
                 onClick={() => setActionFilter(tab.key)}
                 className={cn(
-                  'px-3.5 py-1.5 text-xs font-medium rounded-[5px] transition-all duration-200 cursor-pointer border-none active:scale-[0.985]',
+                  'px-3.5 py-1.5 text-xs font-medium rounded-[6px] transition-all duration-200 cursor-pointer border-none active:scale-[0.985]',
                   actionFilter === tab.key
                     ? 'bg-background text-foreground'
                     : 'bg-transparent text-muted-foreground hover:text-foreground'
