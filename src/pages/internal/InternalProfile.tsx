@@ -12,9 +12,10 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Activity, Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Shield, LogOut, Smartphone, Loader2, Sun, Trash2, Upload, User } from 'lucide-react';
+import { Activity, Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Plug, Shield, LogOut, Smartphone, Loader2, Sun, Trash2, Upload, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import AuditTab from '@/components/compliance/AuditTab';
+import IntegrationsTab from '@/components/settings/IntegrationsTab';
 
 /* ── Static data ──────────────────────────────────────── */
 
@@ -44,7 +45,7 @@ export default function InternalProfile() {
   const profilePhone = profile?.phone || '';
   const initials = profileName.split(' ').filter(Boolean).map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) || '??';
 
-  const [activeTab, setActiveTab] = useState<'account' | 'preferences' | 'security' | 'compliance'>('account');
+  const [activeTab, setActiveTab] = useState<'account' | 'preferences' | 'security' | 'compliance' | 'integrations'>('account');
   const [editOpen, setEditOpen] = useState(false);
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -101,6 +102,7 @@ export default function InternalProfile() {
     { key: 'preferences' as const, label: 'Preferências', icon: Settings },
     { key: 'security' as const, label: 'Segurança', icon: Shield },
     { key: 'compliance' as const, label: 'Compliance & Auditoria', icon: Activity, badge: 'Admin' },
+    { key: 'integrations' as const, label: 'Integrações', icon: Plug },
   ];
 
   return (
@@ -432,6 +434,9 @@ export default function InternalProfile() {
 
           {/* ═══ TAB: COMPLIANCE ═══ */}
           {activeTab === 'compliance' && <AuditTab />}
+
+          {/* ═══ TAB: INTEGRAÇÕES ═══ */}
+          {activeTab === 'integrations' && <IntegrationsTab />}
         </div>
       </div>
 
