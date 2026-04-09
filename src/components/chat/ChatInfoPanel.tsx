@@ -323,12 +323,11 @@ function GroupDetails({ conversation, pinnedMessages }: { conversation: ChatConv
         {/* Icon + info overlapping banner */}
         <div className="px-4 pb-4 -mt-7 relative">
           <div
-            className="h-14 w-14 rounded-[10px] flex items-center justify-center shadow-lg ring-[3px]"
+            className="h-14 w-14 rounded-[10px] flex items-center justify-center shadow-lg ring-[3px] ring-background"
             style={{
               background: conversation.type === 'channel'
                 ? 'linear-gradient(135deg, #e8472a, #d03d22)'
                 : 'linear-gradient(135deg, #1a2b5e, #243d7a)',
-              '--tw-ring-color': 'hsl(var(--background))',
             }}
           >
             {conversation.type === 'channel'
