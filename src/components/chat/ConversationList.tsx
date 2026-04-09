@@ -71,8 +71,8 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
               onClick={() => setFilter(f.key)}
               className={`text-[12px] font-semibold transition-all duration-200 flex items-center gap-1.5 ${
                 filter === f.key
-                  ? 'bg-foreground text-card shadow-sm'
-                  : 'bg-white/60 dark:bg-black-haze-800 text-muted-foreground hover:bg-white/80 dark:hover:bg-black-haze-700 hover:text-foreground'
+                  ? 'bg-foreground text-background shadow-sm'
+                  : 'bg-white dark:bg-black-haze-800 text-muted-foreground hover:text-foreground'
               }`}
               style={{ height: '28px', borderRadius: '14px', padding: '0 12px' }}
             >
