@@ -53,7 +53,7 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: 20, opacity: 0 }}
       transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="w-full md:w-[300px] flex flex-col h-full border-l"
+      className="w-full md:w-[320px] flex flex-col h-full border-l overflow-hidden"
       style={{
         background: 'hsl(var(--background))',
         borderColor: 'hsl(var(--border) / 0.5)',
