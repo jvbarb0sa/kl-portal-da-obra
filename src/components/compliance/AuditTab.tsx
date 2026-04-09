@@ -2,13 +2,25 @@ import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronDown, Database, Download, FilePlus, FileEdit, Search, Trash2, Activity } from 'lucide-react';
+import { ChevronDown, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuditLogs, type AuditAction, type AuditPeriod, type AuditLogEntry } from '@/hooks/useAuditLogs';
 import { useCountUp } from '@/hooks/useCountUp';
+import { cn } from '@/lib/utils';
+
+/* ── Motion presets ───────────────────────────────────── */
+
+const stagger = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.06 } },
+};
+const fadeUp = {
+  hidden: { opacity: 0, y: 12 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } },
+};
 
 /* ── Constants ────────────────────────────────────────── */
 
@@ -50,15 +62,42 @@ const DOT_COLORS: Record<AuditAction, string> = {
   DELETE: 'bg-red-500',
 };
 
-/* ── Metric Card ──────────────────────────────────────── */
+/* ── KPI Card (matching ClientSummaryStrip pattern) ──── */
 
-function MetricCard({ label, value, accent }: { label: string; value: number; accent?: string }) {
-  const animated = useCountUp(value);
+function KpiCard({ value, label, interpretation, tone = 'neutral' }: {
+  value: string;
+  label: string;
+  interpretation: string;
+  tone?: 'neutral' | 'warning' | 'positive' | 'danger';
+}) {
+  const toneStyles = {
+    neutral: { text: 'text-muted-foreground', dot: 'bg-muted-foreground/40' },
+    warning: { text: 'text-orange-600 dark:text-orange-400', dot: 'bg-orange-500' },
+    positive: { text: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500' },
+    danger: { text: 'text-red-600 dark:text-red-400', dot: 'bg-red-500' },
+  }[tone];
+
   return (
-    <div className="bg-card border border-border rounded-[6px] p-5 flex flex-col gap-1">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <span className={`font-mono-data text-2xl font-bold ${accent || 'text-foreground'}`}>{animated}</span>
-    </div>
+    <motion.div variants={fadeUp}>
+      <div className="relative overflow-hidden rounded-[6px] border border-border bg-card p-5 min-w-0 transition-all duration-200">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55">
+            {label}
+          </p>
+        </div>
+
+        <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data leading-none truncate">
+          {value}
+        </p>
+
+        <div className="flex items-center gap-1.5 mt-3">
+          <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', toneStyles.dot)} />
+          <p className={cn('text-[11px] font-medium leading-snug', toneStyles.text)}>
+            {interpretation}
+          </p>
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -75,32 +114,32 @@ function EntryRow({ entry }: { entry: AuditLogEntry }) {
     <div>
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] hover:bg-muted/50 transition-colors cursor-pointer text-left bg-transparent border-none"
+        className="w-full flex items-center gap-3 px-4 py-3 rounded-[6px] hover:bg-accent/30 transition-colors cursor-pointer text-left bg-transparent border-none active:scale-[0.985]"
       >
         {/* Dot */}
-        <span className={`shrink-0 w-2 h-2 rounded-full ${DOT_COLORS[entry.action]}`} />
+        <span className={cn('shrink-0 w-2 h-2 rounded-full', DOT_COLORS[entry.action])} />
 
         {/* Action badge */}
-        <span className={`shrink-0 inline-flex items-center gap-1 text-xs font-semibold rounded-[4px] px-2 py-0.5 ${cfg.bg} ${cfg.color}`}>
+        <span className={cn('shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold rounded-[4px] px-2 py-0.5', cfg.bg, cfg.color)}>
           <cfg.Icon className="h-3 w-3" />
           {cfg.label}
         </span>
 
         {/* Table + record */}
         <span className="text-sm font-medium text-foreground truncate">{tableLabel}</span>
-        <span className="text-xs font-mono-data text-muted-foreground/70 shrink-0">#{shortId}</span>
+        <span className="text-[11px] font-mono-data text-muted-foreground/60 shrink-0">#{shortId}</span>
 
         {/* Spacer */}
         <span className="flex-1" />
 
         {/* User */}
-        <span className="text-xs text-muted-foreground truncate max-w-[120px]">{entry.user_name}</span>
+        <span className="text-[11px] text-muted-foreground truncate max-w-[140px]">{entry.user_name}</span>
 
         {/* Time */}
-        <span className="text-xs font-mono-data text-muted-foreground/60 shrink-0">{time}</span>
+        <span className="text-[11px] font-mono-data text-muted-foreground/50 shrink-0">{time}</span>
 
         {/* Chevron */}
-        <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground/50 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={cn('h-3.5 w-3.5 text-muted-foreground/40 transition-transform duration-200', open && 'rotate-180')} />
       </button>
 
       <AnimatePresence>
@@ -112,28 +151,28 @@ function EntryRow({ entry }: { entry: AuditLogEntry }) {
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="ml-5 mr-3 mb-2 p-3 rounded-[6px] bg-muted/40 border border-border/50">
+            <div className="mx-4 mb-2 p-4 rounded-[6px] bg-muted/30 border border-border/50">
               {entry.action === 'UPDATE' && entry.old_value && entry.new_value ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Antes</p>
-                    <pre className="text-xs font-mono-data text-muted-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto">
+                    <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">Antes</p>
+                    <pre className="text-[11px] font-mono-data text-muted-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto leading-relaxed">
                       {JSON.stringify(entry.old_value, null, 2)}
                     </pre>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Depois</p>
-                    <pre className="text-xs font-mono-data text-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto">
+                    <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">Depois</p>
+                    <pre className="text-[11px] font-mono-data text-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto leading-relaxed">
                       {JSON.stringify(entry.new_value, null, 2)}
                     </pre>
                   </div>
                 </div>
               ) : (
                 <div>
-                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+                  <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">
                     {entry.action === 'INSERT' ? 'Dados criados' : 'Dados removidos'}
                   </p>
-                  <pre className="text-xs font-mono-data text-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto">
+                  <pre className="text-[11px] font-mono-data text-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto leading-relaxed">
                     {JSON.stringify(entry.new_value || entry.old_value, null, 2)}
                   </pre>
                 </div>
@@ -193,7 +232,7 @@ export default function AuditTab() {
   // CSV export
   const handleExport = () => {
     const header = 'Data,Ação,Tabela,Record ID,Usuário\n';
-    const rows = entries.map(e =>
+    const rows = filtered.map(e =>
       `${format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss')},${e.action},${e.table_name},${e.record_id},${e.user_name}`
     ).join('\n');
     const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
@@ -212,151 +251,213 @@ export default function AuditTab() {
     { key: 'DELETE', label: 'Exclusão' },
   ];
 
+  // KPI interpretations
+  const totalPct = counts.total > 0 ? Math.round((counts.updates / counts.total) * 100) : 0;
+  const animTotal = useCountUp(counts.total);
+  const animInserts = useCountUp(counts.inserts);
+  const animUpdates = useCountUp(counts.updates);
+  const animDeletes = useCountUp(counts.deletes);
+
   return (
     <div className="space-y-6">
-      {/* Hero */}
-      <div className="flex items-start justify-between">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <Activity className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-semibold text-foreground">Auditoria</h2>
-          </div>
-          <p className="text-sm text-muted-foreground">Registro imutável de todas as operações em dados sensíveis.</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={handleExport} disabled={entries.length === 0}>
-          <Download className="h-3.5 w-3.5 mr-1.5" />Exportar CSV
-        </Button>
-      </div>
+      {/* ═══ HERO ═══ */}
+      <div className="relative overflow-hidden bg-card border border-border" style={{ borderRadius: 16 }}>
+        <div className="px-6 py-5 md:px-7 md:py-6">
+          <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
+            Compliance & Auditoria
+          </p>
+          <h1 className="text-foreground" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+            <span className="inline-flex items-center gap-3">
+              <Shield className="h-7 w-7 text-primary" />
+              Registro de Operações
+            </span>
+          </h1>
+          <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 6, maxWidth: 512 }}>
+            Registro imutável de todas as operações em dados sensíveis do sistema.
+          </p>
 
-      {/* Metric cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MetricCard label="Total de registros" value={counts.total} />
-        <MetricCard label="Criações" value={counts.inserts} accent="text-emerald-600 dark:text-emerald-400" />
-        <MetricCard label="Atualizações" value={counts.updates} accent="text-orange-600 dark:text-orange-400" />
-        <MetricCard label="Exclusões" value={counts.deletes} accent="text-red-600 dark:text-red-400" />
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Action tabs */}
-        <div className="flex bg-muted rounded-[6px] p-0.5">
-          {actionTabs.map(tab => (
-            <button
-              key={tab.key}
-              onClick={() => setActionFilter(tab.key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-[5px] transition-colors cursor-pointer border-none ${
-                actionFilter === tab.key
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'bg-transparent text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Table select */}
-        <Select value={tableFilter} onValueChange={setTableFilter}>
-          <SelectTrigger className="w-[180px] h-8 text-xs">
-            <Database className="h-3 w-3 mr-1.5 text-muted-foreground" />
-            <SelectValue placeholder="Todas as tabelas" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas as tabelas</SelectItem>
-            {availableTables.map(t => (
-              <SelectItem key={t} value={t}>{TABLE_LABELS[t] || t}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Period select */}
-        <Select value={period} onValueChange={v => setPeriod(v as AuditPeriod)}>
-          <SelectTrigger className="w-[130px] h-8 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="7">7 dias</SelectItem>
-            <SelectItem value="30">30 dias</SelectItem>
-            <SelectItem value="90">90 dias</SelectItem>
-            <SelectItem value="all">Todos</SelectItem>
-          </SelectContent>
-        </Select>
-
-        {/* Search */}
-        <div className="relative ml-auto">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
-          <Input
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Buscar tabela, usuário, ID…"
-            className="h-8 w-[220px] pl-8 text-xs"
-          />
-        </div>
-
-        {/* Counter */}
-        <span className="text-xs text-muted-foreground font-mono-data">
-          {filtered.length > entries.length
-            ? `${entries.length} de ${filtered.length} registros`
-            : `${entries.length} registro${entries.length !== 1 ? 's' : ''}`}
-        </span>
-      </div>
-
-      {/* Timeline */}
-      <div className="space-y-1">
-        {isLoading && (
-          <div className="flex items-center justify-center py-16 text-muted-foreground text-sm">
-            Carregando logs…
-          </div>
-        )}
-
-        {!isLoading && entries.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-            <Activity className="h-8 w-8 mb-3 opacity-40" />
-            <p className="text-sm font-medium">Nenhum registro encontrado</p>
-            <p className="text-xs mt-1">Ajuste os filtros ou o período.</p>
-          </div>
-        )}
-
-        {sortedDays.map(day => {
-          const dayEntries = grouped[day];
-          const formatted = format(parseISO(day), "dd 'de' MMMM, yyyy", { locale: ptBR });
-          return (
-            <div key={day}>
-              {/* Date separator */}
-              <div className="flex items-center gap-3 py-3 px-1">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{formatted}</span>
-                <div className="flex-1 h-px bg-border" />
-                <Badge variant="secondary" className="text-[10px] font-mono-data px-1.5 py-0 h-4">{dayEntries.length}</Badge>
-              </div>
-
-              {/* Entries */}
-              {dayEntries.map((entry, i) => (
-                <motion.div
-                  key={entry.id}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.02, duration: 0.2 }}
-                >
-                  <EntryRow entry={entry} />
-                </motion.div>
-              ))}
-            </div>
-          );
-        })}
-
-        {/* Load more */}
-        {hasMore && (
-          <div className="flex justify-center pt-4 pb-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setVisibleCount(prev => prev + 50)}
-              className="text-xs"
-            >
-              Carregar mais ({filtered.length - visibleCount} restantes)
+          <div className="flex items-center gap-3 mt-4">
+            <Button variant="outline" size="sm" onClick={handleExport} disabled={filtered.length === 0}>
+              <Download className="h-3.5 w-3.5 mr-1.5" />Exportar CSV
             </Button>
+            <span className="text-[11px] text-muted-foreground font-mono-data">
+              {filtered.length} registro{filtered.length !== 1 ? 's' : ''} encontrado{filtered.length !== 1 ? 's' : ''}
+            </span>
           </div>
-        )}
+        </div>
+      </div>
+
+      {/* ═══ KPI STRIP ═══ */}
+      <motion.div
+        variants={stagger}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+      >
+        <KpiCard
+          value={String(animTotal)}
+          label="Total de registros"
+          interpretation={`${totalPct}% são atualizações`}
+          tone="neutral"
+        />
+        <KpiCard
+          value={String(animInserts)}
+          label="Criações"
+          interpretation={counts.inserts === 0 ? 'Nenhuma criação' : `${Math.round((counts.inserts / Math.max(counts.total, 1)) * 100)}% do total`}
+          tone="positive"
+        />
+        <KpiCard
+          value={String(animUpdates)}
+          label="Atualizações"
+          interpretation={counts.updates === 0 ? 'Nenhuma atualização' : `Tipo mais frequente`}
+          tone="warning"
+        />
+        <KpiCard
+          value={String(animDeletes)}
+          label="Exclusões"
+          interpretation={counts.deletes === 0 ? 'Nenhuma exclusão' : `${Math.round((counts.deletes / Math.max(counts.total, 1)) * 100)}% do total`}
+          tone="danger"
+        />
+      </motion.div>
+
+      {/* ═══ FILTERS (surface-support) ═══ */}
+      <div className="bg-card border border-border rounded-[6px] p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Action tabs */}
+          <div className="flex bg-muted rounded-[6px] p-0.5">
+            {actionTabs.map(tab => (
+              <button
+                key={tab.key}
+                onClick={() => setActionFilter(tab.key)}
+                className={cn(
+                  'px-3.5 py-1.5 text-xs font-medium rounded-[5px] transition-all duration-200 cursor-pointer border-none active:scale-[0.985]',
+                  actionFilter === tab.key
+                    ? 'bg-background text-foreground'
+                    : 'bg-transparent text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Table select */}
+          <Select value={tableFilter} onValueChange={setTableFilter}>
+            <SelectTrigger className="w-[180px] h-8 text-xs">
+              <Database className="h-3 w-3 mr-1.5 text-muted-foreground" />
+              <SelectValue placeholder="Todas as tabelas" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas as tabelas</SelectItem>
+              {availableTables.map(t => (
+                <SelectItem key={t} value={t}>{TABLE_LABELS[t] || t}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Period select */}
+          <Select value={period} onValueChange={v => setPeriod(v as AuditPeriod)}>
+            <SelectTrigger className="w-[130px] h-8 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="7">7 dias</SelectItem>
+              <SelectItem value="30">30 dias</SelectItem>
+              <SelectItem value="90">90 dias</SelectItem>
+              <SelectItem value="all">Todos</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {/* Search */}
+          <div className="relative ml-auto">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+            <Input
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Buscar tabela, usuário, ID…"
+              className="h-8 w-[220px] pl-8 text-xs"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ═══ TIMELINE (surface-stream) ═══ */}
+      <div className="bg-card border border-border rounded-[6px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-muted-foreground/50" />
+            <p className="text-sm font-semibold text-foreground">Timeline de eventos</p>
+          </div>
+          <span className="text-[11px] text-muted-foreground font-mono-data">
+            {filtered.length > entries.length
+              ? `${entries.length} de ${filtered.length}`
+              : `${entries.length}`}
+          </span>
+        </div>
+
+        <div className="divide-y divide-border/30">
+          {isLoading && (
+            <div className="flex items-center justify-center py-20 text-muted-foreground text-sm">
+              <div className="flex flex-col items-center gap-3">
+                <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                <span className="text-xs">Carregando logs…</span>
+              </div>
+            </div>
+          )}
+
+          {!isLoading && entries.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+              <div className="h-12 w-12 rounded-[6px] bg-muted flex items-center justify-center mb-4">
+                <Shield className="h-6 w-6 text-muted-foreground/40" />
+              </div>
+              <p className="text-sm font-medium">Nenhum registro encontrado</p>
+              <p className="text-xs mt-1 text-muted-foreground/60">Ajuste os filtros ou o período para ver resultados.</p>
+            </div>
+          )}
+
+          {sortedDays.map(day => {
+            const dayEntries = grouped[day];
+            const formatted = format(parseISO(day), "dd 'de' MMMM, yyyy", { locale: ptBR });
+            return (
+              <div key={day}>
+                {/* Date separator */}
+                <div className="flex items-center gap-3 py-3 px-5 bg-muted/30">
+                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{formatted}</span>
+                  <div className="flex-1 h-px bg-border/50" />
+                  <Badge variant="secondary" className="text-[10px] font-mono-data px-1.5 py-0 h-4">{dayEntries.length}</Badge>
+                </div>
+
+                {/* Entries */}
+                <div>
+                  {dayEntries.map((entry, i) => (
+                    <motion.div
+                      key={entry.id}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.02, duration: 0.2 }}
+                    >
+                      <EntryRow entry={entry} />
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Load more */}
+          {hasMore && (
+            <div className="flex justify-center py-5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setVisibleCount(prev => prev + 50)}
+                className="text-xs"
+              >
+                Carregar mais ({filtered.length - visibleCount} restantes)
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
