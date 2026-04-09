@@ -40,7 +40,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   ];
 
   return (
-    <div className="w-full flex flex-col h-full bg-black-haze-50 dark:bg-black-haze-950" style={{ borderRight: '1px solid hsl(var(--border))' }}>
+    <div className="w-full flex flex-col h-full bg-black-haze-200 dark:bg-black-haze-900" style={{ borderRight: '1px solid hsl(var(--border))' }}>
       {/* Header */}
       <div className="px-4 pt-4 pb-1">
         <div className="flex items-center justify-between mb-3">

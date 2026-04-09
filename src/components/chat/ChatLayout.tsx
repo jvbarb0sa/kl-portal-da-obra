@@ -193,7 +193,7 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
   ];
 
   return (
-    <div className="w-full h-full flex flex-col overflow-hidden bg-black-haze-50 dark:bg-black-haze-950" style={{ borderRight: '1px solid hsl(var(--border))' }}>
+    <div className="w-full h-full flex flex-col overflow-hidden bg-black-haze-200 dark:bg-black-haze-900" style={{ borderRight: '1px solid hsl(var(--border))' }}>
       {/* Header */}
       <div style={{ padding: '16px 16px 12px' }}>
         <div className="flex items-center justify-between">
@@ -294,7 +294,7 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
   return (
     <button onClick={onClick}
       className={`w-full flex items-center text-left transition-colors duration-75 ${
-        isActive ? 'bg-white dark:bg-black-haze-900' : 'hover:bg-white/50 dark:hover:bg-black-haze-900/50'
+        isActive ? 'bg-white dark:bg-black-haze-800' : 'hover:bg-black-haze-100/60 dark:hover:bg-black-haze-800/40'
       }`}
       style={{ padding: '10px 14px', borderRadius: '12px', gap: '10px', margin: '2px 6px' }}
     >
@@ -634,7 +634,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
   const otherUser = !isGroup ? getUserById(conversation.memberIds.find((id) => id !== CURRENT_USER_ID) || '') : null;
 
   return (
-    <div className="w-full h-full flex flex-col bg-black-haze-50 dark:bg-black-haze-950 border-l border-border">
+    <div className="w-full h-full flex flex-col bg-black-haze-200 dark:bg-black-haze-900 border-l border-border">
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <div className="flex gap-1">
           {tabs.map((tab) => (
