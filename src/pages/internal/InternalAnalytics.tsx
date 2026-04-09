@@ -369,6 +369,15 @@ const InternalAnalytics = () => {
           <ABCCostChart costs={filteredCosts} />
           <ABCDetailTable costs={filteredCosts} />
         </TabsContent>
+
+        {/* ─── AI TAB ─── */}
+        <TabsContent value="ai" className="space-y-5">
+          <AIAnalyticsTab
+            projects={selectedProjectId === 'all' ? projects : projects.filter(p => p.id === selectedProjectId)}
+            costs={filteredCosts}
+            selectedProjectId={selectedProjectId}
+          />
+        </TabsContent>
       </Tabs>
 
       {/* Drilldown Dialog */}
