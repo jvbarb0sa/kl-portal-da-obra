@@ -41,9 +41,9 @@ export function AIDiagnosticBlock({ projects, stages, avgProgress, totalBudget, 
 
     const budgetPct = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
     if (budgetPct > 90) {
-      result.push({ icon: DollarSign, text: `Orçamento global em ${Math.round(budgetPct)}% — limite crítico atingido`, tone: 'risk', priority: 1 });
+      result.push({ icon: DollarSign, text: `Orçamento global em ${Math.round(budgetPct)}% - limite crítico atingido`, tone: 'risk', priority: 1 });
     } else if (budgetPct > 70) {
-      result.push({ icon: DollarSign, text: `${Math.round(budgetPct)}% do orçamento consumido — monitorar de perto`, tone: 'warning', priority: 3 });
+      result.push({ icon: DollarSign, text: `${Math.round(budgetPct)}% do orçamento consumido - monitorar de perto`, tone: 'warning', priority: 3 });
     }
 
     const overdue = projects.filter(p => differenceInDays(new Date(p.deadline), today) < 0 && (p.status === 'active' || p.status === 'risk'));
@@ -61,13 +61,13 @@ export function AIDiagnosticBlock({ projects, stages, avgProgress, totalBudget, 
 
     const blocked = stages.filter(s => s.status === 'blocked');
     if (blocked.length > 0) {
-      result.push({ icon: AlertTriangle, text: `${blocked.length} etapa${blocked.length > 1 ? 's bloqueadas' : ' bloqueada'} — investigar impedimentos`, tone: 'warning', priority: 2 });
+      result.push({ icon: AlertTriangle, text: `${blocked.length} etapa${blocked.length > 1 ? 's bloqueadas' : ' bloqueada'} - investigar impedimentos`, tone: 'warning', priority: 2 });
     }
 
     if (avgProgress >= 70) {
       result.push({ icon: TrendingUp, text: `Progresso médio saudável em ${Math.round(avgProgress)}%`, tone: 'positive', priority: 5 });
     } else if (avgProgress < 30 && projects.length > 0) {
-      result.push({ icon: TrendingDown, text: `Progresso médio baixo (${Math.round(avgProgress)}%) — verificar cronograma`, tone: 'warning', priority: 3 });
+      result.push({ icon: TrendingDown, text: `Progresso médio baixo (${Math.round(avgProgress)}%) - verificar cronograma`, tone: 'warning', priority: 3 });
     }
 
     if (result.length === 0) {
@@ -88,7 +88,7 @@ export function AIDiagnosticBlock({ projects, stages, avgProgress, totalBudget, 
             </div>
             <p className="text-[12px] text-foreground leading-relaxed flex-1">{insight.text}</p>
             <Badge className={cn('text-[9px] font-bold px-1.5 py-0 shrink-0', toneBadge[insight.tone])}>
-              {insight.tone === 'risk' ? 'Crítico' : insight.tone === 'warning' ? 'Atenção' : insight.tone === 'positive' ? 'OK' : '—'}
+              {insight.tone === 'risk' ? 'Crítico' : insight.tone === 'warning' ? 'Atenção' : insight.tone === 'positive' ? 'OK' : '-'}
             </Badge>
           </div>
         );

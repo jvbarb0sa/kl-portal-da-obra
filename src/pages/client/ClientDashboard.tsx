@@ -145,7 +145,7 @@ const ClientDashboard = () => {
   return (
     <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
       <div className="w-full p-5 md:p-8 flex flex-col space-y-5">
-        {/* ZONA 1 — Hero */}
+        {/* ZONA 1 - Hero */}
         <motion.div {...heroMotion} style={{ width: '100%' }}>
           <DashboardHero
             firstName={firstName}
@@ -161,7 +161,7 @@ const ClientDashboard = () => {
           />
         </motion.div>
 
-        {/* ZONA 2 — Obra em Destaque */}
+        {/* ZONA 2 - Obra em Destaque */}
         {spotlightProject && (
           <motion.div {...zone2Motion} style={{ width: '100%' }}>
             <DashboardProjectSpotlight
@@ -172,7 +172,7 @@ const ClientDashboard = () => {
           </motion.div>
         )}
 
-        {/* ZONA 3 — Feed + Quick Access */}
+        {/* ZONA 3 - Feed + Quick Access */}
         <motion.div
           {...zone3Motion}
           className="w-full grid grid-cols-1 md:grid-cols-[1fr_320px] gap-4"
@@ -183,7 +183,7 @@ const ClientDashboard = () => {
             totalPendingApprovals={totalPendingApprovals}
           />
         </motion.div>
-        {/* ZONA 4 — Weekly Progress + Mini-Gantt */}
+        {/* ZONA 4 - Weekly Progress + Mini-Gantt */}
         <motion.div
           {...zone4Motion}
           className="w-full grid grid-cols-1 lg:grid-cols-2 gap-4"

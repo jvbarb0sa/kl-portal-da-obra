@@ -369,7 +369,7 @@ const DesignSystem = () => {
                     </div>
                   </div>
                 </div>
-                {/* Dark — forced */}
+                {/* Dark - forced */}
                 <div className="dark rounded-md border border-border p-5" style={{ backgroundColor: 'hsl(228,16%,6%)' }}>
                   <p className="font-mono-data text-[10px] uppercase" style={{ color: 'hsl(215,14%,55%)' }}>Dark Mode</p>
                   <div className="rounded-md p-4 mt-3" style={{ backgroundColor: 'hsl(226,14%,12%)' }}>
@@ -521,7 +521,7 @@ const DesignSystem = () => {
 
             {/* ═══ 6. COMPONENTES ═══ */}
             <section id="componentes" className="scroll-mt-20">
-              <SectionHeader num="06" title="Componentes" count="5 grupos" description="Componentes construídos sobre os tokens. Cada um é renderizado real — sem mockups." />
+              <SectionHeader num="06" title="Componentes" count="5 grupos" description="Componentes construídos sobre os tokens. Cada um é renderizado real - sem mockups." />
 
               {/* 6.1 Buttons */}
               <h3 className="text-xs uppercase tracking-wider text-muted-foreground mt-10 mb-4">Button</h3>

@@ -129,7 +129,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
             </TabsList>
           </div>
 
-          {/* Tab 1 — Utilizar documento */}
+          {/* Tab 1 - Utilizar documento */}
           <TabsContent value="use" className="mt-0 px-6 py-5 space-y-5">
             {/* Model select */}
             <div className="space-y-2">
@@ -194,14 +194,14 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 </button>
               </div>
               <div className="space-y-3">
-                <InfoRow label="Nome completo" value="—" />
-                <InfoRow label="Nascimento" value="—" />
-                <InfoRow label="CPF" value="—" />
+                <InfoRow label="Nome completo" value="-" />
+                <InfoRow label="Nascimento" value="-" />
+                <InfoRow label="CPF" value="-" />
               </div>
             </div>
           </TabsContent>
 
-          {/* Tab 2 — Enviar documento */}
+          {/* Tab 2 - Enviar documento */}
           <TabsContent value="upload" className="mt-0 px-6 py-5 space-y-5">
             {/* Document name */}
             <div className="space-y-2">

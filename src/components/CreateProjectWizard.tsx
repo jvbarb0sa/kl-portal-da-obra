@@ -84,7 +84,7 @@ export function CreateProjectWizard({
   const [createClientOpen, setCreateClientOpen] = useState(false);
   const [nameError, setNameError] = useState('');
 
-  // Step 0 — Cliente
+  // Step 0 - Cliente
   const [cnpjInput, setCnpjInput] = useState('');
   const [cnpjLoading, setCnpjLoading] = useState(false);
   const [cnpjNotFound, setCnpjNotFound] = useState(false);
@@ -95,12 +95,12 @@ export function CreateProjectWizard({
   const [useExistingClient, setUseExistingClient] = useState(false);
   const [existingClientMatch, setExistingClientMatch] = useState<Client | null>(null);
 
-  // Step 1 — Obra
+  // Step 1 - Obra
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [description, setDescription] = useState('');
 
-  // Step 2 — Planejamento
+  // Step 2 - Planejamento
   const [startDate, setStartDate] = useState('');
   const [deadline, setDeadline] = useState('');
   const [budget, setBudget] = useState('');
@@ -173,7 +173,7 @@ export function CreateProjectWizard({
     }
   }, [cgu.loading, cgu.data, cgu.error]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ── CNPJ search — single unified call ── */
+  /* ── CNPJ search - single unified call ── */
   const handleCnpjSearch = async () => {
     const raw = cnpjInput.replace(/\D/g, '');
     if (raw.length !== 14) return;
@@ -411,7 +411,7 @@ export function CreateProjectWizard({
                   </div>
                 )}
 
-                {/* CNPJ found — Cartão CNPJ completo */}
+                {/* CNPJ found - Cartão CNPJ completo */}
                 {cnpjResult && !cnpjLoading && (
                   <div className="rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] p-4 mt-3 relative">
                     <button
@@ -484,7 +484,7 @@ export function CreateProjectWizard({
                         <p style={{ fontSize: 10, textTransform: 'uppercase', color: '#6b7280', fontWeight: 600, letterSpacing: '0.04em' }}>Endereço</p>
                         <p style={{ fontSize: 12, color: '#0d1829' }}>
                           {[cnpjResult.logradouro, cnpjResult.numero, cnpjResult.complemento, cnpjResult.bairro].filter(Boolean).join(', ')}
-                          {cnpjResult.municipio ? ` — ${cnpjResult.municipio}` : ''}{cnpjResult.uf ? `/${cnpjResult.uf}` : ''}
+                          {cnpjResult.municipio ? ` - ${cnpjResult.municipio}` : ''}{cnpjResult.uf ? `/${cnpjResult.uf}` : ''}
                           {cnpjResult.cep ? ` · CEP ${cnpjResult.cep}` : ''}
                         </p>
                       </div>
@@ -526,7 +526,7 @@ export function CreateProjectWizard({
                       <>
                         <CheckCircle className="h-3.5 w-3.5 text-[#10b981] shrink-0" />
                         <p className="text-[11px] text-[#047857] font-medium">
-                          ✓ Dados validados — BrasilAPI e CGU concordam
+                          ✓ Dados validados - BrasilAPI e CGU concordam
                         </p>
                       </>
                     ) : cgu.data.crossValidation.divergences.length > 0 ? (
@@ -542,7 +542,7 @@ export function CreateProjectWizard({
                     ) : (
                       <>
                         <Info className="h-3.5 w-3.5 text-[#718096] shrink-0" />
-                        <p className="text-[11px] text-[#718096]">Validação cruzada parcial — uma das fontes indisponível</p>
+                        <p className="text-[11px] text-[#718096]">Validação cruzada parcial - uma das fontes indisponível</p>
                       </>
                     )}
                   </div>
@@ -557,17 +557,17 @@ export function CreateProjectWizard({
                       <div className="mt-1.5 space-y-1">
                         {cgu.data.sanctions.ceis.length > 0 && (
                           <p className="text-[11px] text-[#b45309]">
-                            <span className="font-semibold">CEIS</span> — {cgu.data.sanctions.ceis.length} registro(s) de inidoneidade/suspensão
+                            <span className="font-semibold">CEIS</span> - {cgu.data.sanctions.ceis.length} registro(s) de inidoneidade/suspensão
                           </p>
                         )}
                         {cgu.data.sanctions.cnep.length > 0 && (
                           <p className="text-[11px] text-[#b45309]">
-                            <span className="font-semibold">CNEP</span> — {cgu.data.sanctions.cnep.length} registro(s) de punição
+                            <span className="font-semibold">CNEP</span> - {cgu.data.sanctions.cnep.length} registro(s) de punição
                           </p>
                         )}
                         {cgu.data.sanctions.cepim.length > 0 && (
                           <p className="text-[11px] text-[#b45309]">
-                            <span className="font-semibold">CEPIM</span> — {cgu.data.sanctions.cepim.length} registro(s) de impedimento
+                            <span className="font-semibold">CEPIM</span> - {cgu.data.sanctions.cepim.length} registro(s) de impedimento
                           </p>
                         )}
                       </div>
@@ -664,7 +664,7 @@ export function CreateProjectWizard({
                     className={`${inputClass} ${nameError ? '!border-[#ef4444] !shadow-[0_0_0_3px_rgba(239,68,68,0.10)]' : ''}`}
                     value={name}
                     onChange={e => { setName(e.target.value); if (nameError) setNameError(''); }}
-                    placeholder="Ex: Ed. Aurora Tower — Quadro Geral"
+                    placeholder="Ex: Ed. Aurora Tower - Quadro Geral"
                     autoFocus
                   />
                   {nameError ? (

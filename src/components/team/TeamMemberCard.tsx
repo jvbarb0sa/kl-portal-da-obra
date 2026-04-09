@@ -105,7 +105,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
         <div className="flex items-center gap-1.5 mb-3">
           {stages.slice(0, 6).map(s => (
             <div key={s.id} className="group/dot relative">
-              <div className={cn("w-2.5 h-2.5 rounded-full", statusColor[s.status])} title={`${s.name} — ${statusLabel[s.status]}`} />
+              <div className={cn("w-2.5 h-2.5 rounded-full", statusColor[s.status])} title={`${s.name} - ${statusLabel[s.status]}`} />
             </div>
           ))}
           {stages.length > 6 && (

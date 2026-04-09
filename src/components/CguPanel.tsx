@@ -12,7 +12,7 @@ interface CguPanelProps {
 type SectionId = 'supplier' | 'sanctions' | 'contracts' | 'bids';
 
 function formatDate(d?: string) {
-  if (!d) return '—';
+  if (!d) return '-';
   try {
     return new Date(d + 'T12:00:00').toLocaleDateString('pt-BR');
   } catch {
@@ -21,7 +21,7 @@ function formatDate(d?: string) {
 }
 
 function formatCurrency(v?: number) {
-  if (!v) return '—';
+  if (!v) return '-';
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 }
 
@@ -66,11 +66,11 @@ export function CguPanel({ cnpj }: CguPanelProps) {
 
   const totalSanctions = data.sanctions.ceis.length + data.sanctions.cnep.length + data.sanctions.cepim.length;
   const cv = data.crossValidation;
-  const supplierName = data.brasilApi?.razao_social || data.fornecedor?.nome || '—';
+  const supplierName = data.brasilApi?.razao_social || data.fornecedor?.nome || '-';
 
   return (
     <div className="space-y-2.5">
-      {/* Cross-validation badge — compact */}
+      {/* Cross-validation badge - compact */}
       {cv && (
         <div className={`rounded-[6px] border px-3 py-2 flex items-center gap-2 ${
           cv.validated
@@ -83,7 +83,7 @@ export function CguPanel({ cnpj }: CguPanelProps) {
             <>
               <CheckCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
               <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
-                Dados validados — BrasilAPI e CGU concordam
+                Dados validados - BrasilAPI e CGU concordam
               </p>
             </>
           ) : cv.divergences.length > 0 ? (
@@ -104,14 +104,14 @@ export function CguPanel({ cnpj }: CguPanelProps) {
                   ? 'Dados cadastrais indisponíveis nas duas fontes'
                   : !cv.cguFornecedorAvailable
                     ? cv.cguFornecedorReason === 'not_found'
-                      ? 'Empresa não cadastrada como fornecedora federal — dados apenas da BrasilAPI'
+                      ? 'Empresa não cadastrada como fornecedora federal - dados apenas da BrasilAPI'
                       : cv.cguFornecedorReason === 'server_error' || cv.cguFornecedorReason === 'network_error'
-                        ? 'API do Portal da Transparência fora do ar — dados apenas da BrasilAPI'
+                        ? 'API do Portal da Transparência fora do ar - dados apenas da BrasilAPI'
                         : 'Dados apenas da BrasilAPI (CGU indisponível)'
                     : !cv.brasilApiAvailable
                       ? cv.brasilApiReason === 'not_found'
-                        ? 'CNPJ não encontrado na BrasilAPI — dados apenas da CGU'
-                        : 'BrasilAPI indisponível — dados apenas da CGU'
+                        ? 'CNPJ não encontrado na BrasilAPI - dados apenas da CGU'
+                        : 'BrasilAPI indisponível - dados apenas da CGU'
                       : 'Validação cruzada parcial'}
               </p>
             </>
@@ -292,7 +292,7 @@ function SupplierDetail({ data }: { data: UnifiedCnpjData }) {
             {data.fornecedor.nome && <Field label="Nome" value={data.fornecedor.nome} full />}
             {data.fornecedor.nomeFantasia && <Field label="Fantasia" value={data.fornecedor.nomeFantasia} full />}
             {data.fornecedor.uf && (
-              <Field label="UF" value={`${data.fornecedor.uf}${data.fornecedor.municipio ? ` — ${data.fornecedor.municipio}` : ''}`} />
+              <Field label="UF" value={`${data.fornecedor.uf}${data.fornecedor.municipio ? ` - ${data.fornecedor.municipio}` : ''}`} />
             )}
             {data.fornecedor.naturezaJuridica && <Field label="Natureza Jurídica" value={data.fornecedor.naturezaJuridica} full />}
           </div>
@@ -318,7 +318,7 @@ function SanctionsDetail({ data }: { data: UnifiedCnpjData }) {
       {data.sanctions.cepim.map((s, i) => (
         <div key={`cepim-${i}`} className="rounded-[4px] border border-border bg-card p-2.5">
           <span className="text-[10px] font-bold uppercase bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 px-1.5 py-0.5 rounded-[3px]">CEPIM</span>
-          <p className="text-xs text-foreground mt-1.5">{s.orgaoSancionador?.nome || '—'}</p>
+          <p className="text-xs text-foreground mt-1.5">{s.orgaoSancionador?.nome || '-'}</p>
         </div>
       ))}
     </div>
@@ -332,7 +332,7 @@ function SanctionCard({ type, typeColor, sanction }: { type: string; typeColor: 
         <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-[3px] ${typeColor}`}>{type}</span>
         <span className="text-[11px] text-muted-foreground">{sanction.tipoSancao?.descricaoResumida || 'Sanção'}</span>
       </div>
-      <p className="text-xs text-foreground">{sanction.orgaoSancionador?.nome || '—'}</p>
+      <p className="text-xs text-foreground">{sanction.orgaoSancionador?.nome || '-'}</p>
       <p className="text-[11px] text-muted-foreground mt-1 tabular-nums">
         {formatDate(sanction.dataInicioSancao)} → {formatDate(sanction.dataFimSancao)}
       </p>
@@ -349,9 +349,9 @@ function ContractsDetail({ data }: { data: UnifiedCnpjData }) {
             <span className="text-xs font-medium text-foreground">{c.numero || `Contrato #${i + 1}`}</span>
             <span className="text-xs font-semibold text-blue-600 tabular-nums">{formatCurrency(c.valorInicial)}</span>
           </div>
-          <p className="text-[11px] text-muted-foreground line-clamp-2">{c.objeto || '—'}</p>
+          <p className="text-[11px] text-muted-foreground line-clamp-2">{c.objeto || '-'}</p>
           <p className="text-[10px] text-muted-foreground mt-1 tabular-nums">
-            {c.orgaoSuperior?.nome || c.unidadeGestora?.nome || '—'} · {formatDate(c.dataInicioVigencia)} → {formatDate(c.dataFimVigencia)}
+            {c.orgaoSuperior?.nome || c.unidadeGestora?.nome || '-'} · {formatDate(c.dataInicioVigencia)} → {formatDate(c.dataFimVigencia)}
           </p>
         </div>
       ))}
@@ -371,9 +371,9 @@ function BidsDetail({ data }: { data: UnifiedCnpjData }) {
             <span className="text-xs font-medium text-foreground">{l.numero || `Licitação #${i + 1}`}</span>
             <span className="text-xs font-semibold text-purple-600 tabular-nums">{formatCurrency(l.valorLicitacao)}</span>
           </div>
-          <p className="text-[11px] text-muted-foreground line-clamp-2">{l.objeto || '—'}</p>
+          <p className="text-[11px] text-muted-foreground line-clamp-2">{l.objeto || '-'}</p>
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-[10px] text-muted-foreground">{l.modalidadeLicitacao?.descricao || '—'}</span>
+            <span className="text-[10px] text-muted-foreground">{l.modalidadeLicitacao?.descricao || '-'}</span>
             {l.situacaoLicitacao?.descricao && (
               <span className="text-[10px] bg-muted/60 border border-border px-1.5 py-0.5 rounded-[3px]">{l.situacaoLicitacao.descricao}</span>
             )}

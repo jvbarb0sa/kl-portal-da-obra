@@ -34,7 +34,7 @@ export function InternalDashboardHero({
   if (pendingApprovalsCount > 0) {
     subtitle = `${pendingApprovalsCount} ${pendingApprovalsCount === 1 ? 'aprovação pendente' : 'aprovações pendentes'} aguardando sua decisão.`;
   } else if (riskProjectsCount > 0) {
-    subtitle = `${riskProjectsCount} ${riskProjectsCount === 1 ? 'obra em risco' : 'obras em risco'} — requer atenção imediata.`;
+    subtitle = `${riskProjectsCount} ${riskProjectsCount === 1 ? 'obra em risco' : 'obras em risco'} - requer atenção imediata.`;
   } else if (activeProjectsCount > 0) {
     subtitle = `${activeProjectsCount} ${activeProjectsCount === 1 ? 'obra ativa' : 'obras ativas'} com ${Math.round(avgProgress)}% de progresso médio.`;
   } else {

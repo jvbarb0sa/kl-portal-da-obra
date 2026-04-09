@@ -239,7 +239,7 @@ export function FinancialHero({ installments, payments, budget, projectProgress,
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
               <Ban className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
               <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
-                Produção bloqueada — parcela pendente com regra ativa
+                Produção bloqueada - parcela pendente com regra ativa
               </span>
             </div>
           )}
@@ -247,7 +247,7 @@ export function FinancialHero({ installments, payments, budget, projectProgress,
             <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50">
               <Ban className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
               <span className="text-[11px] font-semibold text-red-700 dark:text-red-400">
-                Entrega bloqueada — parcela final pendente
+                Entrega bloqueada - parcela final pendente
               </span>
             </div>
           )}

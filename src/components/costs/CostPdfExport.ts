@@ -92,7 +92,7 @@ export function exportCostsPdf(costs: Cost[], projects: Project[]) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...muted);
-    doc.text(`${CATEGORY_LABELS[cat] || cat} — ${pct}% — ${formatCurrency(amount)}`, margin + barW + 3, y + 4);
+    doc.text(`${CATEGORY_LABELS[cat] || cat} - ${pct}% - ${formatCurrency(amount)}`, margin + barW + 3, y + 4);
     y += 8;
   }
   y += 6;

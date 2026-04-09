@@ -199,7 +199,7 @@ export default function InternalUsers() {
               <item.icon className={`h-4 w-4 ${item.color}`} />
             </div>
             <div>
-              <p className="text-[22px] font-bold font-mono-data leading-none">{isLoading ? '—' : item.value}</p>
+              <p className="text-[22px] font-bold font-mono-data leading-none">{isLoading ? '-' : item.value}</p>
               <p className="text-[10px] text-muted-foreground mt-0.5">{item.label}</p>
             </div>
           </motion.div>
@@ -360,8 +360,8 @@ export default function InternalUsers() {
                     </div>
                   </TableCell>
                   <TableCell className="font-mono-data text-xs">{u.email}</TableCell>
-                  <TableCell className="text-[13px]">{u.title || '—'}</TableCell>
-                  <TableCell className="text-[13px]">{u.company || '—'}</TableCell>
+                  <TableCell className="text-[13px]">{u.title || '-'}</TableCell>
+                  <TableCell className="text-[13px]">{u.company || '-'}</TableCell>
                   <TableCell>
                     <span className="text-xs">{portalRoleLabels[u.portalRole] || u.portalRole}</span>
                   </TableCell>
@@ -372,7 +372,7 @@ export default function InternalUsers() {
                   </TableCell>
                   <TableCell><StatusBadgeUser status={u.status} /></TableCell>
                   <TableCell className="font-mono-data text-xs">
-                    {u.lastSignInAt ? format(new Date(u.lastSignInAt), 'dd/MM/yyyy') : '—'}
+                    {u.lastSignInAt ? format(new Date(u.lastSignInAt), 'dd/MM/yyyy') : '-'}
                   </TableCell>
                   <TableCell>
                     <UserActionMenu user={u} onBan={() => banUser.mutate(u.id)} onUnban={() => unbanUser.mutate(u.id)} onResend={() => resendInvite.mutate(u.id)} onCopyLink={() => copyActivationLink(u.id)} onDelete={() => setDeleteTarget(u)} />

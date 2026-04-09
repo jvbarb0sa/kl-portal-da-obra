@@ -269,7 +269,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
         </div>
       </motion.div>
 
-      {/* Project comparison table — only in "all" mode with 2+ projects */}
+      {/* Project comparison table - only in "all" mode with 2+ projects */}
       {selectedProjectId === 'all' && diagnoses.length >= 2 && (
         <motion.div
           initial={{ opacity: 0, y: 8 }}
@@ -331,7 +331,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
                           {d.projectedCompletion.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
                         </span>
                       ) : (
-                        <span className="text-muted-foreground/40">—</span>
+                        <span className="text-muted-foreground/40">-</span>
                       )}
                     </td>
                     <td className="px-4 py-2.5">

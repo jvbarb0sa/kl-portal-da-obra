@@ -181,9 +181,9 @@ export default function InternalProfile() {
                 </div>
                 <div className="space-y-0">
                   <InfoRow label="Nome completo" value={profileName} />
-                  <InfoRow label="Telefone" value={profilePhone || '—'} />
+                  <InfoRow label="Telefone" value={profilePhone || '-'} />
                   <InfoRow label="E-mail" value={profileEmail} />
-                  <InfoRow label="Cargo" value={profileTitle || '—'} last />
+                  <InfoRow label="Cargo" value={profileTitle || '-'} last />
                 </div>
               </SectionCard>
 

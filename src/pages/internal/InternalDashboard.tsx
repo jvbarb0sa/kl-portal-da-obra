@@ -183,7 +183,7 @@ const InternalDashboard = () => {
   const overdueProjects = enrichedProjects.filter(p => p.daysLeft < 0);
   overdueProjects.forEach(p => {
     if (!riskProjects.find(r => r.id === p.id)) {
-      attentionItems.push({ label: `${p.name} — prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'risk' });
+      attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'risk' });
     }
   });
 

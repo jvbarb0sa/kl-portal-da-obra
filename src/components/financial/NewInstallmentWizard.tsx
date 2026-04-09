@@ -319,7 +319,7 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
           </div>
         )}
 
-        {/* Parcel rows — scrollable area */}
+        {/* Parcel rows - scrollable area */}
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
           {rows.map((row, idx) => {
             const rowAmount = parseFloat(row.amount) || 0;
@@ -436,18 +436,18 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
                   </Popover>
                 </div>
 
-                {/* Description — auto-filled */}
+                {/* Description - auto-filled */}
                 <div>
                   <Label className="text-[11px] text-muted-foreground">Descrição</Label>
                   <Input
                     value={row.description}
                     onChange={e => updateRow(row.id, { description: e.target.value })}
-                    placeholder="Ex: 1ª parcela — Início de obra"
+                    placeholder="Ex: 1ª parcela - Início de obra"
                     className="h-8 text-[12px] mt-1"
                   />
                 </div>
 
-                {/* Rules — collapsible */}
+                {/* Rules - collapsible */}
                 <div>
                   <button
                     onClick={() => setExpandedRules(isExpanded ? null : row.id)}

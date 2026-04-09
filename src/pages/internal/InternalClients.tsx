@@ -388,10 +388,10 @@ export default function InternalClients() {
                       <span className="font-semibold text-[13px]">{c.company}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono tabular-nums text-xs">{c.cnpj || '—'}</TableCell>
+                  <TableCell className="font-mono tabular-nums text-xs">{c.cnpj || '-'}</TableCell>
                   <TableCell className="text-[13px]">{c.name}</TableCell>
                   <TableCell className="font-mono tabular-nums text-xs">{c.email}</TableCell>
-                  <TableCell className="font-mono tabular-nums text-xs">{c.phone || '—'}</TableCell>
+                  <TableCell className="font-mono tabular-nums text-xs">{c.phone || '-'}</TableCell>
                   <TableCell><ProjectMiniStatus clientId={c.id} /></TableCell>
                   <TableCell>
                     <DropdownMenu>

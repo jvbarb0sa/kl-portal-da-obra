@@ -139,7 +139,7 @@ export function RiskScoreCard({ installments, payments, projectProgress }: Props
             <span className={`text-[12px] font-bold ${cfg.color}`}>{cfg.label}</span>
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5">
-            Score: {score}/100 — baseado em vencimentos, gap físico-financeiro e bloqueios
+            Score: {score}/100 - baseado em vencimentos, gap físico-financeiro e bloqueios
           </p>
         </div>
         {/* Score bar */}

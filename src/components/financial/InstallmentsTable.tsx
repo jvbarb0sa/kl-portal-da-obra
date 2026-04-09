@@ -290,7 +290,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
                             <Ban className="h-3 w-3 inline mr-0.5" />Entrega
                           </span>
                         )}
-                        {!inst.blocks_production && !inst.blocks_delivery && <span className="text-muted-foreground/40">—</span>}
+                        {!inst.blocks_production && !inst.blocks_delivery && <span className="text-muted-foreground/40">-</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right">

@@ -142,7 +142,7 @@ const InternalProjectDetail = () => {
         <StageProgress stages={stages} currentStageId={project.currentStageId} />
       </div>
 
-      {/* Timeline — collapsible accordion */}
+      {/* Timeline - collapsible accordion */}
       <Collapsible className="mb-8 rounded-xl border border-border/60 bg-card overflow-hidden">
         <CollapsibleTrigger className="flex items-center justify-between w-full px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
           <div className="flex items-center gap-2.5">

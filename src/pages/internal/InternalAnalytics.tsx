@@ -245,7 +245,7 @@ const InternalAnalytics = () => {
 
         {/* ─── OVERVIEW TAB ─── */}
         <TabsContent value="overview" className="space-y-5">
-          {/* KPIs — clickable for drill-down */}
+          {/* KPIs - clickable for drill-down */}
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-6 gap-3">
             <div className="cursor-pointer" onClick={() => setDrilldownKpi('budget')}>
               <SmartKpiCard

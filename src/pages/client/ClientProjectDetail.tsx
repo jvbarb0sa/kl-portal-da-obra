@@ -183,7 +183,7 @@ const ClientProjectDetail = () => {
         </motion.div>
       )}
 
-      {/* Timeline — collapsible */}
+      {/* Timeline - collapsible */}
       <motion.div variants={fadeUp}>
         <Collapsible className="rounded-xl border border-border/60 bg-card overflow-hidden">
           <CollapsibleTrigger className="flex items-center justify-between w-full px-4 md:px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
@@ -218,7 +218,7 @@ const ClientProjectDetail = () => {
         </Collapsible>
       </motion.div>
 
-      {/* Secondary tabs — premium pattern */}
+      {/* Secondary tabs - premium pattern */}
       <motion.div variants={fadeUp}>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-4 md:mb-6 w-full md:w-auto h-auto p-1 gap-0.5">

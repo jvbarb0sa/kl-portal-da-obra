@@ -261,10 +261,10 @@ export function ImportStagesWizard({ open, onOpenChange, existingStages, project
               <div className="bg-muted/40 rounded-lg p-4 text-[11px] text-muted-foreground space-y-1.5">
                 <p className="font-medium text-foreground flex items-center gap-1.5"><Info className="h-3.5 w-3.5" /> Colunas reconhecidas</p>
                 <ul className="list-disc list-inside space-y-0.5 ml-1">
-                  <li><strong>Nome Etapa</strong> — nome da etapa (obrigatório)</li>
-                  <li><strong>Responsável</strong> — nome do profissional cadastrado (obrigatório)</li>
-                  <li><strong>Data Início</strong> — dd/mm/aaaa (obrigatório)</li>
-                  <li><strong>Data Entrega</strong> — dd/mm/aaaa (obrigatório)</li>
+                  <li><strong>Nome Etapa</strong> - nome da etapa (obrigatório)</li>
+                  <li><strong>Responsável</strong> - nome do profissional cadastrado (obrigatório)</li>
+                  <li><strong>Data Início</strong> - dd/mm/aaaa (obrigatório)</li>
+                  <li><strong>Data Entrega</strong> - dd/mm/aaaa (obrigatório)</li>
                 </ul>
               </div>
             </div>
@@ -325,15 +325,15 @@ export function ImportStagesWizard({ open, onOpenChange, existingStages, project
                             <Checkbox checked={r.selected} onCheckedChange={() => toggleRow(i)} disabled={r.errors.length > 0} className="h-3.5 w-3.5" />
                           </td>
                           <td className="px-2 py-2 font-mono text-muted-foreground">{r.rowNum}</td>
-                          <td className="px-2 py-2 font-medium max-w-[160px] truncate">{r.name || '—'}</td>
+                          <td className="px-2 py-2 font-medium max-w-[160px] truncate">{r.name || '-'}</td>
                           <td className="px-2 py-2">
-                            <span className={r.leaderId ? '' : 'text-destructive'}>{r.leaderName || '—'}</span>
+                            <span className={r.leaderId ? '' : 'text-destructive'}>{r.leaderName || '-'}</span>
                           </td>
                           <td className="px-2 py-2 text-center tabular-nums">
-                            {r.startDate ? format(new Date(r.startDate + 'T12:00:00'), 'dd/MM/yyyy') : '—'}
+                            {r.startDate ? format(new Date(r.startDate + 'T12:00:00'), 'dd/MM/yyyy') : '-'}
                           </td>
                           <td className="px-2 py-2 text-center tabular-nums">
-                            {r.endDate ? format(new Date(r.endDate + 'T12:00:00'), 'dd/MM/yyyy') : '—'}
+                            {r.endDate ? format(new Date(r.endDate + 'T12:00:00'), 'dd/MM/yyyy') : '-'}
                           </td>
                           <td className="px-2 py-2 text-center">
                             {r.errors.length > 0 ? (
