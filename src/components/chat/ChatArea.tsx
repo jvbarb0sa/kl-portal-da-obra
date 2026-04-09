@@ -330,21 +330,20 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         </ScrollArea>
 
         <button onClick={scrollToBottom}
-          className={`absolute bottom-4 right-4 h-9 w-9 rounded-full flex items-center justify-center transition-all duration-200 bg-card border border-border text-muted-foreground ${showScrollBtn ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'}`}
-          style={{ boxShadow: '0 2px 12px hsl(var(--foreground) / 0.12)' }}>
+          className={`absolute bottom-4 right-4 h-10 w-10 rounded-xl flex items-center justify-center transition-all duration-300 bg-card/90 backdrop-blur-sm border border-border/60 text-muted-foreground hover:text-foreground hover:bg-card shadow-lg ${showScrollBtn ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-90 translate-y-2 pointer-events-none'}`}>
           <ChevronDown className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Typing indicator */}
+      {/* Typing indicator - premium */}
       {typingUsers.length > 0 && (
-        <div className="px-5 py-1.5 flex items-center gap-2" style={{ background: 'hsl(var(--background) / 0.9)' }}>
-          <div className="flex gap-0.5">
-            <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '0ms' }} />
-            <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '150ms' }} />
-            <span className="h-1.5 w-1.5 rounded-full animate-bounce bg-muted-foreground" style={{ animationDelay: '300ms' }} />
+        <div className="px-5 py-2 flex items-center gap-2.5" style={{ background: 'hsl(var(--background) / 0.95)', borderTop: '1px solid hsl(var(--border) / 0.3)' }}>
+          <div className="flex items-center gap-[3px]">
+            <span className="h-[5px] w-[5px] rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms', animationDuration: '1s' }} />
+            <span className="h-[5px] w-[5px] rounded-full bg-primary animate-bounce" style={{ animationDelay: '200ms', animationDuration: '1s' }} />
+            <span className="h-[5px] w-[5px] rounded-full bg-primary animate-bounce" style={{ animationDelay: '400ms', animationDuration: '1s' }} />
           </div>
-          <span className="text-[12px] italic text-muted-foreground">
+          <span className="text-[12px] font-medium text-muted-foreground/70">
             {typingUsers.length === 1 ? `${typingUsers[0]} está digitando...` : `${typingUsers.join(', ')} estão digitando...`}
           </span>
         </div>
