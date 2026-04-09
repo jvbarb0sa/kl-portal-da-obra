@@ -299,7 +299,6 @@ export default function AuditTab() {
             ? `${entries.length} de ${filtered.length} registros`
             : `${entries.length} registro${entries.length !== 1 ? 's' : ''}`}
         </span>
-        </span>
       </div>
 
       {/* Timeline */}
