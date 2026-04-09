@@ -144,7 +144,7 @@ export function ChatLayout() {
       )}
 
       {infoPanelOpen && activeConversation && (
-        <div className="w-[280px] flex-shrink-0 h-full">
+        <div className="w-[320px] min-w-[320px] flex-shrink-0 h-full">
           <ChatInfoPanelMock conversation={activeConversation} onClose={() => setInfoPanelOpen(false)} />
         </div>
       )}

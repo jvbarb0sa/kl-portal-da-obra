@@ -306,7 +306,7 @@ export default function InternalChat() {
         )}
 
         {infoPanelOpen && activeConversation && (
-          <div className="w-[280px] flex-shrink-0 h-full">
+          <div className="w-[320px] min-w-[320px] flex-shrink-0 h-full">
             <ChatInfoPanel conversation={activeConversation} onClose={() => setInfoPanelOpen(false)} currentUserId={currentUserId} />
           </div>
         )}
