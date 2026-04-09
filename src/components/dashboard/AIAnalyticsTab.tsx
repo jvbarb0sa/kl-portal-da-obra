@@ -18,6 +18,8 @@ import { ProgressRing } from './ProgressRing';
 import { RadialGauge } from './RadialGauge';
 import type { Project, Cost } from '@/types';
 import { toast } from 'sonner';
+import { exportAIDiagnosticPDF } from '@/lib/aiDiagnosticPdfExport';
+import { FileDown } from 'lucide-react';
 
 /* ─── Types ─── */
 interface ProjectDiag {
@@ -762,16 +764,27 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   </span>
                 )}
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={generate}
-                disabled={loading}
-                className="text-[10px] h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
-              >
-                <RefreshCw className="h-3 w-3" />
-                Regenerar
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => diagnostico && exportAIDiagnosticPDF(diagnostico, generatedAt)}
+                  className="text-[10px] h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
+                >
+                  <FileDown className="h-3 w-3" />
+                  Exportar PDF
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={generate}
+                  disabled={loading}
+                  className="text-[10px] h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  Regenerar
+                </Button>
+              </div>
             </motion.div>
           </motion.div>
         )}
