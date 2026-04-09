@@ -12,8 +12,9 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Shield, LogOut, Smartphone, Loader2, Sun, Trash2, Upload, User } from 'lucide-react';
+import { Activity, Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Shield, LogOut, Smartphone, Loader2, Sun, Trash2, Upload, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import AuditTab from '@/components/compliance/AuditTab';
 
 /* ── Static data ──────────────────────────────────────── */
 
@@ -43,7 +44,7 @@ export default function InternalProfile() {
   const profilePhone = profile?.phone || '';
   const initials = profileName.split(' ').filter(Boolean).map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) || '??';
 
-  const [activeTab, setActiveTab] = useState<'account' | 'preferences' | 'security'>('account');
+  const [activeTab, setActiveTab] = useState<'account' | 'preferences' | 'security' | 'compliance'>('account');
   const [editOpen, setEditOpen] = useState(false);
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -99,6 +100,7 @@ export default function InternalProfile() {
     { key: 'account' as const, label: 'Minha conta', icon: User },
     { key: 'preferences' as const, label: 'Preferências', icon: Settings },
     { key: 'security' as const, label: 'Segurança', icon: Shield },
+    { key: 'compliance' as const, label: 'Compliance & Auditoria', icon: Activity, badge: 'Admin' },
   ];
 
   return (
@@ -124,6 +126,9 @@ export default function InternalProfile() {
                 >
                   <tab.icon className={`h-4 w-4 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`} />
                   {tab.label}
+                  {'badge' in tab && tab.badge && (
+                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-medium">{tab.badge}</Badge>
+                  )}
                 </button>
               ))}
             </div>
@@ -424,6 +429,9 @@ export default function InternalProfile() {
               </SectionCard>
             </div>
           )}
+
+          {/* ═══ TAB: COMPLIANCE ═══ */}
+          {activeTab === 'compliance' && <AuditTab />}
         </div>
       </div>
 

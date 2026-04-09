@@ -1,0 +1,88 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { subDays } from 'date-fns';
+
+export type AuditAction = 'INSERT' | 'UPDATE' | 'DELETE';
+export type AuditPeriod = '7' | '30' | '90' | 'all';
+
+export interface AuditLogEntry {
+  id: string;
+  user_id: string;
+  action: AuditAction;
+  table_name: string;
+  record_id: string;
+  old_value: Record<string, unknown> | null;
+  new_value: Record<string, unknown> | null;
+  created_at: string;
+  user_name: string;
+}
+
+interface UseAuditLogsOptions {
+  actionFilter: AuditAction | 'ALL';
+  tableFilter: string;
+  period: AuditPeriod;
+}
+
+export function useAuditLogs({ actionFilter, tableFilter, period }: UseAuditLogsOptions) {
+  return useQuery({
+    queryKey: ['audit-logs', actionFilter, tableFilter, period],
+    queryFn: async () => {
+      let query = supabase
+        .from('audit_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(500);
+
+      if (actionFilter !== 'ALL') {
+        query = query.eq('action', actionFilter);
+      }
+      if (tableFilter && tableFilter !== 'all') {
+        query = query.eq('table_name', tableFilter);
+      }
+      if (period !== 'all') {
+        const since = subDays(new Date(), Number(period)).toISOString();
+        query = query.gte('created_at', since);
+      }
+
+      const { data: logs, error } = await query;
+      if (error) throw error;
+
+      // Fetch unique user ids and get profiles
+      const userIds = [...new Set((logs || []).map(l => l.user_id))];
+      let profileMap: Record<string, string> = {};
+
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', userIds);
+        if (profiles) {
+          profileMap = Object.fromEntries(profiles.map(p => [p.id, p.full_name || 'Usuário']));
+        }
+      }
+
+      const entries: AuditLogEntry[] = (logs || []).map(l => ({
+        id: l.id,
+        user_id: l.user_id,
+        action: l.action as AuditAction,
+        table_name: l.table_name,
+        record_id: l.record_id,
+        old_value: l.old_value as Record<string, unknown> | null,
+        new_value: l.new_value as Record<string, unknown> | null,
+        created_at: l.created_at,
+        user_name: profileMap[l.user_id] || 'Sistema',
+      }));
+
+      const counts = {
+        total: entries.length,
+        inserts: entries.filter(e => e.action === 'INSERT').length,
+        updates: entries.filter(e => e.action === 'UPDATE').length,
+        deletes: entries.filter(e => e.action === 'DELETE').length,
+      };
+
+      const tables = [...new Set(entries.map(e => e.table_name))].sort();
+
+      return { entries, counts, tables };
+    },
+  });
+}
