@@ -71,7 +71,7 @@ export default function IntegrationsTab() {
   return (
     <div className="space-y-6">
       {/* HERO */}
-      <div className="relative overflow-hidden bg-card border border-border p-6 md:p-8" style={{ borderRadius: 16 }}>
+      <div className="relative overflow-hidden bg-card border border-border p-6 md:p-8 rounded-[6px]">
         <div className="flex items-start gap-4">
           <div className="flex items-center justify-center w-11 h-11 rounded-[6px] bg-primary/10 shrink-0">
             <Plug className="h-5 w-5 text-primary" />
