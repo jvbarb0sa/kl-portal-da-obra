@@ -1,54 +1,77 @@
 
 
-# Adicionar Profundidade com Cinzas no Chat
+# Compliance & Auditoria — Nova aba no Perfil/Configurações
 
-## Problema
-A interface do chat está visualmente achatada — o painel de conversas, a área de mensagens e o header usam tons muito similares (`bg-background`, `bg-card`) sem contraste suficiente entre as camadas. Tudo se mistura.
+## Contexto
+A tabela `audit_logs` já existe no banco com campos: `action`, `table_name`, `record_id`, `user_id`, `old_value`, `new_value`, `created_at`. A página de Configurações (`/internal/settings`) hoje redireciona para `/internal/profile`, que tem 3 abas: Minha Conta, Preferências, Segurança.
 
-## Solução
-Criar hierarquia visual através de diferenciação de backgrounds usando a escala Black Haze, sem shadows.
+## Sobre acesso restrito
+Recomendo manter visível para **todos os usuários internos** (role `internal`), já que a página já está protegida pelo layout interno. Restringir apenas a João e Lucas exigiria hardcodar IDs ou criar um role "admin" separado — complexidade desnecessária neste momento. Se no futuro quiser restringir, basta adicionar um role `admin` ao enum `app_role`.
 
 ## Mudanças
 
-### 1. ConversationList (sidebar) — fundo mais escuro
-**Arquivo:** `src/components/chat/ChatLayout.tsx` (ConversationListMock, linha ~196)
-- Trocar `bg-card` por um tom mais escuro: `bg-black-haze-50 dark:bg-black-haze-950` — sutil diferença do fundo principal
-- Search input: usar `bg-white dark:bg-black-haze-900` para contrastar com o fundo da sidebar
-- Filter pills inativos: `bg-white/60 dark:bg-black-haze-800` para se destacar
+### 1. Nova aba "Compliance" no InternalProfile
+- Adicionar `'compliance'` ao tipo do `activeTab`
+- Nova tab com ícone `Shield` e label "Compliance & Auditoria"
+- Badge "Admin" ao lado do label (visual, como na referência)
+- Renderizar o componente `AuditTab` quando ativo
 
-### 2. ConversationItem — item ativo com mais destaque
-**Arquivo:** `src/components/chat/ChatLayout.tsx` (ConvItem, linha ~294)
-- Item ativo: `bg-white dark:bg-black-haze-900` — branco puro (light) ou escuro mais claro (dark) contra o fundo da sidebar
-- Hover: `bg-white/50 dark:bg-black-haze-900/50`
+### 2. Criar `src/components/compliance/AuditTab.tsx`
+Componente principal seguindo o layout da referência:
 
-### 3. Chat header — fundo card sólido
-**Arquivo:** `src/components/chat/ChatLayout.tsx` (ChatAreaMock header, linha ~375)
-- Usar `bg-card` sólido com `border-b border-border` — sem blur transparente que achata
+**Hero com 4 cards de métricas:**
+- Total de registros
+- Criações (verde)
+- Atualizações (laranja)  
+- Exclusões (vermelho)
+- Números com `font-mono-data` + animação countUp
 
-### 4. Área de mensagens — fundo levemente diferente
-**Arquivo:** `src/components/chat/ChatLayout.tsx` (ScrollArea, linha ~438)
-- Manter `bg-background` (já é o tom mais claro/escuro)
+**Barra de filtros:**
+- Tabs: Todos | Criação | Atualização | Exclusão
+- Select: "Todas as tabelas" (dropdown com tabelas únicas dos logs)
+- Select: período (7 dias, 30 dias, 90 dias, todos)
+- Counter: "X registros"
 
-### 5. ChatInfoPanel — fundo distinto
-**Arquivo:** `src/components/chat/ChatLayout.tsx` (ChatInfoPanelMock, linha ~637)
-- Usar `bg-black-haze-50 dark:bg-black-haze-950` para diferenciar do chat area
+**Timeline de eventos:**
+- Agrupados por data (separador com data formatada + contagem)
+- Cada entry: ícone colorido por ação + badge de ação + nome da tabela + `#record_id` truncado + nome do usuário + horário
+- Chevron para expandir e ver diff (old_value vs new_value) em JSON formatado
+- Cores: criação=verde, atualização=laranja, exclusão=vermelho
 
-### 6. Aplicar as mesmas mudanças nos componentes reais
-**Arquivos:** `src/components/chat/ConversationList.tsx`, `src/components/chat/ChatArea.tsx`
-- Mesma lógica: sidebar com fundo mais denso, header sólido, contraste entre camadas
+**Exportar CSV:**
+- Botão no canto superior para exportar os logs filtrados
+
+### 3. Criar `src/hooks/useAuditLogs.ts`
+- Query ao Supabase: `audit_logs` com join em `profiles` para nome do usuário
+- Filtros por ação, tabela e período
+- Paginação ou limit generoso (últimos 500)
+- Contadores por tipo de ação para os cards
+
+### 4. Detalhes visuais (seguindo design system)
+- Cards com `bg-card border border-border rounded-[6px]`
+- Sem shadows — profundidade via cor (Black Haze)
+- Entries com hover sutil, border-radius 6px
+- Badge de ação com cores no estilo `bg-orange-500/10 text-orange-600`
+- Timestamps em `font-mono-data text-xs`
+- Dots coloridos à esquerda da timeline (como na referência)
+
+### 5. RLS — verificar política existente
+- Confirmar que `audit_logs` tem RLS restringindo leitura a usuários internos
+- Se não existir, criar política com `has_role(auth.uid(), 'internal')`
 
 ## Resultado
 ```text
-┌─────────────┬──────────────────────┬──────────┐
-│  Sidebar    │   Chat Area          │  Info    │
-│  haze-50    │   background         │  haze-50 │
-│  (denso)    │   (claro)            │  (denso) │
-│             │                      │          │
-│  items:     │   msgs sobre fundo   │          │
-│  bg-white   │   mais claro         │          │
-│  (ativo)    │                      │          │
-└─────────────┴──────────────────────┴──────────┘
+┌──────────────────────────────────────────────────┐
+│  Minha conta  │  Preferências  │  Segurança  │  Compliance & Auditoria [Admin]  │
+├──────────────────────────────────────────────────┤
+│  [192 Total]  [16 Criações]  [157 Atualizações]  [19 Exclusões]                │
+│                                                                                  │
+│  ▼ Todos  Criação  Atualização  Exclusão  │ Todas tabelas ▾ │ 30 dias ▾ │       │
+│                                                                                  │
+│  ○ 07 ABR 2026 ──────────────────────────────── 11                              │
+│  ● [Atualização] Clientes #2117...  João Victor  12:56:10  ▾                    │
+│  ● [Criação]     Transações #e339... João Victor  12:34:19  ▾                   │
+│  ...                                                                             │
+└──────────────────────────────────────────────────┘
 ```
-
-3 camadas de cinza sem shadow = profundidade real por cor.
 
