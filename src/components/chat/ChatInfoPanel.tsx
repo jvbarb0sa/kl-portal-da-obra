@@ -483,7 +483,7 @@ function DirectDetails({ otherMember }: { otherMember: ChatConversation['members
         </div>
 
         <div className="px-4 pb-4 -mt-8 relative text-center">
-          <div className="inline-block ring-[3px] rounded-full" style={{ ringColor: 'hsl(var(--background))' }}>
+          <div className="inline-block ring-[3px] rounded-full" style={{ '--tw-ring-color': 'hsl(var(--background))' } as React.CSSProperties}>
             <UserAvatar
               avatarUrl={otherMember?.avatarUrl}
               name={otherMember?.profileName}
