@@ -19,6 +19,8 @@ export interface DbNotification {
 
 export function useNotifications(userId: string | null) {
   const queryClient = useQueryClient();
+  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const subscribedRef = useRef(false);
 
   const { data: notifications = [], isLoading } = useQuery({
     queryKey: ['db-notifications', userId],
@@ -38,64 +40,59 @@ export function useNotifications(userId: string | null) {
   });
 
   // Realtime subscription for new notifications
-  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
-
   useEffect(() => {
     if (!userId) return;
 
-    // Remove previous channel if it exists
+    // Cleanup any existing channel first
     if (channelRef.current) {
       supabase.removeChannel(channelRef.current);
       channelRef.current = null;
+      subscribedRef.current = false;
     }
 
-    const channelName = `notif-rt-${userId}-${Date.now()}`;
-    const channel = supabase
-      .channel(channelName)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'notifications',
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => {
-          const newNotif = payload.new as unknown as DbNotification;
-          queryClient.setQueryData<DbNotification[]>(
-            ['db-notifications', userId],
-            (old = []) => [newNotif, ...old].slice(0, 50)
-          );
-          if (newNotif.priority === 'high' || newNotif.priority === 'critical') {
-            playNotificationSound();
-          }
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'notifications',
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => {
-          const updated = payload.new as unknown as DbNotification;
-          queryClient.setQueryData<DbNotification[]>(
-            ['db-notifications', userId],
-            (old = []) => old.map((n) => (n.id === updated.id ? updated : n))
-          );
-        }
-      );
+    const channelName = `notif-${userId}-${Math.random().toString(36).slice(2, 8)}`;
 
-    channel.subscribe();
+    const handleInsert = (payload: any) => {
+      const newNotif = payload.new as unknown as DbNotification;
+      queryClient.setQueryData<DbNotification[]>(
+        ['db-notifications', userId],
+        (old = []) => [newNotif, ...old].slice(0, 50)
+      );
+      if (newNotif.priority === 'high' || newNotif.priority === 'critical') {
+        playNotificationSound();
+      }
+    };
+
+    const handleUpdate = (payload: any) => {
+      const updated = payload.new as unknown as DbNotification;
+      queryClient.setQueryData<DbNotification[]>(
+        ['db-notifications', userId],
+        (old = []) => old.map((n) => (n.id === updated.id ? updated : n))
+      );
+    };
+
+    const channel = supabase.channel(channelName);
+
+    channel
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, handleInsert)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, handleUpdate)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          subscribedRef.current = true;
+        }
+      });
+
     channelRef.current = channel;
 
     return () => {
-      supabase.removeChannel(channel);
-      channelRef.current = null;
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current);
+        channelRef.current = null;
+        subscribedRef.current = false;
+      }
     };
-  }, [userId, queryClient]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
   const markReadMutation = useMutation({
     mutationFn: async (notifId: string) => {
