@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -152,8 +152,8 @@ export default function AuditTab() {
   const [actionFilter, setActionFilter] = useState<AuditAction | 'ALL'>('ALL');
   const [tableFilter, setTableFilter] = useState('all');
   const [period, setPeriod] = useState<AuditPeriod>('30');
-
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(50);
 
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
 
@@ -162,7 +162,7 @@ export default function AuditTab() {
   const availableTables = data?.tables || [];
 
   // Text search filter
-  const entries = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!searchQuery.trim()) return allEntries;
     const q = searchQuery.toLowerCase();
     return allEntries.filter(e =>
@@ -173,6 +173,13 @@ export default function AuditTab() {
       ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
     );
   }, [allEntries, searchQuery]);
+
+  // Paginated entries
+  const entries = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+  const hasMore = filtered.length > visibleCount;
+
+  // Reset page when filters change
+  useEffect(() => { setVisibleCount(50); }, [actionFilter, tableFilter, period, searchQuery]);
 
   // Group by date
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
@@ -288,7 +295,9 @@ export default function AuditTab() {
 
         {/* Counter */}
         <span className="text-xs text-muted-foreground font-mono-data">
-          {entries.length} registro{entries.length !== 1 ? 's' : ''}
+          {filtered.length > entries.length
+            ? `${entries.length} de ${filtered.length} registros`
+            : `${entries.length} registro${entries.length !== 1 ? 's' : ''}`}
         </span>
       </div>
 
@@ -334,6 +343,20 @@ export default function AuditTab() {
             </div>
           );
         })}
+
+        {/* Load more */}
+        {hasMore && (
+          <div className="flex justify-center pt-4 pb-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setVisibleCount(prev => prev + 50)}
+              className="text-xs"
+            >
+              Carregar mais ({filtered.length - visibleCount} restantes)
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
