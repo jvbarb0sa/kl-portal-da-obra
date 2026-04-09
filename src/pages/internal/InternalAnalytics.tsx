@@ -237,6 +237,10 @@ const InternalAnalytics = () => {
             <Scale className="h-3.5 w-3.5" />
             Curva ABC
           </TabsTrigger>
+          <TabsTrigger value="ai" className="text-[12px] gap-1.5 px-4">
+            <Sparkles className="h-3.5 w-3.5" />
+            Análise IA
+          </TabsTrigger>
         </TabsList>
 
         {/* ─── OVERVIEW TAB ─── */}
