@@ -275,8 +275,19 @@ export default function AuditTab() {
           </SelectContent>
         </Select>
 
+        {/* Search */}
+        <div className="relative ml-auto">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
+          <Input
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Buscar tabela, usuário, ID…"
+            className="h-8 w-[220px] pl-8 text-xs"
+          />
+        </div>
+
         {/* Counter */}
-        <span className="text-xs text-muted-foreground font-mono-data ml-auto">
+        <span className="text-xs text-muted-foreground font-mono-data">
           {entries.length} registro{entries.length !== 1 ? 's' : ''}
         </span>
       </div>
