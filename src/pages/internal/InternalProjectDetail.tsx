@@ -63,7 +63,7 @@ const InternalProjectDetail = () => {
   const stages = getProjectStages(project.id);
   const documents = allDocuments.filter(d => d.projectId === project.id);
   const projectCalls = getProjectCalls(project.id);
-  const projectCosts = getProjectCosts(project.id);
+  
   const progress = getProjectProgressWithChecklist(project.id);
   const timeline = getProjectTimeline(project.id);
   const currentStage = stages.find((s) => s.id === project.currentStageId);
