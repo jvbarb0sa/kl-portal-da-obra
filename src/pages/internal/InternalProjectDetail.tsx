@@ -2,17 +2,15 @@ import { useParams, Link } from 'react-router-dom';
 import { ImportStagesWizard } from '@/components/ImportStagesWizard';
 import { formatCurrency } from '@/lib/utils';
 import { EditStageDialog } from '@/components/EditStageDialog';
-import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
+import { getProjectStages, getProjectCalls, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
-import { useAddDocument, useAddStage, useAddCall, useAddCost, useUpdateStage } from '@/hooks/useSupabaseMutations';
+import { useAddDocument, useAddStage, useAddCall, useUpdateStage } from '@/hooks/useSupabaseMutations';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';
 import { StatusBadge } from '@/components/StatusBadge';
-import { EditCostDialog } from '@/components/EditCostDialog';
-import { CostStatusSelect } from '@/components/CostStatusSelect';
 import { StageStatusSelect } from '@/components/StageStatusSelect';
 import { StageProgress } from '@/components/StageProgress';
 import { UpdateTimeline } from '@/components/UpdateTimeline';
@@ -32,7 +30,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { format, isPast, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import type { DocumentType, CostCategory, CostStatus } from '@/types';
+import type { DocumentType } from '@/types';
 import { Textarea } from '@/components/ui/textarea';
 import { useInstallments, usePayments } from '@/hooks/useProjectFinancial';
 import { FinancialGateway } from '@/components/financial/FinancialGateway';
@@ -46,7 +44,6 @@ const InternalProjectDetail = () => {
   const addDocumentMutation = useAddDocument();
   const addStageMutation = useAddStage();
   const addCallMutation = useAddCall();
-  const addCostMutation = useAddCost();
   const [uploadOpen, setUploadOpen] = useState(false);
 
   const project = projects.find((p) => p.id === id);
@@ -66,7 +63,7 @@ const InternalProjectDetail = () => {
   const stages = getProjectStages(project.id);
   const documents = allDocuments.filter(d => d.projectId === project.id);
   const projectCalls = getProjectCalls(project.id);
-  const projectCosts = getProjectCosts(project.id);
+  
   const progress = getProjectProgressWithChecklist(project.id);
   const timeline = getProjectTimeline(project.id);
   const currentStage = stages.find((s) => s.id === project.currentStageId);
@@ -165,7 +162,6 @@ const InternalProjectDetail = () => {
       <Tabs defaultValue="stages">
         <TabsList className="mb-6">
           <TabsTrigger value="stages">Etapas</TabsTrigger>
-          <TabsTrigger value="costs">Custos ({projectCosts.length})</TabsTrigger>
           <TabsTrigger value="documents">Documentos ({documents.length})</TabsTrigger>
           <TabsTrigger value="calls">Chamadas ({projectCalls.length})</TabsTrigger>
           <TabsTrigger value="photos" className="gap-1.5"><Camera className="h-3.5 w-3.5" />Fotos</TabsTrigger>
@@ -174,10 +170,6 @@ const InternalProjectDetail = () => {
 
         <TabsContent value="stages">
           <StagesTab stages={stages} projectId={project.id} />
-        </TabsContent>
-
-        <TabsContent value="costs">
-          <CostsTab costs={projectCosts} projectId={project.id} />
         </TabsContent>
 
         <TabsContent value="documents">
@@ -493,146 +485,6 @@ function ChecklistItemRow({ item, stage }: { item: import('@/types').ChecklistIt
         <X className="h-3 w-3 text-destructive" />
       </button>
     </div>
-  );
-}
-
-function CostsTab({ costs, projectId }: { costs: import('@/types').Cost[]; projectId: string }) {
-  const [open, setOpen] = useState(false);
-  const [editCost, setEditCost] = useState<import('@/types').Cost | null>(null);
-  const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState<CostCategory>('material');
-  const [vendor, setVendor] = useState('');
-  const [date, setDate] = useState('');
-  const [status, setStatus] = useState<CostStatus>('pending');
-  const { toast } = useToast();
-  const addCostMutation = useAddCost();
-  
-
-  function handleSubmit() {
-    if (!description || !amount || !date) return;
-    addCostMutation.mutate({ projectId, description, amount: Number(amount) / 100, category, date, status, vendor: vendor || undefined });
-    toast({ title: 'Custo registrado', description });
-    setDescription(''); setAmount(''); setCategory('material'); setVendor(''); setDate(''); setStatus('pending');
-    setOpen(false);
-  }
-
-  return (
-    <>
-      <div className="panel">
-        <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-          <div>
-            <span className="text-sm text-muted-foreground">Total: </span>
-            <span className="font-mono-data text-sm font-semibold text-foreground">
-              {formatCurrency(costs.reduce((s, c) => s + c.amount, 0))}
-            </span>
-          </div>
-          <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus className="h-4 w-4 mr-1.5" /> Novo Custo
-          </Button>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Descrição</th>
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Categoria</th>
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Fornecedor</th>
-                <th className="text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Status</th>
-                <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Valor</th>
-                <th className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground px-5 py-3">Data</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {costs.map((cost) => (
-                <tr key={cost.id} className="hover:bg-muted/40 transition-colors cursor-pointer" onClick={() => setEditCost(cost)}>
-                  <td className="px-5 py-3 text-sm text-foreground">{cost.description}</td>
-                  <td className="px-5 py-3"><StatusBadge status={cost.category as any} /></td>
-                  <td className="px-5 py-3 text-sm text-muted-foreground">{cost.vendor || '-'}</td>
-                  <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
-                    <CostStatusSelect costId={cost.id} currentStatus={cost.status} />
-                  </td>
-                  <td className="px-5 py-3 text-right font-mono-data text-sm text-foreground">
-                    {formatCurrency(cost.amount)}
-                  </td>
-                  <td className="px-5 py-3 text-right font-mono-data text-sm text-muted-foreground">
-                    {format(new Date(cost.date), 'dd/MM/yy')}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Novo Custo</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Descrição</Label>
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex: Blocos cerâmicos, lote 4" />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Valor (R$)</Label>
-                <Input
-                  type="text"
-                  inputMode="numeric"
-                  value={amount ? formatCurrency(Number(amount) / 100) : ''}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/\D/g, '');
-                    setAmount(raw);
-                  }}
-                  placeholder="R$ 0,00"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Categoria</Label>
-                <Select value={category} onValueChange={(v) => setCategory(v as CostCategory)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="material">Material</SelectItem>
-                    <SelectItem value="labor">Mão de obra</SelectItem>
-                    <SelectItem value="equipment">Equipamento</SelectItem>
-                    <SelectItem value="subcontract">Subcontrato</SelectItem>
-                    <SelectItem value="other">Outro</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Fornecedor (opcional)</Label>
-              <Input value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="Ex: Cerâmica São Paulo" />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Data</Label>
-                <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-              </div>
-              <div className="space-y-2">
-                <Label>Status</Label>
-                <Select value={status} onValueChange={(v) => setStatus(v as CostStatus)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="pending">Pendente</SelectItem>
-                    <SelectItem value="approved">Aprovado</SelectItem>
-                    <SelectItem value="paid">Pago</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit} disabled={!description || !amount || !date}>Registrar Custo</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <EditCostDialog cost={editCost} open={!!editCost} onOpenChange={(o) => !o && setEditCost(null)} />
-    </>
   );
 }
 
