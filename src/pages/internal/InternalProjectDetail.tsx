@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ImportStagesWizard } from '@/components/ImportStagesWizard';
 import { formatCurrency } from '@/lib/utils';
 import { EditStageDialog } from '@/components/EditStageDialog';
-import { getProjectStages, getProjectCalls, getProjectCosts, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
+import { getProjectStages, getProjectCalls, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
