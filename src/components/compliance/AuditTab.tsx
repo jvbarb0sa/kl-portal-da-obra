@@ -153,11 +153,26 @@ export default function AuditTab() {
   const [tableFilter, setTableFilter] = useState('all');
   const [period, setPeriod] = useState<AuditPeriod>('30');
 
+  const [searchQuery, setSearchQuery] = useState('');
+
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
 
-  const entries = data?.entries || [];
+  const allEntries = data?.entries || [];
   const counts = data?.counts || { total: 0, inserts: 0, updates: 0, deletes: 0 };
   const availableTables = data?.tables || [];
+
+  // Text search filter
+  const entries = useMemo(() => {
+    if (!searchQuery.trim()) return allEntries;
+    const q = searchQuery.toLowerCase();
+    return allEntries.filter(e =>
+      e.table_name.toLowerCase().includes(q) ||
+      e.record_id.toLowerCase().includes(q) ||
+      e.user_name.toLowerCase().includes(q) ||
+      (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
+      ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
+    );
+  }, [allEntries, searchQuery]);
 
   // Group by date
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
