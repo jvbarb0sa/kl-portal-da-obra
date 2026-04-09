@@ -44,7 +44,7 @@ export default function InternalProfile() {
   const profilePhone = profile?.phone || '';
   const initials = profileName.split(' ').filter(Boolean).map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) || '??';
 
-  const [activeTab, setActiveTab] = useState<'account' | 'preferences' | 'security'>('account');
+  const [activeTab, setActiveTab] = useState<'account' | 'preferences' | 'security' | 'compliance'>('account');
   const [editOpen, setEditOpen] = useState(false);
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -100,6 +100,7 @@ export default function InternalProfile() {
     { key: 'account' as const, label: 'Minha conta', icon: User },
     { key: 'preferences' as const, label: 'Preferências', icon: Settings },
     { key: 'security' as const, label: 'Segurança', icon: Shield },
+    { key: 'compliance' as const, label: 'Compliance & Auditoria', icon: Activity, badge: 'Admin' },
   ];
 
   return (
