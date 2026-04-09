@@ -18,6 +18,8 @@ import { ProgressRing } from './ProgressRing';
 import { RadialGauge } from './RadialGauge';
 import type { Project, Cost } from '@/types';
 import { toast } from 'sonner';
+import { exportAIDiagnosticPDF } from '@/lib/aiDiagnosticPdfExport';
+import { FileDown } from 'lucide-react';
 
 /* ─── Types ─── */
 interface ProjectDiag {
