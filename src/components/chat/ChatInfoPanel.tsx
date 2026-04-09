@@ -53,20 +53,11 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: 20, opacity: 0 }}
       transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="w-full md:w-[320px] flex flex-col h-full border-l overflow-hidden"
-      style={{
-        background: 'hsl(var(--background))',
-        borderColor: 'hsl(var(--border) / 0.5)',
-      }}
+      className="w-full md:w-[320px] flex flex-col h-full border-l border-border overflow-hidden bg-black-haze-50 dark:bg-black-haze-950"
     >
       {/* Header with frosted glass */}
       <div
-        className="shrink-0"
-        style={{
-          background: 'hsl(var(--background) / 0.85)',
-          backdropFilter: 'blur(12px) saturate(1.4)',
-          borderBottom: '1px solid hsl(var(--border) / 0.4)',
-        }}
+        className="shrink-0 bg-black-haze-50 dark:bg-black-haze-950 border-b border-border"
       >
         {/* Title row */}
         <div className="flex items-center justify-between px-4 pt-3 pb-1">

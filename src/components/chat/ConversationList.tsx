@@ -40,7 +40,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   ];
 
   return (
-    <div className="w-full flex flex-col h-full bg-background" style={{ borderRight: '1px solid hsl(var(--border))' }}>
+    <div className="w-full flex flex-col h-full bg-black-haze-50 dark:bg-black-haze-950" style={{ borderRight: '1px solid hsl(var(--border))' }}>
       {/* Header */}
       <div className="px-4 pt-4 pb-1">
         <div className="flex items-center justify-between mb-3">
@@ -72,7 +72,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
               className={`text-[12px] font-semibold transition-all duration-200 flex items-center gap-1.5 ${
                 filter === f.key
                   ? 'bg-foreground text-card shadow-sm'
-                  : 'bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground'
+                  : 'bg-white/60 dark:bg-black-haze-800 text-muted-foreground hover:bg-white/80 dark:hover:bg-black-haze-700 hover:text-foreground'
               }`}
               style={{ height: '28px', borderRadius: '14px', padding: '0 12px' }}
             >
@@ -96,7 +96,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
             placeholder="Buscar conversa..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full outline-none text-[13px] bg-secondary/60 text-foreground placeholder:text-muted-foreground/50 focus:bg-secondary transition-colors"
+            className="w-full outline-none text-[13px] bg-white dark:bg-black-haze-900 text-foreground placeholder:text-muted-foreground/50 focus:bg-white dark:focus:bg-black-haze-900 transition-colors"
             style={{ borderRadius: '10px', padding: '7px 32px 7px 30px', border: 'none' }}
           />
           {search && (

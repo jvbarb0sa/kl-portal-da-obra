@@ -194,14 +194,8 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       <div className={`flex-1 flex flex-col min-w-0 h-full ${threadMessage ? 'max-w-[calc(100%-340px)]' : ''}`}>
       {/* Header - premium frosted glass */}
       <div
-        className="flex items-center justify-between px-5 shrink-0 sticky top-0 z-10"
-        style={{
-          height: '60px',
-          background: 'hsl(var(--background) / 0.8)',
-          backdropFilter: 'blur(16px) saturate(1.5)',
-          WebkitBackdropFilter: 'blur(16px) saturate(1.5)',
-          borderBottom: '1px solid hsl(var(--border) / 0.6)',
-        }}
+        className="flex items-center justify-between px-5 shrink-0 sticky top-0 z-10 bg-card border-b border-border"
+        style={{ height: '60px' }}
       >
         <div className="flex items-center gap-3.5 min-w-0">
           {isGroup ? (
