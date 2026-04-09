@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { getProjectStages, getStoreStages, getStoreProjects, updateStageStatus, updateProject } from '@/stores/projectStore';
 import { supabase } from '@/integrations/supabase/client';
-import { addNotification } from '@/stores/notificationStore';
 import type { Stage } from '@/types';
 
 // Module-level state
@@ -28,15 +27,7 @@ export function toggleChecklistItem(itemId: string, defaultValue: boolean, stage
   checklistOverrides = { ...checklistOverrides, [itemId]: newValue };
   emitChange();
 
-  // Notify when item is completed
-  if (newValue && stage) {
-    const item = stage.checklist?.find((i) => i.id === itemId);
-    addNotification({
-      title: `Checklist: ${item?.label || 'Item concluído'}`,
-      description: `na etapa ${stage.name}`,
-      type: 'checklist',
-    });
-  }
+  // Notifications are now handled server-side via DB triggers
 
   // Persist to database
   supabase.from('checklist_items').update({

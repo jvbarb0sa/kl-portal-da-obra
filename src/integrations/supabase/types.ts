@@ -617,6 +617,51 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          deep_link: string | null
+          email_sent: boolean
+          id: string
+          metadata: Json | null
+          priority: Database["public"]["Enums"]["notification_priority"]
+          project_id: string | null
+          read: boolean
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          deep_link?: string | null
+          email_sent?: boolean
+          id?: string
+          metadata?: Json | null
+          priority?: Database["public"]["Enums"]["notification_priority"]
+          project_id?: string | null
+          read?: boolean
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          deep_link?: string | null
+          email_sent?: boolean
+          id?: string
+          metadata?: Json | null
+          priority?: Database["public"]["Enums"]["notification_priority"]
+          project_id?: string | null
+          read?: boolean
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount: number
@@ -981,6 +1026,20 @@ export type Database = {
           user_id: string
         }[]
       }
+      notify_project_users: {
+        Args: {
+          _body: string
+          _deep_link?: string
+          _exclude_user_id?: string
+          _metadata?: Json
+          _priority: Database["public"]["Enums"]["notification_priority"]
+          _project_id: string
+          _role_filter?: Database["public"]["Enums"]["app_role"]
+          _title: string
+          _type: Database["public"]["Enums"]["notification_type"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "client" | "internal"
@@ -998,6 +1057,19 @@ export type Database = {
       document_type: "contract" | "technical" | "report" | "photo" | "other"
       installment_status: "pending" | "partial" | "paid" | "overdue"
       message_type: "text" | "image" | "pdf" | "file" | "system" | "audio"
+      notification_priority: "low" | "normal" | "high" | "critical"
+      notification_type:
+        | "approval_requested"
+        | "approval_responded"
+        | "cost_created"
+        | "cost_status_changed"
+        | "stage_status_changed"
+        | "project_status_changed"
+        | "message_received"
+        | "deadline_approaching"
+        | "document_added"
+        | "checklist_completed"
+        | "system"
       portal_role:
         | "contato_principal"
         | "acompanhante"
@@ -1148,6 +1220,20 @@ export const Constants = {
       document_type: ["contract", "technical", "report", "photo", "other"],
       installment_status: ["pending", "partial", "paid", "overdue"],
       message_type: ["text", "image", "pdf", "file", "system", "audio"],
+      notification_priority: ["low", "normal", "high", "critical"],
+      notification_type: [
+        "approval_requested",
+        "approval_responded",
+        "cost_created",
+        "cost_status_changed",
+        "stage_status_changed",
+        "project_status_changed",
+        "message_received",
+        "deadline_approaching",
+        "document_added",
+        "checklist_completed",
+        "system",
+      ],
       portal_role: [
         "contato_principal",
         "acompanhante",
