@@ -670,45 +670,82 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               </motion.div>
             )}
 
-            {/* ── RECOMENDAÇÕES (grid cards) ── */}
+            {/* ── RECOMENDAÇÕES (premium grid) ── */}
             {diagnostico.recomendacoes.length > 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.35 }}
               >
-                <div className="flex items-center gap-2 mb-3 px-1">
-                  <Lightbulb className="h-4 w-4 text-[hsl(var(--status-warning))]/60" />
-                  <h3 className="text-[11px] font-semibold text-foreground uppercase tracking-wider">Recomendações Prioritárias</h3>
+                <div className="flex items-center gap-2.5 mb-4 px-1">
+                  <div className="h-7 w-7 rounded-md bg-[hsl(var(--status-warning))]/10 flex items-center justify-center">
+                    <Lightbulb className="h-4 w-4 text-[hsl(var(--status-warning))]" />
+                  </div>
+                  <div>
+                    <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Recomendações Prioritárias</h3>
+                    <p className="text-[10px] text-muted-foreground/50">{diagnostico.recomendacoes.length} ações identificadas pela IA</p>
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {diagnostico.recomendacoes.map((rec, i) => {
                     const prio = prioConfig[rec.prioridade];
                     return (
                       <motion.div
                         key={i}
-                        initial={{ opacity: 0, y: 6 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.4 + i * 0.04 }}
-                        className={`panel p-4 border-l-[3px] ${prio.borderColor} hover:-translate-y-[1px] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] transition-all duration-200`}
+                        transition={{ delay: 0.4 + i * 0.06 }}
+                        className={`group relative rounded-xl border border-border bg-card overflow-hidden hover:-translate-y-[2px] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300`}
                       >
-                        <div className="flex items-start gap-3">
-                          <span className="text-[22px] font-bold font-mono-data text-muted-foreground/15 leading-none shrink-0 mt-0.5">
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[12px] font-medium text-foreground leading-relaxed">{rec.acao}</p>
-                            <div className="flex items-center gap-2 mt-2">
-                              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${prio.bg} ${prio.color}`}>
-                                {prio.label}
+                        {/* Top accent gradient bar */}
+                        <div className={`h-[3px] w-full ${
+                          rec.prioridade === 'alta' ? 'bg-gradient-to-r from-destructive via-destructive/70 to-destructive/30' :
+                          rec.prioridade === 'media' ? 'bg-gradient-to-r from-[hsl(var(--status-warning))] via-[hsl(var(--status-warning))]/70 to-[hsl(var(--status-warning))]/30' :
+                          'bg-gradient-to-r from-[hsl(var(--status-success))] via-[hsl(var(--status-success))]/70 to-[hsl(var(--status-success))]/30'
+                        }`} />
+
+                        <div className="p-5">
+                          <div className="flex items-start gap-4">
+                            {/* Large faded number */}
+                            <div className="relative shrink-0">
+                              <span className="text-[36px] font-black font-mono-data leading-none text-muted-foreground/[0.06] select-none">
+                                {String(i + 1).padStart(2, '0')}
                               </span>
-                              <span className="flex items-center gap-1 text-[10px] text-muted-foreground font-mono-data">
-                                <Clock className="h-3 w-3" />
-                                {rec.prazo}
-                              </span>
+                              <div className={`absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-5 w-5 rounded-full flex items-center justify-center ${prio.bg}`}>
+                                <span className={`text-[10px] font-bold ${prio.color}`}>{i + 1}</span>
+                              </div>
+                            </div>
+
+                            <div className="flex-1 min-w-0 pt-1">
+                              <p className="text-[13px] font-medium text-foreground leading-[1.6] mb-3">{rec.acao}</p>
+                              <div className="flex items-center gap-3">
+                                <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-md ${prio.bg} ${prio.color} ring-1 ${
+                                  rec.prioridade === 'alta' ? 'ring-destructive/20' :
+                                  rec.prioridade === 'media' ? 'ring-[hsl(var(--status-warning))]/20' :
+                                  'ring-[hsl(var(--status-success))]/20'
+                                }`}>
+                                  <span className={`h-1.5 w-1.5 rounded-full ${
+                                    rec.prioridade === 'alta' ? 'bg-destructive animate-pulse' :
+                                    rec.prioridade === 'media' ? 'bg-[hsl(var(--status-warning))]' :
+                                    'bg-[hsl(var(--status-success))]'
+                                  }`} />
+                                  {prio.label}
+                                </span>
+                                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60 font-medium">
+                                  <Clock className="h-3.5 w-3.5" />
+                                  {rec.prazo}
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </div>
+
+                        {/* Subtle hover glow */}
+                        <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${
+                          rec.prioridade === 'alta' ? 'bg-gradient-to-br from-destructive/[0.02] to-transparent' :
+                          rec.prioridade === 'media' ? 'bg-gradient-to-br from-[hsl(var(--status-warning))]/[0.02] to-transparent' :
+                          'bg-gradient-to-br from-[hsl(var(--status-success))]/[0.02] to-transparent'
+                        }`} />
                       </motion.div>
                     );
                   })}
@@ -716,30 +753,46 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               </motion.div>
             )}
 
-            {/* ── TENDÊNCIAS ── */}
+            {/* ── TENDÊNCIAS (premium panel) ── */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.45 }}
-              className="panel p-6 relative overflow-hidden"
+              className="rounded-xl border border-border bg-card overflow-hidden relative"
             >
+              {/* Top gradient accent */}
+              <div className="h-[2px] w-full bg-gradient-to-r from-primary via-primary/50 to-primary/10" />
 
-              <div className="flex items-center gap-2.5 mb-3 relative z-10">
-                <div className="h-6 w-6 rounded-md bg-primary/10 flex items-center justify-center">
-                  <TrendingUp className="h-3.5 w-3.5 text-primary" />
+              <div className="p-6">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center ring-1 ring-primary/10">
+                    <TrendingUp className="h-4.5 w-4.5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-[13px] font-semibold text-foreground tracking-tight">Tendências do Portfólio</h3>
+                    <p className="text-[10px] text-muted-foreground/50">Análise preditiva baseada nos dados atuais</p>
+                  </div>
                 </div>
-                <h3 className="text-[11px] font-semibold text-foreground uppercase tracking-wider">Tendências do Portfólio</h3>
-              </div>
-              <div className="relative z-10 space-y-2">
-                {diagnostico.tendencias.split(/\.\s+/).filter(Boolean).map((sentence, i) => {
-                  const text = sentence.endsWith('.') ? sentence : sentence + '.';
-                  return (
-                    <div key={i} className="flex items-start gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-primary/50 mt-0.5 shrink-0" />
-                      <p className="text-[12px] text-muted-foreground leading-relaxed">{text}</p>
-                    </div>
-                  );
-                })}
+
+                <div className="space-y-3">
+                  {diagnostico.tendencias.split(/\.\s+/).filter(Boolean).map((sentence, i) => {
+                    const text = sentence.endsWith('.') ? sentence : sentence + '.';
+                    return (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.5 + i * 0.05 }}
+                        className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors duration-200"
+                      >
+                        <div className="mt-0.5 shrink-0 h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center">
+                          <CheckCircle2 className="h-3 w-3 text-primary" />
+                        </div>
+                        <p className="text-[12px] text-muted-foreground leading-[1.7] font-medium">{text}</p>
+                      </motion.div>
+                    );
+                  })}
+                </div>
               </div>
             </motion.div>
 
