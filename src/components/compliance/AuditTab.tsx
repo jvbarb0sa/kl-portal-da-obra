@@ -343,7 +343,20 @@ export default function AuditTab() {
             </div>
           );
         })}
+
+        {/* Load more */}
+        {hasMore && (
+          <div className="flex justify-center pt-4 pb-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setVisibleCount(prev => prev + 50)}
+              className="text-xs"
+            >
+              Carregar mais ({filtered.length - visibleCount} restantes)
+            </Button>
+          </div>
+        )}
       </div>
-    </div>
   );
 }
