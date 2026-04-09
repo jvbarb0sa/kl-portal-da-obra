@@ -209,10 +209,10 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
       <div className="flex gap-1.5" style={{ padding: '0 12px 10px' }}>
         {filters.map((f) => (
           <button key={f.key} onClick={() => setFilter(f.key)}
-            className={`text-[13px] font-medium transition-colors ${
+            className={`text-[13px] font-semibold transition-colors ${
               filter === f.key
-                ? 'bg-foreground text-card'
-                : 'bg-white/60 dark:bg-black-haze-800 text-muted-foreground'
+                ? 'bg-foreground text-background'
+                : 'bg-white dark:bg-black-haze-800 text-muted-foreground hover:text-foreground'
             }`}
             style={{
               height: '28px', borderRadius: '14px', padding: '0 12px',
@@ -327,8 +327,8 @@ function ConvItem({ conv, isActive, onClick, lastMsg }: {
           <div className="flex items-center gap-1.5 mt-0.5">
             <p className="text-[13px] truncate flex-1 text-muted-foreground">{preview}</p>
             {unread > 0 && (
-              <div className="flex-shrink-0 flex items-center justify-center bg-foreground" style={{ minWidth: '20px', height: '20px', borderRadius: '10px', padding: '0 5px' }}>
-                <span className="text-[11px] font-semibold text-card">{unread}</span>
+              <div className="flex-shrink-0 flex items-center justify-center tabular-nums" style={{ minWidth: '20px', height: '20px', borderRadius: '10px', padding: '0 5px', background: '#e8472a' }}>
+                <span className="text-[11px] font-semibold text-white">{unread}</span>
               </div>
             )}
           </div>
