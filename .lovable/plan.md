@@ -1,41 +1,58 @@
 
-Objetivo: padronizar toda a página de Configurações no border-radius global de 6px, removendo os outliers que hoje quebram o padrão visual.
 
-Diagnóstico do que está fora do padrão
-- A barra de abas no topo já está próxima do padrão; o problema principal está nas superfícies internas.
-- `src/pages/internal/InternalProfile.tsx`
-  - `SectionCard` está com `rounded-[14px]`, então Minha conta, Preferências e Segurança ficam mais arredondadas que o resto do sistema.
-  - O preview da logo usa `rounded-lg` (8px), também fora do padrão.
-- `src/components/compliance/AuditTab.tsx`
-  - O hero ainda usa `style={{ borderRadius: 16 }}`.
-  - Alguns micro-elementos usam `rounded-[4px]` e `rounded-[5px]`, criando inconsistência dentro da própria aba.
-- `src/components/settings/IntegrationsTab.tsx`
-  - Já está no padrão com `rounded-[6px]`, então a ideia é só manter.
+# Conectar Google Drive — Sincronização de Documentos
 
-Plano de implementação
-1. Padronizar os cards-base da Settings page
-- Trocar o `SectionCard` para `rounded-[6px]`.
-- Com isso, corrigir de uma vez todas as seções das abas Minha conta, Preferências e Segurança.
+## Contexto
+O projeto já possui uma tabela `documents` no banco de dados e uma página de documentos funcional (`ClientDocuments`). A integração com Google Drive permitirá listar e importar arquivos diretamente de uma pasta do Drive para dentro do sistema.
 
-2. Corrigir os outliers locais
-- Ajustar o box da logo de `rounded-lg` para `rounded-[6px]`.
-- Revisar os blocos visuais da página de Configurações para garantir que nenhum container continue com raio diferente.
+Não há conexões configuradas no workspace ainda. O conector Google Drive está disponível nativamente na plataforma.
 
-3. Corrigir a aba Compliance dentro de Configurações
-- Remover o `borderRadius: 16` inline do hero e aplicar `rounded-[6px]`.
-- Uniformizar badges/segmented controls locais que estão em `4px/5px` para 6px, sem mudar layout nem hierarquia.
+## Etapas
 
-4. Fechamento visual
-- Validar consistência entre todas as abas: Minha conta, Preferências, Segurança, Compliance & Auditoria e Integrações.
-- Preservar apenas formas circulares funcionais quando fizer sentido visual, sem alterar a estrutura da página.
+### 1. Conectar o Google Drive ao projeto
+Usar o conector nativo `google_drive` para vincular uma conta Google ao workspace. Isso disponibiliza as credenciais como variáveis de ambiente para Edge Functions.
 
-Resultado esperado
-- Toda a página de Configurações passa a seguir o padrão global de 6px.
-- Sai a sensação de “bordas diferentes” entre as abas.
-- A tela fica alinhada com o design system e com o restante do produto.
+### 2. Criar Edge Function `google-drive-sync`
+Uma função backend que usa o connector gateway para interagir com a API do Google Drive:
+- **Listar arquivos** de uma pasta configurada (filtrar por tipos relevantes: PDF, DOCX, imagens)
+- **Baixar arquivo** específico e salvar no storage do projeto (`project-photos` ou um novo bucket `project-documents`)
+- **Importar para tabela `documents`** — criar registro com URL do storage, nome, tipo e data
 
-Detalhes técnicos
-- Arquivos a ajustar:
-  - `src/pages/internal/InternalProfile.tsx`
-  - `src/components/compliance/AuditTab.tsx`
-- Não envolve backend nem lógica nova; é uma correção visual de UI.
+Endpoint: `POST /google-drive-sync`
+- Ação `list`: retorna arquivos da pasta Drive
+- Ação `import`: baixa arquivo do Drive → faz upload no storage → insere na tabela `documents`
+
+### 3. Criar UI de sincronização
+Adicionar uma opção na página de documentos e/ou na aba de Integrações:
+- Botão "Importar do Google Drive" no `AddDocumentDialog`
+- Lista de arquivos do Drive com checkboxes para selecionar quais importar
+- Feedback visual de progresso durante a importação
+
+### 4. Atualizar a aba de Integrações
+Mudar o card do Google Drive de "Em breve" para "Disponível", com botão para conectar/desconectar.
+
+## Arquitetura
+
+```text
+Frontend                    Edge Function               Google Drive
+────────                    ─────────────               ────────────
+"Importar do Drive"  ──►  google-drive-sync  ──►  Connector Gateway
+                              │                         │
+                              ◄─── lista de arquivos ───┘
+                              │
+                          Download arquivo
+                              │
+                          Upload → Storage
+                              │
+                          Insert → tabela documents
+```
+
+## Arquivos envolvidos
+- `supabase/functions/google-drive-sync/index.ts` — nova Edge Function
+- `src/components/AddDocumentDialog.tsx` — nova aba "Google Drive"
+- `src/components/settings/IntegrationsTab.tsx` — atualizar card Google Drive
+- `src/components/DriveFilePicker.tsx` — novo componente para listar/selecionar arquivos do Drive
+
+## Pré-requisito
+Antes de implementar, preciso conectar o conector Google Drive ao projeto. Isso será feito na primeira etapa da implementação.
+
