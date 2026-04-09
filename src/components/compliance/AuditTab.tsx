@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronDown, Database, Download, FilePlus, FileEdit, Trash2, Activity } from 'lucide-react';
+import { ChevronDown, Database, Download, FilePlus, FileEdit, Search, Trash2, Activity } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuditLogs, type AuditAction, type AuditPeriod, type AuditLogEntry } from '@/hooks/useAuditLogs';
@@ -152,11 +153,26 @@ export default function AuditTab() {
   const [tableFilter, setTableFilter] = useState('all');
   const [period, setPeriod] = useState<AuditPeriod>('30');
 
+  const [searchQuery, setSearchQuery] = useState('');
+
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
 
-  const entries = data?.entries || [];
+  const allEntries = data?.entries || [];
   const counts = data?.counts || { total: 0, inserts: 0, updates: 0, deletes: 0 };
   const availableTables = data?.tables || [];
+
+  // Text search filter
+  const entries = useMemo(() => {
+    if (!searchQuery.trim()) return allEntries;
+    const q = searchQuery.toLowerCase();
+    return allEntries.filter(e =>
+      e.table_name.toLowerCase().includes(q) ||
+      e.record_id.toLowerCase().includes(q) ||
+      e.user_name.toLowerCase().includes(q) ||
+      (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
+      ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
+    );
+  }, [allEntries, searchQuery]);
 
   // Group by date
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
@@ -259,8 +275,19 @@ export default function AuditTab() {
           </SelectContent>
         </Select>
 
+        {/* Search */}
+        <div className="relative ml-auto">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
+          <Input
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Buscar tabela, usuário, ID…"
+            className="h-8 w-[220px] pl-8 text-xs"
+          />
+        </div>
+
         {/* Counter */}
-        <span className="text-xs text-muted-foreground font-mono-data ml-auto">
+        <span className="text-xs text-muted-foreground font-mono-data">
           {entries.length} registro{entries.length !== 1 ? 's' : ''}
         </span>
       </div>
