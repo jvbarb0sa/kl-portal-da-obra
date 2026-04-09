@@ -1,35 +1,54 @@
 
 
-# Consolidar Custos no Painel Financeiro da Obra
+# Adicionar Profundidade com Cinzas no Chat
 
-## Contexto
-Atualmente os custos podem ser lançados em dois lugares: na aba "Custos" dentro do detalhe do projeto (`InternalProjectDetail`) e na página central de custos (`/internal/costs`). O painel financeiro da obra (`InternalProjectFinancial`) gerencia apenas parcelas e pagamentos. O usuário quer unificar: custos devem ser lançados no painel financeiro, e a aba de custos deve ser removida do detalhe do projeto.
+## Problema
+A interface do chat está visualmente achatada — o painel de conversas, a área de mensagens e o header usam tons muito similares (`bg-background`, `bg-card`) sem contraste suficiente entre as camadas. Tudo se mistura.
 
-## Plano
+## Solução
+Criar hierarquia visual através de diferenciação de backgrounds usando a escala Black Haze, sem shadows.
 
-### 1. Remover aba "Custos" do detalhe do projeto
-**Arquivo:** `src/pages/internal/InternalProjectDetail.tsx`
-- Remover o `TabsTrigger` de "Custos" e o `TabsContent` correspondente
-- Remover a função `CostsTab` inteira (linhas ~499-636)
-- Remover imports não utilizados: `EditCostDialog`, `CostStatusSelect`, `useAddCost`, `getProjectCosts`, e tipos `CostCategory`/`CostStatus`
-- Remover `addCostMutation` e `projectCosts` das variáveis do componente principal
+## Mudanças
 
-### 2. Adicionar seção de Custos no painel financeiro
-**Arquivo:** `src/pages/internal/InternalProjectFinancial.tsx`
-- Importar `getProjectCosts` do projectStore e `useAddCost` do useSupabaseMutations
-- Adicionar uma nova seção "Custos da Obra" abaixo das parcelas, com:
-  - Tabela de custos existente (descrição, categoria, fornecedor, status, valor, data)
-  - Botão "Novo Custo" que abre dialog de criação (reutilizar a mesma lógica do CostsTab removido)
-  - `EditCostDialog` para edição ao clicar na linha
-  - `CostStatusSelect` inline para alterar status
-- Layout: seção independente com header e total, entre a tabela de parcelas e o bloco de gráficos
+### 1. ConversationList (sidebar) — fundo mais escuro
+**Arquivo:** `src/components/chat/ChatLayout.tsx` (ConversationListMock, linha ~196)
+- Trocar `bg-card` por um tom mais escuro: `bg-black-haze-50 dark:bg-black-haze-950` — sutil diferença do fundo principal
+- Search input: usar `bg-white dark:bg-black-haze-900` para contrastar com o fundo da sidebar
+- Filter pills inativos: `bg-white/60 dark:bg-black-haze-800` para se destacar
 
-### 3. Ajustar BudgetCard no detalhe do projeto
-- O `BudgetCard` continua exibindo o gasto total (já usa `getProjectSpent` que soma costs + payments)
-- Nenhuma alteração necessária no cálculo
+### 2. ConversationItem — item ativo com mais destaque
+**Arquivo:** `src/components/chat/ChatLayout.tsx` (ConvItem, linha ~294)
+- Item ativo: `bg-white dark:bg-black-haze-900` — branco puro (light) ou escuro mais claro (dark) contra o fundo da sidebar
+- Hover: `bg-white/50 dark:bg-black-haze-900/50`
 
-## Detalhes Técnicos
-- A função `CostsTab` (~140 linhas) será movida para o `InternalProjectFinancial.tsx` como seção inline ou componente local
-- Os imports de `EditCostDialog`, `CostStatusSelect`, `StatusBadge`, `formatCurrency` já existem ou serão adicionados ao financial page
-- A página `/internal/costs` (visão consolidada de todas as obras) permanece intacta
+### 3. Chat header — fundo card sólido
+**Arquivo:** `src/components/chat/ChatLayout.tsx` (ChatAreaMock header, linha ~375)
+- Usar `bg-card` sólido com `border-b border-border` — sem blur transparente que achata
+
+### 4. Área de mensagens — fundo levemente diferente
+**Arquivo:** `src/components/chat/ChatLayout.tsx` (ScrollArea, linha ~438)
+- Manter `bg-background` (já é o tom mais claro/escuro)
+
+### 5. ChatInfoPanel — fundo distinto
+**Arquivo:** `src/components/chat/ChatLayout.tsx` (ChatInfoPanelMock, linha ~637)
+- Usar `bg-black-haze-50 dark:bg-black-haze-950` para diferenciar do chat area
+
+### 6. Aplicar as mesmas mudanças nos componentes reais
+**Arquivos:** `src/components/chat/ConversationList.tsx`, `src/components/chat/ChatArea.tsx`
+- Mesma lógica: sidebar com fundo mais denso, header sólido, contraste entre camadas
+
+## Resultado
+```text
+┌─────────────┬──────────────────────┬──────────┐
+│  Sidebar    │   Chat Area          │  Info    │
+│  haze-50    │   background         │  haze-50 │
+│  (denso)    │   (claro)            │  (denso) │
+│             │                      │          │
+│  items:     │   msgs sobre fundo   │          │
+│  bg-white   │   mais claro         │          │
+│  (ativo)    │                      │          │
+└─────────────┴──────────────────────┴──────────┘
+```
+
+3 camadas de cinza sem shadow = profundidade real por cor.
 
