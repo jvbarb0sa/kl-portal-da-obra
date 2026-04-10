@@ -444,7 +444,7 @@ export default function InternalAgenda() {
 
         {/* Main view */}
         <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
-          <div className="flex-1 p-4 md:p-6 overflow-hidden">
+          <div className="flex-1 p-2 md:p-3 overflow-hidden">
             <div className="h-full">
               {isLoading ? (
                 <div className="flex items-center justify-center h-full text-muted-foreground text-[13px]">
@@ -485,11 +485,11 @@ export default function InternalAgenda() {
           </div>
 
           {/* Footer */}
-          <div className="h-8 bg-muted/30 border-t border-border/50 flex items-center justify-between px-6">
-            <span className="text-[11px] text-muted-foreground/60 tabular-nums">
+          <div className="h-6 shrink-0 bg-muted/30 border-t border-border/50 flex items-center justify-between px-4">
+            <span className="text-[10px] text-muted-foreground/60 tabular-nums">
               {visibleEvents.length} evento{visibleEvents.length !== 1 ? 's' : ''}
             </span>
-            <span className="text-[11px] text-muted-foreground/40">
+            <span className="text-[10px] text-muted-foreground/40">
               {Intl.DateTimeFormat().resolvedOptions().timeZone}
             </span>
           </div>
