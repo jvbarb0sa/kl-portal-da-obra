@@ -412,6 +412,7 @@ export default function InternalAgenda() {
               events={visibleEvents}
               selectedEventId={selectedEventId}
               onEventClick={handleEventClick}
+              onEventMove={handleEventMove}
               onDayClick={(date) => {
                 setAnchorDate(date);
                 setViewMode('week');

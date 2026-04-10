@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { useMemo, useState, useCallback } from 'react';
 import { cn } from '@/lib/utils';
 import {
   CalendarEvent,
@@ -15,6 +14,10 @@ import {
   isSameMonth,
   isSameDay,
   isToday,
+  differenceInMinutes,
+  addMinutes,
+  setHours,
+  setMinutes,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -24,6 +27,7 @@ interface MonthViewProps {
   selectedEventId?: string;
   onEventClick: (event: CalendarEvent, anchor: HTMLElement) => void;
   onDayClick?: (date: Date) => void;
+  onEventMove?: (eventId: string, newStart: Date, newEnd: Date) => void;
 }
 
 const WEEKDAY_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -35,7 +39,43 @@ export function MonthView({
   selectedEventId,
   onEventClick,
   onDayClick,
+  onEventMove,
 }: MonthViewProps) {
+  const [dropTargetKey, setDropTargetKey] = useState<string | null>(null);
+
+  const handleDragOver = useCallback(
+    (dayKey: string) => (e: React.DragEvent<HTMLDivElement>) => {
+      if (!e.dataTransfer.types.includes('application/calendar-event-id')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      setDropTargetKey(dayKey);
+    },
+    []
+  );
+
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+    setDropTargetKey(null);
+  }, []);
+
+  const handleDrop = useCallback(
+    (day: Date) => (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      setDropTargetKey(null);
+      const eventId = e.dataTransfer.getData('application/calendar-event-id');
+      const oldStart = e.dataTransfer.getData('application/calendar-event-start');
+      const oldEnd = e.dataTransfer.getData('application/calendar-event-end');
+      if (!eventId || !oldStart || !oldEnd || !onEventMove) return;
+
+      const prev = new Date(oldStart);
+      const duration = differenceInMinutes(new Date(oldEnd), prev);
+      // Keep the same time-of-day, just change the date
+      const newStart = setMinutes(setHours(day, prev.getHours()), prev.getMinutes());
+      const newEnd = addMinutes(newStart, duration);
+      onEventMove(eventId, newStart, newEnd);
+    },
+    [onEventMove]
+  );
   const monthStart = startOfMonth(anchorDate);
   const monthEnd = endOfMonth(anchorDate);
   const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
@@ -102,9 +142,13 @@ export function MonthView({
                   key={dayKey}
                   className={cn(
                     'relative min-h-[100px] border-l border-border/40 first:border-l-0 p-1.5 transition-colors cursor-pointer hover:bg-muted/30',
-                    !inMonth && 'bg-muted/10'
+                    !inMonth && 'bg-muted/10',
+                    dropTargetKey === dayKey && 'bg-primary/10 ring-1 ring-inset ring-primary/30'
                   )}
                   onClick={() => onDayClick?.(day)}
+                  onDragOver={handleDragOver(dayKey)}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop(day)}
                 >
                   {/* Day number */}
                   <div className="flex items-center justify-end mb-1">
@@ -130,6 +174,19 @@ export function MonthView({
                         <button
                           key={ev.id}
                           type="button"
+                          draggable={ev.source === 'manual'}
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData('application/calendar-event-id', ev.id);
+                            e.dataTransfer.setData('application/calendar-event-start', ev.startsAt.toISOString());
+                            e.dataTransfer.setData('application/calendar-event-end', ev.endsAt.toISOString());
+                            e.dataTransfer.effectAllowed = 'move';
+                            requestAnimationFrame(() => {
+                              (e.target as HTMLElement).style.opacity = '0.4';
+                            });
+                          }}
+                          onDragEnd={(e) => {
+                            (e.target as HTMLElement).style.opacity = '1';
+                          }}
                           onClick={(e) => {
                             e.stopPropagation();
                             onEventClick(ev, e.currentTarget);
