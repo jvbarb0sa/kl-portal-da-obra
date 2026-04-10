@@ -20,6 +20,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { WeekView } from '@/components/agenda/WeekView';
 import { QuickCreatePopover } from '@/components/agenda/QuickCreatePopover';
 import { EventDetailPopover } from '@/components/agenda/EventDetailPopover';
+import { NewEventDialog, NewEventPayload } from '@/components/agenda/NewEventDialog';
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
