@@ -123,13 +123,8 @@ export default function InternalAgenda() {
   }, [rawEvents, hiddenTypes]);
 
   const createEventMutation = useMutation({
-    mutationFn: async (payload: {
-      title: string;
-      eventType: ManualEventType;
-      startsAt: Date;
-      endsAt: Date;
-    }) => {
-      const { error } = await supabase
+    mutationFn: async (payload: NewEventPayload) => {
+      const { data: inserted, error } = await supabase
         .from('calendar_events')
         .insert({
           user_id: user!.id,
@@ -137,16 +132,79 @@ export default function InternalAgenda() {
           event_type: payload.eventType,
           starts_at: payload.startsAt.toISOString(),
           ends_at: payload.endsAt.toISOString(),
-          visibility: 'private',
-        });
+          all_day: payload.allDay,
+          location: payload.location || null,
+          description: payload.description || null,
+          visibility: payload.visibility,
+          recurrence_rule: payload.recurrenceRule || null,
+        })
+        .select('id')
+        .single();
       if (error) throw error;
+
+      // Insert attendees if any
+      if (payload.attendeeIds.length > 0 && inserted) {
+        const { error: attError } = await supabase
+          .from('calendar_event_attendees')
+          .insert(
+            payload.attendeeIds.map((uid) => ({
+              event_id: inserted.id,
+              user_id: uid,
+              status: 'pending',
+            }))
+          );
+        if (attError) console.error('Attendee insert error:', attError);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['calendar', user?.id] });
       toast({ title: 'Evento criado', description: 'Seu evento foi adicionado à agenda.' });
+      setNewEventDialog({ open: false });
     },
     onError: () => {
       toast({ title: 'Erro', description: 'Não foi possível criar o evento.', variant: 'destructive' });
+    },
+  });
+
+  const updateEventMutation = useMutation({
+    mutationFn: async (payload: NewEventPayload & { id: string }) => {
+      const { error } = await supabase
+        .from('calendar_events')
+        .update({
+          title: payload.title,
+          event_type: payload.eventType,
+          starts_at: payload.startsAt.toISOString(),
+          ends_at: payload.endsAt.toISOString(),
+          all_day: payload.allDay,
+          location: payload.location || null,
+          description: payload.description || null,
+          visibility: payload.visibility,
+          recurrence_rule: payload.recurrenceRule || null,
+        })
+        .eq('id', payload.id);
+      if (error) throw error;
+
+      // Replace attendees
+      await supabase.from('calendar_event_attendees').delete().eq('event_id', payload.id);
+      if (payload.attendeeIds.length > 0) {
+        await supabase.from('calendar_event_attendees').insert(
+          payload.attendeeIds.map((uid) => ({
+            event_id: payload.id,
+            user_id: uid,
+            status: 'pending',
+          }))
+        );
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['calendar', user?.id] });
+      toast({ title: 'Evento atualizado' });
+      setNewEventDialog({ open: false });
+      setEventDetail({ open: false, anchor: null, event: null });
+      setSelectedEventId(undefined);
+    },
+    onError: () => {
+      toast({ title: 'Erro', description: 'Não foi possível atualizar o evento.', variant: 'destructive' });
     },
   });
 
