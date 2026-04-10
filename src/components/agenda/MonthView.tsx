@@ -1,0 +1,174 @@
+import { useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { cn } from '@/lib/utils';
+import {
+  CalendarEvent,
+  EVENT_TYPE_TOKENS,
+} from './types';
+import {
+  addDays,
+  startOfMonth,
+  endOfMonth,
+  startOfWeek,
+  endOfWeek,
+  format,
+  isSameMonth,
+  isSameDay,
+  isToday,
+} from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+
+interface MonthViewProps {
+  anchorDate: Date;
+  events: CalendarEvent[];
+  selectedEventId?: string;
+  onEventClick: (event: CalendarEvent, anchor: HTMLElement) => void;
+  onDayClick?: (date: Date) => void;
+}
+
+const WEEKDAY_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const MAX_VISIBLE_EVENTS = 3;
+
+export function MonthView({
+  anchorDate,
+  events,
+  selectedEventId,
+  onEventClick,
+  onDayClick,
+}: MonthViewProps) {
+  const monthStart = startOfMonth(anchorDate);
+  const monthEnd = endOfMonth(anchorDate);
+  const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+  const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
+
+  // Build array of all days in the grid
+  const days = useMemo(() => {
+    const result: Date[] = [];
+    let current = gridStart;
+    while (current <= gridEnd) {
+      result.push(current);
+      current = addDays(current, 1);
+    }
+    return result;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gridStart.getTime(), gridEnd.getTime()]);
+
+  // Group events by day
+  const eventsByDay = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+    events.forEach((ev) => {
+      const key = format(ev.startsAt, 'yyyy-MM-dd');
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(ev);
+    });
+    return map;
+  }, [events]);
+
+  const weeks = useMemo(() => {
+    const result: Date[][] = [];
+    for (let i = 0; i < days.length; i += 7) {
+      result.push(days.slice(i, i + 7));
+    }
+    return result;
+  }, [days]);
+
+  return (
+    <div className="bg-card border border-border rounded-[6px] flex flex-col overflow-hidden h-full">
+      {/* Weekday header */}
+      <div className="grid grid-cols-7 border-b border-border/60 bg-card/90 backdrop-blur-sm">
+        {WEEKDAY_LABELS.map((label) => (
+          <div
+            key={label}
+            className="text-center py-2.5 text-[10px] uppercase tracking-[0.08em] font-semibold text-muted-foreground/60 border-l border-border/40 first:border-l-0"
+          >
+            {label}
+          </div>
+        ))}
+      </div>
+
+      {/* Day grid */}
+      <div className="flex-1 overflow-y-auto">
+        {weeks.map((week, wi) => (
+          <div key={wi} className="grid grid-cols-7 border-b border-border/30 last:border-b-0">
+            {week.map((day) => {
+              const dayKey = format(day, 'yyyy-MM-dd');
+              const dayEvents = eventsByDay.get(dayKey) || [];
+              const inMonth = isSameMonth(day, anchorDate);
+              const today = isToday(day);
+              const overflow = dayEvents.length - MAX_VISIBLE_EVENTS;
+
+              return (
+                <div
+                  key={dayKey}
+                  className={cn(
+                    'relative min-h-[100px] border-l border-border/40 first:border-l-0 p-1.5 transition-colors cursor-pointer hover:bg-muted/30',
+                    !inMonth && 'bg-muted/10'
+                  )}
+                  onClick={() => onDayClick?.(day)}
+                >
+                  {/* Day number */}
+                  <div className="flex items-center justify-end mb-1">
+                    <span
+                      className={cn(
+                        'flex items-center justify-center h-6 w-6 rounded-md text-[12px] font-semibold tabular-nums',
+                        today
+                          ? 'bg-primary text-primary-foreground'
+                          : inMonth
+                            ? 'text-foreground'
+                            : 'text-muted-foreground/40'
+                      )}
+                    >
+                      {format(day, 'd')}
+                    </span>
+                  </div>
+
+                  {/* Events */}
+                  <div className="space-y-0.5">
+                    {dayEvents.slice(0, MAX_VISIBLE_EVENTS).map((ev) => {
+                      const token = EVENT_TYPE_TOKENS[ev.eventType];
+                      return (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onEventClick(ev, e.currentTarget);
+                          }}
+                          className={cn(
+                            'w-full text-left rounded px-1.5 py-0.5 text-[10px] font-medium leading-tight truncate transition-all',
+                            'hover:shadow-sm',
+                            token.pillClass,
+                            ev.id === selectedEventId && 'ring-1 ring-primary ring-offset-1 ring-offset-background'
+                          )}
+                        >
+                          {!ev.allDay && (
+                            <span className="text-[9px] opacity-70 mr-1">
+                              {format(ev.startsAt, 'HH:mm')}
+                            </span>
+                          )}
+                          {ev.title}
+                        </button>
+                      );
+                    })}
+                    {overflow > 0 && (
+                      <button
+                        type="button"
+                        className="w-full text-left text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDayClick?.(day);
+                        }}
+                      >
+                        +{overflow} mais
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
