@@ -2,10 +2,14 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Sparkline } from './Sparkline';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { useCountUp } from '@/hooks/useCountUp';
 
 interface SmartKpiCardProps {
   label: string;
   value: string;
+  rawValue?: number;
+  prefix?: string;
+  suffix?: string;
   interpretation: string;
   interpretationTone?: 'neutral' | 'warning' | 'positive';
   href?: string;
@@ -18,6 +22,9 @@ interface SmartKpiCardProps {
 export function SmartKpiCard({
   label,
   value,
+  rawValue,
+  prefix = '',
+  suffix = '',
   interpretation,
   interpretationTone = 'neutral',
   href,
@@ -26,6 +33,11 @@ export function SmartKpiCard({
   sparkData,
   delta,
 }: SmartKpiCardProps) {
+  const animated = useCountUp(rawValue ?? 0, 900);
+  const isCurrency = prefix === 'R$ ';
+  const displayValue = rawValue !== undefined
+    ? `${prefix}${isCurrency ? animated.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : animated.toLocaleString('pt-BR')}${suffix}`
+    : value;
   const toneStyles = {
     neutral: {
       text: 'text-muted-foreground',
@@ -82,7 +94,7 @@ export function SmartKpiCard({
       <div className="flex items-end justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
-            {value}
+            {displayValue}
           </p>
           {delta && DeltaIcon && (
             <div className={cn('flex items-center gap-1 mt-1.5', deltaConfig?.color)}>
