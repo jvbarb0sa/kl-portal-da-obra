@@ -340,6 +340,7 @@ const InternalDashboard = () => {
           <SmartKpiCard
             label="Obras Ativas"
             value={String(activeProjects.length)}
+            rawValue={activeProjects.length}
             interpretation={onTimeCount === activeProjects.length ? 'Todas no prazo' : `${onTimeCount} no prazo`}
             interpretationTone={onTimeCount === activeProjects.length ? 'positive' : 'neutral'}
             href="/internal/projects"
@@ -352,6 +353,7 @@ const InternalDashboard = () => {
           <SmartKpiCard
             label="Em Risco"
             value={String(riskProjects.length)}
+            rawValue={riskProjects.length}
             interpretation={riskProjects.length === 0 ? 'Nenhuma obra crítica' : 'Requer ação imediata'}
             interpretationTone={riskProjects.length === 0 ? 'positive' : 'warning'}
             alert={riskProjects.length > 0}
@@ -364,6 +366,8 @@ const InternalDashboard = () => {
           <SmartKpiCard
             label="Progresso Médio"
             value={`${Math.round(avgProgress)}%`}
+            rawValue={Math.round(avgProgress)}
+            suffix="%"
             interpretation={progressInterpretation}
             interpretationTone={avgProgress >= 50 ? 'positive' : avgProgress > 0 ? 'neutral' : 'warning'}
             icon={<BarChart3 />}
@@ -375,6 +379,8 @@ const InternalDashboard = () => {
           <SmartKpiCard
             label="Orçamento"
             value={`${budgetPercent}%`}
+            rawValue={budgetPercent}
+            suffix="%"
             interpretation={budgetInterpretation}
             interpretationTone={budgetPercent > 90 ? 'warning' : 'positive'}
             href="/internal/costs"
