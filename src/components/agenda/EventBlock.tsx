@@ -17,7 +17,7 @@ interface EventBlockProps {
 }
 
 export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
-  function EventBlock({ event, isSelected, compact, onClick }, forwardedRef) {
+  function EventBlock({ event, isSelected, compact, draggable = false, onClick }, forwardedRef) {
     const internalRef = useRef<HTMLButtonElement>(null);
     const buttonRef = (forwardedRef as React.RefObject<HTMLButtonElement>) || internalRef;
 
@@ -56,12 +56,33 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
       }
     };
 
+    const handleDragStart = (e: React.DragEvent<HTMLButtonElement>) => {
+      if (!draggable || event.source !== 'manual') return;
+      e.dataTransfer.setData('application/calendar-event-id', event.id);
+      e.dataTransfer.setData('application/calendar-event-start', event.startsAt.toISOString());
+      e.dataTransfer.setData('application/calendar-event-end', event.endsAt.toISOString());
+      e.dataTransfer.effectAllowed = 'move';
+      // Add drag ghost opacity
+      requestAnimationFrame(() => {
+        if (buttonRef.current) buttonRef.current.style.opacity = '0.4';
+      });
+    };
+
+    const handleDragEnd = () => {
+      if (buttonRef.current) buttonRef.current.style.opacity = '1';
+    };
+
+    const isDraggable = draggable && event.source === 'manual';
+
     return (
       <button
         ref={buttonRef}
         type="button"
         onClick={handleClick}
         onKeyDown={handleKeyDown}
+        draggable={isDraggable}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
         className={cn(
           'group relative w-full h-full text-left',
           'rounded-md border overflow-hidden',
@@ -71,8 +92,8 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
           token.bgClass,
           token.borderClass,
           isProjected && 'border-dashed',
-          isSelected &&
-            'ring-2 ring-primary ring-offset-1 ring-offset-background'
+          isSelected && 'ring-2 ring-primary ring-offset-1 ring-offset-background',
+          isDraggable && 'cursor-grab active:cursor-grabbing'
         )}
         aria-label={`${token.label}: ${event.title}, ${startStr} até ${endStr}`}
       >

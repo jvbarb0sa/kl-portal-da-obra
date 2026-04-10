@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect, useState } from 'react';
+import { useMemo, useRef, useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { EventBlock } from './EventBlock';
@@ -10,6 +10,7 @@ import {
 } from './types';
 import {
   addDays,
+  addMinutes,
   startOfWeek,
   format,
   isSameDay,
@@ -26,6 +27,7 @@ interface WeekViewProps {
   selectedEventId?: string;
   onEventClick: (event: CalendarEvent, anchor: HTMLElement) => void;
   onEmptySlotClick: (date: Date, anchor: HTMLElement) => void;
+  onEventMove?: (eventId: string, newStart: Date, newEnd: Date) => void;
 }
 
 export function WeekView({
