@@ -36,6 +36,7 @@ export function WeekView({
   selectedEventId,
   onEventClick,
   onEmptySlotClick,
+  onEventMove,
 }: WeekViewProps) {
   const weekStart = startOfWeek(anchorDate, { weekStartsOn: 1 });
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
