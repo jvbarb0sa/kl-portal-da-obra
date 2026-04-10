@@ -59,32 +59,30 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
   const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
 
   return (
-    <SidebarMenuItem className="mx-2 my-[1px]">
+    <SidebarMenuItem className="mx-2">
       <SidebarMenuButton asChild>
         <NavLink
           to={item.url}
-          className="relative flex items-center gap-[10px] px-3 py-2.5 rounded-lg text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)] overflow-hidden"
+          className="relative flex items-center gap-[10px] px-3 py-[7px] rounded-md text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white overflow-hidden"
           activeClassName=""
           style={{
-            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.55)',
-            background: isActive ? 'linear-gradient(90deg, rgba(232,71,42,0.14) 0%, rgba(232,71,42,0.04) 60%, transparent 100%)' : 'transparent',
+            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.65)',
+            background: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
             fontWeight: isActive ? 600 : 500,
-            letterSpacing: isActive ? '0.01em' : 'normal',
-            transition: 'all 200ms ease',
+            transition: 'all 180ms ease',
           }}
         >
           {isActive && (
             <span
               className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-sm"
               style={{
-                width: '3.5px',
-                height: '60%',
+                width: '3px',
+                height: '55%',
                 backgroundColor: '#e8472a',
-                boxShadow: '0 0 8px rgba(232,71,42,0.5), 0 0 20px rgba(232,71,42,0.15)',
               }}
             />
           )}
-          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.7, filter: isActive ? 'drop-shadow(0 0 3px rgba(255,255,255,0.25))' : 'none', transition: 'all 200ms ease' }} />
+          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.85, transition: 'opacity 180ms ease' }} />
           {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
           {!collapsed && badgeCount !== undefined && <MenuBadge count={badgeCount} />}
         </NavLink>
@@ -96,7 +94,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
 function NavSection({ label, items, collapsed, badgeCounts }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }> }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-[9px] font-extrabold uppercase tracking-[0.12em] px-5 pt-4 pb-1.5" style={{ color: 'rgba(255,255,255,0.30)' }}>
+      <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
@@ -145,49 +143,49 @@ function InternalSidebar() {
       {/* Footer */}
       <div className="mt-auto">
         {/* Profile block */}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="mx-3 mb-1" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
           <Link
             to="/internal/profile"
-            className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-sidebar-accent/40 ${collapsed ? 'justify-center px-2' : ''}`}
+            className={`flex items-center gap-3 px-3 py-3 rounded-md transition-colors hover:bg-[rgba(255,255,255,0.06)] ${collapsed ? 'justify-center px-2' : ''}`}
           >
-            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-[34px] w-[34px]" initialsClassName="text-[11px]" />
+            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-9 w-9 rounded-md" initialsClassName="text-[11px]" />
             {!collapsed && (
               <div className="min-w-0 text-left">
-                <p className="text-[13px] font-semibold text-white truncate">{profile?.full_name || 'Usuário'}</p>
-                <p className="text-[11px] truncate" style={{ color: 'rgba(255,255,255,0.6)' }}>{profile?.title || ''}</p>
+                <p className="text-[13px] font-semibold text-white truncate leading-tight">{profile?.full_name || 'Usuário'}</p>
+                <p className="text-[11px] truncate leading-tight mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>{profile?.title || ''}</p>
               </div>
             )}
           </Link>
         </div>
 
         {/* Actions block */}
-        <div className={`px-2 py-2 space-y-0.5 ${collapsed ? 'px-1.5' : ''}`} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <div className={`mx-3 px-0 py-1.5 space-y-0.5 ${collapsed ? '' : ''}`} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <SidebarMenu>
             <PortalSwitcher collapsed={collapsed} />
-            <SidebarMenuItem>
+            <SidebarMenuItem className="mx-0">
               <SidebarMenuButton asChild>
                 <NavLink
                   to="/internal/settings"
-                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
+                  className="flex items-center gap-2.5 px-3 py-[6px] rounded-md text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
                   activeClassName=""
-                  style={{ color: 'rgba(255,255,255,0.7)' }}
+                  style={{ color: 'rgba(255,255,255,0.6)' }}
                 >
-                  <Settings className="h-[18px] w-[18px]" />
+                  <Settings className="h-[18px] w-[18px]" style={{ opacity: 0.85 }} />
                   {!collapsed && <span>Configurações</span>}
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
+            <SidebarMenuItem className="mx-0">
               <SidebarMenuButton asChild>
                 <button
                   onClick={async () => {
                     await signOut();
                     window.location.href = '/login';
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-[rgba(255,255,255,0.9)]"
-                  style={{ color: 'rgba(255,255,255,0.7)' }}
+                  className="w-full flex items-center gap-2.5 px-3 py-[6px] rounded-md text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
+                  style={{ color: 'rgba(255,255,255,0.6)' }}
                 >
-                  <LogOut className="h-[18px] w-[18px]" />
+                  <LogOut className="h-[18px] w-[18px]" style={{ opacity: 0.85 }} />
                   {!collapsed && <span>Sair</span>}
                 </button>
               </SidebarMenuButton>
@@ -195,7 +193,7 @@ function InternalSidebar() {
           </SidebarMenu>
         </div>
         {!collapsed && (
-          <div className="text-[10px] text-left opacity-[0.55] pt-[50px] pb-4 px-4 text-white/55 tracking-wide">
+          <div className="text-[10px] text-left pb-3 pt-2 px-5 tracking-wide" style={{ color: 'rgba(255,255,255,0.35)' }}>
             Desenvolvido por FCS-STUDIO
           </div>
         )}
