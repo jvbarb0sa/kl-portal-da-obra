@@ -158,6 +158,30 @@ export default function InternalAgenda() {
     },
   });
 
+  const moveEventMutation = useMutation({
+    mutationFn: async ({ eventId, newStart, newEnd }: { eventId: string; newStart: Date; newEnd: Date }) => {
+      const { error } = await supabase
+        .from('calendar_events')
+        .update({
+          starts_at: newStart.toISOString(),
+          ends_at: newEnd.toISOString(),
+        })
+        .eq('id', eventId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['calendar', user?.id] });
+      toast({ title: 'Evento movido', description: 'Horário atualizado com sucesso.' });
+    },
+    onError: () => {
+      toast({ title: 'Erro', description: 'Não foi possível mover o evento.', variant: 'destructive' });
+    },
+  });
+
+  const handleEventMove = useCallback((eventId: string, newStart: Date, newEnd: Date) => {
+    moveEventMutation.mutate({ eventId, newStart, newEnd });
+  }, [moveEventMutation]);
+
   const goToToday = useCallback(() => setAnchorDate(new Date()), []);
   const goPrevious = useCallback(() => {
     setAnchorDate((d) => viewMode === 'week' ? addWeeks(d, -1) : addMonths(d, -1));
@@ -309,6 +333,7 @@ export default function InternalAgenda() {
               selectedEventId={selectedEventId}
               onEventClick={handleEventClick}
               onEmptySlotClick={handleEmptySlotClick}
+              onEventMove={handleEventMove}
             />
           ) : (
             <div className="bg-card border border-border rounded-[6px] flex items-center justify-center h-full text-muted-foreground text-[13px]">

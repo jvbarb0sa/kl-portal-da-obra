@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect, useState } from 'react';
+import { useMemo, useRef, useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { EventBlock } from './EventBlock';
@@ -10,6 +10,7 @@ import {
 } from './types';
 import {
   addDays,
+  addMinutes,
   startOfWeek,
   format,
   isSameDay,
@@ -26,6 +27,7 @@ interface WeekViewProps {
   selectedEventId?: string;
   onEventClick: (event: CalendarEvent, anchor: HTMLElement) => void;
   onEmptySlotClick: (date: Date, anchor: HTMLElement) => void;
+  onEventMove?: (eventId: string, newStart: Date, newEnd: Date) => void;
 }
 
 export function WeekView({
@@ -34,6 +36,7 @@ export function WeekView({
   selectedEventId,
   onEventClick,
   onEmptySlotClick,
+  onEventMove,
 }: WeekViewProps) {
   const weekStart = startOfWeek(anchorDate, { weekStartsOn: 1 });
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -74,12 +77,50 @@ export function WeekView({
     }
   }, []);
 
+  const [dropTarget, setDropTarget] = useState<{ dayIndex: number; hour: number; half: 0 | 1 } | null>(null);
+
   const handleSlotClick =
     (day: Date, hour: number, minutes: number) =>
     (e: React.MouseEvent<HTMLDivElement>) => {
       const date = setMinutes(setHours(day, hour), minutes);
       onEmptySlotClick(date, e.currentTarget);
     };
+
+  const handleDragOver = useCallback(
+    (dayIndex: number, hour: number, half: 0 | 1) =>
+    (e: React.DragEvent<HTMLDivElement>) => {
+      if (!e.dataTransfer.types.includes('application/calendar-event-id')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      setDropTarget({ dayIndex, hour, half });
+    },
+    []
+  );
+
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    // Only clear if leaving the slot entirely (not entering a child)
+    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+    setDropTarget(null);
+  }, []);
+
+  const handleDrop = useCallback(
+    (day: Date, hour: number, half: 0 | 1) =>
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      setDropTarget(null);
+      const eventId = e.dataTransfer.getData('application/calendar-event-id');
+      const oldStart = e.dataTransfer.getData('application/calendar-event-start');
+      const oldEnd = e.dataTransfer.getData('application/calendar-event-end');
+      if (!eventId || !oldStart || !oldEnd || !onEventMove) return;
+
+      const minutes = half === 0 ? 0 : 30;
+      const newStart = setMinutes(setHours(day, hour), minutes);
+      const duration = differenceInMinutes(new Date(oldEnd), new Date(oldStart));
+      const newEnd = addMinutes(newStart, duration);
+      onEventMove(eventId, newStart, newEnd);
+    },
+    [onEventMove]
+  );
 
   return (
     <div className="bg-card border border-border rounded-[6px] flex flex-col overflow-hidden h-full">
@@ -140,28 +181,46 @@ export function WeekView({
                 key={day.toISOString()}
                 className="relative border-l border-border/40"
               >
-                {hours.map((hour) => (
-                  <div
-                    key={hour}
-                    className="relative border-b border-border/30"
-                    style={{ height: HOUR_HEIGHT_PX }}
-                  >
+                {hours.map((hour, _hi) => {
+                  const dayIndex = days.indexOf(day);
+                  const isDropTop = dropTarget?.dayIndex === dayIndex && dropTarget?.hour === hour && dropTarget?.half === 0;
+                  const isDropBottom = dropTarget?.dayIndex === dayIndex && dropTarget?.hour === hour && dropTarget?.half === 1;
+
+                  return (
                     <div
-                      className="absolute inset-x-0 top-0 h-1/2 cursor-pointer hover:bg-primary/5 transition-colors"
-                      onClick={handleSlotClick(day, hour, 0)}
-                      aria-label={`Criar evento às ${hour}:00`}
-                      role="button"
-                      tabIndex={-1}
-                    />
-                    <div
-                      className="absolute inset-x-0 bottom-0 h-1/2 cursor-pointer hover:bg-primary/5 transition-colors"
-                      onClick={handleSlotClick(day, hour, 30)}
-                      aria-label={`Criar evento às ${hour}:30`}
-                      role="button"
-                      tabIndex={-1}
-                    />
-                  </div>
-                ))}
+                      key={hour}
+                      className="relative border-b border-border/30"
+                      style={{ height: HOUR_HEIGHT_PX }}
+                    >
+                      <div
+                        className={cn(
+                          "absolute inset-x-0 top-0 h-1/2 cursor-pointer transition-colors",
+                          isDropTop ? 'bg-primary/15' : 'hover:bg-primary/5'
+                        )}
+                        onClick={handleSlotClick(day, hour, 0)}
+                        onDragOver={handleDragOver(dayIndex, hour, 0)}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop(day, hour, 0)}
+                        aria-label={`Criar evento às ${hour}:00`}
+                        role="button"
+                        tabIndex={-1}
+                      />
+                      <div
+                        className={cn(
+                          "absolute inset-x-0 bottom-0 h-1/2 cursor-pointer transition-colors",
+                          isDropBottom ? 'bg-primary/15' : 'hover:bg-primary/5'
+                        )}
+                        onClick={handleSlotClick(day, hour, 30)}
+                        onDragOver={handleDragOver(dayIndex, hour, 1)}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop(day, hour, 1)}
+                        aria-label={`Criar evento às ${hour}:30`}
+                        role="button"
+                        tabIndex={-1}
+                      />
+                    </div>
+                  );
+                })}
 
                 {showNowLine && (
                   <motion.div
@@ -204,6 +263,7 @@ export function WeekView({
                           event={event}
                           isSelected={event.id === selectedEventId}
                           compact={height < 40}
+                          draggable={!!onEventMove}
                           onClick={(anchor, ev) => onEventClick(ev, anchor)}
                         />
                       </div>
