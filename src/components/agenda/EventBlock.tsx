@@ -62,7 +62,6 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
       e.dataTransfer.setData('application/calendar-event-start', event.startsAt.toISOString());
       e.dataTransfer.setData('application/calendar-event-end', event.endsAt.toISOString());
       e.dataTransfer.effectAllowed = 'move';
-      // Add drag ghost opacity
       requestAnimationFrame(() => {
         if (buttonRef.current) buttonRef.current.style.opacity = '0.4';
       });
@@ -85,34 +84,29 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
         onDragEnd={handleDragEnd}
         className={cn(
           'group relative w-full h-full text-left',
-          'rounded-md border overflow-hidden',
-          'transition-all duration-150',
-          'hover:shadow-sm hover:-translate-y-[0.5px]',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+          'rounded-[4px] overflow-hidden',
+          'transition-all duration-100',
+          'hover:brightness-95',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card',
           token.bgClass,
-          token.borderClass,
-          isProjected && 'border-dashed',
-          isSelected && 'ring-2 ring-primary ring-offset-1 ring-offset-background',
+          isProjected && 'opacity-80',
+          isSelected && 'ring-2 ring-primary ring-offset-1 ring-offset-card',
           isDraggable && 'cursor-grab active:cursor-grabbing'
         )}
         aria-label={`${token.label}: ${event.title}, ${startStr} até ${endStr}`}
       >
+        {/* Left accent bar */}
         <div
-          className={cn('absolute left-0 top-0 bottom-0 w-[3px]', token.accentClass)}
+          className={cn('absolute left-0 top-0 bottom-0 w-[3px] rounded-l-[4px]', token.accentClass)}
           aria-hidden="true"
         />
 
-        <div className={cn('pl-2 pr-1.5', compact ? 'py-0.5' : 'py-1')}>
+        <div className={cn('pl-2.5 pr-1.5', compact ? 'py-0.5' : 'py-1')}>
           <div className="flex items-start gap-1">
-            <Icon
-              className={cn('h-3 w-3 shrink-0 mt-[2px]', token.textClass)}
-              aria-hidden="true"
-            />
-
             <div className="flex-1 min-w-0">
               <div
                 className={cn(
-                  'text-[11.5px] font-semibold leading-tight truncate',
+                  'text-[11px] font-semibold leading-tight truncate',
                   token.textClass
                 )}
               >
@@ -120,27 +114,28 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
               </div>
 
               {!compact && (
-                <div className="text-[10px] text-muted-foreground mt-0.5 truncate tabular-nums">
-                  {startStr}–{endStr}
+                <div className="text-[10px] mt-0.5 truncate tabular-nums" style={{ color: 'inherit', opacity: 0.6 }}>
+                  {startStr} – {endStr}
                   {event.location && (
-                    <span className="text-muted-foreground/70"> • {event.location}</span>
+                    <span> · {event.location}</span>
                   )}
                 </div>
               )}
             </div>
 
-            <div className="flex items-center gap-0.5 shrink-0">
+            {/* Status icons */}
+            <div className="flex items-center gap-0.5 shrink-0 mt-0.5">
               {recurring && (
-                <Repeat className="h-2.5 w-2.5 text-muted-foreground/70" aria-label="Evento recorrente" />
+                <Repeat className="h-2.5 w-2.5 text-muted-foreground/50" aria-label="Evento recorrente" />
               )}
               {isProjected && (
-                <Link2 className="h-2.5 w-2.5 text-muted-foreground/70" aria-label="Projetado de outro módulo" />
+                <Link2 className="h-2.5 w-2.5 text-muted-foreground/50" aria-label="Projetado" />
               )}
               {isExternal && (
-                <Cloud className="h-2.5 w-2.5 text-muted-foreground/70" aria-label="Sincronizado" />
+                <Cloud className="h-2.5 w-2.5 text-muted-foreground/50" aria-label="Sincronizado" />
               )}
               {event.visibility === 'private' && (
-                <Lock className="h-2.5 w-2.5 text-muted-foreground/70" aria-label="Evento privado" />
+                <Lock className="h-2.5 w-2.5 text-muted-foreground/50" aria-label="Privado" />
               )}
             </div>
           </div>

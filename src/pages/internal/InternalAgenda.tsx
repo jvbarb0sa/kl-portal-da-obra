@@ -3,7 +3,7 @@ import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, Plus, Filter as FilterIcon,
-  Calendar as CalendarIcon, CalendarDays, List,
+  Calendar as CalendarIcon, CalendarDays, List, Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -144,7 +144,6 @@ export default function InternalAgenda() {
         .single();
       if (error) throw error;
 
-      // Insert attendees if any
       if (payload.attendeeIds.length > 0 && inserted) {
         const { error: attError } = await supabase
           .from('calendar_event_attendees')
@@ -186,7 +185,6 @@ export default function InternalAgenda() {
         .eq('id', payload.id);
       if (error) throw error;
 
-      // Replace attendees
       await supabase.from('calendar_event_attendees').delete().eq('event_id', payload.id);
       if (payload.attendeeIds.length > 0) {
         await supabase.from('calendar_event_attendees').insert(
@@ -298,67 +296,91 @@ export default function InternalAgenda() {
     'training', 'time_off', 'deadline', 'call', 'approval',
   ];
 
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="px-5 md:px-7 pt-5 md:pt-7 pb-4 border-b border-border/40 bg-card/30"
-      >
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.08em] font-semibold text-muted-foreground/60">
-              Operacional
-            </div>
-            <h1 className="mt-1 text-[22px] font-semibold text-foreground">Agenda</h1>
-            <p className="mt-1 text-[13px] text-muted-foreground">
-              Sua visão unificada de reuniões, visitas, prazos e tarefas.
-            </p>
-          </div>
-          <Button
-            size="sm"
-            onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Novo evento
-          </Button>
-        </div>
+  const activeFilterCount = hiddenTypes.size;
 
-        <div className="mt-4 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" onClick={goToToday} className="h-8 text-[12px]">
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* ── Toolbar – Google Calendar style ── */}
+      <motion.div
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25, ease: 'easeOut' }}
+        className="sticky top-0 z-30 bg-card border-b border-border"
+      >
+        <div className="flex items-center justify-between gap-3 px-4 md:px-6 h-14">
+          {/* Left: navigation */}
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={goToToday}
+              className="h-8 px-3 text-[12px] font-semibold border-border bg-card hover:bg-secondary"
+            >
               Hoje
             </Button>
-            <div className="flex items-center">
-              <button onClick={goPrevious} className="h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" aria-label="Período anterior">
+
+            <div className="flex items-center ml-1">
+              <button
+                onClick={goPrevious}
+                className="h-8 w-8 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                aria-label="Período anterior"
+              >
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <button onClick={goNext} className="h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" aria-label="Próximo período">
+              <button
+                onClick={goNext}
+                className="h-8 w-8 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                aria-label="Próximo período"
+              >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
-            <h2 className="text-[15px] font-semibold text-foreground capitalize">{periodLabel}</h2>
+
+            <h1 className="ml-2 text-[17px] font-semibold text-foreground capitalize select-none">
+              {periodLabel}
+            </h1>
           </div>
-          <ViewSwitcher value={viewMode} onChange={setViewMode} />
+
+          {/* Right: view switcher + create */}
+          <div className="flex items-center gap-2">
+            <ViewSwitcher value={viewMode} onChange={setViewMode} />
+            <Button
+              size="sm"
+              onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
+              className="h-8 gap-1.5 px-3"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline text-[12px]">Novo evento</span>
+            </Button>
+          </div>
         </div>
       </motion.div>
 
-      {/* Body */}
-      <div className="flex flex-1 min-h-[calc(100vh-180px)]">
-        {/* Filter sidebar */}
+      {/* ── Body ── */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* ── Filter sidebar ── */}
         {!isMobile && (
-          <aside className="w-[240px] shrink-0 border-r border-border/40 bg-card/20 p-4 space-y-5">
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <FilterIcon className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[10px] uppercase tracking-[0.08em] font-semibold text-muted-foreground/60">
-                  Tipos de evento
+          <aside className="w-[220px] shrink-0 border-r border-border bg-card flex flex-col">
+            {/* Mini calendar placeholder area */}
+            <div className="p-4 pb-2">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] uppercase tracking-[0.1em] font-bold text-muted-foreground/50">
+                  Filtros
                 </span>
+                {activeFilterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setHiddenTypes(new Set())}
+                    className="text-[10px] text-primary hover:text-primary/80 transition-colors font-medium"
+                  >
+                    Limpar
+                  </button>
+                )}
               </div>
-              <div className="space-y-1.5">
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-3 pb-4">
+              <div className="space-y-0.5">
                 {typeOptions.map((type) => {
                   const token = EVENT_TYPE_TOKENS[type];
                   const Icon = token.icon;
@@ -376,13 +398,46 @@ export default function InternalAgenda() {
                         });
                       }}
                       className={cn(
-                        'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[12px] transition-all hover:bg-muted',
-                        hidden && 'opacity-40'
+                        'group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[12px] transition-all',
+                        'hover:bg-secondary',
+                        hidden && 'opacity-35'
                       )}
                     >
-                      <div className={cn('h-2 w-2 rounded-sm', token.accentClass)} />
-                      <Icon className="h-3 w-3 text-muted-foreground" />
-                      <span className="text-foreground">{token.label}</span>
+                      {/* Checkbox-style indicator */}
+                      <div
+                        className={cn(
+                          'h-3.5 w-3.5 rounded-[3px] border-2 flex items-center justify-center transition-all shrink-0',
+                          hidden
+                            ? 'border-muted-foreground/30 bg-transparent'
+                            : 'border-transparent',
+                        )}
+                        style={!hidden ? {
+                          backgroundColor: `hsl(var(--chart-${
+                            type === 'meeting' || type === 'call' ? '1'
+                            : type === 'site_visit' ? '2'
+                            : type === 'training' ? '3'
+                            : type === 'approval' ? '4'
+                            : type === 'deadline' ? '5'
+                            : ''
+                          }))`,
+                          ...(!['meeting', 'call', 'site_visit', 'training', 'approval', 'deadline'].includes(type) && {
+                            backgroundColor: 'hsl(var(--muted-foreground))',
+                            opacity: 0.6,
+                          }),
+                        } : undefined}
+                      >
+                        {!hidden && (
+                          <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                            <path d="M1.5 4L3 5.5L6.5 2" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                      </div>
+                      <span className={cn(
+                        'text-foreground transition-colors',
+                        hidden && 'text-muted-foreground'
+                      )}>
+                        {token.label}
+                      </span>
                     </button>
                   );
                 })}
@@ -391,11 +446,14 @@ export default function InternalAgenda() {
           </aside>
         )}
 
-        {/* Main view */}
-        <main className="flex-1 p-4 md:p-5 overflow-hidden">
+        {/* ── Main view ── */}
+        <main className="flex-1 overflow-hidden bg-background">
           {isLoading ? (
             <div className="flex items-center justify-center h-full text-muted-foreground text-[13px]">
-              Carregando agenda…
+              <div className="flex flex-col items-center gap-2">
+                <div className="h-5 w-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                <span>Carregando agenda…</span>
+              </div>
             </div>
           ) : viewMode === 'week' ? (
             <WeekView
@@ -481,7 +539,6 @@ export default function InternalAgenda() {
         }}
       />
 
-      {/* Full event dialog */}
       <NewEventDialog
         open={newEventDialog.open}
         onOpenChange={(open) => setNewEventDialog((prev) => ({ ...prev, open }))}
@@ -504,11 +561,11 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
   const options: Array<{ value: CalendarViewMode; label: string; icon: typeof CalendarIcon }> = [
     { value: 'week', label: 'Semana', icon: CalendarDays },
     { value: 'month', label: 'Mês', icon: CalendarIcon },
-    { value: 'agenda', label: 'Agenda', icon: List },
+    { value: 'agenda', label: 'Lista', icon: List },
   ];
 
   return (
-    <div className="inline-flex items-center gap-0.5 p-0.5 bg-muted/60 rounded-md border border-border/40">
+    <div className="inline-flex items-center p-0.5 bg-secondary rounded-lg border border-border">
       {options.map((opt) => {
         const Icon = opt.icon;
         const active = value === opt.value;
@@ -518,13 +575,15 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'flex items-center gap-1.5 h-7 px-3 rounded text-[12px] font-medium transition-all',
-              active ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              'flex items-center gap-1.5 h-7 px-3 rounded-md text-[12px] font-medium transition-all',
+              active
+                ? 'bg-card text-foreground'
+                : 'text-muted-foreground hover:text-foreground'
             )}
             aria-pressed={active}
           >
             <Icon className="h-3 w-3" />
-            {opt.label}
+            <span className="hidden sm:inline">{opt.label}</span>
           </button>
         );
       })}
