@@ -98,7 +98,6 @@ export function WeekView({
   );
 
   const handleDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
-    // Only clear if leaving the slot entirely (not entering a child)
     if (e.currentTarget.contains(e.relatedTarget as Node)) return;
     setDropTarget(null);
   }, []);
@@ -123,26 +122,32 @@ export function WeekView({
   );
 
   return (
-    <div className="bg-card border border-border rounded-[6px] flex flex-col overflow-hidden h-full">
-      {/* Header sticky */}
-      <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-border/60 bg-card/90 backdrop-blur-sm z-10">
-        <div aria-hidden="true" />
+    <div className="flex flex-col h-full overflow-hidden">
+      {/* ── Sticky day header ── */}
+      <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-border bg-card z-10">
+        <div aria-hidden="true" className="border-r border-border" />
         {days.map((day) => {
           const today = isToday(day);
           return (
             <div
               key={day.toISOString()}
-              className="flex flex-col items-center justify-center py-3 border-l border-border/40"
+              className={cn(
+                'flex flex-col items-center justify-center py-2.5 border-l border-border',
+                today && 'bg-primary/[0.03]'
+              )}
             >
-              <span className="text-[10px] uppercase tracking-[0.08em] font-semibold text-muted-foreground/60">
+              <span className={cn(
+                'text-[10px] uppercase tracking-[0.1em] font-semibold',
+                today ? 'text-primary' : 'text-muted-foreground/50'
+              )}>
                 {format(day, 'EEE', { locale: ptBR })}
               </span>
               <span
                 className={cn(
-                  'mt-1 flex items-center justify-center h-7 w-7 rounded-md text-[13px] font-semibold tabular-nums',
+                  'mt-0.5 flex items-center justify-center h-8 w-8 rounded-full text-[15px] font-semibold tabular-nums transition-colors',
                   today
                     ? 'bg-primary text-primary-foreground'
-                    : 'text-foreground'
+                    : 'text-foreground hover:bg-secondary'
                 )}
               >
                 {format(day, 'd')}
@@ -152,18 +157,18 @@ export function WeekView({
         })}
       </div>
 
-      {/* Scrollable grid */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto relative">
-        <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] relative">
+      {/* ── Scrollable time grid ── */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto relative bg-card">
+        <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] relative">
           {/* Hour labels */}
-          <div className="border-r border-border/40">
+          <div className="border-r border-border">
             {hours.map((hour) => (
               <div
                 key={hour}
                 className="relative flex items-start justify-end pr-2"
                 style={{ height: HOUR_HEIGHT_PX }}
               >
-                <span className="-mt-1.5 text-[10px] tabular-nums text-muted-foreground/60">
+                <span className="-mt-[7px] text-[10px] tabular-nums font-medium text-muted-foreground/50 select-none">
                   {hour.toString().padStart(2, '0')}:00
                 </span>
               </div>
@@ -175,13 +180,17 @@ export function WeekView({
             const dayEvents = eventsByDay.get(day.toDateString()) || [];
             const showNowLine = isSameDay(day, now);
             const laidOut = layoutDayEvents(dayEvents);
+            const today = isToday(day);
 
             return (
               <div
                 key={day.toISOString()}
-                className="relative border-l border-border/40"
+                className={cn(
+                  'relative border-l border-border',
+                  today && 'bg-primary/[0.02]'
+                )}
               >
-                {hours.map((hour, _hi) => {
+                {hours.map((hour) => {
                   const dayIndex = days.indexOf(day);
                   const isDropTop = dropTarget?.dayIndex === dayIndex && dropTarget?.hour === hour && dropTarget?.half === 0;
                   const isDropBottom = dropTarget?.dayIndex === dayIndex && dropTarget?.hour === hour && dropTarget?.half === 1;
@@ -189,13 +198,16 @@ export function WeekView({
                   return (
                     <div
                       key={hour}
-                      className="relative border-b border-border/30"
+                      className="relative border-b border-border/40"
                       style={{ height: HOUR_HEIGHT_PX }}
                     >
+                      {/* Half-hour line */}
+                      <div className="absolute inset-x-0 top-1/2 h-px bg-border/20" aria-hidden="true" />
+
                       <div
                         className={cn(
                           "absolute inset-x-0 top-0 h-1/2 cursor-pointer transition-colors",
-                          isDropTop ? 'bg-primary/15' : 'hover:bg-primary/5'
+                          isDropTop ? 'bg-primary/10' : 'hover:bg-primary/[0.04]'
                         )}
                         onClick={handleSlotClick(day, hour, 0)}
                         onDragOver={handleDragOver(dayIndex, hour, 0)}
@@ -208,7 +220,7 @@ export function WeekView({
                       <div
                         className={cn(
                           "absolute inset-x-0 bottom-0 h-1/2 cursor-pointer transition-colors",
-                          isDropBottom ? 'bg-primary/15' : 'hover:bg-primary/5'
+                          isDropBottom ? 'bg-primary/10' : 'hover:bg-primary/[0.04]'
                         )}
                         onClick={handleSlotClick(day, hour, 30)}
                         onDragOver={handleDragOver(dayIndex, hour, 1)}
@@ -222,6 +234,7 @@ export function WeekView({
                   );
                 })}
 
+                {/* Now line */}
                 {showNowLine && (
                   <motion.div
                     initial={{ opacity: 0 }}
@@ -231,12 +244,13 @@ export function WeekView({
                     aria-hidden="true"
                   >
                     <div className="relative h-0">
-                      <div className="absolute -left-1 top-0 -translate-y-1/2 h-2 w-2 rounded-full bg-primary" />
-                      <div className="absolute left-0 right-0 top-0 h-[1.5px] bg-primary" />
+                      <div className="absolute -left-[5px] top-0 -translate-y-1/2 h-[10px] w-[10px] rounded-full bg-primary" />
+                      <div className="absolute left-0 right-0 top-0 h-[2px] bg-primary" />
                     </div>
                   </motion.div>
                 )}
 
+                {/* Positioned events */}
                 <div className="absolute inset-0 pointer-events-none">
                   {laidOut.map(({ event, column, totalColumns }) => {
                     const top = pixelFromDate(event.startsAt);
@@ -245,18 +259,18 @@ export function WeekView({
                       differenceInMinutes(event.endsAt, event.startsAt)
                     );
                     const height = (duration / 60) * HOUR_HEIGHT_PX;
-                    const widthPct = 100 / totalColumns;
-                    const leftPct = column * widthPct;
+                    const widthPct = (100 / totalColumns) - 1;
+                    const leftPct = column * (100 / totalColumns);
 
                     return (
                       <div
                         key={event.id}
-                        className="absolute pointer-events-auto px-0.5"
+                        className="absolute pointer-events-auto"
                         style={{
                           top,
                           height,
-                          left: `${leftPct}%`,
-                          width: `${widthPct}%`,
+                          left: `calc(${leftPct}% + 2px)`,
+                          width: `calc(${widthPct}% - 2px)`,
                         }}
                       >
                         <EventBlock

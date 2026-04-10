@@ -12,7 +12,6 @@ import {
   endOfWeek,
   format,
   isSameMonth,
-  isSameDay,
   isToday,
   differenceInMinutes,
   addMinutes,
@@ -69,19 +68,18 @@ export function MonthView({
 
       const prev = new Date(oldStart);
       const duration = differenceInMinutes(new Date(oldEnd), prev);
-      // Keep the same time-of-day, just change the date
       const newStart = setMinutes(setHours(day, prev.getHours()), prev.getMinutes());
       const newEnd = addMinutes(newStart, duration);
       onEventMove(eventId, newStart, newEnd);
     },
     [onEventMove]
   );
+
   const monthStart = startOfMonth(anchorDate);
   const monthEnd = endOfMonth(anchorDate);
   const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
   const gridEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
 
-  // Build array of all days in the grid
   const days = useMemo(() => {
     const result: Date[] = [];
     let current = gridStart;
@@ -93,7 +91,6 @@ export function MonthView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gridStart.getTime(), gridEnd.getTime()]);
 
-  // Group events by day
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
     events.forEach((ev) => {
@@ -113,37 +110,39 @@ export function MonthView({
   }, [days]);
 
   return (
-    <div className="bg-card border border-border rounded-[6px] flex flex-col overflow-hidden h-full">
+    <div className="flex flex-col h-full overflow-hidden bg-card">
       {/* Weekday header */}
-      <div className="grid grid-cols-7 border-b border-border/60 bg-card/90 backdrop-blur-sm">
+      <div className="grid grid-cols-7 border-b border-border">
         {WEEKDAY_LABELS.map((label) => (
           <div
             key={label}
-            className="text-center py-2.5 text-[10px] uppercase tracking-[0.08em] font-semibold text-muted-foreground/60 border-l border-border/40 first:border-l-0"
+            className="text-center py-2 text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground/50 border-l border-border first:border-l-0"
           >
             {label}
           </div>
         ))}
       </div>
 
-      {/* Day grid */}
-      <div className="flex-1 overflow-y-auto">
+      {/* Day grid — fill available height */}
+      <div className="flex-1 grid" style={{ gridTemplateRows: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
         {weeks.map((week, wi) => (
-          <div key={wi} className="grid grid-cols-7 border-b border-border/30 last:border-b-0">
+          <div key={wi} className="grid grid-cols-7 border-b border-border last:border-b-0">
             {week.map((day) => {
               const dayKey = format(day, 'yyyy-MM-dd');
               const dayEvents = eventsByDay.get(dayKey) || [];
               const inMonth = isSameMonth(day, anchorDate);
               const today = isToday(day);
               const overflow = dayEvents.length - MAX_VISIBLE_EVENTS;
+              const isDrop = dropTargetKey === dayKey;
 
               return (
                 <div
                   key={dayKey}
                   className={cn(
-                    'relative min-h-[100px] border-l border-border/40 first:border-l-0 p-1.5 transition-colors cursor-pointer hover:bg-muted/30',
-                    !inMonth && 'bg-muted/10',
-                    dropTargetKey === dayKey && 'bg-primary/10 ring-1 ring-inset ring-primary/30'
+                    'relative border-l border-border first:border-l-0 p-1 transition-colors cursor-pointer',
+                    'hover:bg-secondary/50',
+                    !inMonth && 'bg-secondary/30',
+                    isDrop && 'bg-primary/8'
                   )}
                   onClick={() => onDayClick?.(day)}
                   onDragOver={handleDragOver(dayKey)}
@@ -151,15 +150,15 @@ export function MonthView({
                   onDrop={handleDrop(day)}
                 >
                   {/* Day number */}
-                  <div className="flex items-center justify-end mb-1">
+                  <div className="flex items-center justify-center mb-0.5 mt-0.5">
                     <span
                       className={cn(
-                        'flex items-center justify-center h-6 w-6 rounded-md text-[12px] font-semibold tabular-nums',
+                        'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums transition-colors',
                         today
                           ? 'bg-primary text-primary-foreground'
                           : inMonth
-                            ? 'text-foreground'
-                            : 'text-muted-foreground/40'
+                            ? 'text-foreground hover:bg-secondary'
+                            : 'text-muted-foreground/30'
                       )}
                     >
                       {format(day, 'd')}
@@ -167,7 +166,7 @@ export function MonthView({
                   </div>
 
                   {/* Events */}
-                  <div className="space-y-0.5">
+                  <div className="space-y-px">
                     {dayEvents.slice(0, MAX_VISIBLE_EVENTS).map((ev) => {
                       const token = EVENT_TYPE_TOKENS[ev.eventType];
                       return (
@@ -192,25 +191,33 @@ export function MonthView({
                             onEventClick(ev, e.currentTarget);
                           }}
                           className={cn(
-                            'w-full text-left rounded px-1.5 py-0.5 text-[10px] font-medium leading-tight truncate transition-all',
-                            'hover:shadow-sm',
+                            'w-full flex items-center gap-1 rounded-[4px] px-1 py-px text-[10px] font-medium leading-tight truncate transition-all',
+                            'hover:brightness-95',
                             token.pillClass,
-                            ev.id === selectedEventId && 'ring-1 ring-primary ring-offset-1 ring-offset-background'
+                            ev.id === selectedEventId && 'ring-1 ring-primary ring-offset-1 ring-offset-card'
                           )}
                         >
                           {!ev.allDay && (
-                            <span className="text-[9px] opacity-70 mr-1">
-                              {format(ev.startsAt, 'HH:mm')}
-                            </span>
+                            <span className="shrink-0 w-[5px] h-[5px] rounded-full" style={{
+                              backgroundColor: 'currentColor',
+                              opacity: 0.7,
+                            }} />
                           )}
-                          {ev.title}
+                          <span className="truncate">
+                            {!ev.allDay && (
+                              <span className="opacity-60 mr-0.5">
+                                {format(ev.startsAt, 'HH:mm')}{' '}
+                              </span>
+                            )}
+                            {ev.title}
+                          </span>
                         </button>
                       );
                     })}
                     {overflow > 0 && (
                       <button
                         type="button"
-                        className="w-full text-left text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 transition-colors"
+                        className="w-full text-left text-[10px] text-muted-foreground hover:text-primary font-medium px-1 py-px transition-colors rounded"
                         onClick={(e) => {
                           e.stopPropagation();
                           onDayClick?.(day);
