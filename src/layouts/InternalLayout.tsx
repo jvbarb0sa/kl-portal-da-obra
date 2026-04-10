@@ -25,17 +25,14 @@ const principalItems = [
   { title: 'Custos', url: '/internal/costs', icon: Calculator },
 ];
 
-const operacionalItems = [
+const gestaoItems = [
   { title: 'Equipe', url: '/internal/team', icon: Users },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
+  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
-  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
-  { title: 'Usuários', url: '/internal/users', icon: UserCog },
-];
-
-const comunicacaoItems = [
-  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
   { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
+  { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
 type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
@@ -142,8 +139,7 @@ function InternalSidebar() {
 
       <SidebarContent className="pt-2">
         <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Operacional" items={operacionalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Gestão" items={gestaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
       </SidebarContent>
 
       {/* Footer */}
