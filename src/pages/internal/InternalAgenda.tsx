@@ -268,7 +268,12 @@ export default function InternalAgenda() {
   const handleQuickCreateSave = useCallback((payload: {
     title: string; eventType: ManualEventType; startsAt: Date; endsAt: Date;
   }) => {
-    createEventMutation.mutate(payload);
+    createEventMutation.mutate({
+      ...payload,
+      allDay: false,
+      visibility: 'private',
+      attendeeIds: [],
+    });
   }, [createEventMutation]);
 
   const periodLabel = useMemo(() => {
