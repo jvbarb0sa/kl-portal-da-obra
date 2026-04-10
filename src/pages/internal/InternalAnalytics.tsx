@@ -251,6 +251,8 @@ const InternalAnalytics = () => {
               <SmartKpiCard
                 label="Orçamento Total"
                 value={formatCurrency(totalBudget)}
+                rawValue={totalBudget}
+                prefix="R$ "
                 interpretation="Clique para detalhar"
                 interpretationTone="neutral"
                 icon={<Wallet className="h-4 w-4" />}
@@ -260,6 +262,8 @@ const InternalAnalytics = () => {
               <SmartKpiCard
                 label="Realizado"
                 value={formatCurrency(totalSpent)}
+                rawValue={totalSpent}
+                prefix="R$ "
                 interpretation={`${budgetUsed}% do orçamento consumido`}
                 interpretationTone={budgetUsed > 90 ? 'warning' : 'neutral'}
                 alert={budgetUsed > 90}
@@ -269,6 +273,8 @@ const InternalAnalytics = () => {
             <SmartKpiCard
               label="Saldo Restante"
               value={formatCurrency(balance)}
+              rawValue={balance}
+              prefix="R$ "
               interpretation={balance > 0 ? `${100 - budgetUsed}% disponível` : 'Orçamento excedido'}
               interpretationTone={balanceTone}
               alert={balance <= 0}
@@ -278,6 +284,8 @@ const InternalAnalytics = () => {
               <SmartKpiCard
                 label="Avanço Físico"
                 value={`${progress}%`}
+                rawValue={progress}
+                suffix="%"
                 interpretation={progress >= 80 ? 'Fase final' : progress >= 50 ? 'Em andamento' : 'Fase inicial'}
                 interpretationTone={progressTone}
                 icon={<CheckCircle2 className="h-4 w-4" />}
@@ -286,6 +294,9 @@ const InternalAnalytics = () => {
             <SmartKpiCard
               label="Desvio Custo×Físico"
               value={`${deviation > 0 ? '+' : ''}${deviation}pp`}
+              rawValue={deviation}
+              prefix={deviation > 0 ? '+' : ''}
+              suffix="pp"
               interpretation={
                 deviation > 10 ? 'Custo muito acima do avanço' :
                 deviation > 0 ? 'Custo levemente acima' :
@@ -299,6 +310,7 @@ const InternalAnalytics = () => {
               <SmartKpiCard
                 label="Custos Pendentes"
                 value={String(pendingCosts)}
+                rawValue={pendingCosts}
                 interpretation={`${paidCosts} pagos de ${filteredCosts.length} total`}
                 interpretationTone={pendingCosts > 5 ? 'warning' : 'neutral'}
                 icon={<Clock className="h-4 w-4" />}
