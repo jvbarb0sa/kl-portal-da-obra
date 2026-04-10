@@ -156,7 +156,7 @@ export function MonthView({
               transition={{ duration: 0.25, delay: idx * 0.006, ease: 'easeOut' }}
               className={cn(
                 'group relative flex flex-col items-stretch text-left',
-                'p-1.5 cursor-pointer',
+                'min-h-[100px] p-2 cursor-pointer',
                 'transition-colors duration-200',
 
                 col > 0 && 'border-l border-border/50',
