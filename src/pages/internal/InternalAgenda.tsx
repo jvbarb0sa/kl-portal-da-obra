@@ -422,7 +422,7 @@ export default function InternalAgenda() {
         onExpand={(payload) => {
           setQuickCreate({ open: false, anchor: null, defaultStart: new Date() });
           setNewEventDialog({ open: true, defaultStart: payload.startsAt });
-        }
+        }}
       />
 
       <EventDetailPopover
