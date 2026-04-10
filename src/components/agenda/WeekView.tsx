@@ -122,9 +122,12 @@ export function WeekView({
   );
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      {/* ── Sticky day header ── */}
-      <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-border bg-secondary/50 z-10">
+    <div className={cn(
+      'flex flex-col h-full overflow-hidden',
+      'rounded-lg border border-border bg-card',
+    )}>
+      {/* Sticky day header */}
+      <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-border bg-muted/40 dark:bg-muted/20 z-10">
         <div aria-hidden="true" className="border-r border-border" />
         {days.map((day) => {
           const today = isToday(day);
@@ -132,12 +135,12 @@ export function WeekView({
             <div
               key={day.toISOString()}
               className={cn(
-                'flex flex-col items-center justify-center py-3 border-l border-border',
-                today && 'bg-primary/[0.04]'
+                'flex flex-col items-center justify-center py-3 border-l border-border/40',
+                today && 'bg-primary/[0.03]'
               )}
             >
               <span className={cn(
-                'text-[11px] uppercase tracking-[0.1em] font-bold',
+                'text-[10px] uppercase tracking-[0.12em] font-semibold',
                 today ? 'text-primary' : 'text-muted-foreground/70'
               )}>
                 {format(day, 'EEE', { locale: ptBR })}
@@ -146,18 +149,21 @@ export function WeekView({
                 className={cn(
                   'mt-0.5 flex items-center justify-center h-8 w-8 rounded-full text-[15px] font-semibold tabular-nums transition-colors',
                   today
-                    ? 'ring-2 ring-primary bg-primary/10 text-primary font-bold'
-                    : 'text-foreground hover:bg-secondary'
+                    ? 'text-primary font-bold'
+                    : 'text-foreground hover:bg-muted/60'
                 )}
               >
                 {format(day, 'd')}
               </span>
+              {today && (
+                <span className="h-1 w-1 rounded-full bg-primary mt-0.5" aria-hidden="true" />
+              )}
             </div>
           );
         })}
       </div>
 
-      {/* ── Scrollable time grid ── */}
+      {/* Scrollable time grid */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto relative">
         <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] relative">
           {/* Hour labels */}
@@ -186,8 +192,8 @@ export function WeekView({
               <div
                 key={day.toISOString()}
                 className={cn(
-                  'relative border-l border-border',
-                  today && 'bg-primary/[0.03]'
+                  'relative border-l border-border/40',
+                  today && 'bg-primary/[0.02]'
                 )}
               >
                 {hours.map((hour) => {
@@ -198,11 +204,10 @@ export function WeekView({
                   return (
                     <div
                       key={hour}
-                      className="relative border-b border-border/40"
+                      className="relative border-b border-border/30"
                       style={{ height: HOUR_HEIGHT_PX }}
                     >
-                      {/* Half-hour line */}
-                      <div className="absolute inset-x-0 top-1/2 h-px bg-border/20" aria-hidden="true" />
+                      <div className="absolute inset-x-0 top-1/2 h-px bg-border/15" aria-hidden="true" />
 
                       <div
                         className={cn(
