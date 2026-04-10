@@ -155,11 +155,11 @@ export const EVENT_TYPE_TOKENS: Record<EventType, EventTypeToken> = {
   call: {
     label: 'Chamada',
     icon: Phone,
-    bgClass: 'bg-[hsl(var(--chart-1)/0.12)]',
-    borderClass: 'border-[hsl(var(--chart-1)/0.35)]',
-    textClass: 'text-[hsl(var(--chart-1))]',
-    accentClass: 'bg-[hsl(var(--chart-1))]',
-    pillClass: 'bg-[hsl(var(--chart-1)/0.15)] text-[hsl(var(--chart-1))]',
+    bgClass: 'bg-[hsl(var(--chart-5)/0.12)]',
+    borderClass: 'border-[hsl(var(--chart-5)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-5))]',
+    accentClass: 'bg-[hsl(var(--chart-5))]',
+    pillClass: 'bg-[hsl(var(--chart-5)/0.15)] text-[hsl(var(--chart-5))]',
   },
   approval: {
     label: 'Aprovação',

@@ -27,6 +27,7 @@ import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
 } from '@/components/agenda/types';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface QuickCreateState {
   open: boolean;
@@ -65,6 +66,19 @@ function hydrateCalendarEvent(row: any): CalendarEvent {
     createdAt: new Date(row.created_at),
     updatedAt: new Date(row.updated_at),
   };
+}
+
+/* Color swatch per event type */
+function getTypeSwatchColor(type: EventType): string {
+  const map: Record<string, string> = {
+    meeting: 'hsl(var(--chart-1))',
+    site_visit: 'hsl(var(--chart-2))',
+    training: 'hsl(var(--chart-3))',
+    approval: 'hsl(var(--chart-4))',
+    deadline: 'hsl(var(--status-warning))',
+    call: 'hsl(var(--chart-5))',
+  };
+  return map[type] || 'hsl(var(--muted-foreground))';
 }
 
 export default function InternalAgenda() {
@@ -299,15 +313,15 @@ export default function InternalAgenda() {
   const activeFilterCount = hiddenTypes.size;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* ── Toolbar – Google Calendar style ── */}
+    <div className="min-h-screen bg-secondary/30 flex flex-col">
+      {/* ── Toolbar ── */}
       <motion.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
-        className="sticky top-0 z-30 bg-card border-b border-border"
+        className="sticky top-0 z-30 bg-secondary/50 border-b border-border"
       >
-        <div className="flex items-center justify-between gap-3 px-4 md:px-6 h-14">
+        <div className="flex items-center justify-between gap-3 px-5 md:px-6 h-16">
           {/* Left: navigation */}
           <div className="flex items-center gap-1.5">
             <Button
@@ -336,7 +350,7 @@ export default function InternalAgenda() {
               </button>
             </div>
 
-            <h1 className="ml-2 text-[17px] font-semibold text-foreground capitalize select-none">
+            <h1 className="ml-3 text-[18px] font-semibold text-foreground capitalize select-none">
               {periodLabel}
             </h1>
           </div>
@@ -361,29 +375,26 @@ export default function InternalAgenda() {
         {/* ── Filter sidebar ── */}
         {!isMobile && (
           <aside className="w-[220px] shrink-0 border-r border-border bg-card flex flex-col">
-            {/* Mini calendar placeholder area */}
-            <div className="p-4 pb-2">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] uppercase tracking-[0.1em] font-bold text-muted-foreground/50">
-                  Filtros
-                </span>
-                {activeFilterCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setHiddenTypes(new Set())}
-                    className="text-[10px] text-primary hover:text-primary/80 transition-colors font-medium"
-                  >
-                    Limpar
-                  </button>
-                )}
-              </div>
+            {/* Sidebar header */}
+            <div className="bg-secondary/50 px-4 py-3 border-b border-border flex items-center justify-between">
+              <span className="text-[12px] font-bold text-foreground tracking-wide">
+                Filtros
+              </span>
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setHiddenTypes(new Set())}
+                  className="text-[11px] text-primary hover:text-primary/80 transition-colors font-medium"
+                >
+                  Limpar
+                </button>
+              )}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-3 pb-4">
+            <div className="flex-1 overflow-y-auto px-3 py-3">
               <div className="space-y-0.5">
                 {typeOptions.map((type) => {
                   const token = EVENT_TYPE_TOKENS[type];
-                  const Icon = token.icon;
                   const hidden = hiddenTypes.has(type);
                   return (
                     <button
@@ -400,38 +411,20 @@ export default function InternalAgenda() {
                       className={cn(
                         'group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-[12px] transition-all',
                         'hover:bg-secondary',
-                        hidden && 'opacity-35'
+                        hidden && 'opacity-40'
                       )}
                     >
-                      {/* Checkbox-style indicator */}
+                      {/* Neutral checkbox */}
+                      <Checkbox
+                        checked={!hidden}
+                        tabIndex={-1}
+                        className="pointer-events-none h-3.5 w-3.5"
+                      />
+                      {/* Color swatch */}
                       <div
-                        className={cn(
-                          'h-3.5 w-3.5 rounded-[3px] border-2 flex items-center justify-center transition-all shrink-0',
-                          hidden
-                            ? 'border-muted-foreground/30 bg-transparent'
-                            : 'border-transparent',
-                        )}
-                        style={!hidden ? {
-                          backgroundColor: `hsl(var(--chart-${
-                            type === 'meeting' || type === 'call' ? '1'
-                            : type === 'site_visit' ? '2'
-                            : type === 'training' ? '3'
-                            : type === 'approval' ? '4'
-                            : type === 'deadline' ? '5'
-                            : ''
-                          }))`,
-                          ...(!['meeting', 'call', 'site_visit', 'training', 'approval', 'deadline'].includes(type) && {
-                            backgroundColor: 'hsl(var(--muted-foreground))',
-                            opacity: 0.6,
-                          }),
-                        } : undefined}
-                      >
-                        {!hidden && (
-                          <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                            <path d="M1.5 4L3 5.5L6.5 2" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        )}
-                      </div>
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: getTypeSwatchColor(type) }}
+                      />
                       <span className={cn(
                         'text-foreground transition-colors',
                         hidden && 'text-muted-foreground'
@@ -447,42 +440,54 @@ export default function InternalAgenda() {
         )}
 
         {/* ── Main view ── */}
-        <main className="flex-1 overflow-hidden bg-background">
-          {isLoading ? (
-            <div className="flex items-center justify-center h-full text-muted-foreground text-[13px]">
-              <div className="flex flex-col items-center gap-2">
-                <div className="h-5 w-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                <span>Carregando agenda…</span>
+        <main className="flex-1 overflow-hidden flex flex-col bg-card">
+          <div className="flex-1 overflow-hidden">
+            {isLoading ? (
+              <div className="flex items-center justify-center h-full text-muted-foreground text-[13px]">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="h-5 w-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                  <span>Carregando agenda…</span>
+                </div>
               </div>
-            </div>
-          ) : viewMode === 'week' ? (
-            <WeekView
-              anchorDate={anchorDate}
-              events={visibleEvents}
-              selectedEventId={selectedEventId}
-              onEventClick={handleEventClick}
-              onEmptySlotClick={handleEmptySlotClick}
-              onEventMove={handleEventMove}
-            />
-          ) : viewMode === 'month' ? (
-            <MonthView
-              anchorDate={anchorDate}
-              events={visibleEvents}
-              selectedEventId={selectedEventId}
-              onEventClick={handleEventClick}
-              onEventMove={handleEventMove}
-              onDayClick={(date) => {
-                setAnchorDate(date);
-                setViewMode('week');
-              }}
-            />
-          ) : (
-            <AgendaListView
-              events={visibleEvents}
-              selectedEventId={selectedEventId}
-              onEventClick={handleEventClick}
-            />
-          )}
+            ) : viewMode === 'week' ? (
+              <WeekView
+                anchorDate={anchorDate}
+                events={visibleEvents}
+                selectedEventId={selectedEventId}
+                onEventClick={handleEventClick}
+                onEmptySlotClick={handleEmptySlotClick}
+                onEventMove={handleEventMove}
+              />
+            ) : viewMode === 'month' ? (
+              <MonthView
+                anchorDate={anchorDate}
+                events={visibleEvents}
+                selectedEventId={selectedEventId}
+                onEventClick={handleEventClick}
+                onEventMove={handleEventMove}
+                onDayClick={(date) => {
+                  setAnchorDate(date);
+                  setViewMode('week');
+                }}
+              />
+            ) : (
+              <AgendaListView
+                events={visibleEvents}
+                selectedEventId={selectedEventId}
+                onEventClick={handleEventClick}
+              />
+            )}
+          </div>
+
+          {/* ── Footer ── */}
+          <div className="h-8 bg-secondary/30 border-t border-border flex items-center justify-between px-4">
+            <span className="text-[11px] text-muted-foreground/60 tabular-nums">
+              {visibleEvents.length} evento{visibleEvents.length !== 1 ? 's' : ''}
+            </span>
+            <span className="text-[11px] text-muted-foreground/40">
+              {Intl.DateTimeFormat().resolvedOptions().timeZone}
+            </span>
+          </div>
         </main>
       </div>
 
