@@ -12,6 +12,7 @@ interface EventBlockProps {
   event: CalendarEvent;
   isSelected?: boolean;
   compact?: boolean;
+  draggable?: boolean;
   onClick?: (anchor: HTMLElement, event: CalendarEvent) => void;
 }
 
