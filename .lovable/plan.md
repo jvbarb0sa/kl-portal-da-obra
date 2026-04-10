@@ -1,58 +1,27 @@
 
 
-# Conectar Google Drive — Sincronização de Documentos
+## Plano: Fundir seções do menu para otimizar espaço
 
-## Contexto
-O projeto já possui uma tabela `documents` no banco de dados e uma página de documentos funcional (`ClientDocuments`). A integração com Google Drive permitirá listar e importar arquivos diretamente de uma pasta do Drive para dentro do sistema.
+### Situação atual
+O menu lateral tem 3 seções com labels separadas:
+- **Principal** (3 itens): Dashboard, Projetos, Custos
+- **Operacional** (5 itens): Equipe, Empresas, Timeline, Agenda, Usuários
+- **Comunicação** (2 itens): Chat, Análises
 
-Não há conexões configuradas no workspace ainda. O conector Google Drive está disponível nativamente na plataforma.
+Total: 10 itens + 3 labels de seção = muita altura vertical.
 
-## Etapas
+### Proposta
+Fundir **Operacional** e **Comunicação** em uma única seção chamada **Gestão**, resultando em:
 
-### 1. Conectar o Google Drive ao projeto
-Usar o conector nativo `google_drive` para vincular uma conta Google ao workspace. Isso disponibiliza as credenciais como variáveis de ambiente para Edge Functions.
+- **Principal** — Dashboard, Projetos, Custos
+- **Gestão** — Equipe, Empresas, Timeline, Agenda, Chat, Análises, Usuários
 
-### 2. Criar Edge Function `google-drive-sync`
-Uma função backend que usa o connector gateway para interagir com a API do Google Drive:
-- **Listar arquivos** de uma pasta configurada (filtrar por tipos relevantes: PDF, DOCX, imagens)
-- **Baixar arquivo** específico e salvar no storage do projeto (`project-photos` ou um novo bucket `project-documents`)
-- **Importar para tabela `documents`** — criar registro com URL do storage, nome, tipo e data
+Isso elimina 1 label de seção e reduz a fragmentação visual sem perder nenhum item.
 
-Endpoint: `POST /google-drive-sync`
-- Ação `list`: retorna arquivos da pasta Drive
-- Ação `import`: baixa arquivo do Drive → faz upload no storage → insere na tabela `documents`
+Opcionalmente, podemos também reordenar para manter itens de uso frequente no topo: Equipe, Chat, Agenda, Empresas, Timeline, Análises, Usuários.
 
-### 3. Criar UI de sincronização
-Adicionar uma opção na página de documentos e/ou na aba de Integrações:
-- Botão "Importar do Google Drive" no `AddDocumentDialog`
-- Lista de arquivos do Drive com checkboxes para selecionar quais importar
-- Feedback visual de progresso durante a importação
-
-### 4. Atualizar a aba de Integrações
-Mudar o card do Google Drive de "Em breve" para "Disponível", com botão para conectar/desconectar.
-
-## Arquitetura
-
-```text
-Frontend                    Edge Function               Google Drive
-────────                    ─────────────               ────────────
-"Importar do Drive"  ──►  google-drive-sync  ──►  Connector Gateway
-                              │                         │
-                              ◄─── lista de arquivos ───┘
-                              │
-                          Download arquivo
-                              │
-                          Upload → Storage
-                              │
-                          Insert → tabela documents
-```
-
-## Arquivos envolvidos
-- `supabase/functions/google-drive-sync/index.ts` — nova Edge Function
-- `src/components/AddDocumentDialog.tsx` — nova aba "Google Drive"
-- `src/components/settings/IntegrationsTab.tsx` — atualizar card Google Drive
-- `src/components/DriveFilePicker.tsx` — novo componente para listar/selecionar arquivos do Drive
-
-## Pré-requisito
-Antes de implementar, preciso conectar o conector Google Drive ao projeto. Isso será feito na primeira etapa da implementação.
+### Alteração técnica
+Arquivo único: `src/layouts/InternalLayout.tsx`
+- Remover o array `comunicacaoItems` e mesclar seus itens no array `operacionalItems` (renomeado conceitualmente para "Gestão")
+- Atualizar a chamada de `<NavSection>` de 3 para 2 seções, com o novo label "Gestão"
 
