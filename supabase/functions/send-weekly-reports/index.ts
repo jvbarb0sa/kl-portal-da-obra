@@ -11,15 +11,59 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    // --- Auth for cron/internal: verify Authorization ---
+    const authHeader = req.headers.get('Authorization');
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Missing authorization' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const token = authHeader.replace('Bearer ', '');
+    let authorized = false;
+
+    if (token === serviceRoleKey) {
+      authorized = true;
+    } else {
+      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+      const callerClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(token);
+      if (!claimsError && claimsData?.claims) {
+        const adminClient = createClient(supabaseUrl, serviceRoleKey);
+        const { data: roleData } = await adminClient
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', claimsData.claims.sub)
+          .eq('role', 'internal')
+          .maybeSingle();
+        if (roleData) authorized = true;
+      }
+    }
+
+    if (!authorized) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Fetch all active projects with their clients
+    // Fetch all active projects — only needed columns
     const { data: projects, error: projErr } = await supabase
       .from('projects')
-      .select('*')
+      .select('id, name, status, start_date, deadline, budget, spent, client_id')
       .in('status', ['active', 'risk', 'cooling']);
 
     if (projErr) throw projErr;
@@ -29,19 +73,19 @@ Deno.serve(async (req) => {
       });
     }
 
-    const results: { projectId: string; projectName: string; emails: string[]; success: boolean; error?: string }[] = [];
+    const results: { projectId: string; projectName: string; emailCount: number; success: boolean }[] = [];
 
     for (const project of projects) {
       try {
-        // Get client info
-        const { data: client } = await supabase.from('clients').select('*').eq('id', project.client_id).single();
+        // Get client info — only needed columns
+        const { data: client } = await supabase.from('clients').select('company').eq('id', project.client_id).single();
         if (!client) continue;
 
-        // Get client users (to find their email addresses)
+        // Get client users
         const { data: clientUsers } = await supabase.from('client_users').select('user_id').eq('client_id', project.client_id);
         if (!clientUsers || clientUsers.length === 0) continue;
 
-        // Get emails from auth.users via admin API
+        // Get emails via admin API
         const emailAddresses: string[] = [];
         for (const cu of clientUsers) {
           const { data: userData } = await supabase.auth.admin.getUserById(cu.user_id);
@@ -51,11 +95,11 @@ Deno.serve(async (req) => {
         }
         if (emailAddresses.length === 0) continue;
 
-        // Fetch project data for report
-        const { data: stages } = await supabase.from('stages').select('*').eq('project_id', project.id).order('order');
-        const { data: updates } = await supabase.from('updates').select('*').eq('project_id', project.id).eq('is_client_visible', true).order('created_at', { ascending: false }).limit(5);
-        const { data: approvals } = await supabase.from('approvals').select('*').eq('project_id', project.id).order('created_at', { ascending: false });
-        const { data: photos } = await supabase.from('project_photos').select('*').eq('project_id', project.id).order('created_at', { ascending: false }).limit(8);
+        // Fetch project data — only needed columns
+        const { data: stages } = await supabase.from('stages').select('name, status, progress, order').eq('project_id', project.id).order('order');
+        const { data: updates } = await supabase.from('updates').select('title, content, created_at').eq('project_id', project.id).eq('is_client_visible', true).order('created_at', { ascending: false }).limit(5);
+        const { data: approvals } = await supabase.from('approvals').select('title, status, created_at').eq('project_id', project.id).order('created_at', { ascending: false });
+        const { data: photos } = await supabase.from('project_photos').select('url').eq('project_id', project.id).order('created_at', { ascending: false }).limit(8);
 
         // Calculate progress
         const completedStages = (stages || []).filter((s: any) => s.status === 'completed').length;
@@ -84,7 +128,6 @@ Deno.serve(async (req) => {
           </tr>`;
         }).join('');
 
-        // Build updates section
         const updatesHtml = (updates || []).map((u: any) => `
           <div style="padding:8px 0;border-bottom:1px solid #f3f4f6;">
             <p style="font-size:13px;font-weight:600;color:#1f2937;margin:0;">${u.title}</p>
@@ -100,7 +143,7 @@ Deno.serve(async (req) => {
           ? pendingApprovals.map((a: any) => `
             <div style="padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;margin-bottom:8px;border-radius:0 6px 6px 0;">
               <p style="font-size:13px;font-weight:600;color:#92400e;margin:0;">⏳ ${a.title}</p>
-              <p style="font-size:11px;color:#6b7280;margin:2px 0 0;">Aguardando sua aprovação desde ${formatDate(a.created_at)}</p>
+              <p style="font-size:11px;color:#6b7280;margin:2px 0 0;">Aguardando aprovação desde ${formatDate(a.created_at)}</p>
             </div>
           `).join('')
           : '';
@@ -142,14 +185,12 @@ Deno.serve(async (req) => {
     </div>
 
     ${pendingApprovals.length > 0 ? `
-    <!-- Pending Approvals Alert -->
     <div style="margin-bottom:24px;">
       <h2 style="font-size:14px;font-weight:700;color:#92400e;margin:0 0 10px;">🔔 ${pendingApprovals.length} aprovação(ões) pendente(s)</h2>
       ${approvalsHtml}
     </div>
     ` : ''}
 
-    <!-- Stages -->
     ${totalStages > 0 ? `
     <h2 style="font-size:14px;font-weight:700;color:#1f2937;margin:0 0 10px;border-bottom:1px solid #e5e7eb;padding-bottom:6px;">Etapas</h2>
     <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
@@ -162,33 +203,27 @@ Deno.serve(async (req) => {
     </table>
     ` : ''}
 
-    <!-- Updates -->
     ${(updates || []).length > 0 ? `
     <h2 style="font-size:14px;font-weight:700;color:#1f2937;margin:0 0 10px;border-bottom:1px solid #e5e7eb;padding-bottom:6px;">Últimas Atualizações</h2>
     <div style="margin-bottom:24px;">${updatesHtml}</div>
     ` : ''}
 
-    <!-- Photos -->
     ${(photos || []).length > 0 ? `
     <h2 style="font-size:14px;font-weight:700;color:#1f2937;margin:0 0 10px;border-bottom:1px solid #e5e7eb;padding-bottom:6px;">Fotos Recentes</h2>
     <div style="margin-bottom:24px;">${photosHtml}</div>
     ` : ''}
 
-    <!-- Footer -->
     <div style="border-top:1px solid #e5e7eb;padding-top:16px;text-align:center;">
       <p style="font-size:10px;color:#9ca3af;margin:0;">
-        Relatório semanal automático · KL Control System<br/>
-        Este email é enviado toda segunda-feira para manter você informado sobre o progresso da obra.
+        Relatório semanal automático · KL Control System
       </p>
     </div>
   </div>
 </body>
 </html>`;
 
-        // Send email to each client user via Supabase Auth (resend integration)
+        // Send email
         for (const email of emailAddresses) {
-          // Use the Supabase built-in email sending via auth.admin
-          // We'll use the Resend API if available, otherwise log
           const resendKey = Deno.env.get('RESEND_API_KEY');
           if (resendKey) {
             const res = await fetch('https://api.resend.com/emails', {
@@ -205,20 +240,17 @@ Deno.serve(async (req) => {
               }),
             });
             if (!res.ok) {
-              const errText = await res.text();
-              console.error(`Resend error for ${email}:`, errText);
+              console.error(`Resend error for project ${project.id}:`, res.status);
             }
           } else {
-            // Fallback: use Supabase's built-in email
-            // Send via auth magic link as a workaround, but better to use Resend
-            console.log(`[DRY RUN] Would send weekly report for "${project.name}" to ${email}`);
+            console.log(`[DRY RUN] Would send weekly report for "${project.name}"`);
           }
         }
 
-        results.push({ projectId: project.id, projectName: project.name, emails: emailAddresses, success: true });
+        results.push({ projectId: project.id, projectName: project.name, emailCount: emailAddresses.length, success: true });
       } catch (err) {
         console.error(`Error processing project ${project.id}:`, err);
-        results.push({ projectId: project.id, projectName: project.name, emails: [], success: false, error: String(err) });
+        results.push({ projectId: project.id, projectName: project.name, emailCount: 0, success: false });
       }
     }
 

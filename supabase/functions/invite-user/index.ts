@@ -13,13 +13,19 @@ const inviteSchema = z.object({
   title: z.string().max(255).optional().default(""),
   phone: z.string().max(50).optional().default(""),
   clientId: z.string().min(1).max(100),
-  projectIds: z.array(z.string().max(100)).optional().default([]),
+  projectIds: z.array(z.string().max(100)).max(50).optional().default([]),
   portalRole: z.enum(["contato_principal", "acompanhante", "aprovador", "observador"]).optional().default("acompanhante"),
 });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {
@@ -69,7 +75,15 @@ Deno.serve(async (req) => {
     }
 
     // Validate input with Zod
-    const rawBody = await req.json();
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const parseResult = inviteSchema.safeParse(rawBody);
     if (!parseResult.success) {
       return new Response(JSON.stringify({ error: "Invalid input", details: parseResult.error.flatten() }), {
@@ -135,7 +149,7 @@ Deno.serve(async (req) => {
         }
       }
 
-      return new Response(JSON.stringify({ error: inviteError.message }), {
+      return new Response(JSON.stringify({ error: "Failed to invite user" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -149,7 +163,7 @@ Deno.serve(async (req) => {
       .insert({ user_id: newUserId, client_id: clientId });
 
     if (linkError && !linkError.message?.includes("duplicate")) {
-      console.error("Error linking client_user:", linkError);
+      console.error("Error linking client_user:", linkError.code);
     }
 
     // 3) Ensure 'client' role is assigned
