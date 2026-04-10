@@ -464,6 +464,22 @@ export default function InternalAgenda() {
           if (target) window.location.href = target;
         }}
       />
+
+      {/* Full event dialog */}
+      <NewEventDialog
+        open={newEventDialog.open}
+        onOpenChange={(open) => setNewEventDialog((prev) => ({ ...prev, open }))}
+        defaultStart={newEventDialog.defaultStart}
+        editEvent={newEventDialog.editEvent}
+        onSave={(payload) => {
+          if (newEventDialog.editEvent) {
+            updateEventMutation.mutate({ ...payload, id: newEventDialog.editEvent.id });
+          } else {
+            createEventMutation.mutate(payload);
+          }
+        }}
+        isSaving={createEventMutation.isPending || updateEventMutation.isPending}
+      />
     </div>
   );
 }
