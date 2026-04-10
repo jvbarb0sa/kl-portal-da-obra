@@ -107,6 +107,121 @@ export type Database = {
         }
         Relationships: []
       }
+      calendar_event_attendees: {
+        Row: {
+          event_id: string
+          id: string
+          notified_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          event_id: string
+          id?: string
+          notified_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          event_id?: string
+          id?: string
+          notified_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_event_attendees_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "calendar_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calendar_events: {
+        Row: {
+          all_day: boolean
+          color_override: string | null
+          created_at: string
+          description: string | null
+          ends_at: string
+          event_type: Database["public"]["Enums"]["event_type"]
+          exception_date: string | null
+          external_id: string | null
+          external_source: string | null
+          id: string
+          is_deleted: boolean
+          is_exception: boolean
+          location: string | null
+          recurrence_parent_id: string | null
+          recurrence_rule: string | null
+          related_entity_id: string | null
+          related_entity_type: string | null
+          starts_at: string
+          title: string
+          updated_at: string
+          user_id: string
+          visibility: Database["public"]["Enums"]["event_visibility"]
+        }
+        Insert: {
+          all_day?: boolean
+          color_override?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at: string
+          event_type?: Database["public"]["Enums"]["event_type"]
+          exception_date?: string | null
+          external_id?: string | null
+          external_source?: string | null
+          id?: string
+          is_deleted?: boolean
+          is_exception?: boolean
+          location?: string | null
+          recurrence_parent_id?: string | null
+          recurrence_rule?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          starts_at: string
+          title: string
+          updated_at?: string
+          user_id: string
+          visibility?: Database["public"]["Enums"]["event_visibility"]
+        }
+        Update: {
+          all_day?: boolean
+          color_override?: string | null
+          created_at?: string
+          description?: string | null
+          ends_at?: string
+          event_type?: Database["public"]["Enums"]["event_type"]
+          exception_date?: string | null
+          external_id?: string | null
+          external_source?: string | null
+          id?: string
+          is_deleted?: boolean
+          is_exception?: boolean
+          location?: string | null
+          recurrence_parent_id?: string | null
+          recurrence_rule?: string | null
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          starts_at?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          visibility?: Database["public"]["Enums"]["event_visibility"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_recurrence_parent_id_fkey"
+            columns: ["recurrence_parent_id"]
+            isOneToOne: false
+            referencedRelation: "calendar_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       calls: {
         Row: {
           attendees: string[]
@@ -995,6 +1110,33 @@ export type Database = {
         Args: { _client_id: string; _user_id: string }
         Returns: boolean
       }
+      get_user_calendar: {
+        Args: { _range_end: string; _range_start: string; _user_id: string }
+        Returns: {
+          all_day: boolean
+          color_override: string
+          created_at: string
+          description: string
+          ends_at: string
+          event_type: string
+          exception_date: string
+          external_id: string
+          external_source: string
+          id: string
+          is_exception: boolean
+          location: string
+          recurrence_parent_id: string
+          recurrence_rule: string
+          related_entity_id: string
+          related_entity_type: string
+          source: string
+          starts_at: string
+          title: string
+          updated_at: string
+          user_id: string
+          visibility: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1055,6 +1197,15 @@ export type Database = {
         | "other"
       cost_status: "pending" | "approved" | "paid"
       document_type: "contract" | "technical" | "report" | "photo" | "other"
+      event_type:
+        | "meeting"
+        | "site_visit"
+        | "internal_task"
+        | "focus_block"
+        | "time_off"
+        | "training"
+        | "other"
+      event_visibility: "private" | "team"
       installment_status: "pending" | "partial" | "paid" | "overdue"
       message_type: "text" | "image" | "pdf" | "file" | "system" | "audio"
       notification_priority: "low" | "normal" | "high" | "critical"
@@ -1218,6 +1369,16 @@ export const Constants = {
       cost_category: ["material", "labor", "equipment", "subcontract", "other"],
       cost_status: ["pending", "approved", "paid"],
       document_type: ["contract", "technical", "report", "photo", "other"],
+      event_type: [
+        "meeting",
+        "site_visit",
+        "internal_task",
+        "focus_block",
+        "time_off",
+        "training",
+        "other",
+      ],
+      event_visibility: ["private", "team"],
       installment_status: ["pending", "partial", "paid", "overdue"],
       message_type: ["text", "image", "pdf", "file", "system", "audio"],
       notification_priority: ["low", "normal", "high", "critical"],
