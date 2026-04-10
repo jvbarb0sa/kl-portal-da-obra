@@ -430,13 +430,20 @@ export default function InternalAgenda() {
         anchor={eventDetail.anchor}
         event={eventDetail.event}
         onClose={() => { setEventDetail({ open: false, anchor: null, event: null }); setSelectedEventId(undefined); }}
-        onEdit={() => toast({ title: 'Em breve', description: 'Editor completo será implementado.' })}
+        onEdit={(ev) => {
+          setEventDetail({ open: false, anchor: null, event: null });
+          setNewEventDialog({ open: true, editEvent: ev });
+        }}
         onDuplicate={(ev) => {
           createEventMutation.mutate({
             title: ev.title + ' (cópia)',
             eventType: ev.eventType as ManualEventType,
             startsAt: ev.startsAt,
             endsAt: ev.endsAt,
+            allDay: ev.allDay,
+            visibility: ev.visibility,
+            attendeeIds: ev.attendees?.map((a) => a.userId) || [],
+            recurrenceRule: ev.recurrenceRule,
           });
         }}
         onCopyLink={(ev) => {
