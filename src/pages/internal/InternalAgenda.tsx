@@ -317,7 +317,7 @@ export default function InternalAgenda() {
           </div>
           <Button
             size="sm"
-            onClick={() => handleEmptySlotClick(new Date(), document.body)}
+            onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
             className="gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
