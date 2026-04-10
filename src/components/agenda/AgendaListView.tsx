@@ -65,7 +65,7 @@ export function AgendaListView({
 
   if (events.length === 0) {
     return (
-      <div className="flex items-center justify-center h-full">
+      <div className="flex items-center justify-center h-full rounded-lg border border-border bg-card">
         <div className="text-center py-16 space-y-3">
           <CalendarX className="h-10 w-10 text-muted-foreground/20 mx-auto" />
           <p className="text-[13px] text-muted-foreground">
@@ -80,7 +80,7 @@ export function AgendaListView({
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden rounded-lg border border-border bg-card">
       <ScrollArea className="flex-1">
         <div className="max-w-[720px] mx-auto py-2">
           {groups.map((group) => {
@@ -90,10 +90,9 @@ export function AgendaListView({
                 {/* Day header */}
                 <div className="sticky top-0 z-10 bg-card px-4 py-2.5">
                   <div className="flex items-center gap-3">
-                    {/* Date circle */}
                     <div className="flex flex-col items-center justify-center w-11 shrink-0">
                       <span className={cn(
-                        'text-[10px] uppercase tracking-wider font-bold',
+                        'text-[10px] uppercase tracking-wider font-semibold',
                         today ? 'text-primary' : 'text-muted-foreground/70'
                       )}>
                         {format(group.date, 'EEE', { locale: ptBR })}
@@ -101,13 +100,15 @@ export function AgendaListView({
                       <span className={cn(
                         'flex items-center justify-center h-9 w-9 rounded-full text-[18px] font-semibold tabular-nums',
                         today
-                          ? 'ring-2 ring-primary bg-primary/10 text-primary font-bold'
+                          ? 'text-primary font-bold'
                           : 'text-foreground'
                       )}>
                         {format(group.date, 'd')}
                       </span>
+                      {today && (
+                        <span className="h-1 w-1 rounded-full bg-primary mt-0.5" aria-hidden="true" />
+                      )}
                     </div>
-                    {/* Day label on non-today */}
                     {!today && (
                       <span className="text-[11px] text-muted-foreground/40 capitalize">
                         {format(group.date, "MMMM yyyy", { locale: ptBR })}
@@ -134,15 +135,13 @@ export function AgendaListView({
                         onClick={(e) => onEventClick(ev, e.currentTarget)}
                         className={cn(
                           'w-full text-left flex items-start gap-3 px-3 py-2.5 rounded-lg transition-all',
-                          'hover:bg-secondary/60',
+                          'hover:bg-muted/50',
                           'border border-transparent',
                           ev.id === selectedEventId && 'bg-primary/5 border-primary/15'
                         )}
                       >
-                        {/* Accent bar */}
                         <div className={cn('w-[3px] self-stretch rounded-full shrink-0 mt-0.5', token.accentClass)} />
 
-                        {/* Content */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="text-[13px] font-semibold text-foreground truncate">
@@ -186,7 +185,6 @@ export function AgendaListView({
                           )}
                         </div>
 
-                        {/* Type icon */}
                         <div className={cn(
                           'shrink-0 mt-0.5 flex items-center justify-center h-6 w-6 rounded-md',
                           token.bgClass
