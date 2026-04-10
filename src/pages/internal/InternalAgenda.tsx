@@ -84,6 +84,11 @@ export default function InternalAgenda() {
   const [eventDetail, setEventDetail] = useState<EventDetailState>({
     open: false, anchor: null, event: null,
   });
+  const [newEventDialog, setNewEventDialog] = useState<{
+    open: boolean;
+    defaultStart?: Date;
+    editEvent?: CalendarEvent | null;
+  }>({ open: false });
 
   const { rangeStart, rangeEnd } = useMemo(() => {
     if (viewMode === 'week') {
