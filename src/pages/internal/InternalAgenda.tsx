@@ -302,84 +302,75 @@ export default function InternalAgenda() {
   const activeFilterCount = hiddenTypes.size;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="h-screen flex flex-col bg-background overflow-hidden">
       {/* ═══ HEADER ═══ */}
       <motion.header
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
-          'relative px-6 md:px-8 pt-7 pb-5',
+          'relative px-6 md:px-8 py-3',
           'bg-card/40 dark:bg-card/60 backdrop-blur-sm',
-          'border-b border-border/70',
+          'border-b border-border/70 shrink-0',
         )}
       >
-        {/* Row 1: title + CTA */}
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex-1 min-w-0">
-            <div className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground/60 mb-1.5">
-              Operacional
-            </div>
-            <h1 className="text-[26px] font-semibold text-foreground tracking-tight leading-none">
+        <div className="flex items-center justify-between gap-4">
+          {/* Left: nav + period */}
+          <div className="flex items-center gap-3">
+            <h1 className="text-[18px] font-semibold text-foreground tracking-tight leading-none mr-2">
               Agenda
             </h1>
-            <p className="mt-2 text-[13px] text-muted-foreground/90 leading-relaxed max-w-xl">
-              Sua visão unificada de reuniões, visitas, prazos e tarefas.
-            </p>
-          </div>
 
-          <Button
-            onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
-            className="gap-1.5 h-9 px-4 shrink-0"
-          >
-            <Plus className="h-4 w-4" />
-            Novo evento
-          </Button>
-        </div>
-
-        {/* Row 2: navigation + view switcher */}
-        <div className="mt-7 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
             <Button
               variant="outline"
               size="sm"
               onClick={goToToday}
-              className="h-8 px-3 text-[12px] font-medium"
+              className="h-7 px-2.5 text-[11px] font-medium"
             >
               Hoje
             </Button>
 
-            <div className="flex items-center gap-0.5 ml-1">
+            <div className="flex items-center gap-0">
               <button
                 onClick={goPrevious}
                 className={cn(
-                  'h-8 w-8 flex items-center justify-center rounded-md',
+                  'h-7 w-7 flex items-center justify-center rounded-md',
                   'text-muted-foreground hover:text-foreground',
                   'hover:bg-muted/70 transition-colors'
                 )}
                 aria-label="Período anterior"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-3.5 w-3.5" />
               </button>
               <button
                 onClick={goNext}
                 className={cn(
-                  'h-8 w-8 flex items-center justify-center rounded-md',
+                  'h-7 w-7 flex items-center justify-center rounded-md',
                   'text-muted-foreground hover:text-foreground',
                   'hover:bg-muted/70 transition-colors'
                 )}
                 aria-label="Próximo período"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
-            <h2 className="ml-3 text-[17px] font-semibold text-foreground capitalize tracking-tight">
+            <h2 className="ml-1 text-[15px] font-medium text-foreground capitalize tracking-tight">
               {periodLabel}
             </h2>
           </div>
 
-          <ViewSwitcher value={viewMode} onChange={setViewMode} />
+          {/* Right: view switcher + CTA */}
+          <div className="flex items-center gap-3">
+            <ViewSwitcher value={viewMode} onChange={setViewMode} />
+            <Button
+              onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
+              className="gap-1.5 h-8 px-3 text-[12px] shrink-0"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Novo evento
+            </Button>
+          </div>
         </div>
       </motion.header>
 
@@ -453,7 +444,7 @@ export default function InternalAgenda() {
 
         {/* Main view */}
         <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
-          <div className="flex-1 p-4 md:p-6 overflow-hidden">
+          <div className="flex-1 p-2 md:p-3 overflow-hidden">
             <div className="h-full">
               {isLoading ? (
                 <div className="flex items-center justify-center h-full text-muted-foreground text-[13px]">
@@ -494,11 +485,11 @@ export default function InternalAgenda() {
           </div>
 
           {/* Footer */}
-          <div className="h-8 bg-muted/30 border-t border-border/50 flex items-center justify-between px-6">
-            <span className="text-[11px] text-muted-foreground/60 tabular-nums">
+          <div className="h-6 shrink-0 bg-muted/30 border-t border-border/50 flex items-center justify-between px-4">
+            <span className="text-[10px] text-muted-foreground/60 tabular-nums">
               {visibleEvents.length} evento{visibleEvents.length !== 1 ? 's' : ''}
             </span>
-            <span className="text-[11px] text-muted-foreground/40">
+            <span className="text-[10px] text-muted-foreground/40">
               {Intl.DateTimeFormat().resolvedOptions().timeZone}
             </span>
           </div>
