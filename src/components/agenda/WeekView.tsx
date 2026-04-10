@@ -1,0 +1,263 @@
+import { useMemo, useRef, useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { cn } from '@/lib/utils';
+import { EventBlock } from './EventBlock';
+import {
+  CalendarEvent,
+  WORKDAY_START_HOUR,
+  WORKDAY_END_HOUR,
+  HOUR_HEIGHT_PX,
+} from './types';
+import {
+  addDays,
+  startOfWeek,
+  format,
+  isSameDay,
+  isToday,
+  differenceInMinutes,
+  setHours,
+  setMinutes,
+} from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+
+interface WeekViewProps {
+  anchorDate: Date;
+  events: CalendarEvent[];
+  selectedEventId?: string;
+  onEventClick: (event: CalendarEvent, anchor: HTMLElement) => void;
+  onEmptySlotClick: (date: Date, anchor: HTMLElement) => void;
+}
+
+export function WeekView({
+  anchorDate,
+  events,
+  selectedEventId,
+  onEventClick,
+  onEmptySlotClick,
+}: WeekViewProps) {
+  const weekStart = startOfWeek(anchorDate, { weekStartsOn: 1 });
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+
+  const hours = Array.from(
+    { length: WORKDAY_END_HOUR - WORKDAY_START_HOUR + 1 },
+    (_, i) => WORKDAY_START_HOUR + i
+  );
+
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const pixelFromDate = (d: Date): number => {
+    const minutesSinceStart =
+      (d.getHours() - WORKDAY_START_HOUR) * 60 + d.getMinutes();
+    return (minutesSinceStart / 60) * HOUR_HEIGHT_PX;
+  };
+
+  const eventsByDay = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+    days.forEach((d) => map.set(d.toDateString(), []));
+    events.forEach((ev) => {
+      if (ev.allDay) return;
+      const key = ev.startsAt.toDateString();
+      if (map.has(key)) map.get(key)!.push(ev);
+    });
+    return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events, weekStart.getTime()]);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = (8 - WORKDAY_START_HOUR) * HOUR_HEIGHT_PX;
+    }
+  }, []);
+
+  const handleSlotClick =
+    (day: Date, hour: number, minutes: number) =>
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const date = setMinutes(setHours(day, hour), minutes);
+      onEmptySlotClick(date, e.currentTarget);
+    };
+
+  return (
+    <div className="bg-card border border-border rounded-[6px] flex flex-col overflow-hidden h-full">
+      {/* Header sticky */}
+      <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-border/60 bg-card/90 backdrop-blur-sm z-10">
+        <div aria-hidden="true" />
+        {days.map((day) => {
+          const today = isToday(day);
+          return (
+            <div
+              key={day.toISOString()}
+              className="flex flex-col items-center justify-center py-3 border-l border-border/40"
+            >
+              <span className="text-[10px] uppercase tracking-[0.08em] font-semibold text-muted-foreground/60">
+                {format(day, 'EEE', { locale: ptBR })}
+              </span>
+              <span
+                className={cn(
+                  'mt-1 flex items-center justify-center h-7 w-7 rounded-md text-[13px] font-semibold tabular-nums',
+                  today
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-foreground'
+                )}
+              >
+                {format(day, 'd')}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Scrollable grid */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto relative">
+        <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] relative">
+          {/* Hour labels */}
+          <div className="border-r border-border/40">
+            {hours.map((hour) => (
+              <div
+                key={hour}
+                className="relative flex items-start justify-end pr-2"
+                style={{ height: HOUR_HEIGHT_PX }}
+              >
+                <span className="-mt-1.5 text-[10px] tabular-nums text-muted-foreground/60">
+                  {hour.toString().padStart(2, '0')}:00
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Day columns */}
+          {days.map((day) => {
+            const dayEvents = eventsByDay.get(day.toDateString()) || [];
+            const showNowLine = isSameDay(day, now);
+            const laidOut = layoutDayEvents(dayEvents);
+
+            return (
+              <div
+                key={day.toISOString()}
+                className="relative border-l border-border/40"
+              >
+                {hours.map((hour) => (
+                  <div
+                    key={hour}
+                    className="relative border-b border-border/30"
+                    style={{ height: HOUR_HEIGHT_PX }}
+                  >
+                    <div
+                      className="absolute inset-x-0 top-0 h-1/2 cursor-pointer hover:bg-primary/5 transition-colors"
+                      onClick={handleSlotClick(day, hour, 0)}
+                      aria-label={`Criar evento às ${hour}:00`}
+                      role="button"
+                      tabIndex={-1}
+                    />
+                    <div
+                      className="absolute inset-x-0 bottom-0 h-1/2 cursor-pointer hover:bg-primary/5 transition-colors"
+                      onClick={handleSlotClick(day, hour, 30)}
+                      aria-label={`Criar evento às ${hour}:30`}
+                      role="button"
+                      tabIndex={-1}
+                    />
+                  </div>
+                ))}
+
+                {showNowLine && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="absolute left-0 right-0 z-20 pointer-events-none"
+                    style={{ top: pixelFromDate(now) }}
+                    aria-hidden="true"
+                  >
+                    <div className="relative h-0">
+                      <div className="absolute -left-1 top-0 -translate-y-1/2 h-2 w-2 rounded-full bg-primary" />
+                      <div className="absolute left-0 right-0 top-0 h-[1.5px] bg-primary" />
+                    </div>
+                  </motion.div>
+                )}
+
+                <div className="absolute inset-0 pointer-events-none">
+                  {laidOut.map(({ event, column, totalColumns }) => {
+                    const top = pixelFromDate(event.startsAt);
+                    const duration = Math.max(
+                      15,
+                      differenceInMinutes(event.endsAt, event.startsAt)
+                    );
+                    const height = (duration / 60) * HOUR_HEIGHT_PX;
+                    const widthPct = 100 / totalColumns;
+                    const leftPct = column * widthPct;
+
+                    return (
+                      <div
+                        key={event.id}
+                        className="absolute pointer-events-auto px-0.5"
+                        style={{
+                          top,
+                          height,
+                          left: `${leftPct}%`,
+                          width: `${widthPct}%`,
+                        }}
+                      >
+                        <EventBlock
+                          event={event}
+                          isSelected={event.id === selectedEventId}
+                          compact={height < 40}
+                          onClick={(anchor, ev) => onEventClick(ev, anchor)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function layoutDayEvents(events: CalendarEvent[]): Array<{
+  event: CalendarEvent;
+  column: number;
+  totalColumns: number;
+}> {
+  const sorted = [...events].sort(
+    (a, b) => a.startsAt.getTime() - b.startsAt.getTime()
+  );
+
+  const columns: CalendarEvent[][] = [];
+
+  sorted.forEach((ev) => {
+    let placed = false;
+    for (let i = 0; i < columns.length; i++) {
+      const col = columns[i];
+      const last = col[col.length - 1];
+      if (last.endsAt.getTime() <= ev.startsAt.getTime()) {
+        col.push(ev);
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      columns.push([ev]);
+    }
+  });
+
+  const totalColumns = Math.max(columns.length, 1);
+  const result: Array<{
+    event: CalendarEvent;
+    column: number;
+    totalColumns: number;
+  }> = [];
+
+  columns.forEach((col, colIndex) => {
+    col.forEach((ev) => {
+      result.push({ event: ev, column: colIndex, totalColumns });
+    });
+  });
+
+  return result;
+}

@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays } from 'lucide-react';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
@@ -29,6 +29,7 @@ const operacionalItems = [
   { title: 'Equipe', url: '/internal/team', icon: Users },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
+  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
