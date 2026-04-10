@@ -110,20 +110,20 @@ export function MonthView({
   }, [days]);
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-card">
+    <div className="flex flex-col h-full overflow-hidden">
       {/* Weekday header */}
-      <div className="grid grid-cols-7 border-b border-border">
+      <div className="grid grid-cols-7 border-b border-border bg-secondary/50">
         {WEEKDAY_LABELS.map((label) => (
           <div
             key={label}
-            className="text-center py-2 text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground/50 border-l border-border first:border-l-0"
+            className="text-center py-3 text-[11px] uppercase tracking-[0.1em] font-bold text-muted-foreground/70 border-l border-border first:border-l-0"
           >
             {label}
           </div>
         ))}
       </div>
 
-      {/* Day grid — fill available height */}
+      {/* Day grid */}
       <div className="flex-1 grid" style={{ gridTemplateRows: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
         {weeks.map((week, wi) => (
           <div key={wi} className="grid grid-cols-7 border-b border-border last:border-b-0">
@@ -139,9 +139,9 @@ export function MonthView({
                 <div
                   key={dayKey}
                   className={cn(
-                    'relative border-l border-border first:border-l-0 p-1 transition-colors cursor-pointer',
-                    'hover:bg-secondary/50',
-                    !inMonth && 'bg-secondary/30',
+                    'relative border-l border-border first:border-l-0 p-1.5 md:p-2 transition-colors cursor-pointer',
+                    inMonth ? 'bg-card' : 'bg-secondary/40',
+                    'hover:bg-secondary/70',
                     isDrop && 'bg-primary/8'
                   )}
                   onClick={() => onDayClick?.(day)}
@@ -150,15 +150,15 @@ export function MonthView({
                   onDrop={handleDrop(day)}
                 >
                   {/* Day number */}
-                  <div className="flex items-center justify-center mb-0.5 mt-0.5">
+                  <div className="flex items-center justify-center mb-1 mt-0.5">
                     <span
                       className={cn(
                         'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums transition-colors',
                         today
-                          ? 'bg-primary text-primary-foreground'
+                          ? 'ring-2 ring-primary bg-primary/10 text-primary font-bold'
                           : inMonth
                             ? 'text-foreground hover:bg-secondary'
-                            : 'text-muted-foreground/30'
+                            : 'text-muted-foreground/25'
                       )}
                     >
                       {format(day, 'd')}
@@ -198,10 +198,7 @@ export function MonthView({
                           )}
                         >
                           {!ev.allDay && (
-                            <span className="shrink-0 w-[5px] h-[5px] rounded-full" style={{
-                              backgroundColor: 'currentColor',
-                              opacity: 0.7,
-                            }} />
+                            <span className={cn('shrink-0 w-[5px] h-[5px] rounded-full', token.accentClass)} />
                           )}
                           <span className="truncate">
                             {!ev.allDay && (
