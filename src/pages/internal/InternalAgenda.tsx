@@ -18,6 +18,8 @@ import { useAuth } from '@/components/AuthProvider';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 import { WeekView } from '@/components/agenda/WeekView';
+import { MonthView } from '@/components/agenda/MonthView';
+import { AgendaListView } from '@/components/agenda/AgendaListView';
 import { QuickCreatePopover } from '@/components/agenda/QuickCreatePopover';
 import { EventDetailPopover } from '@/components/agenda/EventDetailPopover';
 import { NewEventDialog, NewEventPayload } from '@/components/agenda/NewEventDialog';
