@@ -20,6 +20,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { WeekView } from '@/components/agenda/WeekView';
 import { QuickCreatePopover } from '@/components/agenda/QuickCreatePopover';
 import { EventDetailPopover } from '@/components/agenda/EventDetailPopover';
+import { NewEventDialog, NewEventPayload } from '@/components/agenda/NewEventDialog';
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
@@ -83,6 +84,11 @@ export default function InternalAgenda() {
   const [eventDetail, setEventDetail] = useState<EventDetailState>({
     open: false, anchor: null, event: null,
   });
+  const [newEventDialog, setNewEventDialog] = useState<{
+    open: boolean;
+    defaultStart?: Date;
+    editEvent?: CalendarEvent | null;
+  }>({ open: false });
 
   const { rangeStart, rangeEnd } = useMemo(() => {
     if (viewMode === 'week') {
@@ -117,13 +123,8 @@ export default function InternalAgenda() {
   }, [rawEvents, hiddenTypes]);
 
   const createEventMutation = useMutation({
-    mutationFn: async (payload: {
-      title: string;
-      eventType: ManualEventType;
-      startsAt: Date;
-      endsAt: Date;
-    }) => {
-      const { error } = await supabase
+    mutationFn: async (payload: NewEventPayload) => {
+      const { data: inserted, error } = await supabase
         .from('calendar_events')
         .insert({
           user_id: user!.id,
@@ -131,16 +132,79 @@ export default function InternalAgenda() {
           event_type: payload.eventType,
           starts_at: payload.startsAt.toISOString(),
           ends_at: payload.endsAt.toISOString(),
-          visibility: 'private',
-        });
+          all_day: payload.allDay,
+          location: payload.location || null,
+          description: payload.description || null,
+          visibility: payload.visibility,
+          recurrence_rule: payload.recurrenceRule || null,
+        })
+        .select('id')
+        .single();
       if (error) throw error;
+
+      // Insert attendees if any
+      if (payload.attendeeIds.length > 0 && inserted) {
+        const { error: attError } = await supabase
+          .from('calendar_event_attendees')
+          .insert(
+            payload.attendeeIds.map((uid) => ({
+              event_id: inserted.id,
+              user_id: uid,
+              status: 'pending',
+            }))
+          );
+        if (attError) console.error('Attendee insert error:', attError);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['calendar', user?.id] });
       toast({ title: 'Evento criado', description: 'Seu evento foi adicionado à agenda.' });
+      setNewEventDialog({ open: false });
     },
     onError: () => {
       toast({ title: 'Erro', description: 'Não foi possível criar o evento.', variant: 'destructive' });
+    },
+  });
+
+  const updateEventMutation = useMutation({
+    mutationFn: async (payload: NewEventPayload & { id: string }) => {
+      const { error } = await supabase
+        .from('calendar_events')
+        .update({
+          title: payload.title,
+          event_type: payload.eventType,
+          starts_at: payload.startsAt.toISOString(),
+          ends_at: payload.endsAt.toISOString(),
+          all_day: payload.allDay,
+          location: payload.location || null,
+          description: payload.description || null,
+          visibility: payload.visibility,
+          recurrence_rule: payload.recurrenceRule || null,
+        })
+        .eq('id', payload.id);
+      if (error) throw error;
+
+      // Replace attendees
+      await supabase.from('calendar_event_attendees').delete().eq('event_id', payload.id);
+      if (payload.attendeeIds.length > 0) {
+        await supabase.from('calendar_event_attendees').insert(
+          payload.attendeeIds.map((uid) => ({
+            event_id: payload.id,
+            user_id: uid,
+            status: 'pending',
+          }))
+        );
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['calendar', user?.id] });
+      toast({ title: 'Evento atualizado' });
+      setNewEventDialog({ open: false });
+      setEventDetail({ open: false, anchor: null, event: null });
+      setSelectedEventId(undefined);
+    },
+    onError: () => {
+      toast({ title: 'Erro', description: 'Não foi possível atualizar o evento.', variant: 'destructive' });
     },
   });
 
@@ -204,7 +268,12 @@ export default function InternalAgenda() {
   const handleQuickCreateSave = useCallback((payload: {
     title: string; eventType: ManualEventType; startsAt: Date; endsAt: Date;
   }) => {
-    createEventMutation.mutate(payload);
+    createEventMutation.mutate({
+      ...payload,
+      allDay: false,
+      visibility: 'private',
+      attendeeIds: [],
+    });
   }, [createEventMutation]);
 
   const periodLabel = useMemo(() => {
@@ -248,7 +317,7 @@ export default function InternalAgenda() {
           </div>
           <Button
             size="sm"
-            onClick={() => handleEmptySlotClick(new Date(), document.body)}
+            onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
             className="gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -351,7 +420,8 @@ export default function InternalAgenda() {
         onClose={() => setQuickCreate({ open: false, anchor: null, defaultStart: new Date() })}
         onSave={handleQuickCreateSave}
         onExpand={(payload) => {
-          handleQuickCreateSave(payload);
+          setQuickCreate({ open: false, anchor: null, defaultStart: new Date() });
+          setNewEventDialog({ open: true, defaultStart: payload.startsAt });
         }}
       />
 
@@ -360,13 +430,20 @@ export default function InternalAgenda() {
         anchor={eventDetail.anchor}
         event={eventDetail.event}
         onClose={() => { setEventDetail({ open: false, anchor: null, event: null }); setSelectedEventId(undefined); }}
-        onEdit={() => toast({ title: 'Em breve', description: 'Editor completo será implementado.' })}
+        onEdit={(ev) => {
+          setEventDetail({ open: false, anchor: null, event: null });
+          setNewEventDialog({ open: true, editEvent: ev });
+        }}
         onDuplicate={(ev) => {
           createEventMutation.mutate({
             title: ev.title + ' (cópia)',
             eventType: ev.eventType as ManualEventType,
             startsAt: ev.startsAt,
             endsAt: ev.endsAt,
+            allDay: ev.allDay,
+            visibility: ev.visibility,
+            attendeeIds: ev.attendees?.map((a) => a.userId) || [],
+            recurrenceRule: ev.recurrenceRule,
           });
         }}
         onCopyLink={(ev) => {
@@ -386,6 +463,22 @@ export default function InternalAgenda() {
           const target = routes[ev.relatedEntity.type];
           if (target) window.location.href = target;
         }}
+      />
+
+      {/* Full event dialog */}
+      <NewEventDialog
+        open={newEventDialog.open}
+        onOpenChange={(open) => setNewEventDialog((prev) => ({ ...prev, open }))}
+        defaultStart={newEventDialog.defaultStart}
+        editEvent={newEventDialog.editEvent}
+        onSave={(payload) => {
+          if (newEventDialog.editEvent) {
+            updateEventMutation.mutate({ ...payload, id: newEventDialog.editEvent.id });
+          } else {
+            createEventMutation.mutate(payload);
+          }
+        }}
+        isSaving={createEventMutation.isPending || updateEventMutation.isPending}
       />
     </div>
   );

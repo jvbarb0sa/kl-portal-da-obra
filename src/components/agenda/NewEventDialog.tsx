@@ -1,0 +1,376 @@
+import { useEffect, useMemo } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { addMinutes, format } from 'date-fns';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { AttendeeSelector } from '@/components/AttendeeSelector';
+import { RecurrenceEditor } from './RecurrenceEditor';
+import {
+  ManualEventType, EventVisibility,
+  CREATABLE_EVENT_TYPES, EVENT_TYPE_TOKENS,
+  DEFAULT_EVENT_DURATION_MINUTES,
+  CalendarEvent,
+} from './types';
+import { cn } from '@/lib/utils';
+import {
+  MapPin, AlignLeft, Users, Eye, Clock, Calendar as CalendarIcon,
+} from 'lucide-react';
+
+/* ─── Schema ───────────────────────────────────────────────── */
+
+const eventSchema = z.object({
+  title: z.string().trim().min(1, 'Título é obrigatório').max(120, 'Máx. 120 caracteres'),
+  eventType: z.string().min(1),
+  startDate: z.string().min(1, 'Obrigatório'),
+  startTime: z.string().min(1, 'Obrigatório'),
+  endDate: z.string().min(1, 'Obrigatório'),
+  endTime: z.string().min(1, 'Obrigatório'),
+  allDay: z.boolean(),
+  location: z.string().max(200).optional(),
+  description: z.string().max(2000).optional(),
+  visibility: z.enum(['private', 'team']),
+  attendeeIds: z.array(z.string()),
+  recurrenceRule: z.string().optional(),
+});
+
+type EventFormValues = z.infer<typeof eventSchema>;
+
+/* ─── Payload (output) ─────────────────────────────────────── */
+
+export interface NewEventPayload {
+  title: string;
+  eventType: ManualEventType;
+  startsAt: Date;
+  endsAt: Date;
+  allDay: boolean;
+  location?: string;
+  description?: string;
+  visibility: EventVisibility;
+  attendeeIds: string[];
+  recurrenceRule?: string;
+}
+
+/* ─── Props ────────────────────────────────────────────────── */
+
+interface NewEventDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  defaultStart?: Date;
+  editEvent?: CalendarEvent | null;
+  onSave: (payload: NewEventPayload) => void;
+  isSaving?: boolean;
+}
+
+/* ─── Helpers ──────────────────────────────────────────────── */
+
+function toDateStr(d: Date) { return format(d, 'yyyy-MM-dd'); }
+function toTimeStr(d: Date) { return format(d, 'HH:mm'); }
+
+function combineDatetime(date: string, time: string): Date {
+  return new Date(`${date}T${time}:00`);
+}
+
+/* ─── Component ────────────────────────────────────────────── */
+
+export function NewEventDialog({
+  open, onOpenChange, defaultStart, editEvent, onSave, isSaving,
+}: NewEventDialogProps) {
+
+  const isEditing = !!editEvent;
+
+  const defaults = useMemo<EventFormValues>(() => {
+    if (editEvent) {
+      return {
+        title: editEvent.title,
+        eventType: editEvent.eventType,
+        startDate: toDateStr(editEvent.startsAt),
+        startTime: toTimeStr(editEvent.startsAt),
+        endDate: toDateStr(editEvent.endsAt),
+        endTime: toTimeStr(editEvent.endsAt),
+        allDay: editEvent.allDay,
+        location: editEvent.location || '',
+        description: editEvent.description || '',
+        visibility: editEvent.visibility,
+        attendeeIds: editEvent.attendees?.map((a) => a.userId) || [],
+        recurrenceRule: editEvent.recurrenceRule || '',
+      };
+    }
+    const start = defaultStart || new Date();
+    const end = addMinutes(start, DEFAULT_EVENT_DURATION_MINUTES);
+    return {
+      title: '',
+      eventType: 'meeting',
+      startDate: toDateStr(start),
+      startTime: toTimeStr(start),
+      endDate: toDateStr(end),
+      endTime: toTimeStr(end),
+      allDay: false,
+      location: '',
+      description: '',
+      visibility: 'private',
+      attendeeIds: [],
+      recurrenceRule: '',
+    };
+  }, [editEvent, defaultStart]);
+
+  const {
+    register, handleSubmit, control, watch, setValue, reset,
+    formState: { errors },
+  } = useForm<EventFormValues>({
+    resolver: zodResolver(eventSchema),
+    defaultValues: defaults,
+  });
+
+  useEffect(() => {
+    if (open) reset(defaults);
+  }, [open, defaults, reset]);
+
+  const allDay = watch('allDay');
+  const eventType = watch('eventType');
+
+  const onSubmit = (vals: EventFormValues) => {
+    const startsAt = vals.allDay
+      ? new Date(`${vals.startDate}T00:00:00`)
+      : combineDatetime(vals.startDate, vals.startTime);
+    const endsAt = vals.allDay
+      ? new Date(`${vals.endDate}T23:59:59`)
+      : combineDatetime(vals.endDate, vals.endTime);
+
+    onSave({
+      title: vals.title,
+      eventType: vals.eventType as ManualEventType,
+      startsAt,
+      endsAt,
+      allDay: vals.allDay,
+      location: vals.location || undefined,
+      description: vals.description || undefined,
+      visibility: vals.visibility as EventVisibility,
+      attendeeIds: vals.attendeeIds,
+      recurrenceRule: vals.recurrenceRule || undefined,
+    });
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[540px] p-0 gap-0 overflow-hidden">
+        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/40">
+          <DialogTitle className="text-[16px] font-semibold">
+            {isEditing ? 'Editar evento' : 'Novo evento'}
+          </DialogTitle>
+        </DialogHeader>
+
+        <ScrollArea className="max-h-[70vh]">
+          <form id="new-event-form" onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-5">
+
+            {/* ── Title ───────────────────────────────── */}
+            <div className="space-y-1.5">
+              <Label htmlFor="ev-title" className="text-[12px] font-medium">Título *</Label>
+              <Input
+                id="ev-title"
+                placeholder="Ex.: Reunião de alinhamento"
+                {...register('title')}
+                className="h-9 text-[13px]"
+                autoFocus
+              />
+              {errors.title && (
+                <p className="text-[11px] text-destructive">{errors.title.message}</p>
+              )}
+            </div>
+
+            {/* ── Event type ──────────────────────────── */}
+            <div className="space-y-1.5">
+              <Label className="text-[12px] font-medium">Tipo</Label>
+              <Controller
+                control={control}
+                name="eventType"
+                render={({ field }) => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {CREATABLE_EVENT_TYPES.map((type) => {
+                      const token = EVENT_TYPE_TOKENS[type];
+                      const Icon = token.icon;
+                      const active = field.value === type;
+                      return (
+                        <button
+                          key={type}
+                          type="button"
+                          onClick={() => field.onChange(type)}
+                          className={cn(
+                            'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium border transition-all',
+                            active
+                              ? `${token.pillClass} border-current shadow-sm`
+                              : 'bg-muted/40 border-transparent text-muted-foreground hover:bg-muted'
+                          )}
+                        >
+                          <Icon className="h-3 w-3" />
+                          {token.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              />
+            </div>
+
+            <Separator />
+
+            {/* ── Date / Time ─────────────────────────── */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                  <Label className="text-[12px] font-medium">Data e horário</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-muted-foreground">Dia inteiro</span>
+                  <Controller
+                    control={control}
+                    name="allDay"
+                    render={({ field }) => (
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] text-muted-foreground">Início</Label>
+                  <div className={cn('flex gap-2', allDay && 'flex-col')}>
+                    <Input type="date" {...register('startDate')} className="h-8 text-[12px] flex-1" />
+                    {!allDay && (
+                      <Input type="time" {...register('startTime')} className="h-8 text-[12px] w-[100px]" />
+                    )}
+                  </div>
+                  {errors.startDate && <p className="text-[11px] text-destructive">{errors.startDate.message}</p>}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] text-muted-foreground">Fim</Label>
+                  <div className={cn('flex gap-2', allDay && 'flex-col')}>
+                    <Input type="date" {...register('endDate')} className="h-8 text-[12px] flex-1" />
+                    {!allDay && (
+                      <Input type="time" {...register('endTime')} className="h-8 text-[12px] w-[100px]" />
+                    )}
+                  </div>
+                  {errors.endDate && <p className="text-[11px] text-destructive">{errors.endDate.message}</p>}
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* ── Location ────────────────────────────── */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                <Label htmlFor="ev-location" className="text-[12px] font-medium">Local</Label>
+              </div>
+              <Input
+                id="ev-location"
+                placeholder="Endereço, sala ou link de videoconferência"
+                {...register('location')}
+                className="h-9 text-[13px]"
+              />
+            </div>
+
+            {/* ── Description ─────────────────────────── */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <AlignLeft className="h-3.5 w-3.5 text-muted-foreground" />
+                <Label htmlFor="ev-desc" className="text-[12px] font-medium">Descrição</Label>
+              </div>
+              <Textarea
+                id="ev-desc"
+                placeholder="Pauta, observações, links úteis…"
+                {...register('description')}
+                rows={3}
+                className="text-[13px] resize-none"
+              />
+            </div>
+
+            <Separator />
+
+            {/* ── Attendees ───────────────────────────── */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                <Label className="text-[12px] font-medium">Participantes</Label>
+              </div>
+              <Controller
+                control={control}
+                name="attendeeIds"
+                render={({ field }) => (
+                  <AttendeeSelector
+                    selected={field.value}
+                    onChange={field.onChange}
+                    className="border border-border/40 rounded-md p-2"
+                  />
+                )}
+              />
+            </div>
+
+            {/* ── Visibility ──────────────────────────── */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+                <Label className="text-[12px] font-medium">Visibilidade</Label>
+              </div>
+              <Controller
+                control={control}
+                name="visibility"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="h-8 text-[12px] w-[200px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="private" className="text-[12px]">Privado (só eu)</SelectItem>
+                      <SelectItem value="team" className="text-[12px]">Equipe</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </div>
+
+            <Separator />
+
+            {/* ── Recurrence ──────────────────────────── */}
+            <Controller
+              control={control}
+              name="recurrenceRule"
+              render={({ field }) => (
+                <RecurrenceEditor
+                  value={field.value || undefined}
+                  onChange={(v) => field.onChange(v || '')}
+                />
+              )}
+            />
+          </form>
+        </ScrollArea>
+
+        <DialogFooter className="px-6 py-4 border-t border-border/40">
+          <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="new-event-form" size="sm" disabled={isSaving} className="gap-1.5">
+            <CalendarIcon className="h-3.5 w-3.5" />
+            {isEditing ? 'Salvar alterações' : 'Criar evento'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
