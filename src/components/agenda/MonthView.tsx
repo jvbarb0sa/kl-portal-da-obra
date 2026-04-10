@@ -142,9 +142,13 @@ export function MonthView({
                   key={dayKey}
                   className={cn(
                     'relative min-h-[100px] border-l border-border/40 first:border-l-0 p-1.5 transition-colors cursor-pointer hover:bg-muted/30',
-                    !inMonth && 'bg-muted/10'
+                    !inMonth && 'bg-muted/10',
+                    dropTargetKey === dayKey && 'bg-primary/10 ring-1 ring-inset ring-primary/30'
                   )}
                   onClick={() => onDayClick?.(day)}
+                  onDragOver={handleDragOver(dayKey)}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop(day)}
                 >
                   {/* Day number */}
                   <div className="flex items-center justify-end mb-1">
@@ -170,6 +174,19 @@ export function MonthView({
                         <button
                           key={ev.id}
                           type="button"
+                          draggable={ev.source === 'manual'}
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData('application/calendar-event-id', ev.id);
+                            e.dataTransfer.setData('application/calendar-event-start', ev.startsAt.toISOString());
+                            e.dataTransfer.setData('application/calendar-event-end', ev.endsAt.toISOString());
+                            e.dataTransfer.effectAllowed = 'move';
+                            requestAnimationFrame(() => {
+                              (e.target as HTMLElement).style.opacity = '0.4';
+                            });
+                          }}
+                          onDragEnd={(e) => {
+                            (e.target as HTMLElement).style.opacity = '1';
+                          }}
                           onClick={(e) => {
                             e.stopPropagation();
                             onEventClick(ev, e.currentTarget);
