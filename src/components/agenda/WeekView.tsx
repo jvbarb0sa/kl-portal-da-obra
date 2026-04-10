@@ -263,6 +263,7 @@ export function WeekView({
                           event={event}
                           isSelected={event.id === selectedEventId}
                           compact={height < 40}
+                          draggable={!!onEventMove}
                           onClick={(anchor, ev) => onEventClick(ev, anchor)}
                         />
                       </div>
