@@ -406,10 +406,23 @@ export default function InternalAgenda() {
               onEmptySlotClick={handleEmptySlotClick}
               onEventMove={handleEventMove}
             />
+          ) : viewMode === 'month' ? (
+            <MonthView
+              anchorDate={anchorDate}
+              events={visibleEvents}
+              selectedEventId={selectedEventId}
+              onEventClick={handleEventClick}
+              onDayClick={(date) => {
+                setAnchorDate(date);
+                setViewMode('week');
+              }}
+            />
           ) : (
-            <div className="bg-card border border-border rounded-[6px] flex items-center justify-center h-full text-muted-foreground text-[13px]">
-              Visualização "{viewMode}" será implementada em breve.
-            </div>
+            <AgendaListView
+              events={visibleEvents}
+              selectedEventId={selectedEventId}
+              onEventClick={handleEventClick}
+            />
           )}
         </main>
       </div>
