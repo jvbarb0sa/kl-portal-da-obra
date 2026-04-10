@@ -16,10 +16,16 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     // Validate JWT
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
+    if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Missing authorization" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -31,14 +37,13 @@ Deno.serve(async (req) => {
     );
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    const callerClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-    if (userError || !user) {
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -47,16 +52,26 @@ Deno.serve(async (req) => {
 
     const CGU_API_KEY = Deno.env.get("CGU_API_KEY");
     if (!CGU_API_KEY) {
+      console.error("CGU_API_KEY not configured");
       return new Response(
-        JSON.stringify({ error: "CGU_API_KEY not configured" }),
+        JSON.stringify({ error: "Service unavailable" }),
         {
-          status: 500,
+          status: 503,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         }
       );
     }
 
-    const { cnpj } = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const cnpj = (body as any)?.cnpj;
     if (!cnpj || typeof cnpj !== "string") {
       return new Response(JSON.stringify({ error: "CNPJ is required" }), {
         status: 400,
@@ -77,7 +92,7 @@ Deno.serve(async (req) => {
       Accept: "application/json",
     };
 
-    // Fetch ALL endpoints in parallel: BrasilAPI + CGU sanctions + CGU contracts + CGU bids + CGU supplier
+    // Fetch ALL endpoints in parallel
     const [
       brasilApiRes,
       ceisRes,
@@ -88,24 +103,12 @@ Deno.serve(async (req) => {
       fornecedorRes,
     ] = await Promise.allSettled([
       fetch(`${BRASIL_API}/${raw}`),
-      fetch(`${CGU_BASE}/ceis?cnpjSancionado=${raw}&pagina=1`, {
-        headers: cguHeaders,
-      }),
-      fetch(`${CGU_BASE}/cnep?cnpjSancionado=${raw}&pagina=1`, {
-        headers: cguHeaders,
-      }),
-      fetch(`${CGU_BASE}/cepim?cnpjCnpjSancionado=${raw}&pagina=1`, {
-        headers: cguHeaders,
-      }),
-      fetch(`${CGU_BASE}/contratos/cpf-cnpj?cpfCnpj=${raw}&pagina=1`, {
-        headers: cguHeaders,
-      }),
-      fetch(`${CGU_BASE}/licitacoes?cnpj=${raw}&pagina=1`, {
-        headers: cguHeaders,
-      }),
-      fetch(`${CGU_BASE}/fornecedores/cnpj/${raw}`, {
-        headers: cguHeaders,
-      }),
+      fetch(`${CGU_BASE}/ceis?cnpjSancionado=${raw}&pagina=1`, { headers: cguHeaders }),
+      fetch(`${CGU_BASE}/cnep?cnpjSancionado=${raw}&pagina=1`, { headers: cguHeaders }),
+      fetch(`${CGU_BASE}/cepim?cnpjCnpjSancionado=${raw}&pagina=1`, { headers: cguHeaders }),
+      fetch(`${CGU_BASE}/contratos/cpf-cnpj?cpfCnpj=${raw}&pagina=1`, { headers: cguHeaders }),
+      fetch(`${CGU_BASE}/licitacoes?cnpj=${raw}&pagina=1`, { headers: cguHeaders }),
+      fetch(`${CGU_BASE}/fornecedores/cnpj/${raw}`, { headers: cguHeaders }),
     ]);
 
     const parseJson = async (result: PromiseSettledResult<Response>) => {
@@ -137,7 +140,6 @@ Deno.serve(async (req) => {
 
     // Determine CGU availability reason
     const cguFornecedorStatus = fornecedorRes.status === "fulfilled" ? fornecedorRes.value.status : 0;
-    // 404 = not found (company not registered), 0 = network error, 4xx/5xx = API issue
     const cguFornecedorReason: string = fornecedor
       ? "available"
       : cguFornecedorStatus === 404
@@ -172,26 +174,21 @@ Deno.serve(async (req) => {
           validated = true;
         } else {
           divergences.push(
-            `Razão social: BrasilAPI="${brasilApi.razao_social}" vs CGU="${fornecedor.nome || fornecedor.razaoSocial}"`
+            `Razão social divergente entre fontes`
           );
         }
       }
-    } else if (brasilApi && !fornecedor) {
-      // Only BrasilAPI returned data - cannot cross-validate
-      validated = false;
     }
 
     return new Response(
       JSON.stringify({
         cnpj: raw,
-        // BrasilAPI cadastral data
         brasilApi: brasilApi
           ? {
               razao_social: brasilApi.razao_social || null,
               nome_fantasia: brasilApi.nome_fantasia || null,
               cnpj: brasilApi.cnpj || raw,
-              descricao_situacao_cadastral:
-                brasilApi.descricao_situacao_cadastral || null,
+              descricao_situacao_cadastral: brasilApi.descricao_situacao_cadastral || null,
               data_inicio_atividade: brasilApi.data_inicio_atividade || null,
               porte: brasilApi.porte || null,
               cnae_fiscal_descricao: brasilApi.cnae_fiscal_descricao || null,
@@ -209,7 +206,6 @@ Deno.serve(async (req) => {
               qsa: brasilApi.qsa || [],
             }
           : null,
-        // CGU supplier (fornecedor federal)
         fornecedor: fornecedor
           ? {
               nome: fornecedor.nome || fornecedor.razaoSocial || null,
@@ -222,13 +218,10 @@ Deno.serve(async (req) => {
               municipio: fornecedor.municipio || null,
             }
           : null,
-        // Sanctions
         hasSanctions,
         sanctions: { ceis, cnep, cepim },
-        // Contracts & bids
         contratos,
         licitacoes,
-        // Cross-validation
         crossValidation: {
           validated,
           divergences,
@@ -246,9 +239,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error("cgu-lookup error:", e);
     return new Response(
-      JSON.stringify({
-        error: e instanceof Error ? e.message : "Unknown error",
-      }),
+      JSON.stringify({ error: "Internal server error" }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

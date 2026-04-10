@@ -10,32 +10,77 @@ const corsHeaders = {
 /**
  * Processes unread high/critical priority notifications and sends email alerts.
  * Called via cron or pg_net trigger.
- * 
- * For now, marks notifications as email_sent=true.
- * When Lovable Emails is configured, it will send actual emails.
+ * Protected by service-role key check (no user JWT expected).
  */
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    // --- Auth for cron/internal: verify Authorization matches service_role key ---
+    const authHeader = req.headers.get("Authorization");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Missing authorization" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // For cron functions, accept either the service role key or a valid internal user JWT
+    const token = authHeader.replace("Bearer ", "");
+    let authorized = false;
+
+    if (token === serviceRoleKey) {
+      authorized = true;
+    } else {
+      // Check if caller is an internal user
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+      const callerClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(token);
+      if (!claimsError && claimsData?.claims) {
+        const adminClient = createClient(supabaseUrl, serviceRoleKey);
+        const { data: roleData } = await adminClient
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", claimsData.claims.sub)
+          .eq("role", "internal")
+          .maybeSingle();
+        if (roleData) authorized = true;
+      }
+    }
+
+    if (!authorized) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
     // Fetch unprocessed high/critical notifications
     const { data: notifications, error } = await supabase
       .from("notifications")
-      .select("id, user_id, type, priority, title, body, deep_link, project_id, metadata")
+      .select("id, user_id, type, priority, title, body, deep_link, project_id")
       .in("priority", ["high", "critical"])
       .eq("email_sent", false)
       .order("created_at", { ascending: true })
       .limit(50);
 
     if (error) {
-      console.error("Failed to fetch notifications:", error);
-      return new Response(JSON.stringify({ error: error.message }), {
+      console.error("Failed to fetch notifications:", error.code);
+      return new Response(JSON.stringify({ error: "Failed to fetch notifications" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -48,7 +93,7 @@ serve(async (req) => {
       });
     }
 
-    // Get user emails for notifications
+    // Get user names for notifications (no sensitive data)
     const userIds = [...new Set(notifications.map((n: any) => n.user_id))];
     const { data: profiles } = await supabase
       .from("profiles")
@@ -63,8 +108,7 @@ serve(async (req) => {
       const profile = profileMap.get(notif.user_id);
       
       // TODO: When Lovable Emails is configured, send email here
-      // For now, just log and mark as processed
-      console.log(`[NOTIFY-EMAIL] ${notif.priority.toUpperCase()}: "${notif.title}" → ${profile?.full_name || notif.user_id}`);
+      console.log(`[NOTIFY-EMAIL] ${notif.priority.toUpperCase()}: "${notif.title}" → ${profile?.full_name || 'unknown'}`);
       
       processedIds.push(notif.id);
     }
@@ -87,7 +131,7 @@ serve(async (req) => {
   } catch (e) {
     console.error("notify-email error:", e);
     return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
+      JSON.stringify({ error: "Internal server error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

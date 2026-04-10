@@ -17,6 +17,12 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
@@ -61,7 +67,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    const rawBody = await req.json();
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const parseResult = actionSchema.safeParse(rawBody);
     if (!parseResult.success) {
       return new Response(JSON.stringify({ error: "Invalid input", details: parseResult.error.flatten() }), {
@@ -76,14 +90,14 @@ Deno.serve(async (req) => {
     if (action === "list") {
       const { data: users, error: listError } = await adminClient.rpc("list_managed_users");
       if (listError) {
-        console.error("list_managed_users error:", listError);
+        console.error("list_managed_users error:", listError.code);
         return new Response(JSON.stringify({ error: "Failed to list users" }), {
           status: 500,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
 
-      // Group by user_id (a user may appear multiple times if linked to multiple clients)
+      // Group by user_id
       const grouped: Record<string, any> = {};
       for (const row of users || []) {
         if (!grouped[row.user_id]) {
@@ -138,10 +152,8 @@ Deno.serve(async (req) => {
 
     switch (action) {
       case "ban": {
-        // Ban for 100 years (effectively permanent)
-        const banUntil = new Date(Date.now() + 100 * 365 * 24 * 60 * 60 * 1000).toISOString();
         const { error } = await adminClient.auth.admin.updateUserById(userId, {
-          ban_duration: "876000h", // ~100 years
+          ban_duration: "876000h",
         });
         if (error) throw error;
         return new Response(JSON.stringify({ success: true, message: "User banned" }), {
@@ -168,7 +180,6 @@ Deno.serve(async (req) => {
       }
 
       case "resend_invite": {
-        // Get user email
         const { data: userData, error: userError } = await adminClient.auth.admin.getUserById(userId);
         if (userError || !userData?.user) {
           return new Response(JSON.stringify({ error: "User not found" }), {
@@ -182,7 +193,6 @@ Deno.serve(async (req) => {
         });
 
         if (inviteError) {
-          // If already confirmed, just generate a magic link
           if (inviteError.message?.includes("already been registered") || inviteError.message?.includes("already confirmed")) {
             const { error: linkError } = await adminClient.auth.admin.generateLink({
               type: "magiclink",
@@ -210,7 +220,7 @@ Deno.serve(async (req) => {
     }
   } catch (err) {
     console.error("manage-user error:", err);
-    return new Response(JSON.stringify({ error: (err as Error).message || "Internal server error" }), {
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -11,31 +11,82 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
   try {
+    // --- Auth: verify JWT ---
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Missing authorization' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+    const callerClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const token = authHeader.replace('Bearer ', '');
+    const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const callerId = claimsData.claims.sub;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    const { projectId } = await req.json();
-    if (!projectId) {
-      return new Response(JSON.stringify({ error: 'projectId required' }), {
+    // --- Input validation ---
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: 'Invalid JSON body' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    // Fetch project data
-    const { data: project } = await supabase.from('projects').select('*').eq('id', projectId).single();
+    const projectId = (body as any)?.projectId;
+    if (!projectId || typeof projectId !== 'string' || projectId.length > 100) {
+      return new Response(JSON.stringify({ error: 'projectId required (string, max 100 chars)' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // --- Authorization: verify caller can access this project ---
+    const { data: accessibleIds } = await supabase.rpc('accessible_project_ids', { _user_id: callerId });
+    if (!accessibleIds || !accessibleIds.includes(projectId)) {
+      return new Response(JSON.stringify({ error: 'Forbidden: no access to this project' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Fetch project data — only needed columns
+    const { data: project } = await supabase
+      .from('projects')
+      .select('id, name, status, start_date, deadline, budget, spent, client_id')
+      .eq('id', projectId)
+      .single();
+
     if (!project) {
       return new Response(JSON.stringify({ error: 'Project not found' }), {
         status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    const { data: client } = await supabase.from('clients').select('*').eq('id', project.client_id).single();
-    const { data: stages } = await supabase.from('stages').select('*').eq('project_id', projectId).order('order');
-    const { data: updates } = await supabase.from('updates').select('*').eq('project_id', projectId).eq('is_client_visible', true).order('created_at', { ascending: false }).limit(10);
-    const { data: approvals } = await supabase.from('approvals').select('*').eq('project_id', projectId).order('created_at', { ascending: false });
-    const { data: photos } = await supabase.from('project_photos').select('*').eq('project_id', projectId).order('created_at', { ascending: false }).limit(20);
+    const { data: client } = await supabase.from('clients').select('company').eq('id', project.client_id).single();
+    const { data: stages } = await supabase.from('stages').select('name, status, progress, start_date, end_date, order').eq('project_id', projectId).order('order');
+    const { data: updates } = await supabase.from('updates').select('title, content, created_at').eq('project_id', projectId).eq('is_client_visible', true).order('created_at', { ascending: false }).limit(10);
+    const { data: approvals } = await supabase.from('approvals').select('title, status, created_at').eq('project_id', projectId).order('created_at', { ascending: false });
+    const { data: photos } = await supabase.from('project_photos').select('url, caption').eq('project_id', projectId).order('created_at', { ascending: false }).limit(20);
 
     // Calculate progress
     const completedStages = (stages || []).filter((s: any) => s.status === 'completed').length;
