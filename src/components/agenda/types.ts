@@ -1,0 +1,197 @@
+/**
+ * Tipos e tokens do módulo Agenda.
+ */
+
+import type { LucideIcon } from 'lucide-react';
+import {
+  Users,
+  HardHat,
+  ListTodo,
+  Focus,
+  Palmtree,
+  GraduationCap,
+  AlertTriangle,
+  Phone,
+  CheckCircle2,
+  Calendar as CalendarIcon,
+} from 'lucide-react';
+
+export type ManualEventType =
+  | 'meeting'
+  | 'site_visit'
+  | 'internal_task'
+  | 'focus_block'
+  | 'time_off'
+  | 'training'
+  | 'other';
+
+export type ProjectedEventType = 'deadline' | 'call' | 'approval';
+
+export type EventType = ManualEventType | ProjectedEventType;
+
+export type EventSource = 'manual' | 'projected' | 'external';
+
+export type EventVisibility = 'private' | 'team';
+
+export type CalendarViewMode = 'week' | 'month' | 'agenda';
+
+export interface CalendarEvent {
+  id: string;
+  userId: string;
+  title: string;
+  description?: string;
+  startsAt: Date;
+  endsAt: Date;
+  allDay: boolean;
+  eventType: EventType;
+  source: EventSource;
+  location?: string;
+  visibility: EventVisibility;
+  recurrenceRule?: string;
+  recurrenceParentId?: string;
+  isException?: boolean;
+  exceptionDate?: Date;
+  externalSource?: 'google';
+  externalId?: string;
+  relatedEntity?: {
+    type: 'project' | 'stage' | 'installment' | 'call' | 'approval';
+    id: string;
+    label?: string;
+  };
+  attendees?: Array<{
+    userId: string;
+    name: string;
+    avatarUrl?: string;
+    status: 'pending' | 'accepted' | 'declined';
+  }>;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface EventTypeToken {
+  label: string;
+  icon: LucideIcon;
+  bgClass: string;
+  borderClass: string;
+  textClass: string;
+  accentClass: string;
+  pillClass: string;
+}
+
+export const EVENT_TYPE_TOKENS: Record<EventType, EventTypeToken> = {
+  meeting: {
+    label: 'Reunião',
+    icon: Users,
+    bgClass: 'bg-[hsl(var(--chart-1)/0.12)]',
+    borderClass: 'border-[hsl(var(--chart-1)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-1))]',
+    accentClass: 'bg-[hsl(var(--chart-1))]',
+    pillClass: 'bg-[hsl(var(--chart-1)/0.15)] text-[hsl(var(--chart-1))]',
+  },
+  site_visit: {
+    label: 'Visita de obra',
+    icon: HardHat,
+    bgClass: 'bg-[hsl(var(--chart-2)/0.12)]',
+    borderClass: 'border-[hsl(var(--chart-2)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-2))]',
+    accentClass: 'bg-[hsl(var(--chart-2))]',
+    pillClass: 'bg-[hsl(var(--chart-2)/0.15)] text-[hsl(var(--chart-2))]',
+  },
+  internal_task: {
+    label: 'Tarefa interna',
+    icon: ListTodo,
+    bgClass: 'bg-muted/60 dark:bg-muted/40',
+    borderClass: 'border-border',
+    textClass: 'text-foreground',
+    accentClass: 'bg-muted-foreground/60',
+    pillClass: 'bg-muted text-foreground',
+  },
+  focus_block: {
+    label: 'Bloqueio de foco',
+    icon: Focus,
+    bgClass: 'bg-black-haze-200/80 dark:bg-black-haze-800/60',
+    borderClass: 'border-black-haze-300 dark:border-black-haze-700',
+    textClass: 'text-black-haze-800 dark:text-black-haze-100',
+    accentClass: 'bg-black-haze-500',
+    pillClass:
+      'bg-black-haze-200 text-black-haze-800 dark:bg-black-haze-800 dark:text-black-haze-100',
+  },
+  time_off: {
+    label: 'Folga / ausência',
+    icon: Palmtree,
+    bgClass: 'bg-black-haze-100 dark:bg-black-haze-900',
+    borderClass: 'border-dashed border-black-haze-300 dark:border-black-haze-700',
+    textClass: 'text-muted-foreground',
+    accentClass: 'bg-black-haze-400',
+    pillClass: 'bg-black-haze-100 text-muted-foreground dark:bg-black-haze-900',
+  },
+  training: {
+    label: 'Treinamento',
+    icon: GraduationCap,
+    bgClass: 'bg-[hsl(var(--chart-3)/0.12)]',
+    borderClass: 'border-[hsl(var(--chart-3)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-3))]',
+    accentClass: 'bg-[hsl(var(--chart-3))]',
+    pillClass: 'bg-[hsl(var(--chart-3)/0.15)] text-[hsl(var(--chart-3))]',
+  },
+  other: {
+    label: 'Outro',
+    icon: CalendarIcon,
+    bgClass: 'bg-muted/60',
+    borderClass: 'border-border',
+    textClass: 'text-foreground',
+    accentClass: 'bg-muted-foreground/60',
+    pillClass: 'bg-muted text-foreground',
+  },
+  deadline: {
+    label: 'Prazo',
+    icon: AlertTriangle,
+    bgClass: 'bg-[hsl(var(--status-warning)/0.12)]',
+    borderClass: 'border-[hsl(var(--status-warning)/0.35)]',
+    textClass: 'text-[hsl(var(--status-warning))]',
+    accentClass: 'bg-[hsl(var(--status-warning))]',
+    pillClass: 'bg-[hsl(var(--status-warning)/0.15)] text-[hsl(var(--status-warning))]',
+  },
+  call: {
+    label: 'Chamada',
+    icon: Phone,
+    bgClass: 'bg-[hsl(var(--chart-1)/0.12)]',
+    borderClass: 'border-[hsl(var(--chart-1)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-1))]',
+    accentClass: 'bg-[hsl(var(--chart-1))]',
+    pillClass: 'bg-[hsl(var(--chart-1)/0.15)] text-[hsl(var(--chart-1))]',
+  },
+  approval: {
+    label: 'Aprovação',
+    icon: CheckCircle2,
+    bgClass: 'bg-[hsl(var(--chart-4)/0.12)]',
+    borderClass: 'border-[hsl(var(--chart-4)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-4))]',
+    accentClass: 'bg-[hsl(var(--chart-4))]',
+    pillClass: 'bg-[hsl(var(--chart-4)/0.15)] text-[hsl(var(--chart-4))]',
+  },
+};
+
+export const WORKDAY_START_HOUR = 6;
+export const WORKDAY_END_HOUR = 22;
+export const HOUR_HEIGHT_PX = 48;
+export const TIME_SNAP_MINUTES = 15;
+export const DEFAULT_EVENT_DURATION_MINUTES = 60;
+
+export function isEditableEvent(event: CalendarEvent): boolean {
+  return event.source === 'manual';
+}
+
+export function isRecurringEvent(event: CalendarEvent): boolean {
+  return Boolean(event.recurrenceRule) || Boolean(event.recurrenceParentId);
+}
+
+export const CREATABLE_EVENT_TYPES: ManualEventType[] = [
+  'meeting',
+  'site_visit',
+  'internal_task',
+  'focus_block',
+  'training',
+  'time_off',
+  'other',
+];
