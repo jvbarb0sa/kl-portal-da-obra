@@ -420,8 +420,9 @@ export default function InternalAgenda() {
         onClose={() => setQuickCreate({ open: false, anchor: null, defaultStart: new Date() })}
         onSave={handleQuickCreateSave}
         onExpand={(payload) => {
-          handleQuickCreateSave(payload);
-        }}
+          setQuickCreate({ open: false, anchor: null, defaultStart: new Date() });
+          setNewEventDialog({ open: true, defaultStart: payload.startsAt });
+        }
       />
 
       <EventDetailPopover
