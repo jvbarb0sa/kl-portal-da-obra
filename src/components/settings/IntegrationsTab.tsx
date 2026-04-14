@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, MessageSquare, Hash, Zap, FolderSync, Workflow, ExternalLink, Check, Loader2, Plug } from 'lucide-react';
+import { Calendar, MessageSquare, Hash, Zap, FolderSync, Workflow, ExternalLink, Check, Loader2, Plug, Download, FileJson, FileSpreadsheet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
@@ -27,12 +28,37 @@ const integrations: Integration[] = [
   { id: 'n8n', name: 'n8n', description: 'Automações avançadas', icon: Workflow, status: 'coming_soon' },
 ];
 
+function downloadFile(content: string, filename: string, type: string) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function toCsv(rows: Record<string, unknown>[]): string {
+  if (!rows.length) return '';
+  const headers = Object.keys(rows[0]);
+  const lines = [headers.join(',')];
+  for (const row of rows) {
+    lines.push(headers.map(h => {
+      const v = row[h];
+      const s = v == null ? '' : String(v);
+      return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g, '""')}"` : s;
+    }).join(','));
+  }
+  return lines.join('\n');
+}
+
 export default function IntegrationsTab() {
   const { toast } = useToast();
   const [webhookUrl, setWebhookUrl] = useState(() => localStorage.getItem('zapier_webhook') || '');
   const [saved, setSaved] = useState(() => !!localStorage.getItem('zapier_webhook'));
   const [testing, setTesting] = useState(false);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<string | null>(null);
 
   const handleSaveWebhook = () => {
     if (!webhookUrl.trim()) return;
@@ -62,6 +88,54 @@ export default function IntegrationsTab() {
     }
   };
 
+  const handleExport = useCallback(async (format: 'json' | 'csv') => {
+    setExporting(format);
+    try {
+      const [projectsRes, stagesRes, costsRes, installmentsRes, clientsRes] = await Promise.all([
+        supabase.from('projects').select('*'),
+        supabase.from('stages').select('*'),
+        supabase.from('costs').select('*'),
+        supabase.from('installments').select('*'),
+        supabase.from('clients').select('*'),
+      ]);
+
+      const now = new Date().toISOString().slice(0, 10);
+
+      if (format === 'json') {
+        const payload = {
+          exported_at: new Date().toISOString(),
+          source: 'KL Control',
+          projects: projectsRes.data || [],
+          stages: stagesRes.data || [],
+          costs: costsRes.data || [],
+          installments: installmentsRes.data || [],
+          clients: clientsRes.data || [],
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `kl-control-export-${now}.json`, 'application/json');
+      } else {
+        // CSV: export each table as separate file in a single zip-like download (individual files)
+        const tables = [
+          { name: 'projetos', data: projectsRes.data || [] },
+          { name: 'etapas', data: stagesRes.data || [] },
+          { name: 'custos', data: costsRes.data || [] },
+          { name: 'parcelas', data: installmentsRes.data || [] },
+          { name: 'clientes', data: clientsRes.data || [] },
+        ];
+        for (const table of tables) {
+          if (table.data.length > 0) {
+            downloadFile(toCsv(table.data as Record<string, unknown>[]), `kl-${table.name}-${now}.csv`, 'text/csv');
+          }
+        }
+      }
+
+      toast({ title: 'Exportação concluída', description: format === 'json' ? 'Arquivo JSON gerado com sucesso.' : 'Arquivos CSV gerados com sucesso.' });
+    } catch {
+      toast({ title: 'Erro na exportação', description: 'Não foi possível exportar os dados.', variant: 'destructive' });
+    } finally {
+      setExporting(null);
+    }
+  }, [toast]);
+
   const statusBadge = (status: Integration['status']) => {
     if (status === 'coming_soon') return <Badge variant="secondary" className="text-[10px] px-2 py-0.5">Em breve</Badge>;
     if (status === 'connected') return <Badge className="bg-green-500/10 text-green-600 border-green-500/20 text-[10px] px-2 py-0.5">Conectado</Badge>;
@@ -82,6 +156,43 @@ export default function IntegrationsTab() {
           </div>
         </div>
       </div>
+
+      {/* EXPORT CARD */}
+      <motion.div variants={fadeUp} initial="hidden" animate="visible" className="bg-card border border-border rounded-[6px] p-5 space-y-4">
+        <div className="flex items-start justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex items-center justify-center w-10 h-10 rounded-[6px] bg-primary/10 shrink-0">
+              <Download className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm text-foreground">Exportar Dados</span>
+                <Badge className="bg-green-500/10 text-green-600 border-green-500/20 text-[10px] px-2 py-0.5">Disponível</Badge>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">Exporte projetos, custos, parcelas e clientes para importar no Notion ou outras ferramentas.</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-2 border-t border-border pt-4">
+          <Button
+            size="sm"
+            onClick={() => handleExport('json')}
+            disabled={!!exporting}
+          >
+            {exporting === 'json' ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <FileJson className="h-3.5 w-3.5 mr-1.5" />}
+            Exportar JSON
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleExport('csv')}
+            disabled={!!exporting}
+          >
+            {exporting === 'csv' ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5" />}
+            Exportar CSV
+          </Button>
+        </div>
+      </motion.div>
 
       {/* GRID */}
       <motion.div variants={stagger} initial="hidden" animate="visible" className="grid grid-cols-1 md:grid-cols-2 gap-4">
