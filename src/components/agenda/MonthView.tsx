@@ -106,10 +106,7 @@ export function MonthView({
   }, [events]);
 
   return (
-    <div className={cn(
-      'relative flex flex-col h-full overflow-hidden',
-      'rounded-[6px] border border-border bg-card',
-    )}>
+    <div className="relative flex flex-col h-full overflow-hidden bg-card">
       {/* ── Weekday header ── */}
       <div className="grid grid-cols-7 border-b border-border/80 bg-card">
         {WEEKDAY_LABELS.map((label, i) => (
