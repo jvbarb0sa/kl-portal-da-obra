@@ -192,9 +192,9 @@ const ClientDashboard = () => {
         >
           <DashboardActivityFeed items={sortedActivity} />
         </motion.div>
-        {/* ZONA 4 - Weekly Progress + Mini-Gantt */}
+        {/* ZONA 5 - Weekly Progress + Mini-Gantt */}
         <motion.div
-          {...zone4Motion}
+          {...zone5Motion}
           className="w-full grid grid-cols-1 lg:grid-cols-2 gap-4"
         >
           {/* Weekly Progress Chart */}
