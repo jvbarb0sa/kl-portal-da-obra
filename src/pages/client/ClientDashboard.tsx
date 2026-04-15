@@ -161,9 +161,17 @@ const ClientDashboard = () => {
           />
         </motion.div>
 
-        {/* ZONA 2 - Obra em Destaque */}
+        {/* ZONA 2 - Quick Access Strip */}
+        <motion.div {...zone2Motion} style={{ width: '100%' }}>
+          <DashboardQuickAccess
+            activeProjects={activeProjects}
+            totalPendingApprovals={totalPendingApprovals}
+          />
+        </motion.div>
+
+        {/* ZONA 3 - Obra em Destaque */}
         {spotlightProject && (
-          <motion.div {...zone2Motion} style={{ width: '100%' }}>
+          <motion.div {...zone3Motion} style={{ width: '100%' }}>
             <DashboardProjectSpotlight
               project={spotlightProject}
               otherProjects={otherProjects}
@@ -172,16 +180,12 @@ const ClientDashboard = () => {
           </motion.div>
         )}
 
-        {/* ZONA 3 - Feed + Quick Access */}
+        {/* ZONA 4 - Activity Feed */}
         <motion.div
-          {...zone3Motion}
-          className="w-full grid grid-cols-1 md:grid-cols-[1fr_320px] gap-4"
+          {...zone4Motion}
+          className="w-full"
         >
           <DashboardActivityFeed items={sortedActivity} />
-          <DashboardQuickAccess
-            activeProjects={activeProjects}
-            totalPendingApprovals={totalPendingApprovals}
-          />
         </motion.div>
         {/* ZONA 4 - Weekly Progress + Mini-Gantt */}
         <motion.div
