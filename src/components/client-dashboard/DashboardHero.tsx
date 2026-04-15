@@ -220,9 +220,8 @@ export function DashboardHero({
           className="hidden md:flex items-center shrink-0 bg-secondary/70 border border-border/60"
           style={{
             borderRadius: 6,
-            padding: '28px 16px',
+            padding: '20px 26px',
             alignSelf: 'center',
-            gap: 4,
           }}
           custom={2}
           initial="hidden"
@@ -230,8 +229,8 @@ export function DashboardHero({
           variants={childVariants}
         >
           {/* Obras */}
-          <div className="text-center relative" style={{ padding: '0 32px' }}>
-            <p className="text-foreground tabular-nums" style={{ fontSize: 30, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 6 }}>
+          <div className="text-center relative" style={{ padding: '0 24px' }}>
+            <p className="text-foreground tabular-nums" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 4 }}>
               <AnimatedNumber value={activeProjectsCount} />
             </p>
             <Sparkline
@@ -239,20 +238,20 @@ export function DashboardHero({
                 const b = Math.max(1, activeProjectsCount - 1);
                 return [b, b, b + 1, b, activeProjectsCount, activeProjectsCount, activeProjectsCount];
               })()}
-              width={48}
-              height={18}
+              width={44}
+              height={16}
               color="hsl(var(--foreground))"
-              className="mx-auto mb-1.5"
+              className="mx-auto mb-1"
             />
-            <p className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-              Ativas
+            <p className="text-muted-foreground/60" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              Obras
             </p>
             <div className="absolute bg-border/60" style={{ right: 0, top: '10%', bottom: '10%', width: 1 }} />
           </div>
 
           {/* Progresso */}
-          <div className="text-center relative" style={{ padding: '0 32px' }}>
-            <p className="text-foreground tabular-nums" style={{ fontSize: 30, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 6 }}>
+          <div className="text-center relative" style={{ padding: '0 24px' }}>
+            <p className="text-foreground tabular-nums" style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 4 }}>
               <AnimatedNumber value={avgProgress} suffix="%" />
             </p>
             <Sparkline
@@ -260,12 +259,12 @@ export function DashboardHero({
                 const p = avgProgress;
                 return [Math.max(0, p - 15), Math.max(0, p - 10), Math.max(0, p - 6), Math.max(0, p - 3), Math.max(0, p - 1), p, p];
               })()}
-              width={48}
-              height={18}
+              width={44}
+              height={16}
               color="hsl(var(--primary))"
-              className="mx-auto mb-1.5"
+              className="mx-auto mb-1"
             />
-            <p className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <p className="text-muted-foreground/60" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               Progresso
             </p>
             {nearestDeadlineDays !== undefined && (
@@ -275,9 +274,9 @@ export function DashboardHero({
 
           {/* Prazo */}
           {nearestDeadlineDays !== undefined && (
-            <div className="text-center" style={{ padding: '0 32px' }}>
+            <div className="text-center" style={{ padding: '0 24px' }}>
               <p className="tabular-nums" style={{
-                fontSize: 30, fontWeight: 600, lineHeight: 1, marginBottom: 6,
+                fontSize: 26, fontWeight: 600, lineHeight: 1, marginBottom: 4,
                 letterSpacing: '-0.5px',
                 color: nearestDeadlineDays < 0
                   ? 'hsl(var(--destructive))'
@@ -292,13 +291,13 @@ export function DashboardHero({
                   const d = Math.abs(nearestDeadlineDays);
                   return [d + 14, d + 10, d + 7, d + 4, d + 2, d, d];
                 })()}
-                width={48}
-                height={18}
+                width={44}
+                height={16}
                 color={nearestDeadlineDays < 0 ? 'hsl(var(--destructive))' : nearestDeadlineDays < 30 ? 'hsl(var(--status-warning))' : 'hsl(var(--muted-foreground))'}
-                className="mx-auto mb-1.5"
+                className="mx-auto mb-1"
               />
-              <p className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                {nearestDeadlineDays < 0 ? 'Atraso' : 'Prazo mais próx.'}
+              <p className="text-muted-foreground/60" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
               </p>
             </div>
           )}
