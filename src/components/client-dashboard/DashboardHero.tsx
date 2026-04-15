@@ -220,7 +220,7 @@ export function DashboardHero({
           className="hidden md:flex items-center shrink-0 bg-secondary/70 border border-border/60"
           style={{
             borderRadius: 6,
-            padding: '28px 16px',
+            padding: '40px 16px',
             alignSelf: 'center',
             gap: 4,
           }}
