@@ -106,34 +106,28 @@ export function MonthView({
   }, [events]);
 
   return (
-    <div
-      className={cn(
-        'relative flex flex-col h-full overflow-hidden',
-        'rounded-lg border border-border bg-card',
-      )}
-    >
-      {/* Weekday header */}
-      <div className={cn(
-        'grid grid-cols-7',
-        'bg-muted/40 dark:bg-muted/20',
-        'border-b border-border',
-      )}>
+    <div className={cn(
+      'relative flex flex-col h-full overflow-hidden',
+      'rounded-[6px] border border-border bg-card',
+    )}>
+      {/* ── Weekday header ── */}
+      <div className="grid grid-cols-7 border-b border-border/80 bg-card">
         {WEEKDAY_LABELS.map((label, i) => (
           <div
             key={label}
             className={cn(
-              'px-3 py-3 text-center',
-              i > 0 && 'border-l border-border/40',
+              'py-2.5 text-center',
+              i > 0 && 'border-l border-border/30',
             )}
           >
-            <span className="text-[10px] uppercase tracking-[0.12em] font-semibold text-muted-foreground/70">
+            <span className="text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground/60">
               {label}
             </span>
           </div>
         ))}
       </div>
 
-      {/* Day grid */}
+      {/* ── Day grid ── */}
       <div className="flex-1 grid grid-cols-7 auto-rows-fr">
         {days.map((day, idx) => {
           const dayKey = day.toDateString();
@@ -149,34 +143,21 @@ export function MonthView({
           const row = Math.floor(idx / 7);
 
           return (
-            <motion.div
+            <div
               key={dayKey}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.25, delay: idx * 0.006, ease: 'easeOut' }}
               className={cn(
-                'group relative flex flex-col items-stretch text-left',
-                'min-h-[100px] p-2 cursor-pointer',
-                'transition-colors duration-200',
+                'group relative flex flex-col text-left',
+                'min-h-[90px] cursor-pointer',
+                'transition-colors duration-150',
 
-                col > 0 && 'border-l border-border/50',
-                row > 0 && 'border-t border-border/50',
+                col > 0 && 'border-l border-border/30',
+                row > 0 && 'border-t border-border/30',
 
-                inMonth
-                  ? 'bg-card'
-                  : 'bg-muted/30 dark:bg-muted/10',
+                inMonth ? 'bg-card' : 'bg-muted/20 dark:bg-muted/5',
+                today && 'bg-primary/[0.02]',
+                isDrop && 'bg-primary/[0.06]',
 
-                inMonth && 'bg-gradient-to-b from-card to-black-haze-50/30 dark:from-card dark:to-black-haze-950/20',
-
-                today && [
-                  'bg-primary/[0.025] dark:bg-primary/[0.05]',
-                  'ring-1 ring-inset ring-primary/25',
-                ],
-
-                isDrop && 'bg-primary/[0.08]',
-
-                'hover:bg-black-haze-50/80 dark:hover:bg-black-haze-900/40',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:z-10',
+                'hover:bg-muted/30 dark:hover:bg-muted/15',
               )}
               onClick={() => onDayClick?.(day)}
               onDragOver={handleDragOver(format(day, 'yyyy-MM-dd'))}
@@ -184,32 +165,27 @@ export function MonthView({
               onDrop={handleDrop(day)}
             >
               {/* Day number */}
-              <div className="flex items-start justify-between mb-1.5">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={cn(
-                      'text-[13px] font-semibold tabular-nums',
-                      !inMonth && 'text-muted-foreground/40',
-                      inMonth && !today && 'text-foreground/85',
-                      today && 'text-primary font-bold',
-                    )}
-                  >
-                    {format(day, 'd')}
-                  </span>
-                  {today && (
-                    <span className="h-1 w-1 rounded-full bg-primary shrink-0" aria-hidden="true" />
+              <div className="flex items-center justify-between px-2 pt-1.5 pb-1">
+                <span
+                  className={cn(
+                    'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums',
+                    !inMonth && 'text-muted-foreground/30',
+                    inMonth && !today && 'text-foreground/80',
+                    today && 'bg-primary text-primary-foreground font-semibold text-[11px]',
                   )}
-                </div>
+                >
+                  {format(day, 'd')}
+                </span>
 
                 {hiddenCount > 0 && (
-                  <span className="text-[10px] text-muted-foreground/70 tabular-nums">
+                  <span className="text-[10px] text-muted-foreground/50 tabular-nums font-medium">
                     +{hiddenCount}
                   </span>
                 )}
               </div>
 
-              {/* Events */}
-              <div className="flex-1 flex flex-col gap-1 min-h-0">
+              {/* Event pills */}
+              <div className="flex-1 flex flex-col gap-[2px] px-1 pb-1 min-h-0 overflow-hidden">
                 {visibleEvents.map((ev) => {
                   const token = EVENT_TYPE_TOKENS[ev.eventType];
                   const startStr = format(ev.startsAt, 'HH:mm');
@@ -236,29 +212,29 @@ export function MonthView({
                         onEventClick(ev, e.currentTarget);
                       }}
                       className={cn(
-                        'flex items-center gap-1.5 w-full',
-                        'h-[18px] px-1.5 rounded-[3px]',
-                        'transition-all duration-150',
-                        'hover:bg-black-haze-100/60 dark:hover:bg-black-haze-800/40',
-                        'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-offset-1',
-                        ev.id === selectedEventId && 'ring-1 ring-primary ring-offset-1 ring-offset-card',
+                        'flex items-center gap-1 w-full',
+                        'h-[20px] px-1.5 rounded-[3px]',
+                        'transition-colors duration-100',
+                        token.bgClass,
+                        'hover:brightness-95 dark:hover:brightness-110',
+                        'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
+                        ev.id === selectedEventId && 'ring-1 ring-primary',
                       )}
                       aria-label={`${token.label}: ${ev.title} às ${startStr}`}
                     >
-                      <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', token.accentClass)} aria-hidden="true" />
                       {!ev.allDay && (
-                        <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+                        <span className={cn('text-[9px] tabular-nums shrink-0 font-medium', token.textClass, 'opacity-70')}>
                           {startStr}
                         </span>
                       )}
-                      <span className="text-[11px] font-medium text-foreground truncate">
+                      <span className={cn('text-[10px] font-semibold truncate', token.textClass)}>
                         {ev.title}
                       </span>
                     </button>
                   );
                 })}
               </div>
-            </motion.div>
+            </div>
           );
         })}
       </div>

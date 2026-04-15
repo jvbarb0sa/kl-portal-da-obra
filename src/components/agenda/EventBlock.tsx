@@ -28,7 +28,7 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
     const token = isOverdueDeadline
       ? {
           ...baseToken,
-          bgClass: 'bg-[hsl(var(--status-error)/0.12)]',
+          bgClass: 'bg-[hsl(var(--status-error)/0.14)]',
           borderClass: 'border-[hsl(var(--status-error)/0.4)]',
           textClass: 'text-[hsl(var(--status-error))]',
           accentClass: 'bg-[hsl(var(--status-error))]',
@@ -85,60 +85,61 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
         className={cn(
           'group relative w-full h-full text-left',
           'rounded-[4px] overflow-hidden',
-          'transition-all duration-100',
-          'hover:brightness-95',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card',
+          'transition-all duration-150',
           token.bgClass,
-          isProjected && 'opacity-80',
-          isSelected && 'ring-2 ring-primary ring-offset-1 ring-offset-card',
-          isDraggable && 'cursor-grab active:cursor-grabbing'
+          'border-l-[3px]',
+          token.borderClass.replace('border-', 'border-l-'),
+          // Hover: subtle brightness lift
+          'hover:brightness-[0.96] dark:hover:brightness-110',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card',
+          isProjected && 'opacity-75 border-l-dashed',
+          isSelected && 'ring-2 ring-primary ring-offset-1 ring-offset-card brightness-95',
+          isDraggable && 'cursor-grab active:cursor-grabbing',
         )}
         aria-label={`${token.label}: ${event.title}, ${startStr} até ${endStr}`}
       >
-        {/* Left accent bar */}
-        <div
-          className={cn('absolute left-0 top-0 bottom-0 w-[3px] rounded-l-[4px]', token.accentClass)}
-          aria-hidden="true"
-        />
-
-        <div className={cn('pl-2.5 pr-1.5', compact ? 'py-0.5' : 'py-1')}>
-          <div className="flex items-start gap-1">
-            <div className="flex-1 min-w-0">
-              <div
-                className={cn(
-                  'text-[11px] font-semibold leading-tight truncate',
-                  token.textClass
-                )}
-              >
-                {event.title}
-              </div>
-
-              {!compact && (
-                <div className="text-[10px] mt-0.5 truncate tabular-nums" style={{ color: 'inherit', opacity: 0.6 }}>
-                  {startStr} – {endStr}
-                  {event.location && (
-                    <span> · {event.location}</span>
-                  )}
-                </div>
+        <div className={cn('px-2', compact ? 'py-[2px]' : 'py-1.5')}>
+          {/* Title row */}
+          <div className="flex items-center gap-1 min-w-0">
+            <span
+              className={cn(
+                'font-semibold truncate leading-tight',
+                compact ? 'text-[10px]' : 'text-[11px]',
+                token.textClass,
               )}
-            </div>
+            >
+              {event.title}
+            </span>
 
-            {/* Status icons */}
-            <div className="flex items-center gap-0.5 shrink-0 mt-0.5">
+            {/* Inline badges */}
+            <div className="flex items-center gap-0.5 shrink-0 ml-auto">
               {recurring && (
-                <Repeat className="h-2.5 w-2.5 text-muted-foreground/50" aria-label="Evento recorrente" />
+                <Repeat className="h-2.5 w-2.5 text-muted-foreground/40" aria-label="Recorrente" />
               )}
               {isProjected && (
-                <Link2 className="h-2.5 w-2.5 text-muted-foreground/50" aria-label="Projetado" />
+                <Link2 className="h-2.5 w-2.5 text-muted-foreground/40" aria-label="Projetado" />
               )}
               {isExternal && (
-                <Cloud className="h-2.5 w-2.5 text-muted-foreground/50" aria-label="Sincronizado" />
+                <Cloud className="h-2.5 w-2.5 text-muted-foreground/40" aria-label="Sincronizado" />
               )}
               {event.visibility === 'private' && (
-                <Lock className="h-2.5 w-2.5 text-muted-foreground/50" aria-label="Privado" />
+                <Lock className="h-2.5 w-2.5 text-muted-foreground/40" aria-label="Privado" />
               )}
             </div>
           </div>
+
+          {/* Time + location (non-compact) */}
+          {!compact && (
+            <div className={cn(
+              'text-[10px] mt-0.5 leading-tight truncate tabular-nums',
+              token.textClass, 'opacity-65',
+            )}>
+              {startStr} – {endStr}
+              {event.location && (
+                <span className="opacity-80"> · {event.location}</span>
+              )}
+            </div>
+          )}
         </div>
       </button>
     );
