@@ -38,6 +38,11 @@ const zone4Motion = {
   animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.38, ease: 'easeOut' } },
 };
 
+const zone5Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.48, ease: 'easeOut' } },
+};
+
 const ClientDashboard = () => {
   useProjectStore();
   useChecklistStore();
@@ -161,9 +166,17 @@ const ClientDashboard = () => {
           />
         </motion.div>
 
-        {/* ZONA 2 - Obra em Destaque */}
+        {/* ZONA 2 - Quick Access Strip */}
+        <motion.div {...zone2Motion} style={{ width: '100%' }}>
+          <DashboardQuickAccess
+            activeProjects={activeProjects}
+            totalPendingApprovals={totalPendingApprovals}
+          />
+        </motion.div>
+
+        {/* ZONA 3 - Obra em Destaque */}
         {spotlightProject && (
-          <motion.div {...zone2Motion} style={{ width: '100%' }}>
+          <motion.div {...zone3Motion} style={{ width: '100%' }}>
             <DashboardProjectSpotlight
               project={spotlightProject}
               otherProjects={otherProjects}
@@ -172,20 +185,16 @@ const ClientDashboard = () => {
           </motion.div>
         )}
 
-        {/* ZONA 3 - Feed + Quick Access */}
-        <motion.div
-          {...zone3Motion}
-          className="w-full grid grid-cols-1 md:grid-cols-[1fr_320px] gap-4"
-        >
-          <DashboardActivityFeed items={sortedActivity} />
-          <DashboardQuickAccess
-            activeProjects={activeProjects}
-            totalPendingApprovals={totalPendingApprovals}
-          />
-        </motion.div>
-        {/* ZONA 4 - Weekly Progress + Mini-Gantt */}
+        {/* ZONA 4 - Activity Feed */}
         <motion.div
           {...zone4Motion}
+          className="w-full"
+        >
+          <DashboardActivityFeed items={sortedActivity} />
+        </motion.div>
+        {/* ZONA 5 - Weekly Progress + Mini-Gantt */}
+        <motion.div
+          {...zone5Motion}
           className="w-full grid grid-cols-1 lg:grid-cols-2 gap-4"
         >
           {/* Weekly Progress Chart */}
