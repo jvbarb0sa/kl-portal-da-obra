@@ -122,7 +122,10 @@ export function WeekView({
   );
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-card">
+    <div className={cn(
+      'flex flex-col h-full overflow-hidden',
+      'rounded-[6px] border border-border bg-card',
+    )}>
       {/* ── Sticky day header ── */}
       <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-border/80 bg-card z-10">
         {/* gutter */}
