@@ -1,5 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { ImportStagesWizard } from '@/components/ImportStagesWizard';
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { formatCurrency } from '@/lib/utils';
 import { EditStageDialog } from '@/components/EditStageDialog';
 import { getProjectStages, getProjectCalls, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
