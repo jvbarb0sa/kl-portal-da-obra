@@ -177,6 +177,28 @@ const ClientDashboard = () => {
           />
         </motion.div>
 
+        {/* ZONA 2.5 - Mapa */}
+        {activeProjects.some(p => p.latitude != null) && (
+          <motion.div {...zone2Motion} style={{ width: '100%' }}>
+            <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
+              <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
+                <div className="flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
+                    <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Localização das Obras</h3>
+                </div>
+              </div>
+              <Separator />
+              <ProjectMap
+                projects={activeProjects}
+                height={280}
+                onProjectClick={(id) => navigate(`/client/projects/${id}`)}
+              />
+            </div>
+          </motion.div>
+        )}
+
         {/* ZONA 3 - Obra em Destaque */}
         {spotlightProject && (
           <motion.div {...zone3Motion} style={{ width: '100%' }}>
