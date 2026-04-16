@@ -12,6 +12,7 @@ import { Loader2 } from 'lucide-react';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Nome deve ter pelo menos 2 caracteres').max(120),
+  cep: z.string().max(9).optional().default(''),
   address: z.string().max(200).optional().default(''),
   description: z.string().max(500).optional().default(''),
   deadline: z.string().min(1, 'Prazo é obrigatório'),
@@ -32,7 +33,7 @@ export function CreateProjectDialog({ open, onOpenChange, clientId, onCreated }:
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', address: '', description: '', deadline: '' },
+    defaultValues: { name: '', cep: '', address: '', description: '', deadline: '' },
   });
 
   const handleOpenChange = (v: boolean) => {
