@@ -123,6 +123,13 @@ const InternalProjectDetail = () => {
         <BudgetCard spent={getProjectSpent(project.id)} budget={project.budget} />
       </div>
 
+      {/* Project location map */}
+      {project.latitude && project.longitude && (
+        <div className="mb-8">
+          <ProjectLocationMap project={project} />
+        </div>
+      )}
+
       {/* Stage progress */}
       <div className="panel p-5 mb-8">
         <div className="flex items-center justify-between mb-4">
