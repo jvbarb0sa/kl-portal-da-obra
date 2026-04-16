@@ -305,15 +305,22 @@ export function CreateProjectWizard({
       }
     }
 
+    const fullAddress = [address.trim(), neighborhood.trim(), city.trim(), state.trim()].filter(Boolean).join(', ');
     addProjectMutation.mutate({
       name: name.trim(),
       clientId: finalClientId,
       description: description.trim(),
-      address: address.trim(),
+      address: fullAddress,
       startDate: startDate || new Date().toISOString().slice(0, 10),
       deadline,
       budget: Math.round(Number(budget) / 100) || 0,
       status: status as Project['status'],
+      cep: cep.replace(/\D/g, '') || undefined,
+      city: city.trim() || undefined,
+      state: state.trim() || undefined,
+      neighborhood: neighborhood.trim() || undefined,
+      latitude: latitude ?? undefined,
+      longitude: longitude ?? undefined,
     }, {
       onSuccess: (projectId) => {
         toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
