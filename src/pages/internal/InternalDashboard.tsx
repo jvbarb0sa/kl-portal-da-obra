@@ -33,7 +33,7 @@ import {
   ArrowRight, AlertTriangle, Calendar, ChevronRight, LayoutGrid,
   Activity, Users, DollarSign, TrendingUp, Target, Zap, CheckCircle2,
   Briefcase, Sun, Moon, Sunset, Shield, Clock, Wallet, BarChart3,
-  ArrowUpRight, FileCheck, Brain, GanttChart, TrendingDown,
+  ArrowUpRight, FileCheck, Brain, GanttChart, TrendingDown, MapPin,
 } from 'lucide-react';
 import { ProjectMap } from '@/components/ProjectMap';
 
