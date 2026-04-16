@@ -33,7 +33,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { format, isPast, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import type { DocumentType } from '@/types';
+import type { DocumentType, Project } from '@/types';
 import { Textarea } from '@/components/ui/textarea';
 import { useInstallments, usePayments } from '@/hooks/useProjectFinancial';
 import { FinancialGateway } from '@/components/financial/FinancialGateway';
