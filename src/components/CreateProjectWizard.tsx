@@ -97,7 +97,14 @@ export function CreateProjectWizard({
 
   // Step 1 - Obra
   const [name, setName] = useState('');
+  const [cep, setCep] = useState('');
+  const [cepLoading, setCepLoading] = useState(false);
   const [address, setAddress] = useState('');
+  const [neighborhood, setNeighborhood] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
   const [description, setDescription] = useState('');
 
   // Step 2 - Planejamento
@@ -112,8 +119,10 @@ export function CreateProjectWizard({
     setCnpjNotFound(false); setManualMode(false); setManualRazao('');
     setManualFantasia(''); setClientId(''); setUseExistingClient(false);
     setExistingClientMatch(null);
-    setName('');
-    setAddress(''); setDescription('');
+    setName(''); setCep(''); setCepLoading(false);
+    setAddress(''); setNeighborhood(''); setCity(''); setState('');
+    setLatitude(null); setLongitude(null);
+    setDescription('');
     setStartDate(''); setDeadline(''); setBudget('');
     setStatus('active'); setNameError('');
     cgu.reset();
