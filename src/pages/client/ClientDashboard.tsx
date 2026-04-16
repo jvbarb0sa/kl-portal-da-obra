@@ -13,8 +13,9 @@ import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkelet
 import { WeeklyProgressChart } from '@/components/dashboard/WeeklyProgressChart';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
-import { BarChart3, GanttChart, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { BarChart3, GanttChart, ArrowRight, MapPin } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ProjectMap } from '@/components/ProjectMap';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -146,6 +147,8 @@ const ClientDashboard = () => {
       </div>
     );
   }
+
+  const navigate = useNavigate();
 
   return (
     <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
