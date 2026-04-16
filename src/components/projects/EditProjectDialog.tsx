@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { formatCurrency } from '@/lib/utils';
 import { useUpdateProject } from '@/hooks/useSupabaseMutations';
 import { useToast } from '@/hooks/use-toast';
+import { Loader2, MapPin, Search } from 'lucide-react';
 import type { Project, Client } from '@/types';
 
 interface Props {
@@ -16,6 +17,12 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+const maskCep = (v: string) => {
+  const clean = v.replace(/\D/g, '').slice(0, 8);
+  if (clean.length > 5) return clean.slice(0, 5) + '-' + clean.slice(5);
+  return clean;
+};
 
 export function EditProjectDialog({ project, clients, open, onOpenChange }: Props) {
   const { toast } = useToast();
@@ -30,6 +37,15 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
   const [budget, setBudget] = useState('');
   const [status, setStatus] = useState<string>('active');
 
+  // Location fields
+  const [cep, setCep] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [neighborhood, setNeighborhood] = useState('');
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
+  const [cepLoading, setCepLoading] = useState(false);
+
   useEffect(() => {
     if (project) {
       setName(project.name);
@@ -40,8 +56,42 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
       setDeadline(project.deadline);
       setBudget(String(project.budget));
       setStatus(project.status);
+      setCep(project.cep || '');
+      setCity(project.city || '');
+      setState(project.state || '');
+      setNeighborhood(project.neighborhood || '');
+      setLatitude(project.latitude ?? null);
+      setLongitude(project.longitude ?? null);
     }
   }, [project]);
+
+  const handleCepSearch = async (rawCep: string) => {
+    const clean = rawCep.replace(/\D/g, '');
+    if (clean.length !== 8) return;
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${clean}/json/`);
+      const data = await res.json();
+      if (!data.erro) {
+        setAddress(data.logradouro || '');
+        setNeighborhood(data.bairro || '');
+        setCity(data.localidade || '');
+        setState(data.uf || '');
+        try {
+          const geoQuery = encodeURIComponent(`${data.logradouro || ''}, ${data.bairro || ''}, ${data.localidade || ''}, ${data.uf || ''}, Brasil`);
+          const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${geoQuery}&format=json&limit=1`, {
+            headers: { 'User-Agent': 'KLControl/1.0' },
+          });
+          const geoData = await geoRes.json();
+          if (geoData.length > 0) {
+            setLatitude(parseFloat(geoData[0].lat));
+            setLongitude(parseFloat(geoData[0].lon));
+          }
+        } catch { /* geocoding is best-effort */ }
+      }
+    } catch { /* silently fail */ }
+    setCepLoading(false);
+  };
 
   const handleSubmit = () => {
     if (!project || !name || !clientId || !deadline) {
@@ -53,6 +103,10 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
       startDate: startDate || project.startDate,
       deadline, budget: Number(budget) || 0,
       status: status as Project['status'],
+      cep: cep.replace(/\D/g, ''),
+      city, state, neighborhood,
+      latitude: latitude ?? undefined,
+      longitude: longitude ?? undefined,
     });
     toast({ title: 'Projeto atualizado', description: `"${name}" foi atualizado com sucesso.` });
     onOpenChange(false);
@@ -60,7 +114,7 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Editar Projeto</DialogTitle></DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
@@ -82,10 +136,62 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
             <Label>Descrição</Label>
             <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Descrição breve do projeto" rows={2} />
           </div>
-          <div className="space-y-2">
-            <Label>Endereço</Label>
-            <Input value={address} onChange={e => setAddress(e.target.value)} placeholder="Rua, número, bairro, cidade" />
+
+          {/* Location section */}
+          <div className="space-y-3 rounded-[6px] border border-border p-3">
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <MapPin className="h-3.5 w-3.5" /> Localização
+            </div>
+            <div className="grid grid-cols-[1fr_auto] gap-2">
+              <div className="space-y-1">
+                <Label className="text-[12px]">CEP</Label>
+                <Input
+                  value={maskCep(cep)}
+                  onChange={e => setCep(e.target.value.replace(/\D/g, ''))}
+                  placeholder="00000-000"
+                  className="h-8 text-[13px]"
+                />
+              </div>
+              <div className="flex items-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1.5"
+                  disabled={cep.replace(/\D/g, '').length !== 8 || cepLoading}
+                  onClick={() => handleCepSearch(cep)}
+                >
+                  {cepLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+                  Buscar
+                </Button>
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[12px]">Endereço</Label>
+              <Input value={address} onChange={e => setAddress(e.target.value)} placeholder="Rua, número" className="h-8 text-[13px]" />
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="space-y-1">
+                <Label className="text-[12px]">Bairro</Label>
+                <Input value={neighborhood} onChange={e => setNeighborhood(e.target.value)} className="h-8 text-[13px]" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[12px]">Cidade</Label>
+                <Input value={city} onChange={e => setCity(e.target.value)} className="h-8 text-[13px]" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[12px]">UF</Label>
+                <Input value={state} onChange={e => setState(e.target.value)} maxLength={2} className="h-8 text-[13px]" />
+              </div>
+            </div>
+            {latitude !== null && longitude !== null && (
+              <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <MapPin className="h-3 w-3" />
+                {latitude.toFixed(5)}, {longitude.toFixed(5)}
+              </p>
+            )}
           </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Data de início</Label>
