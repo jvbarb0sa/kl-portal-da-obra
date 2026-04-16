@@ -23,6 +23,8 @@ export function useAddProject() {
     mutationFn: async (data: {
       name: string; clientId: string; description: string; address: string;
       startDate: string; deadline: string; budget: number; status: Project['status'];
+      cep?: string; city?: string; state?: string; neighborhood?: string;
+      latitude?: number; longitude?: number;
     }) => {
       const id = crypto.randomUUID();
       const stageId = crypto.randomUUID();
@@ -33,6 +35,9 @@ export function useAddProject() {
         id, name: data.name, client_id: data.clientId, status: data.status,
         current_stage_id: stageId, start_date: data.startDate, deadline: data.deadline,
         budget: data.budget, spent: 0, description: data.description, address: data.address,
+        cep: data.cep || null, city: data.city || null, state: data.state || null,
+        neighborhood: data.neighborhood || null,
+        latitude: data.latitude ?? null, longitude: data.longitude ?? null,
       });
       if (error) throw error;
 
