@@ -169,7 +169,8 @@ export function useUpdateProject() {
     mutationFn: async ({ id, ...data }: { id: string } & Partial<{
       name: string; status: Project['status']; budget: number; spent: number;
       deadline: string; description: string; address: string; clientId: string;
-      startDate: string;
+      startDate: string; cep: string; city: string; state: string;
+      neighborhood: string; latitude: number; longitude: number;
     }>) => {
       const mapped: Record<string, any> = {};
       if (data.name !== undefined) mapped.name = data.name;
@@ -181,6 +182,12 @@ export function useUpdateProject() {
       if (data.address !== undefined) mapped.address = data.address;
       if (data.clientId !== undefined) mapped.client_id = data.clientId;
       if (data.startDate !== undefined) mapped.start_date = data.startDate;
+      if (data.cep !== undefined) mapped.cep = data.cep || null;
+      if (data.city !== undefined) mapped.city = data.city || null;
+      if (data.state !== undefined) mapped.state = data.state || null;
+      if (data.neighborhood !== undefined) mapped.neighborhood = data.neighborhood || null;
+      if (data.latitude !== undefined) mapped.latitude = data.latitude ?? null;
+      if (data.longitude !== undefined) mapped.longitude = data.longitude ?? null;
       const { error } = await supabase.from('projects').update(mapped as any).eq('id', id);
       if (error) throw error;
       return { id, ...data };
