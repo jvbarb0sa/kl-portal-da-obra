@@ -149,7 +149,6 @@ const ClientDashboard = () => {
     );
   }
 
-  const navigate = useNavigate();
 
   return (
     <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
