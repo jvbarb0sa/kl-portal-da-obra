@@ -1,5 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { ImportStagesWizard } from '@/components/ImportStagesWizard';
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { formatCurrency } from '@/lib/utils';
 import { EditStageDialog } from '@/components/EditStageDialog';
 import { getProjectStages, getProjectCalls, getProjectTimeline, getProjectSpent } from '@/stores/projectStore';
@@ -30,7 +33,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { format, isPast, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import type { DocumentType } from '@/types';
+import type { DocumentType, Project } from '@/types';
 import { Textarea } from '@/components/ui/textarea';
 import { useInstallments, usePayments } from '@/hooks/useProjectFinancial';
 import { FinancialGateway } from '@/components/financial/FinancialGateway';
@@ -122,6 +125,13 @@ const InternalProjectDetail = () => {
         <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
         <BudgetCard spent={getProjectSpent(project.id)} budget={project.budget} />
       </div>
+
+      {/* Project location map */}
+      {project.latitude && project.longitude && (
+        <div className="mb-8">
+          <ProjectLocationMap project={project} />
+        </div>
+      )}
 
       {/* Stage progress */}
       <div className="panel p-5 mb-8">
@@ -584,6 +594,58 @@ function CallsTab({ calls, projectId }: { calls: import('@/types').Call[]; proje
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/* ─── Single-project location map ─── */
+function ProjectLocationMap({ project }: { project: Project }) {
+  const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+
+  useEffect(() => {
+    if (!mapRef.current || !project.latitude || !project.longitude) return;
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.remove();
+      mapInstanceRef.current = null;
+    }
+
+    const map = L.map(mapRef.current, { zoomControl: true, scrollWheelZoom: false }).setView(
+      [project.latitude, project.longitude], 16
+    );
+    mapInstanceRef.current = map;
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+    }).addTo(map);
+
+    const color = '#10b981';
+    const icon = L.divIcon({
+      className: '',
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -32],
+      html: `<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:${color};border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.25);"><div style="transform:rotate(45deg);width:12px;height:12px;background:white;border-radius:50%;"></div></div>`,
+    });
+
+    const addressParts = [project.address, project.neighborhood, project.city, project.state].filter(Boolean);
+    L.marker([project.latitude, project.longitude], { icon })
+      .addTo(map)
+      .bindPopup(`<strong>${project.name}</strong>${addressParts.length ? '<br/>' + addressParts.join(', ') : ''}`);
+
+    return () => { map.remove(); mapInstanceRef.current = null; };
+  }, [project.latitude, project.longitude, project.name, project.address, project.neighborhood, project.city, project.state]);
+
+  return (
+    <div className="panel overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
+        <MapPin className="h-4 w-4 text-muted-foreground" />
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Localização da Obra</span>
+        {project.address && (
+          <span className="ml-auto text-[12px] text-muted-foreground">{[project.address, project.city, project.state].filter(Boolean).join(', ')}</span>
+        )}
+      </div>
+      <div ref={mapRef} className="h-[280px] w-full" />
+    </div>
   );
 }
 
