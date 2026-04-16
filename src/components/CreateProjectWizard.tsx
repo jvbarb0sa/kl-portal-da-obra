@@ -205,6 +205,42 @@ export function CreateProjectWizard({
     cgu.lookup(raw);
   };
 
+  /* ── CEP lookup via ViaCEP ── */
+  const handleCepSearch = async (rawCep: string) => {
+    const clean = rawCep.replace(/\D/g, '');
+    if (clean.length !== 8) return;
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${clean}/json/`);
+      const data = await res.json();
+      if (!data.erro) {
+        setAddress(data.logradouro || '');
+        setNeighborhood(data.bairro || '');
+        setCity(data.localidade || '');
+        setState(data.uf || '');
+        // Geocode via Nominatim (free)
+        try {
+          const geoQuery = encodeURIComponent(`${data.logradouro || ''}, ${data.bairro || ''}, ${data.localidade || ''}, ${data.uf || ''}, Brasil`);
+          const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${geoQuery}&format=json&limit=1`, {
+            headers: { 'User-Agent': 'KLControl/1.0' },
+          });
+          const geoData = await geoRes.json();
+          if (geoData.length > 0) {
+            setLatitude(parseFloat(geoData[0].lat));
+            setLongitude(parseFloat(geoData[0].lon));
+          }
+        } catch { /* geocoding is best-effort */ }
+      }
+    } catch { /* silently fail */ }
+    setCepLoading(false);
+  };
+
+  const maskCep = (v: string) => {
+    const clean = v.replace(/\D/g, '').slice(0, 8);
+    if (clean.length > 5) return clean.slice(0, 5) + '-' + clean.slice(5);
+    return clean;
+  };
+
   const handleClearCnpj = () => {
     setCnpjInput('');
     cgu.reset();
