@@ -49,6 +49,7 @@ const ClientDashboard = () => {
   useChecklistStore();
   const { profile, user } = useAuth();
   const onlineUsers = usePresence(user?.id);
+  const navigate = useNavigate();
   const [ready, setReady] = useState(false);
 
   const projects = getStoreProjects();
