@@ -14,6 +14,12 @@ interface DbProject {
   spent: number;
   description: string;
   address: string | null;
+  cep: string | null;
+  city: string | null;
+  state: string | null;
+  neighborhood: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 interface DbStage {
@@ -51,6 +57,12 @@ function mapProject(p: DbProject): Project {
     spent: Number(p.spent),
     description: p.description,
     address: p.address || undefined,
+    cep: p.cep || undefined,
+    city: p.city || undefined,
+    state: p.state || undefined,
+    neighborhood: p.neighborhood || undefined,
+    latitude: p.latitude ?? undefined,
+    longitude: p.longitude ?? undefined,
   };
 }
 

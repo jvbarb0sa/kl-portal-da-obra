@@ -433,3 +433,17 @@
 }
 
 
+/* Leaflet popup override */
+.leaflet-popup-content-wrapper {
+  border-radius: 6px !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12) !important;
+  padding: 0 !important;
+}
+.leaflet-popup-content {
+  margin: 12px 14px !important;
+  font-family: inherit !important;
+}
+.leaflet-popup-tip {
+  box-shadow: none !important;
+}
+

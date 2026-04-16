@@ -910,40 +910,58 @@ export type Database = {
         Row: {
           address: string | null
           budget: number
+          cep: string | null
+          city: string | null
           client_id: string
           current_stage_id: string | null
           deadline: string
           description: string
           id: string
+          latitude: number | null
+          longitude: number | null
           name: string
+          neighborhood: string | null
           spent: number
           start_date: string
+          state: string | null
           status: Database["public"]["Enums"]["project_status"]
         }
         Insert: {
           address?: string | null
           budget?: number
+          cep?: string | null
+          city?: string | null
           client_id: string
           current_stage_id?: string | null
           deadline: string
           description?: string
           id: string
+          latitude?: number | null
+          longitude?: number | null
           name: string
+          neighborhood?: string | null
           spent?: number
           start_date: string
+          state?: string | null
           status?: Database["public"]["Enums"]["project_status"]
         }
         Update: {
           address?: string | null
           budget?: number
+          cep?: string | null
+          city?: string | null
           client_id?: string
           current_stage_id?: string | null
           deadline?: string
           description?: string
           id?: string
+          latitude?: number | null
+          longitude?: number | null
           name?: string
+          neighborhood?: string | null
           spent?: number
           start_date?: string
+          state?: string | null
           status?: Database["public"]["Enums"]["project_status"]
         }
         Relationships: [

@@ -97,7 +97,14 @@ export function CreateProjectWizard({
 
   // Step 1 - Obra
   const [name, setName] = useState('');
+  const [cep, setCep] = useState('');
+  const [cepLoading, setCepLoading] = useState(false);
   const [address, setAddress] = useState('');
+  const [neighborhood, setNeighborhood] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
   const [description, setDescription] = useState('');
 
   // Step 2 - Planejamento
@@ -112,8 +119,10 @@ export function CreateProjectWizard({
     setCnpjNotFound(false); setManualMode(false); setManualRazao('');
     setManualFantasia(''); setClientId(''); setUseExistingClient(false);
     setExistingClientMatch(null);
-    setName('');
-    setAddress(''); setDescription('');
+    setName(''); setCep(''); setCepLoading(false);
+    setAddress(''); setNeighborhood(''); setCity(''); setState('');
+    setLatitude(null); setLongitude(null);
+    setDescription('');
     setStartDate(''); setDeadline(''); setBudget('');
     setStatus('active'); setNameError('');
     cgu.reset();
@@ -196,6 +205,42 @@ export function CreateProjectWizard({
     cgu.lookup(raw);
   };
 
+  /* ── CEP lookup via ViaCEP ── */
+  const handleCepSearch = async (rawCep: string) => {
+    const clean = rawCep.replace(/\D/g, '');
+    if (clean.length !== 8) return;
+    setCepLoading(true);
+    try {
+      const res = await fetch(`https://viacep.com.br/ws/${clean}/json/`);
+      const data = await res.json();
+      if (!data.erro) {
+        setAddress(data.logradouro || '');
+        setNeighborhood(data.bairro || '');
+        setCity(data.localidade || '');
+        setState(data.uf || '');
+        // Geocode via Nominatim (free)
+        try {
+          const geoQuery = encodeURIComponent(`${data.logradouro || ''}, ${data.bairro || ''}, ${data.localidade || ''}, ${data.uf || ''}, Brasil`);
+          const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${geoQuery}&format=json&limit=1`, {
+            headers: { 'User-Agent': 'KLControl/1.0' },
+          });
+          const geoData = await geoRes.json();
+          if (geoData.length > 0) {
+            setLatitude(parseFloat(geoData[0].lat));
+            setLongitude(parseFloat(geoData[0].lon));
+          }
+        } catch { /* geocoding is best-effort */ }
+      }
+    } catch { /* silently fail */ }
+    setCepLoading(false);
+  };
+
+  const maskCep = (v: string) => {
+    const clean = v.replace(/\D/g, '').slice(0, 8);
+    if (clean.length > 5) return clean.slice(0, 5) + '-' + clean.slice(5);
+    return clean;
+  };
+
   const handleClearCnpj = () => {
     setCnpjInput('');
     cgu.reset();
@@ -260,15 +305,22 @@ export function CreateProjectWizard({
       }
     }
 
+    const fullAddress = [address.trim(), neighborhood.trim(), city.trim(), state.trim()].filter(Boolean).join(', ');
     addProjectMutation.mutate({
       name: name.trim(),
       clientId: finalClientId,
       description: description.trim(),
-      address: address.trim(),
+      address: fullAddress,
       startDate: startDate || new Date().toISOString().slice(0, 10),
       deadline,
       budget: Math.round(Number(budget) / 100) || 0,
       status: status as Project['status'],
+      cep: cep.replace(/\D/g, '') || undefined,
+      city: city.trim() || undefined,
+      state: state.trim() || undefined,
+      neighborhood: neighborhood.trim() || undefined,
+      latitude: latitude ?? undefined,
+      longitude: longitude ?? undefined,
     }, {
       onSuccess: (projectId) => {
         toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
@@ -674,16 +726,77 @@ export function CreateProjectWizard({
                   )}
                 </div>
 
+                {/* CEP + Address auto-fill */}
                 <div>
-                  <label className={labelClass}>Endereço da obra</label>
-                  <input
-                    className={inputClass}
-                    value={address}
-                    onChange={e => setAddress(e.target.value)}
-                    placeholder="Rua, número, bairro, cidade"
-                  />
-                  <p className={hintClass}>Se diferente do endereço da empresa cliente</p>
+                  <label className={labelClass}>CEP</label>
+                  <div className="flex gap-2 items-end">
+                    <input
+                      className={`${inputClass} flex-1`}
+                      value={cep}
+                      onChange={e => {
+                        const masked = maskCep(e.target.value);
+                        setCep(masked);
+                        if (masked.replace(/\D/g, '').length === 8) handleCepSearch(masked);
+                      }}
+                      placeholder="00000-000"
+                      maxLength={9}
+                    />
+                    {cepLoading && <Loader2 className="h-4 w-4 animate-spin text-[#718096] shrink-0 mb-3" />}
+                  </div>
+                  <p className={hintClass}>Informe o CEP para preencher endereço automaticamente</p>
                 </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass}>Logradouro</label>
+                    <input
+                      className={inputClass}
+                      value={address}
+                      onChange={e => setAddress(e.target.value)}
+                      placeholder="Rua, Av., etc."
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Bairro</label>
+                    <input
+                      className={inputClass}
+                      value={neighborhood}
+                      onChange={e => setNeighborhood(e.target.value)}
+                      placeholder="Bairro"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass}>Cidade</label>
+                    <input
+                      className={inputClass}
+                      value={city}
+                      onChange={e => setCity(e.target.value)}
+                      placeholder="Cidade"
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Estado</label>
+                    <input
+                      className={inputClass}
+                      value={state}
+                      onChange={e => setState(e.target.value)}
+                      placeholder="UF"
+                      maxLength={2}
+                    />
+                  </div>
+                </div>
+
+                {latitude && longitude && (
+                  <div className="flex items-center gap-2 rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] px-3 py-2">
+                    <MapPin className="h-3.5 w-3.5 text-[#10b981] shrink-0" />
+                    <p className="text-[11px] text-[#047857] font-medium">
+                      Localização detectada ({latitude.toFixed(4)}, {longitude.toFixed(4)})
+                    </p>
+                  </div>
+                )}
 
                 <div className="relative">
                   <label className={labelClass}>Descrição</label>

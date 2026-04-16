@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { differenceInDays, format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
@@ -32,8 +33,9 @@ import {
   ArrowRight, AlertTriangle, Calendar, ChevronRight, LayoutGrid,
   Activity, Users, DollarSign, TrendingUp, Target, Zap, CheckCircle2,
   Briefcase, Sun, Moon, Sunset, Shield, Clock, Wallet, BarChart3,
-  ArrowUpRight, FileCheck, Brain, GanttChart, TrendingDown,
+  ArrowUpRight, FileCheck, Brain, GanttChart, TrendingDown, MapPin,
 } from 'lucide-react';
+import { ProjectMap } from '@/components/ProjectMap';
 
 /* ── Motion variants ── */
 const stagger = {
@@ -726,6 +728,32 @@ const InternalDashboard = () => {
               progress: p.progress,
               status: p.status,
             }))}
+          />
+        </div>
+      </motion.div>
+
+      {/* ═══════════ MAPA DAS OBRAS ═══════════ */}
+      <motion.div
+        className="rounded-[6px] border border-border bg-card overflow-hidden"
+        variants={fadeUp}
+        initial="hidden"
+        animate="visible"
+      >
+        <SectionHeader
+          icon={MapPin}
+          title="Localização das Obras"
+          action={
+            <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
+              {projects.filter(p => p.latitude != null).length} localizadas
+            </Badge>
+          }
+        />
+        <Separator />
+        <div className="p-0">
+          <ProjectMap
+            projects={projects}
+            height={340}
+            onProjectClick={(id) => navigate(`/internal/projects/${id}`)}
           />
         </div>
       </motion.div>

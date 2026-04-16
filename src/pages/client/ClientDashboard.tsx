@@ -13,8 +13,9 @@ import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkelet
 import { WeeklyProgressChart } from '@/components/dashboard/WeeklyProgressChart';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
-import { BarChart3, GanttChart, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { BarChart3, GanttChart, ArrowRight, MapPin } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ProjectMap } from '@/components/ProjectMap';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -147,6 +148,8 @@ const ClientDashboard = () => {
     );
   }
 
+  const navigate = useNavigate();
+
   return (
     <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
       <div className="w-full p-5 md:p-8 flex flex-col space-y-5">
@@ -173,6 +176,28 @@ const ClientDashboard = () => {
             totalPendingApprovals={totalPendingApprovals}
           />
         </motion.div>
+
+        {/* ZONA 2.5 - Mapa */}
+        {activeProjects.some(p => p.latitude != null) && (
+          <motion.div {...zone2Motion} style={{ width: '100%' }}>
+            <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
+              <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
+                <div className="flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
+                    <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Localização das Obras</h3>
+                </div>
+              </div>
+              <Separator />
+              <ProjectMap
+                projects={activeProjects}
+                height={280}
+                onProjectClick={(id) => navigate(`/client/projects/${id}`)}
+              />
+            </div>
+          </motion.div>
+        )}
 
         {/* ZONA 3 - Obra em Destaque */}
         {spotlightProject && (

@@ -106,6 +106,12 @@ export interface Project {
   spent: number;
   description: string;
   address?: string;
+  cep?: string;
+  city?: string;
+  state?: string;
+  neighborhood?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface ChecklistItem {
