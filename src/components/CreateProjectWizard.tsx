@@ -726,16 +726,77 @@ export function CreateProjectWizard({
                   )}
                 </div>
 
+                {/* CEP + Address auto-fill */}
                 <div>
-                  <label className={labelClass}>Endereço da obra</label>
-                  <input
-                    className={inputClass}
-                    value={address}
-                    onChange={e => setAddress(e.target.value)}
-                    placeholder="Rua, número, bairro, cidade"
-                  />
-                  <p className={hintClass}>Se diferente do endereço da empresa cliente</p>
+                  <label className={labelClass}>CEP</label>
+                  <div className="flex gap-2 items-end">
+                    <input
+                      className={`${inputClass} flex-1`}
+                      value={cep}
+                      onChange={e => {
+                        const masked = maskCep(e.target.value);
+                        setCep(masked);
+                        if (masked.replace(/\D/g, '').length === 8) handleCepSearch(masked);
+                      }}
+                      placeholder="00000-000"
+                      maxLength={9}
+                    />
+                    {cepLoading && <Loader2 className="h-4 w-4 animate-spin text-[#718096] shrink-0 mb-3" />}
+                  </div>
+                  <p className={hintClass}>Informe o CEP para preencher endereço automaticamente</p>
                 </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass}>Logradouro</label>
+                    <input
+                      className={inputClass}
+                      value={address}
+                      onChange={e => setAddress(e.target.value)}
+                      placeholder="Rua, Av., etc."
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Bairro</label>
+                    <input
+                      className={inputClass}
+                      value={neighborhood}
+                      onChange={e => setNeighborhood(e.target.value)}
+                      placeholder="Bairro"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass}>Cidade</label>
+                    <input
+                      className={inputClass}
+                      value={city}
+                      onChange={e => setCity(e.target.value)}
+                      placeholder="Cidade"
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClass}>Estado</label>
+                    <input
+                      className={inputClass}
+                      value={state}
+                      onChange={e => setState(e.target.value)}
+                      placeholder="UF"
+                      maxLength={2}
+                    />
+                  </div>
+                </div>
+
+                {latitude && longitude && (
+                  <div className="flex items-center gap-2 rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] px-3 py-2">
+                    <MapPin className="h-3.5 w-3.5 text-[#10b981] shrink-0" />
+                    <p className="text-[11px] text-[#047857] font-medium">
+                      Localização detectada ({latitude.toFixed(4)}, {longitude.toFixed(4)})
+                    </p>
+                  </div>
+                )}
 
                 <div className="relative">
                   <label className={labelClass}>Descrição</label>
