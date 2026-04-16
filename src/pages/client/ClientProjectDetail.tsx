@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { ProjectDetailHero } from '@/components/client-project/ProjectDetailHero';
 import { ProjectCallDialog } from '@/components/client-project/ProjectCallDialog';
 import { ClientFinancialTab } from '@/components/client-project/ClientFinancialTab';
+import { ProjectLocationMap } from '@/components/ProjectLocationMap';
 import { motion } from 'framer-motion';
 
 const fadeUp = {
@@ -157,6 +158,13 @@ const ClientProjectDetail = () => {
           onGenerateReport={handleGenerateReport}
         />
       </motion.div>
+
+      {/* Localização da obra */}
+      {project.latitude != null && project.longitude != null && (
+        <motion.div variants={fadeUp}>
+          <ProjectLocationMap project={project} />
+        </motion.div>
+      )}
 
       {/* Checklist read-only */}
       {stages.some(s => s.checklist && s.checklist.length > 0) && (
