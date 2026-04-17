@@ -39,9 +39,28 @@ export function ProjectLocationMap({ project, height = 280 }: Props) {
     });
 
     const addressParts = [project.address, project.neighborhood, project.city, project.state].filter(Boolean);
-    L.marker([project.latitude, project.longitude], { icon })
+    const lat = project.latitude;
+    const lng = project.longitude;
+    const query = encodeURIComponent(addressParts.length ? addressParts.join(', ') : `${lat},${lng}`);
+    const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+    const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
+    const amapsUrl = `https://maps.apple.com/?q=${query}&ll=${lat},${lng}`;
+
+    const popupHtml = `
+      <div style="min-width:200px;font-family:inherit;">
+        <strong style="font-size:13px;">${project.name}</strong>
+        ${addressParts.length ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">${addressParts.join(', ')}</div>` : ''}
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:6px 10px;background:#10b981;color:white;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">Google Maps</a>
+          ${isApple ? `<a href="${amapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:6px 10px;background:#0f172a;color:white;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">Apple Maps</a>` : ''}
+        </div>
+      </div>
+    `;
+
+    L.marker([lat, lng], { icon })
       .addTo(map)
-      .bindPopup(`<strong>${project.name}</strong>${addressParts.length ? '<br/>' + addressParts.join(', ') : ''}`);
+      .bindPopup(popupHtml)
+      .openPopup();
 
     return () => { map.remove(); mapInstanceRef.current = null; };
   }, [project.latitude, project.longitude, project.name, project.address, project.neighborhood, project.city, project.state]);
