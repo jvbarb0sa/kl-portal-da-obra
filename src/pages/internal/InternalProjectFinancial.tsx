@@ -7,6 +7,8 @@ import { useAddCost } from '@/hooks/useSupabaseMutations';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { FinancialHero } from '@/components/financial/FinancialHero';
 import { InstallmentsTable } from '@/components/financial/InstallmentsTable';
+import { NewInstallmentWizard } from '@/components/financial/NewInstallmentWizard';
+import { ImportInstallmentsWizard } from '@/components/financial/ImportInstallmentsWizard';
 import { PaymentTimeline } from '@/components/financial/PaymentTimeline';
 import { ReceivablesChart } from '@/components/financial/ReceivablesChart';
 import { EditCostDialog } from '@/components/EditCostDialog';
