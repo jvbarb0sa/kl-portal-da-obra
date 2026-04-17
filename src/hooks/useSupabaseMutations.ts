@@ -660,3 +660,30 @@ export function useAddDocument() {
     onError: () => toast.error('Erro ao enviar documento'),
   });
 }
+
+// ─── useDeleteDocument ───
+export function useDeleteDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (doc: { id: string; url: string }) => {
+      // Try to remove storage object if it's hosted in our bucket
+      try {
+        const marker = '/storage/v1/object/public/company-assets/';
+        const idx = doc.url.indexOf(marker);
+        if (idx !== -1) {
+          const path = doc.url.substring(idx + marker.length);
+          await supabase.storage.from('company-assets').remove([path]);
+        }
+      } catch {
+        // ignore storage errors, still delete row
+      }
+      const { error } = await supabase.from('documents').delete().eq('id', doc.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['documents'] });
+      toast.success('Documento excluído');
+    },
+    onError: () => toast.error('Erro ao excluir documento'),
+  });
+}
