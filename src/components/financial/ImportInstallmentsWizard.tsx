@@ -217,9 +217,15 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
   const selectedRows = rows.filter(r => r.selected);
   const validSelected = selectedRows.filter(r => r.errors.length === 0);
   const errorSelected = selectedRows.filter(r => r.errors.length > 0);
+  const warningSelected = validSelected.filter(r => r.warnings.length > 0);
+  const errorRowsTotal = rows.filter(r => r.errors.length > 0).length;
+  const warningRowsTotal = rows.filter(r => r.errors.length === 0 && r.warnings.length > 0).length;
   const totalAmount = selectedRows.reduce((s, r) => s + r.amount, 0);
   const existingTotal = existingInstallments.reduce((s, i) => s + Number(i.amount), 0);
-  const overBudget = budget > 0 && (existingTotal + totalAmount) > budget;
+  const projectedTotal = existingTotal + totalAmount;
+  const overBudget = budget > 0 && projectedTotal > budget;
+  const overBudgetAmount = overBudget ? projectedTotal - budget : 0;
+  const budgetUsedPct = budget > 0 ? Math.round((projectedTotal / budget) * 100) : 0;
 
   const handleImport = async () => {
     setImporting(true);
