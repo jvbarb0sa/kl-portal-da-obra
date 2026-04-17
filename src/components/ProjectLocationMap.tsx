@@ -29,7 +29,7 @@ export function ProjectLocationMap({ project, height = 280 }: Props) {
       attribution: '© OpenStreetMap',
     }).addTo(map);
 
-    const color = '#10b981';
+    const color = '#f97316';
     const icon = L.divIcon({
       className: '',
       iconSize: [32, 32],
