@@ -32,6 +32,7 @@ interface ParsedRow {
   blocks_delivery: boolean;
   notes: string;
   errors: string[];
+  warnings: string[];
   selected: boolean;
 }
 
@@ -93,6 +94,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
   const [fileName, setFileName] = useState('');
   const [dragOver, setDragOver] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [acknowledgeOverBudget, setAcknowledgeOverBudget] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const reset = () => {
@@ -100,6 +102,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
     setRows([]);
     setFileName('');
     setImporting(false);
+    setAcknowledgeOverBudget(false);
   };
 
   const handleClose = (v: boolean) => {
@@ -131,21 +134,50 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
 
     const baseOrder = existingInstallments.length;
     const parsed: ParsedRow[] = [];
+    const todayStr = format(new Date(), 'yyyy-MM-dd');
+    const seenDescriptions = new Set<string>(
+      existingInstallments.map(i => (i.description || '').toLowerCase().trim())
+    );
 
     for (let i = 1; i < json.length; i++) {
       const row = json[i] as any[];
       if (!row || row.every(c => c === undefined || c === null || String(c).trim() === '')) continue;
 
       const errors: string[] = [];
+      const warnings: string[] = [];
 
       const description = descCol >= 0 ? String(row[descCol] || '').trim() : '';
       if (!description) errors.push('Descrição vazia');
+      else if (description.length > 200) errors.push('Descrição muito longa (>200)');
 
-      const amount = amtCol >= 0 ? tryParseAmount(row[amtCol]) : null;
-      if (!amount) errors.push('Valor inválido');
+      const rawAmount = amtCol >= 0 ? row[amtCol] : null;
+      const amount = tryParseAmount(rawAmount);
+      if (rawAmount === null || rawAmount === undefined || String(rawAmount).trim() === '') {
+        errors.push('Valor vazio');
+      } else if (amount === null) {
+        // try to detect zero/negative explicitly
+        const numeric = typeof rawAmount === 'number' ? rawAmount : parseFloat(String(rawAmount).replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.'));
+        if (!isNaN(numeric) && numeric <= 0) errors.push('Valor zero ou negativo');
+        else errors.push('Valor inválido');
+      } else if (amount > 100_000_000) {
+        warnings.push('Valor muito alto');
+      }
 
       const dueDate = dateCol >= 0 ? tryParseDate(row[dateCol]) : null;
-      if (!dueDate) errors.push('Data inválida');
+      if (!dueDate) {
+        errors.push('Data inválida');
+      } else {
+        if (dueDate < todayStr) warnings.push('Vencimento no passado');
+        const year = parseInt(dueDate.slice(0, 4), 10);
+        if (year > new Date().getFullYear() + 10) warnings.push('Data muito distante');
+      }
+
+      // Duplicate description check (within file + against existing)
+      const descKey = description.toLowerCase();
+      if (description && seenDescriptions.has(descKey)) {
+        warnings.push('Descrição duplicada');
+      }
+      if (description) seenDescriptions.add(descKey);
 
       parsed.push({
         rowNum: i + 1,
@@ -156,6 +188,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
         blocks_delivery: delCol >= 0 ? parseBool(row[delCol]) : false,
         notes: notesCol >= 0 ? String(row[notesCol] || '').trim() : '',
         errors,
+        warnings,
         selected: errors.length === 0,
       });
     }
@@ -163,7 +196,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
     setRows(parsed);
     setFileName(file.name);
     setStep('preview');
-  }, [existingInstallments.length]);
+  }, [existingInstallments]);
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -186,9 +219,15 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
   const selectedRows = rows.filter(r => r.selected);
   const validSelected = selectedRows.filter(r => r.errors.length === 0);
   const errorSelected = selectedRows.filter(r => r.errors.length > 0);
+  const warningSelected = validSelected.filter(r => r.warnings.length > 0);
+  const errorRowsTotal = rows.filter(r => r.errors.length > 0).length;
+  const warningRowsTotal = rows.filter(r => r.errors.length === 0 && r.warnings.length > 0).length;
   const totalAmount = selectedRows.reduce((s, r) => s + r.amount, 0);
   const existingTotal = existingInstallments.reduce((s, i) => s + Number(i.amount), 0);
-  const overBudget = budget > 0 && (existingTotal + totalAmount) > budget;
+  const projectedTotal = existingTotal + totalAmount;
+  const overBudget = budget > 0 && projectedTotal > budget;
+  const overBudgetAmount = overBudget ? projectedTotal - budget : 0;
+  const budgetUsedPct = budget > 0 ? Math.round((projectedTotal / budget) * 100) : 0;
 
   const handleImport = async () => {
     setImporting(true);
@@ -321,19 +360,92 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                   <span className="text-[12px] font-medium">{fileName}</span>
                   <Badge variant="outline" className="text-[10px]">{rows.length} linha{rows.length !== 1 ? 's' : ''}</Badge>
                 </div>
-                <div className="flex items-center gap-2 text-[11px]">
-                  {validSelected.length > 0 && (
-                    <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <CheckCircle2 className="h-3 w-3" /> {validSelected.length} válida{validSelected.length !== 1 ? 's' : ''}
+              </div>
+
+              {/* Validation summary panel */}
+              {rows.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <SummaryStat
+                    label="Válidas"
+                    value={validSelected.length}
+                    tone="success"
+                    icon={CheckCircle2}
+                  />
+                  <SummaryStat
+                    label="Com erro"
+                    value={errorRowsTotal}
+                    tone={errorRowsTotal > 0 ? 'danger' : 'muted'}
+                    icon={AlertTriangle}
+                  />
+                  <SummaryStat
+                    label="Com aviso"
+                    value={warningRowsTotal}
+                    tone={warningRowsTotal > 0 ? 'warning' : 'muted'}
+                    icon={Info}
+                  />
+                  <SummaryStat
+                    label="Total a importar"
+                    value={formatCurrency(totalAmount)}
+                    tone="muted"
+                    icon={FileSpreadsheet}
+                  />
+                </div>
+              )}
+
+              {/* Budget impact */}
+              {rows.length > 0 && budget > 0 && (
+                <div className={cn(
+                  'rounded-[6px] border p-3 space-y-2',
+                  overBudget
+                    ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/50'
+                    : 'bg-muted/40 border-border'
+                )}>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-foreground">Impacto no orçamento</span>
+                    <span className={cn(
+                      'font-mono tabular-nums font-semibold',
+                      overBudget ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'
+                    )}>
+                      {budgetUsedPct}% utilizado
                     </span>
-                  )}
-                  {rows.filter(r => r.errors.length > 0).length > 0 && (
-                    <span className="text-destructive flex items-center gap-1">
-                      <AlertTriangle className="h-3 w-3" /> {rows.filter(r => r.errors.length > 0).length} com erro
+                  </div>
+                  <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
+                    <div
+                      className={cn(
+                        'h-full transition-all',
+                        overBudget ? 'bg-amber-500' : 'bg-emerald-500'
+                      )}
+                      style={{ width: `${Math.min(budgetUsedPct, 100)}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] text-muted-foreground tabular-nums">
+                    <span>
+                      Existente {formatCurrency(existingTotal)} + Novo {formatCurrency(totalAmount)} = <strong className="text-foreground">{formatCurrency(projectedTotal)}</strong>
                     </span>
+                    <span>Orçamento: {formatCurrency(budget)}</span>
+                  </div>
+                  {overBudget && (
+                    <div className="flex items-start gap-2 pt-1 border-t border-amber-200/60 dark:border-amber-800/40">
+                      <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                          Excede o orçamento em <strong>{formatCurrency(overBudgetAmount)}</strong>.
+                        </p>
+                        <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
+                          <Checkbox
+                            checked={acknowledgeOverBudget}
+                            onCheckedChange={(v) => setAcknowledgeOverBudget(v === true)}
+                            className="h-3.5 w-3.5"
+                          />
+                          <span className="text-[11px] text-amber-700 dark:text-amber-400">
+                            Estou ciente e desejo prosseguir mesmo assim
+                          </span>
+                        </label>
+                      </div>
+                    </div>
                   )}
                 </div>
-              </div>
+              )}
 
               {rows.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-[13px]">
@@ -341,7 +453,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                   Nenhuma linha encontrada na planilha
                 </div>
               ) : (
-                <ScrollArea className="max-h-[340px]">
+                <ScrollArea className="max-h-[320px]">
                   <table className="w-full text-[11px]">
                     <thead>
                       <tr className="border-b border-border bg-muted/30 sticky top-0">
@@ -351,7 +463,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                         <th className="px-2 py-2 text-right text-muted-foreground font-semibold">Valor</th>
                         <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Vencimento</th>
                         <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Regras</th>
-                        <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Status</th>
+                        <th className="px-2 py-2 text-left text-muted-foreground font-semibold">Validação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -360,7 +472,11 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                           key={i}
                           className={cn(
                             'border-b border-border/40 transition-colors',
-                            r.errors.length > 0 ? 'bg-red-50/40 dark:bg-red-950/10' : 'hover:bg-muted/20',
+                            r.errors.length > 0
+                              ? 'bg-destructive/5'
+                              : r.warnings.length > 0
+                                ? 'bg-amber-500/5'
+                                : 'hover:bg-muted/20',
                             !r.selected && 'opacity-40'
                           )}
                         >
@@ -387,13 +503,27 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                               {!r.blocks_production && !r.blocks_delivery && <span className="text-muted-foreground/40">-</span>}
                             </div>
                           </td>
-                          <td className="px-2 py-2 text-center">
-                            {r.errors.length > 0 ? (
-                              <span className="text-destructive text-[10px] flex items-center justify-center gap-0.5" title={r.errors.join(', ')}>
-                                <AlertTriangle className="h-3 w-3" /> {r.errors.join(', ')}
-                              </span>
-                            ) : (
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 mx-auto" />
+                          <td className="px-2 py-2">
+                            {r.errors.length === 0 && r.warnings.length === 0 && (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                            )}
+                            {r.errors.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {r.errors.map((e, idx) => (
+                                  <span key={idx} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-destructive/10 text-destructive text-[10px]">
+                                    <AlertTriangle className="h-2.5 w-2.5" /> {e}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            {r.errors.length === 0 && r.warnings.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {r.warnings.map((w, idx) => (
+                                  <span key={idx} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px]">
+                                    <Info className="h-2.5 w-2.5" /> {w}
+                                  </span>
+                                ))}
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -401,15 +531,6 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                     </tbody>
                   </table>
                 </ScrollArea>
-              )}
-
-              {overBudget && (
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50">
-                  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
-                  <p className="text-[11px] text-amber-700 dark:text-amber-400">
-                    O total importado ({formatCurrency(totalAmount)}) + existente ({formatCurrency(existingTotal)}) excede o orçamento ({formatCurrency(budget)})
-                  </p>
-                </div>
               )}
             </div>
           )}
@@ -469,7 +590,13 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                 Cancelar
               </Button>
               {step === 'preview' && validSelected.length > 0 && (
-                <Button size="sm" className="text-[12px] gap-1" onClick={() => setStep('confirm')}>
+                <Button
+                  size="sm"
+                  className="text-[12px] gap-1"
+                  onClick={() => setStep('confirm')}
+                  disabled={overBudget && !acknowledgeOverBudget}
+                  title={overBudget && !acknowledgeOverBudget ? 'Marque "Estou ciente" para prosseguir acima do orçamento' : undefined}
+                >
                   Continuar <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               )}
@@ -488,5 +615,33 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function SummaryStat({
+  label,
+  value,
+  tone,
+  icon: Icon,
+}: {
+  label: string;
+  value: number | string;
+  tone: 'success' | 'danger' | 'warning' | 'muted';
+  icon: typeof CheckCircle2;
+}) {
+  const toneClass = {
+    success: 'bg-emerald-500/8 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
+    danger: 'bg-destructive/8 text-destructive border-destructive/20',
+    warning: 'bg-amber-500/8 text-amber-700 dark:text-amber-400 border-amber-500/20',
+    muted: 'bg-muted/40 text-foreground border-border',
+  }[tone];
+  return (
+    <div className={cn('rounded-[6px] border p-2.5 flex items-center gap-2', toneClass)}>
+      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-wider opacity-70 font-semibold">{label}</p>
+        <p className="text-[13px] font-semibold font-mono-data tabular-nums truncate">{value}</p>
+      </div>
+    </div>
   );
 }
