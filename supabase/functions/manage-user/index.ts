@@ -7,9 +7,24 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const profileSchema = z.object({
+  fullName: z.string().max(200).optional(),
+  title: z.string().max(120).optional(),
+  phone: z.string().max(40).optional(),
+  avatarUrl: z.string().url().max(2000).nullable().optional(),
+}).optional();
+
+const clientLinkSchema = z.object({
+  clientId: z.string().min(1).max(120),
+  portalRole: z.enum(["contato_principal", "acompanhante", "aprovador", "observador"]),
+}).nullable().optional();
+
 const actionSchema = z.object({
-  action: z.enum(["ban", "unban", "delete", "resend_invite", "list"]),
+  action: z.enum(["ban", "unban", "delete", "resend_invite", "list", "update"]),
   userId: z.string().uuid().optional(),
+  profile: profileSchema,
+  accountType: z.enum(["client", "internal"]).optional(),
+  clientLink: clientLinkSchema,
 });
 
 Deno.serve(async (req) => {
