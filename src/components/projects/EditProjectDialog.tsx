@@ -93,11 +93,40 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
     setCepLoading(false);
   };
 
-  const handleSubmit = () => {
+  const geocodeAddress = async (): Promise<{ lat: number; lng: number } | null> => {
+    const parts = [address, neighborhood, city, state].filter(Boolean);
+    if (parts.length === 0) return null;
+    try {
+      const q = encodeURIComponent(parts.join(', ') + ', Brasil');
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1`, {
+        headers: { 'Accept': 'application/json' },
+      });
+      const data = await res.json();
+      if (data.length > 0) return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+    } catch { /* best-effort */ }
+    return null;
+  };
+
+  const handleSubmit = async () => {
     if (!project || !name || !clientId || !deadline) {
       toast({ title: 'Preencha os campos obrigatórios', description: 'Nome, cliente e prazo são obrigatórios.', variant: 'destructive' });
       return;
     }
+
+    let finalLat = latitude;
+    let finalLng = longitude;
+
+    if ((finalLat == null || finalLng == null) && (address || city)) {
+      setCepLoading(true);
+      const coords = await geocodeAddress();
+      setCepLoading(false);
+      if (coords) {
+        finalLat = coords.lat;
+        finalLng = coords.lng;
+        toast({ title: 'Localização encontrada', description: 'Coordenadas obtidas automaticamente do endereço.' });
+      }
+    }
+
     updateMutation.mutate({
       id: project.id, name, clientId, description, address,
       startDate: startDate || project.startDate,
@@ -105,8 +134,8 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
       status: status as Project['status'],
       cep: cep.replace(/\D/g, ''),
       city, state, neighborhood,
-      latitude: latitude ?? undefined,
-      longitude: longitude ?? undefined,
+      latitude: finalLat ?? undefined,
+      longitude: finalLng ?? undefined,
     });
     toast({ title: 'Projeto atualizado', description: `"${name}" foi atualizado com sucesso.` });
     onOpenChange(false);
