@@ -306,6 +306,24 @@ export function CreateProjectWizard({
     }
 
     const fullAddress = [address.trim(), neighborhood.trim(), city.trim(), state.trim()].filter(Boolean).join(', ');
+
+    // Auto-geocode if coordinates missing but address exists
+    let finalLat = latitude;
+    let finalLng = longitude;
+    if ((finalLat == null || finalLng == null) && (address.trim() || city.trim())) {
+      try {
+        const q = encodeURIComponent([address, neighborhood, city, state].filter(Boolean).join(', ') + ', Brasil');
+        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1`, {
+          headers: { 'Accept': 'application/json' },
+        });
+        const geoData = await geoRes.json();
+        if (geoData.length > 0) {
+          finalLat = parseFloat(geoData[0].lat);
+          finalLng = parseFloat(geoData[0].lon);
+        }
+      } catch { /* best-effort */ }
+    }
+
     addProjectMutation.mutate({
       name: name.trim(),
       clientId: finalClientId,
@@ -319,8 +337,8 @@ export function CreateProjectWizard({
       city: city.trim() || undefined,
       state: state.trim() || undefined,
       neighborhood: neighborhood.trim() || undefined,
-      latitude: latitude ?? undefined,
-      longitude: longitude ?? undefined,
+      latitude: finalLat ?? undefined,
+      longitude: finalLng ?? undefined,
     }, {
       onSuccess: (projectId) => {
         toast({ title: 'Projeto criado', description: `"${name}" foi adicionado com sucesso.` });
