@@ -116,10 +116,6 @@ const InternalProjectFinancial = () => {
                 onUpdateInstallment={(data) => updateInstallment.mutate(data)}
                 isAdding={addInstallment.isPending}
                 isUpdating={updateInstallment.isPending}
-                externalAddOpen={addOpen}
-                onExternalAddOpenChange={setAddOpen}
-                externalImportOpen={importOpen}
-                onExternalImportOpenChange={setImportOpen}
               />
 
               {/* Chart + Timeline: 2-column on desktop */}
