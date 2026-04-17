@@ -121,7 +121,7 @@ const ClientDocuments = () => {
           ) : (
             <>
               <div className="surface-primary overflow-hidden">
-                <DocumentList documents={filtered} />
+                <DocumentList documents={filtered} canDelete={false} />
               </div>
               {filtered.length > 0 && filtered.length <= 3 && clientDocuments.length <= 3 && (
                 <div className="flex items-center gap-3 bg-muted/40 border border-border/50 rounded-[6px] px-5 py-4 mt-4">
