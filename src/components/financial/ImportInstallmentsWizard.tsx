@@ -132,21 +132,50 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
 
     const baseOrder = existingInstallments.length;
     const parsed: ParsedRow[] = [];
+    const todayStr = format(new Date(), 'yyyy-MM-dd');
+    const seenDescriptions = new Set<string>(
+      existingInstallments.map(i => (i.description || '').toLowerCase().trim())
+    );
 
     for (let i = 1; i < json.length; i++) {
       const row = json[i] as any[];
       if (!row || row.every(c => c === undefined || c === null || String(c).trim() === '')) continue;
 
       const errors: string[] = [];
+      const warnings: string[] = [];
 
       const description = descCol >= 0 ? String(row[descCol] || '').trim() : '';
       if (!description) errors.push('Descrição vazia');
+      else if (description.length > 200) errors.push('Descrição muito longa (>200)');
 
-      const amount = amtCol >= 0 ? tryParseAmount(row[amtCol]) : null;
-      if (!amount) errors.push('Valor inválido');
+      const rawAmount = amtCol >= 0 ? row[amtCol] : null;
+      const amount = tryParseAmount(rawAmount);
+      if (rawAmount === null || rawAmount === undefined || String(rawAmount).trim() === '') {
+        errors.push('Valor vazio');
+      } else if (amount === null) {
+        // try to detect zero/negative explicitly
+        const numeric = typeof rawAmount === 'number' ? rawAmount : parseFloat(String(rawAmount).replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.'));
+        if (!isNaN(numeric) && numeric <= 0) errors.push('Valor zero ou negativo');
+        else errors.push('Valor inválido');
+      } else if (amount > 100_000_000) {
+        warnings.push('Valor muito alto');
+      }
 
       const dueDate = dateCol >= 0 ? tryParseDate(row[dateCol]) : null;
-      if (!dueDate) errors.push('Data inválida');
+      if (!dueDate) {
+        errors.push('Data inválida');
+      } else {
+        if (dueDate < todayStr) warnings.push('Vencimento no passado');
+        const year = parseInt(dueDate.slice(0, 4), 10);
+        if (year > new Date().getFullYear() + 10) warnings.push('Data muito distante');
+      }
+
+      // Duplicate description check (within file + against existing)
+      const descKey = description.toLowerCase();
+      if (description && seenDescriptions.has(descKey)) {
+        warnings.push('Descrição duplicada');
+      }
+      if (description) seenDescriptions.add(descKey);
 
       parsed.push({
         rowNum: i + 1,
@@ -157,6 +186,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
         blocks_delivery: delCol >= 0 ? parseBool(row[delCol]) : false,
         notes: notesCol >= 0 ? String(row[notesCol] || '').trim() : '',
         errors,
+        warnings,
         selected: errors.length === 0,
       });
     }
@@ -164,7 +194,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
     setRows(parsed);
     setFileName(file.name);
     setStep('preview');
-  }, [existingInstallments.length]);
+  }, [existingInstallments]);
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
