@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useManagedUsersQuery, useBanUser, useUnbanUser, useDeleteManagedUser, useResendInvite } from '@/hooks/useManagedUsers';
 import { supabase } from '@/integrations/supabase/client';
 import { useClientsQuery } from '@/hooks/useSupabaseData';
 import { InviteUserWizard, type InviteFormData } from '@/components/InviteUserWizard';
+import { EditUserDialog } from '@/components/users/EditUserDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { ManagedUser, ManagedUserStatus } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { motion } from 'framer-motion';
 import {
   ArrowDown, ArrowUp, ArrowUpDown, Building2, Copy, MoreHorizontal,
-  Mail, Search, Send, ShieldCheck, ShieldOff, ShieldAlert,
+  Mail, Search, Send, ShieldCheck, ShieldOff, ShieldAlert, Pencil,
   Trash2, UserPlus, Phone, Users, CheckCircle2, Clock, Ban,
 } from 'lucide-react';
 
@@ -76,6 +77,12 @@ export default function InternalUsers() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ManagedUser | null>(null);
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
+  const [editTarget, setEditTarget] = useState<ManagedUser | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | undefined>();
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setCurrentUserId(data.user?.id));
+  }, []);
 
   // Filtering
   const filtered = useMemo(() => {
@@ -282,7 +289,7 @@ export default function InternalUsers() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <StatusBadgeUser status={u.status} />
-                  <UserActionMenu user={u} onBan={() => banUser.mutate(u.id)} onUnban={() => unbanUser.mutate(u.id)} onResend={() => resendInvite.mutate(u.id)} onCopyLink={() => copyActivationLink(u.id)} onDelete={() => setDeleteTarget(u)} />
+                  <UserActionMenu user={u} onEdit={() => setEditTarget(u)} onBan={() => banUser.mutate(u.id)} onUnban={() => unbanUser.mutate(u.id)} onResend={() => resendInvite.mutate(u.id)} onCopyLink={() => copyActivationLink(u.id)} onDelete={() => setDeleteTarget(u)} />
                 </div>
               </div>
               <div className="space-y-1.5 text-xs text-muted-foreground">
@@ -375,7 +382,7 @@ export default function InternalUsers() {
                     {u.lastSignInAt ? format(new Date(u.lastSignInAt), 'dd/MM/yyyy') : '-'}
                   </TableCell>
                   <TableCell>
-                    <UserActionMenu user={u} onBan={() => banUser.mutate(u.id)} onUnban={() => unbanUser.mutate(u.id)} onResend={() => resendInvite.mutate(u.id)} onCopyLink={() => copyActivationLink(u.id)} onDelete={() => setDeleteTarget(u)} />
+                    <UserActionMenu user={u} onEdit={() => setEditTarget(u)} onBan={() => banUser.mutate(u.id)} onUnban={() => unbanUser.mutate(u.id)} onResend={() => resendInvite.mutate(u.id)} onCopyLink={() => copyActivationLink(u.id)} onDelete={() => setDeleteTarget(u)} />
                   </TableCell>
                 </motion.tr>
               ))}
@@ -385,6 +392,13 @@ export default function InternalUsers() {
       )}
 
       <InviteUserWizard open={wizardOpen} onOpenChange={setWizardOpen} onSubmit={handleWizardSubmit} />
+
+      <EditUserDialog
+        user={editTarget}
+        open={!!editTarget}
+        onOpenChange={(open) => { if (!open) setEditTarget(null); }}
+        currentUserId={currentUserId}
+      />
 
       {/* Delete confirmation */}
       <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) { setDeleteTarget(null); setDeleteConfirmName(''); } }}>
@@ -419,8 +433,9 @@ export default function InternalUsers() {
   );
 }
 
-function UserActionMenu({ user, onBan, onUnban, onResend, onCopyLink, onDelete }: {
+function UserActionMenu({ user, onEdit, onBan, onUnban, onResend, onCopyLink, onDelete }: {
   user: ManagedUser;
+  onEdit: () => void;
   onBan: () => void;
   onUnban: () => void;
   onResend: () => void;
@@ -435,6 +450,10 @@ function UserActionMenu({ user, onBan, onUnban, onResend, onCopyLink, onDelete }
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={onEdit}>
+          <Pencil className="h-4 w-4 mr-2" /> Editar usuário
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         {user.status === 'invited' && (
           <>
             <DropdownMenuItem onClick={onResend}>

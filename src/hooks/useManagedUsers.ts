@@ -99,3 +99,34 @@ export function useResendInvite() {
     onError: (err: any) => toast.error(err?.message || 'Erro ao reenviar convite'),
   });
 }
+
+export interface UpdateUserPayload {
+  userId: string;
+  profile?: {
+    fullName?: string;
+    title?: string;
+    phone?: string;
+    avatarUrl?: string | null;
+  };
+  accountType?: 'client' | 'internal';
+  clientLink?: { clientId: string; portalRole: string } | null;
+}
+
+export function useUpdateManagedUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: UpdateUserPayload) => {
+      const { data, error } = await supabase.functions.invoke('manage-user', {
+        body: { action: 'update', ...payload },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['managed-users'] });
+      toast.success('Usuário atualizado');
+    },
+    onError: (err: any) => toast.error(err?.message || 'Erro ao atualizar usuário'),
+  });
+}
