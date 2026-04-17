@@ -665,7 +665,11 @@ export function useAddDocument() {
 export function useDeleteDocument() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (doc: { id: string; url: string }) => {
+    mutationFn: async (doc: { id: string; url: string; name?: string; type?: string; projectId?: string }) => {
+      // Get current user for audit log
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Não autenticado');
+
       // Try to remove storage object if it's hosted in our bucket
       try {
         const marker = '/storage/v1/object/public/company-assets/';
@@ -677,6 +681,27 @@ export function useDeleteDocument() {
       } catch {
         // ignore storage errors, still delete row
       }
+
+      // Insert audit log before deleting the document
+      try {
+        await supabase.from('audit_logs').insert({
+          user_id: user.id,
+          action: 'DELETE',
+          table_name: 'documents',
+          record_id: doc.id,
+          old_value: {
+            name: doc.name || 'Documento',
+            type: doc.type || 'other',
+            project_id: doc.projectId || null,
+            url: doc.url,
+          },
+          new_value: null,
+        });
+      } catch (auditErr) {
+        // Don't block deletion if audit log fails
+        console.warn('Failed to create audit log:', auditErr);
+      }
+
       const { error } = await supabase.from('documents').delete().eq('id', doc.id);
       if (error) throw error;
     },

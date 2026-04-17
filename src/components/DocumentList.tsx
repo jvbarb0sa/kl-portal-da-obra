@@ -138,18 +138,24 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={deleteMutation.isPending}
-              onClick={(e) => {
-                e.preventDefault();
-                if (!deleteDoc) return;
-                deleteMutation.mutate(
-                  { id: deleteDoc.id, url: deleteDoc.url },
-                  { onSuccess: () => setDeleteDoc(null) }
-                );
-              }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
+              <AlertDialogAction
+                disabled={deleteMutation.isPending}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (!deleteDoc) return;
+                  deleteMutation.mutate(
+                    { 
+                      id: deleteDoc.id, 
+                      url: deleteDoc.url,
+                      name: deleteDoc.name,
+                      type: deleteDoc.type,
+                      projectId: deleteDoc.projectId,
+                    },
+                    { onSuccess: () => setDeleteDoc(null) }
+                  );
+                }}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
               {deleteMutation.isPending ? 'Excluindo...' : 'Excluir'}
             </AlertDialogAction>
           </AlertDialogFooter>
