@@ -7,6 +7,8 @@ import { useAddCost } from '@/hooks/useSupabaseMutations';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { FinancialHero } from '@/components/financial/FinancialHero';
 import { InstallmentsTable } from '@/components/financial/InstallmentsTable';
+import { NewInstallmentWizard } from '@/components/financial/NewInstallmentWizard';
+import { ImportInstallmentsWizard } from '@/components/financial/ImportInstallmentsWizard';
 import { PaymentTimeline } from '@/components/financial/PaymentTimeline';
 import { ReceivablesChart } from '@/components/financial/ReceivablesChart';
 import { EditCostDialog } from '@/components/EditCostDialog';
@@ -114,10 +116,6 @@ const InternalProjectFinancial = () => {
                 onUpdateInstallment={(data) => updateInstallment.mutate(data)}
                 isAdding={addInstallment.isPending}
                 isUpdating={updateInstallment.isPending}
-                externalAddOpen={addOpen}
-                onExternalAddOpenChange={setAddOpen}
-                externalImportOpen={importOpen}
-                onExternalImportOpenChange={setImportOpen}
               />
 
               {/* Chart + Timeline: 2-column on desktop */}
@@ -134,6 +132,26 @@ const InternalProjectFinancial = () => {
 
           {/* Costs Section */}
           <CostsSection costs={projectCosts} projectId={project.id} />
+
+          {/* Wizards (always mounted so empty-state CTAs also work) */}
+          <NewInstallmentWizard
+            open={addOpen}
+            onOpenChange={setAddOpen}
+            existingInstallments={installments}
+            projectId={project.id}
+            budget={project.budget}
+            onAdd={(data) => addInstallment.mutate(data)}
+            isAdding={addInstallment.isPending}
+          />
+          <ImportInstallmentsWizard
+            open={importOpen}
+            onOpenChange={setImportOpen}
+            existingInstallments={installments}
+            projectId={project.id}
+            budget={project.budget}
+            onAdd={(data) => addInstallment.mutate(data)}
+            isAdding={addInstallment.isPending}
+          />
         </>
       )}
     </div>
