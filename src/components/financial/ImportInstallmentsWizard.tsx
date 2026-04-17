@@ -590,7 +590,13 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                 Cancelar
               </Button>
               {step === 'preview' && validSelected.length > 0 && (
-                <Button size="sm" className="text-[12px] gap-1" onClick={() => setStep('confirm')}>
+                <Button
+                  size="sm"
+                  className="text-[12px] gap-1"
+                  onClick={() => setStep('confirm')}
+                  disabled={overBudget && !acknowledgeOverBudget}
+                  title={overBudget && !acknowledgeOverBudget ? 'Marque "Estou ciente" para prosseguir acima do orçamento' : undefined}
+                >
                   Continuar <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               )}
