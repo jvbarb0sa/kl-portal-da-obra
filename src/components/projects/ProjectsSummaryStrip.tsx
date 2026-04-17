@@ -65,7 +65,7 @@ export function ProjectsSummaryStrip({ projects }: Props) {
             <span className={`tabular-nums font-semibold leading-tight mt-0.5 truncate ${
               k.accent ? 'text-destructive text-lg' : 'text-foreground text-lg'
             }`} style={{ letterSpacing: '-0.3px' }}>
-              {k.value}
+              {k.type === 'currency' ? <AnimatedCurrency value={k.value} /> : <AnimatedNumber value={k.value} />}
             </span>
             {k.sub && (
               <span className="text-[10px] text-muted-foreground/60 tabular-nums leading-none mt-0.5">{k.sub}</span>
