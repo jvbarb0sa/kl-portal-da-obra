@@ -94,6 +94,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
   const [fileName, setFileName] = useState('');
   const [dragOver, setDragOver] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [acknowledgeOverBudget, setAcknowledgeOverBudget] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const reset = () => {
@@ -101,6 +102,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
     setRows([]);
     setFileName('');
     setImporting(false);
+    setAcknowledgeOverBudget(false);
   };
 
   const handleClose = (v: boolean) => {
