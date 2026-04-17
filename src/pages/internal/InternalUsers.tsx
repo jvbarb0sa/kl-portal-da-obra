@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useManagedUsersQuery, useBanUser, useUnbanUser, useDeleteManagedUser, useResendInvite } from '@/hooks/useManagedUsers';
 import { supabase } from '@/integrations/supabase/client';
 import { useClientsQuery } from '@/hooks/useSupabaseData';
 import { InviteUserWizard, type InviteFormData } from '@/components/InviteUserWizard';
+import { EditUserDialog } from '@/components/users/EditUserDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { ManagedUser, ManagedUserStatus } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { motion } from 'framer-motion';
 import {
   ArrowDown, ArrowUp, ArrowUpDown, Building2, Copy, MoreHorizontal,
-  Mail, Search, Send, ShieldCheck, ShieldOff, ShieldAlert,
+  Mail, Search, Send, ShieldCheck, ShieldOff, ShieldAlert, Pencil,
   Trash2, UserPlus, Phone, Users, CheckCircle2, Clock, Ban,
 } from 'lucide-react';
 
@@ -76,6 +77,12 @@ export default function InternalUsers() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ManagedUser | null>(null);
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
+  const [editTarget, setEditTarget] = useState<ManagedUser | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | undefined>();
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setCurrentUserId(data.user?.id));
+  }, []);
 
   // Filtering
   const filtered = useMemo(() => {
