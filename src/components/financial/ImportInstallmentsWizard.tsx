@@ -32,6 +32,7 @@ interface ParsedRow {
   blocks_delivery: boolean;
   notes: string;
   errors: string[];
+  warnings: string[];
   selected: boolean;
 }
 
