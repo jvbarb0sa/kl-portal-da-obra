@@ -5,23 +5,28 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Download, Eye, FileText } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Download, Eye, FileText, Trash2 } from 'lucide-react';
+import { useDeleteDocument } from '@/hooks/useSupabaseMutations';
 
 interface DocumentListProps {
   documents: ProjectDocument[];
   className?: string;
+  canDelete?: boolean;
 }
 
 function isImageUrl(url: string) {
   return url.startsWith('blob:') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url);
 }
 
-function isPdfUrl(url: string) {
-  return /\.pdf$/i.test(url);
-}
-
-export function DocumentList({ documents, className }: DocumentListProps) {
+export function DocumentList({ documents, className, canDelete = true }: DocumentListProps) {
   const [previewDoc, setPreviewDoc] = useState<ProjectDocument | null>(null);
+  const [deleteDoc, setDeleteDoc] = useState<ProjectDocument | null>(null);
+  const deleteMutation = useDeleteDocument();
+
   if (!documents.length) {
     return (
       <div className={cn('text-center py-12 text-muted-foreground text-sm', className)}>
@@ -80,6 +85,19 @@ export function DocumentList({ documents, className }: DocumentListProps) {
                 </TooltipTrigger>
                 <TooltipContent>Baixar</TooltipContent>
               </Tooltip>
+              {canDelete && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => setDeleteDoc(doc)}
+                      className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Excluir</TooltipContent>
+                </Tooltip>
+              )}
             </div>
           </div>
         ))}
@@ -108,6 +126,35 @@ export function DocumentList({ documents, className }: DocumentListProps) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog open={!!deleteDoc} onOpenChange={(open) => { if (!open) setDeleteDoc(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir documento</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir <span className="font-medium text-foreground">{deleteDoc?.name}</span>? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (!deleteDoc) return;
+                deleteMutation.mutate(
+                  { id: deleteDoc.id, url: deleteDoc.url },
+                  { onSuccess: () => setDeleteDoc(null) }
+                );
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteMutation.isPending ? 'Excluindo...' : 'Excluir'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </TooltipProvider>
   );
 }
