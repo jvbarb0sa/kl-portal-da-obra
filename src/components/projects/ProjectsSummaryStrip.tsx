@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Activity, AlertTriangle, DollarSign, FolderKanban } from 'lucide-react';
 import type { Project } from '@/types';
 import { getProjectSpent } from '@/stores/projectStore';
+import { useCountUp } from '@/hooks/useCountUp';
 
 interface Props {
   projects: Project[];
@@ -13,6 +14,16 @@ const chip = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { duration: 0.35, delay: i * 0.06 } }),
 };
 
+function AnimatedNumber({ value }: { value: number }) {
+  const v = useCountUp(value);
+  return <>{v}</>;
+}
+
+function AnimatedCurrency({ value }: { value: number }) {
+  const v = useCountUp(value);
+  return <>{formatCurrency(v)}</>;
+}
+
 export function ProjectsSummaryStrip({ projects }: Props) {
   const active = projects.filter(p => p.status === 'active').length;
   const atRisk = projects.filter(p => p.status === 'risk').length;
@@ -21,10 +32,10 @@ export function ProjectsSummaryStrip({ projects }: Props) {
   const spentRatio = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
 
   const kpis = [
-    { label: 'Total', value: projects.length, icon: FolderKanban, accent: false },
-    { label: 'Em andamento', value: active, icon: Activity, accent: false },
-    { label: 'Atenção', value: atRisk, icon: AlertTriangle, accent: atRisk > 0 },
-    { label: 'Orçamento', value: formatCurrency(totalBudget), icon: DollarSign, accent: false, sub: `${spentRatio}% executado` },
+    { label: 'Total', value: projects.length, icon: FolderKanban, accent: false, type: 'num' as const },
+    { label: 'Em andamento', value: active, icon: Activity, accent: false, type: 'num' as const },
+    { label: 'Atenção', value: atRisk, icon: AlertTriangle, accent: atRisk > 0, type: 'num' as const },
+    { label: 'Orçamento', value: totalBudget, icon: DollarSign, accent: false, type: 'currency' as const, sub: `${spentRatio}% executado` },
   ];
 
   return (
