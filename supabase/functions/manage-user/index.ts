@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { action, userId } = parseResult.data;
+    const { action, userId, profile, accountType, clientLink } = parseResult.data;
 
     // LIST action: return all managed users
     if (action === "list") {
@@ -166,6 +166,88 @@ Deno.serve(async (req) => {
     }
 
     switch (action) {
+      case "update": {
+        // Update profile
+        if (profile) {
+          const profileUpdate: Record<string, unknown> = {};
+          if (profile.fullName !== undefined) profileUpdate.full_name = profile.fullName;
+          if (profile.title !== undefined) profileUpdate.title = profile.title;
+          if (profile.phone !== undefined) profileUpdate.phone = profile.phone;
+          if (profile.avatarUrl !== undefined) profileUpdate.avatar_url = profile.avatarUrl;
+
+          if (Object.keys(profileUpdate).length > 0) {
+            const { error: profErr } = await adminClient
+              .from("profiles")
+              .update(profileUpdate)
+              .eq("id", userId);
+            if (profErr) {
+              console.error("profile update error:", profErr.code);
+              return new Response(JSON.stringify({ error: "Failed to update profile" }), {
+                status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+              });
+            }
+          }
+        }
+
+        // Update account type (role)
+        if (accountType) {
+          // Read current role
+          const { data: currentRole } = await adminClient
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", userId)
+            .maybeSingle();
+
+          const current = currentRole?.role as "client" | "internal" | undefined;
+
+          if (current !== accountType) {
+            // Prevent self-demotion from internal -> client
+            if (userId === callerId && current === "internal" && accountType === "client") {
+              return new Response(JSON.stringify({ error: "Cannot demote yourself from internal to client" }), {
+                status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+              });
+            }
+
+            await adminClient.from("user_roles").delete().eq("user_id", userId);
+            const { error: roleErr } = await adminClient.from("user_roles").insert({ user_id: userId, role: accountType });
+            if (roleErr) {
+              console.error("role update error:", roleErr.code);
+              return new Response(JSON.stringify({ error: "Failed to update account type" }), {
+                status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+              });
+            }
+          }
+        }
+
+        // Manage client links
+        if (accountType === "internal") {
+          // Internal users: remove all client links
+          await adminClient.from("client_users").delete().eq("user_id", userId);
+        } else if (accountType === "client" || (accountType === undefined && clientLink !== undefined)) {
+          // Replace client links if provided
+          if (clientLink !== undefined) {
+            await adminClient.from("client_users").delete().eq("user_id", userId);
+            if (clientLink) {
+              const { error: linkErr } = await adminClient.from("client_users").insert({
+                user_id: userId,
+                client_id: clientLink.clientId,
+                portal_role: clientLink.portalRole,
+              });
+              if (linkErr) {
+                console.error("client link error:", linkErr.code);
+                return new Response(JSON.stringify({ error: "Failed to update client link" }), {
+                  status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+                });
+              }
+            }
+          }
+        }
+
+        return new Response(JSON.stringify({ success: true, message: "User updated" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       case "ban": {
         const { error } = await adminClient.auth.admin.updateUserById(userId, {
           ban_duration: "876000h",
