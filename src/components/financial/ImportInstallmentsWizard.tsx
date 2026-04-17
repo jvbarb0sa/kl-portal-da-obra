@@ -360,19 +360,92 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                   <span className="text-[12px] font-medium">{fileName}</span>
                   <Badge variant="outline" className="text-[10px]">{rows.length} linha{rows.length !== 1 ? 's' : ''}</Badge>
                 </div>
-                <div className="flex items-center gap-2 text-[11px]">
-                  {validSelected.length > 0 && (
-                    <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <CheckCircle2 className="h-3 w-3" /> {validSelected.length} válida{validSelected.length !== 1 ? 's' : ''}
+              </div>
+
+              {/* Validation summary panel */}
+              {rows.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <SummaryStat
+                    label="Válidas"
+                    value={validSelected.length}
+                    tone="success"
+                    icon={CheckCircle2}
+                  />
+                  <SummaryStat
+                    label="Com erro"
+                    value={errorRowsTotal}
+                    tone={errorRowsTotal > 0 ? 'danger' : 'muted'}
+                    icon={AlertTriangle}
+                  />
+                  <SummaryStat
+                    label="Com aviso"
+                    value={warningRowsTotal}
+                    tone={warningRowsTotal > 0 ? 'warning' : 'muted'}
+                    icon={Info}
+                  />
+                  <SummaryStat
+                    label="Total a importar"
+                    value={formatCurrency(totalAmount)}
+                    tone="muted"
+                    icon={FileSpreadsheet}
+                  />
+                </div>
+              )}
+
+              {/* Budget impact */}
+              {rows.length > 0 && budget > 0 && (
+                <div className={cn(
+                  'rounded-[6px] border p-3 space-y-2',
+                  overBudget
+                    ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/50'
+                    : 'bg-muted/40 border-border'
+                )}>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-foreground">Impacto no orçamento</span>
+                    <span className={cn(
+                      'font-mono tabular-nums font-semibold',
+                      overBudget ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'
+                    )}>
+                      {budgetUsedPct}% utilizado
                     </span>
-                  )}
-                  {rows.filter(r => r.errors.length > 0).length > 0 && (
-                    <span className="text-destructive flex items-center gap-1">
-                      <AlertTriangle className="h-3 w-3" /> {rows.filter(r => r.errors.length > 0).length} com erro
+                  </div>
+                  <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
+                    <div
+                      className={cn(
+                        'h-full transition-all',
+                        overBudget ? 'bg-amber-500' : 'bg-emerald-500'
+                      )}
+                      style={{ width: `${Math.min(budgetUsedPct, 100)}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[10px] text-muted-foreground tabular-nums">
+                    <span>
+                      Existente {formatCurrency(existingTotal)} + Novo {formatCurrency(totalAmount)} = <strong className="text-foreground">{formatCurrency(projectedTotal)}</strong>
                     </span>
+                    <span>Orçamento: {formatCurrency(budget)}</span>
+                  </div>
+                  {overBudget && (
+                    <div className="flex items-start gap-2 pt-1 border-t border-amber-200/60 dark:border-amber-800/40">
+                      <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                          Excede o orçamento em <strong>{formatCurrency(overBudgetAmount)}</strong>.
+                        </p>
+                        <label className="flex items-center gap-2 mt-1.5 cursor-pointer">
+                          <Checkbox
+                            checked={acknowledgeOverBudget}
+                            onCheckedChange={(v) => setAcknowledgeOverBudget(v === true)}
+                            className="h-3.5 w-3.5"
+                          />
+                          <span className="text-[11px] text-amber-700 dark:text-amber-400">
+                            Estou ciente e desejo prosseguir mesmo assim
+                          </span>
+                        </label>
+                      </div>
+                    </div>
                   )}
                 </div>
-              </div>
+              )}
 
               {rows.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-[13px]">
@@ -380,7 +453,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                   Nenhuma linha encontrada na planilha
                 </div>
               ) : (
-                <ScrollArea className="max-h-[340px]">
+                <ScrollArea className="max-h-[320px]">
                   <table className="w-full text-[11px]">
                     <thead>
                       <tr className="border-b border-border bg-muted/30 sticky top-0">
@@ -390,7 +463,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                         <th className="px-2 py-2 text-right text-muted-foreground font-semibold">Valor</th>
                         <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Vencimento</th>
                         <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Regras</th>
-                        <th className="px-2 py-2 text-center text-muted-foreground font-semibold">Status</th>
+                        <th className="px-2 py-2 text-left text-muted-foreground font-semibold">Validação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -399,7 +472,11 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                           key={i}
                           className={cn(
                             'border-b border-border/40 transition-colors',
-                            r.errors.length > 0 ? 'bg-red-50/40 dark:bg-red-950/10' : 'hover:bg-muted/20',
+                            r.errors.length > 0
+                              ? 'bg-destructive/5'
+                              : r.warnings.length > 0
+                                ? 'bg-amber-500/5'
+                                : 'hover:bg-muted/20',
                             !r.selected && 'opacity-40'
                           )}
                         >
@@ -426,13 +503,27 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                               {!r.blocks_production && !r.blocks_delivery && <span className="text-muted-foreground/40">-</span>}
                             </div>
                           </td>
-                          <td className="px-2 py-2 text-center">
-                            {r.errors.length > 0 ? (
-                              <span className="text-destructive text-[10px] flex items-center justify-center gap-0.5" title={r.errors.join(', ')}>
-                                <AlertTriangle className="h-3 w-3" /> {r.errors.join(', ')}
-                              </span>
-                            ) : (
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 mx-auto" />
+                          <td className="px-2 py-2">
+                            {r.errors.length === 0 && r.warnings.length === 0 && (
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                            )}
+                            {r.errors.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {r.errors.map((e, idx) => (
+                                  <span key={idx} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-destructive/10 text-destructive text-[10px]">
+                                    <AlertTriangle className="h-2.5 w-2.5" /> {e}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            {r.errors.length === 0 && r.warnings.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {r.warnings.map((w, idx) => (
+                                  <span key={idx} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px]">
+                                    <Info className="h-2.5 w-2.5" /> {w}
+                                  </span>
+                                ))}
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -440,15 +531,6 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                     </tbody>
                   </table>
                 </ScrollArea>
-              )}
-
-              {overBudget && (
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50">
-                  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
-                  <p className="text-[11px] text-amber-700 dark:text-amber-400">
-                    O total importado ({formatCurrency(totalAmount)}) + existente ({formatCurrency(existingTotal)}) excede o orçamento ({formatCurrency(budget)})
-                  </p>
-                </div>
               )}
             </div>
           )}
