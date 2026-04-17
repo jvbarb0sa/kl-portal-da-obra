@@ -136,6 +136,26 @@ const InternalProjectFinancial = () => {
 
           {/* Costs Section */}
           <CostsSection costs={projectCosts} projectId={project.id} />
+
+          {/* Wizards (always mounted so empty-state CTAs also work) */}
+          <NewInstallmentWizard
+            open={addOpen}
+            onOpenChange={setAddOpen}
+            existingInstallments={installments}
+            projectId={project.id}
+            budget={project.budget}
+            onAdd={(data) => addInstallment.mutate(data)}
+            isAdding={addInstallment.isPending}
+          />
+          <ImportInstallmentsWizard
+            open={importOpen}
+            onOpenChange={setImportOpen}
+            existingInstallments={installments}
+            projectId={project.id}
+            budget={project.budget}
+            onAdd={(data) => addInstallment.mutate(data)}
+            isAdding={addInstallment.isPending}
+          />
         </>
       )}
     </div>
