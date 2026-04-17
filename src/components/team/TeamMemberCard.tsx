@@ -52,7 +52,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
       transition={{ duration: 0.28, delay: index * 0.06, ease: 'easeOut' }}
       onClick={() => onSpotlight(member)}
       className={cn(
-        "bg-card border border-border rounded-[6px] p-5 cursor-pointer transition-all duration-200",
+        "group bg-card border border-border rounded-[6px] p-5 cursor-pointer transition-all duration-200",
         "hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] active:scale-[0.985]",
         isOverloaded && "border-amber-500/40"
       )}
