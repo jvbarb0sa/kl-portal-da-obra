@@ -617,3 +617,31 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
     </Dialog>
   );
 }
+
+function SummaryStat({
+  label,
+  value,
+  tone,
+  icon: Icon,
+}: {
+  label: string;
+  value: number | string;
+  tone: 'success' | 'danger' | 'warning' | 'muted';
+  icon: typeof CheckCircle2;
+}) {
+  const toneClass = {
+    success: 'bg-emerald-500/8 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
+    danger: 'bg-destructive/8 text-destructive border-destructive/20',
+    warning: 'bg-amber-500/8 text-amber-700 dark:text-amber-400 border-amber-500/20',
+    muted: 'bg-muted/40 text-foreground border-border',
+  }[tone];
+  return (
+    <div className={cn('rounded-[6px] border p-2.5 flex items-center gap-2', toneClass)}>
+      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-wider opacity-70 font-semibold">{label}</p>
+        <p className="text-[13px] font-semibold font-mono-data tabular-nums truncate">{value}</p>
+      </div>
+    </div>
+  );
+}
