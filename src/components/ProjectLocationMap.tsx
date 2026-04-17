@@ -25,10 +25,10 @@ export function ProjectLocationMap({ project, height = 280 }: Props) {
     );
     mapInstanceRef.current = map;
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap © CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19,
+    L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      attribution: '© Google Maps',
+      subdomains: ['0', '1', '2', '3'],
+      maxZoom: 20,
     }).addTo(map);
 
     const color = '#f97316';
