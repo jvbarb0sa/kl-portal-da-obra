@@ -23,9 +23,6 @@ interface ProjectMapProps {
   height?: number;
   onProjectClick?: (projectId: string) => void;
 }
-
-const STATUS_LABELS: Record<string, string> = {
-  active: 'Ativo',
   risk: 'Em Risco',
   cooling: 'Esfriando',
   completed: 'Concluído',
