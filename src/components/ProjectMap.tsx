@@ -23,12 +23,6 @@ interface ProjectMapProps {
   height?: number;
   onProjectClick?: (projectId: string) => void;
 }
-  risk: 'Em Risco',
-  cooling: 'Esfriando',
-  completed: 'Concluído',
-  paused: 'Pausado',
-  lost: 'Perdido',
-};
 
 export function ProjectMap({ projects, className = '', height = 320, onProjectClick }: ProjectMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
@@ -39,23 +33,24 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
   useEffect(() => {
     if (!mapRef.current || geoProjects.length === 0) return;
 
-    // Cleanup previous instance
     if (mapInstanceRef.current) {
       mapInstanceRef.current.remove();
       mapInstanceRef.current = null;
     }
 
     const map = L.map(mapRef.current, {
-      zoomControl: false,
+      zoomControl: true,
+      scrollWheelZoom: false,
       attributionControl: false,
     });
 
-    L.control.zoom({ position: 'topright' }).addTo(map);
-
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19,
+    L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+      attribution: '© Google Maps',
+      subdomains: ['0', '1', '2', '3'],
+      maxZoom: 20,
     }).addTo(map);
 
+    const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
     const markers: L.LatLng[] = [];
 
     geoProjects.forEach(p => {
@@ -64,21 +59,25 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
       const latlng = L.latLng(lat, lng);
       markers.push(latlng);
 
-      const marker = L.marker(latlng, { icon: createMarkerIcon(p.status) }).addTo(map);
+      const marker = L.marker(latlng, { icon: createMarkerIcon() }).addTo(map);
 
-      const statusColor = STATUS_COLORS[p.status] || '#10b981';
-      const popup = L.popup({ closeButton: false, className: 'kl-popup' }).setContent(`
-        <div style="font-family:inherit;min-width:160px;">
-          <p style="font-size:13px;font-weight:600;color:#0d1829;margin:0 0 4px;">${p.name}</p>
-          ${p.address ? `<p style="font-size:11px;color:#718096;margin:0 0 6px;">${p.address}</p>` : ''}
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${statusColor};"></span>
-            <span style="font-size:10px;font-weight:600;color:${statusColor};text-transform:uppercase;letter-spacing:0.05em;">${STATUS_LABELS[p.status] || p.status}</span>
+      const addressParts = [p.address, p.neighborhood, p.city, p.state].filter(Boolean);
+      const query = encodeURIComponent(addressParts.length ? addressParts.join(', ') : `${lat},${lng}`);
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
+      const amapsUrl = `https://maps.apple.com/?q=${query}&ll=${lat},${lng}`;
+
+      const popupHtml = `
+        <div style="min-width:200px;font-family:inherit;">
+          <strong style="font-size:13px;">${p.name}</strong>
+          ${addressParts.length ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">${addressParts.join(', ')}</div>` : ''}
+          <div style="display:flex;gap:6px;margin-top:10px;">
+            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:6px 10px;background:#10b981;color:white;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">Google Maps</a>
+            ${isApple ? `<a href="${amapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:6px 10px;background:#0f172a;color:white;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">Apple Maps</a>` : ''}
           </div>
         </div>
-      `);
+      `;
 
-      marker.bindPopup(popup);
+      marker.bindPopup(popupHtml);
 
       if (onProjectClick) {
         marker.on('click', () => onProjectClick(p.id));
@@ -86,7 +85,7 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
     });
 
     if (markers.length === 1) {
-      map.setView(markers[0], 14);
+      map.setView(markers[0], 16);
     } else if (markers.length > 1) {
       const bounds = L.latLngBounds(markers);
       map.fitBounds(bounds, { padding: [30, 30] });
@@ -118,17 +117,6 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
   return (
     <div className={`relative overflow-hidden rounded-[6px] border border-border ${className}`} style={{ height }}>
       <div ref={mapRef} style={{ width: '100%', height: '100%' }} />
-      {/* Legend */}
-      <div className="absolute bottom-2 left-2 bg-card/90 backdrop-blur-sm border border-border rounded-[6px] px-2.5 py-1.5 flex items-center gap-3 z-[1000]">
-        {['active', 'risk', 'cooling'].map(s => (
-          <div key={s} className="flex items-center gap-1">
-            <span className="inline-block w-2 h-2 rounded-full" style={{ background: STATUS_COLORS[s] }} />
-            <span className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider">
-              {STATUS_LABELS[s]}
-            </span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
