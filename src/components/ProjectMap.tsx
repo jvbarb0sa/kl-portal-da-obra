@@ -4,28 +4,16 @@ import { MapPin } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Status colors matching design system
-const STATUS_COLORS: Record<string, string> = {
-  active: '#10b981',
-  risk: '#ef4444',
-  cooling: '#f59e0b',
-  completed: '#6b7280',
-  paused: '#8b5cf6',
-  lost: '#374151',
-};
+// Unified marker style with ProjectLocationMap
+const MARKER_COLOR = '#f97316';
 
-function createMarkerIcon(status: string) {
-  const color = STATUS_COLORS[status] || '#10b981';
+function createMarkerIcon() {
   return L.divIcon({
     className: '',
-    iconSize: [28, 28],
-    iconAnchor: [14, 28],
-    popupAnchor: [0, -28],
-    html: `<div style="
-      width:28px;height:28px;display:flex;align-items:center;justify-content:center;
-      background:${color};border-radius:50% 50% 50% 0;transform:rotate(-45deg);
-      border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.25);
-    "><div style="transform:rotate(45deg);width:10px;height:10px;background:white;border-radius:50%;"></div></div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+    popupAnchor: [0, -32],
+    html: `<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:${MARKER_COLOR};border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.25);"><div style="transform:rotate(45deg);width:12px;height:12px;background:white;border-radius:50%;"></div></div>`,
   });
 }
 
