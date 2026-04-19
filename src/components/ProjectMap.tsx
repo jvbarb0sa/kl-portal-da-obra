@@ -50,7 +50,6 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
       maxZoom: 20,
     }).addTo(map);
 
-    const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
     const markers: L.LatLng[] = [];
 
     geoProjects.forEach(p => {
@@ -62,9 +61,6 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
       const marker = L.marker(latlng, { icon: createMarkerIcon() }).addTo(map);
 
       const addressParts = [p.address, p.neighborhood, p.city, p.state].filter(Boolean);
-      const query = encodeURIComponent(addressParts.length ? addressParts.join(', ') : `${lat},${lng}`);
-      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
-      const amapsUrl = `https://maps.apple.com/?q=${query}&ll=${lat},${lng}`;
 
       const statusMap: Record<string, { label: string; bg: string; fg: string }> = {
         active: { label: 'Ativa', bg: '#dcfce7', fg: '#166534' },
@@ -81,10 +77,6 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
         <div style="min-width:200px;font-family:inherit;">
           <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;"><strong style="font-size:13px;">${p.name}</strong>${badgeHtml}</div>
           ${addressParts.length ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">${addressParts.join(', ')}</div>` : ''}
-          <div style="display:flex;gap:6px;margin-top:10px;">
-            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:6px 10px;background:#10b981;color:white;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">Google Maps</a>
-            ${isApple ? `<a href="${amapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:6px 10px;background:#0f172a;color:white;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">Apple Maps</a>` : ''}
-          </div>
         </div>
       `;
 
