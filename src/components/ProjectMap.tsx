@@ -66,9 +66,20 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
       const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
       const amapsUrl = `https://maps.apple.com/?q=${query}&ll=${lat},${lng}`;
 
+      const statusMap: Record<string, { label: string; bg: string; fg: string }> = {
+        active: { label: 'Ativa', bg: '#dcfce7', fg: '#166534' },
+        risk: { label: 'Em risco', bg: '#fee2e2', fg: '#991b1b' },
+        cooling: { label: 'Esfriando', bg: '#fef3c7', fg: '#92400e' },
+        paused: { label: 'Pausada', bg: '#e2e8f0', fg: '#475569' },
+        completed: { label: 'Concluída', bg: '#dbeafe', fg: '#1e40af' },
+        lost: { label: 'Perdida', bg: '#f1f5f9', fg: '#64748b' },
+      };
+      const st = statusMap[p.status] || statusMap.active;
+      const badgeHtml = `<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:${st.bg};color:${st.fg};font-size:10px;font-weight:600;margin-left:6px;vertical-align:middle;">${st.label}</span>`;
+
       const popupHtml = `
         <div style="min-width:200px;font-family:inherit;">
-          <strong style="font-size:13px;">${p.name}</strong>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px;"><strong style="font-size:13px;">${p.name}</strong>${badgeHtml}</div>
           ${addressParts.length ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">${addressParts.join(', ')}</div>` : ''}
           <div style="display:flex;gap:6px;margin-top:10px;">
             <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="flex:1;text-align:center;padding:6px 10px;background:#10b981;color:white;border-radius:6px;font-size:11px;font-weight:600;text-decoration:none;">Google Maps</a>
