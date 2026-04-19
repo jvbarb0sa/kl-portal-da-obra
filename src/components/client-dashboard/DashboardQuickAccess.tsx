@@ -124,7 +124,10 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
       >
         Acesso rápido
       </h2>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-2.5">
+      <div
+        className="grid gap-2.5 grid-cols-2 sm:grid-cols-3 lg:[grid-template-columns:repeat(var(--qa-cols),minmax(0,1fr))]"
+        style={{ ['--qa-cols' as any]: chips.length }}
+      >
         {chips.map((chip, i) => (
           <KpiChip
             key={chip.label}
