@@ -89,9 +89,14 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
       `;
 
       marker.bindPopup(popupHtml);
+      marker.on('mouseover', () => marker.openPopup());
 
       if (onProjectClick) {
-        marker.on('click', () => onProjectClick(p.id));
+        marker.off('click');
+        marker.on('click', () => {
+          marker.closePopup();
+          onProjectClick(p.id);
+        });
       }
     });
 
