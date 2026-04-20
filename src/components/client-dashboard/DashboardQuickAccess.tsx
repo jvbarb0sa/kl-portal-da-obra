@@ -31,13 +31,13 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
   const animatedValue = useCountUp(value);
 
   return (
-    <motion.div custom={index} initial="hidden" animate="visible" variants={chipVariants}>
+    <motion.div custom={index} initial="hidden" animate="visible" variants={chipVariants} className="min-w-0">
       <Link
         to={href}
-        className={`group relative flex flex-col gap-2.5 bg-card border transition-all duration-200 active:scale-[0.985] hover:-translate-y-px overflow-hidden ${
-          urgent ? 'border-primary/30 hover:border-primary/50' : 'border-border hover:border-border/80'
+        className={`group relative flex flex-col gap-2.5 h-full bg-card transition-colors duration-200 active:bg-secondary/40 hover:bg-secondary/30 overflow-hidden ${
+          urgent ? 'bg-primary/[0.03]' : ''
         }`}
-        style={{ padding: '14px 16px', borderRadius: 6, minWidth: 0 }}
+        style={{ padding: '18px 20px', minWidth: 0 }}
       >
         {urgent && (
           <div className="absolute left-0 top-0 bottom-0" style={{ width: 2, background: 'hsl(var(--primary))' }} />
@@ -125,8 +125,8 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
         Acesso rápido
       </h2>
       <div
-        className="grid gap-2.5 grid-cols-2 sm:grid-cols-3 lg:[grid-template-columns:repeat(var(--qa-cols),minmax(0,1fr))]"
-        style={{ ['--qa-cols' as any]: chips.length }}
+        className="grid grid-cols-2 sm:grid-cols-3 lg:[grid-template-columns:repeat(var(--qa-cols),minmax(0,1fr))] bg-card border border-border overflow-hidden divide-x divide-y sm:divide-y-0 divide-border"
+        style={{ ['--qa-cols' as any]: chips.length, borderRadius: 6 }}
       >
         {chips.map((chip, i) => (
           <KpiChip
