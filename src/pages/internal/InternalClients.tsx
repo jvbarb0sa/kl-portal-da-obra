@@ -121,6 +121,14 @@ export default function InternalClients() {
     return map;
   }, [clients, projects, relationshipSignals]);
 
+  const segmentMap = useMemo(() => {
+    const map = new Map<string, ClientPortfolioSegment>();
+    for (const client of clients) {
+      map.set(client.id, calculateClientPortfolioSegment(revenueMetricsMap.get(client.id), healthMap.get(client.id), relationshipMap.get(client.id)));
+    }
+    return map;
+  }, [clients, revenueMetricsMap, healthMap, relationshipMap]);
+
   const topRevenueClient = useMemo(() => {
     return [...revenueMetricsMap.values()]
       .filter((metrics) => metrics.received > 0)
@@ -140,6 +148,11 @@ export default function InternalClients() {
     [clients, relationshipMap],
   );
 
+  const strategicClients = useMemo(
+    () => clients.filter(c => segmentMap.get(c.id)?.segment === 'A').length,
+    [clients, segmentMap],
+  );
+
   // KPIs
   const totalProjects = projects.length;
   const clientsWithoutProject = clients.filter(c => !projectCountMap[c.id]).length;
@@ -157,6 +170,7 @@ export default function InternalClients() {
       const h = healthMap.get(c.id);
       return h && h.score !== null && h.score < 60;
     });
+    if (statusFilter === 'strategic') result = result.filter(c => segmentMap.get(c.id)?.segment === 'A');
     if (statusFilter === 'stale') result = result.filter(c => relationshipMap.get(c.id)?.priority !== 'normal');
     if (statusFilter === 'risk') result = result.filter(c => (riskProjectCountMap[c.id] || 0) > 0);
     if (statusFilter === 'no_project') result = result.filter(c => !projectCountMap[c.id]);
@@ -175,11 +189,13 @@ export default function InternalClients() {
         const ra = relationshipMap.get(a.id);
         const rb = relationshipMap.get(b.id);
         cmp = (priorityWeight[ra?.priority || 'normal'] - priorityWeight[rb?.priority || 'normal']) || ((rb?.staleDays ?? -1) - (ra?.staleDays ?? -1));
+      } else if (sortKey === 'segment') {
+        cmp = (segmentMap.get(a.id)?.score ?? 0) - (segmentMap.get(b.id)?.score ?? 0);
       }
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return result;
-  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap, relationshipMap]);
+  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap, relationshipMap, segmentMap]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
