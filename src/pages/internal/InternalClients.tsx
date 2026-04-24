@@ -16,7 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus } from 'lucide-react';
+import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3, Activity } from 'lucide-react';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
@@ -25,14 +25,16 @@ import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawe
 import { ClientHealthBadge } from '@/components/clients/ClientHealthBadge';
 import { useClientHealthSignals } from '@/hooks/useClientHealthSignals';
 import { useClientFinancialSignals } from '@/hooks/useClientFinancialSignals';
+import { useClientRelationshipSignals } from '@/hooks/useClientRelationshipSignals';
 import { calculateClientHealth, type ClientHealth } from '@/lib/clientHealth';
 import { calculateClientRevenueMetrics } from '@/lib/clientRevenue';
+import { calculateClientRelationshipPulse, type ClientRelationshipPulse } from '@/lib/clientRelationship';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 
-type SortKey = 'company' | 'name' | 'projects' | 'health';
+type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship';
 type SortDir = 'asc' | 'desc';
-type StatusFilter = 'all' | 'attention' | 'risk' | 'no_project';
+type StatusFilter = 'all' | 'attention' | 'stale' | 'risk' | 'no_project';
 
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
@@ -50,6 +52,7 @@ export default function InternalClients() {
   const { data: healthSignals } = useClientHealthSignals();
   const projectIds = useMemo(() => projects.map((project) => project.id), [projects]);
   const { data: financialSignals } = useClientFinancialSignals(projectIds);
+  const { data: relationshipSignals } = useClientRelationshipSignals(projectIds);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -109,6 +112,14 @@ export default function InternalClients() {
     return map;
   }, [clients, projects, financialSignals]);
 
+  const relationshipMap = useMemo(() => {
+    const map = new Map<string, ClientRelationshipPulse>();
+    for (const client of clients) {
+      map.set(client.id, calculateClientRelationshipPulse(client.id, projects, relationshipSignals));
+    }
+    return map;
+  }, [clients, projects, relationshipSignals]);
+
   const topRevenueClient = useMemo(() => {
     return [...revenueMetricsMap.values()]
       .filter((metrics) => metrics.received > 0)
@@ -121,6 +132,11 @@ export default function InternalClients() {
       return h && h.score !== null && h.score < 60;
     }).length,
     [clients, healthMap],
+  );
+
+  const staleClients = useMemo(
+    () => clients.filter(c => relationshipMap.get(c.id)?.priority !== 'normal').length,
+    [clients, relationshipMap],
   );
 
   // KPIs
@@ -140,6 +156,7 @@ export default function InternalClients() {
       const h = healthMap.get(c.id);
       return h && h.score !== null && h.score < 60;
     });
+    if (statusFilter === 'stale') result = result.filter(c => relationshipMap.get(c.id)?.priority !== 'normal');
     if (statusFilter === 'risk') result = result.filter(c => (riskProjectCountMap[c.id] || 0) > 0);
     if (statusFilter === 'no_project') result = result.filter(c => !projectCountMap[c.id]);
 
@@ -152,11 +169,16 @@ export default function InternalClients() {
         const ha = healthMap.get(a.id)?.score ?? -1;
         const hb = healthMap.get(b.id)?.score ?? -1;
         cmp = ha - hb;
+      } else if (sortKey === 'relationship') {
+        const priorityWeight = { critical: 0, warning: 1, normal: 2 };
+        const ra = relationshipMap.get(a.id);
+        const rb = relationshipMap.get(b.id);
+        cmp = (priorityWeight[ra?.priority || 'normal'] - priorityWeight[rb?.priority || 'normal']) || ((rb?.staleDays ?? -1) - (ra?.staleDays ?? -1));
       }
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return result;
-  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap]);
+  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap, relationshipMap]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -323,9 +345,31 @@ export default function InternalClients() {
     );
   }
 
+  function RelationshipPulseCell({ pulse }: { pulse: ClientRelationshipPulse }) {
+    const pulseClass = pulse.priority === 'critical'
+      ? 'border-destructive/30 bg-destructive/10 text-destructive'
+      : pulse.priority === 'warning'
+        ? 'border-primary/30 bg-primary/10 text-primary'
+        : 'border-border bg-muted/50 text-muted-foreground';
+    return (
+      <div className="space-y-1.5 min-w-[180px]">
+        <div className={cn('inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-[11px] font-semibold', pulseClass)}>
+          <Clock3 className="h-3 w-3" />
+          {pulse.lastTouchLabel}
+        </div>
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />{pulse.pendingApprovals}</span>
+          <span className="inline-flex items-center gap-1"><CalendarPlus className="h-3 w-3" />{pulse.upcomingCalls}</span>
+          <span className="truncate font-medium text-foreground">{pulse.nextActionLabel}</span>
+        </div>
+      </div>
+    );
+  }
+
   const filterChips: { key: StatusFilter; label: string; count?: number }[] = [
     { key: 'all', label: 'Todas' },
     { key: 'attention', label: 'Atenção primeiro', count: attentionClients },
+    { key: 'stale', label: 'Relacionamento', count: staleClients },
     { key: 'risk', label: 'Com risco', count: riskClients },
     { key: 'no_project', label: 'Sem projeto', count: clientsWithoutProject },
   ];
@@ -448,7 +492,10 @@ export default function InternalClients() {
                 {c.cnpj && <p className="font-mono tabular-nums">{c.cnpj}</p>}
                 <div className="flex items-center gap-1.5"><Mail className="h-3 w-3" /><span className="truncate">{c.email}</span></div>
                 {c.phone && <div className="flex items-center gap-1.5"><Phone className="h-3 w-3" /><span>{c.phone}</span></div>}
-                <div className="flex items-center justify-end mt-1"><ProjectMiniStatus clientId={c.id} /></div>
+                <div className="flex items-center justify-between gap-2 mt-2">
+                  <RelationshipPulseCell pulse={relationshipMap.get(c.id)!} />
+                  <ProjectMiniStatus clientId={c.id} />
+                </div>
               </div>
             </motion.div>
           ))}
@@ -487,13 +534,18 @@ export default function InternalClients() {
                     Projetos <SortIcon col="projects" />
                   </button>
                 </TableHead>
+                <TableHead>
+                  <button onClick={() => toggleSort('relationship')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    Relacionamento <SortIcon col="relationship" />
+                  </button>
+                </TableHead>
                 <TableHead className="w-10" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-12">
+                  <TableCell colSpan={9} className="text-center text-muted-foreground py-12">
                     {clients.length === 0 ? (
                       <div className="flex flex-col items-center gap-3">
                         <ClientAvatar company="?" className="h-10 w-10" />
@@ -527,6 +579,7 @@ export default function InternalClients() {
                   <TableCell className="font-mono tabular-nums text-xs">{c.email}</TableCell>
                   <TableCell className="font-mono tabular-nums text-xs">{c.phone || '-'}</TableCell>
                   <TableCell><ProjectMiniStatus clientId={c.id} /></TableCell>
+                  <TableCell><RelationshipPulseCell pulse={relationshipMap.get(c.id)!} /></TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -563,6 +616,7 @@ export default function InternalClients() {
         onInvite={() => spotlightClient && openInviteForClient(spotlightClient.id)}
         isGeneratingReport={!!spotlightClient && generatingReportClientId === spotlightClient.id}
         revenueMetrics={spotlightClient ? revenueMetricsMap.get(spotlightClient.id) : undefined}
+        relationshipPulse={spotlightClient ? relationshipMap.get(spotlightClient.id) : undefined}
       />
 
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
