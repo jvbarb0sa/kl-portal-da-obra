@@ -20,12 +20,15 @@ import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
 import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
 import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
+import { ClientHealthBadge } from '@/components/clients/ClientHealthBadge';
+import { useClientHealthSignals } from '@/hooks/useClientHealthSignals';
+import { calculateClientHealth, type ClientHealth } from '@/lib/clientHealth';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 
-type SortKey = 'company' | 'name' | 'projects';
+type SortKey = 'company' | 'name' | 'projects' | 'health';
 type SortDir = 'asc' | 'desc';
-type StatusFilter = 'all' | 'risk' | 'no_project';
+type StatusFilter = 'all' | 'attention' | 'risk' | 'no_project';
 
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
@@ -39,6 +42,7 @@ export default function InternalClients() {
   const isMobile = useIsMobile();
   const updateClientMutation = useUpdateClient();
   const deleteClientMutation = useDeleteClient();
+  const { data: healthSignals } = useClientHealthSignals();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -78,6 +82,23 @@ export default function InternalClients() {
     }, {}),
   [projects]);
 
+  // Composite health 0-100 per client
+  const healthMap = useMemo(() => {
+    const map = new Map<string, ClientHealth>();
+    for (const c of clients) {
+      map.set(c.id, calculateClientHealth(c.id, projects, healthSignals));
+    }
+    return map;
+  }, [clients, projects, healthSignals]);
+
+  const attentionClients = useMemo(
+    () => clients.filter(c => {
+      const h = healthMap.get(c.id);
+      return h && h.score !== null && h.score < 60;
+    }).length,
+    [clients, healthMap],
+  );
+
   // KPIs
   const totalProjects = projects.length;
   const clientsWithoutProject = clients.filter(c => !projectCountMap[c.id]).length;
@@ -85,23 +106,16 @@ export default function InternalClients() {
   const avgTicket = clients.length > 0 ? totalBudget / clients.length : 0;
   const riskClients = clients.filter(c => (riskProjectCountMap[c.id] || 0) > 0).length;
 
-  // Health score per client
-  const healthScore = useCallback((clientId: string) => {
-    const total = projectCountMap[clientId] || 0;
-    if (total === 0) return -1; // no projects
-    const risk = riskProjectCountMap[clientId] || 0;
-    if (risk > 0) return 0; // red
-    const active = activeProjectCountMap[clientId] || 0;
-    if (active > 0) return 2; // green
-    return 1; // neutral
-  }, [projectCountMap, riskProjectCountMap, activeProjectCountMap]);
-
   const filtered = useMemo(() => {
     let result = clients;
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter(c => c.company.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q));
     }
+    if (statusFilter === 'attention') result = result.filter(c => {
+      const h = healthMap.get(c.id);
+      return h && h.score !== null && h.score < 60;
+    });
     if (statusFilter === 'risk') result = result.filter(c => (riskProjectCountMap[c.id] || 0) > 0);
     if (statusFilter === 'no_project') result = result.filter(c => !projectCountMap[c.id]);
 
@@ -110,10 +124,15 @@ export default function InternalClients() {
       if (sortKey === 'company') cmp = a.company.localeCompare(b.company);
       else if (sortKey === 'name') cmp = a.name.localeCompare(b.name);
       else if (sortKey === 'projects') cmp = (projectCountMap[a.id] || 0) - (projectCountMap[b.id] || 0);
+      else if (sortKey === 'health') {
+        const ha = healthMap.get(a.id)?.score ?? -1;
+        const hb = healthMap.get(b.id)?.score ?? -1;
+        cmp = ha - hb;
+      }
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return result;
-  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap]);
+  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -172,14 +191,6 @@ export default function InternalClients() {
     deleteClientMutation.mutate(deleteId, { onSuccess: () => setDeleteId(null), onError: () => setDeleteId(null) });
   }
 
-  function HealthDot({ clientId }: { clientId: string }) {
-    const score = healthScore(clientId);
-    if (score === -1) return <div className="w-2 h-2 rounded-full bg-muted-foreground/30" title="Sem projeto" />;
-    if (score === 0) return <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" title="Em risco" />;
-    if (score === 2) return <div className="w-2 h-2 rounded-full bg-emerald-500" title="Saudável" />;
-    return <div className="w-2 h-2 rounded-full bg-muted-foreground/40" title="Neutro" />;
-  }
-
   function ProjectMiniStatus({ clientId }: { clientId: string }) {
     const total = projectCountMap[clientId] || 0;
     const active = activeProjectCountMap[clientId] || 0;
@@ -206,6 +217,7 @@ export default function InternalClients() {
 
   const filterChips: { key: StatusFilter; label: string; count?: number }[] = [
     { key: 'all', label: 'Todas' },
+    { key: 'attention', label: 'Atenção primeiro', count: attentionClients },
     { key: 'risk', label: 'Com risco', count: riskClients },
     { key: 'no_project', label: 'Sem projeto', count: clientsWithoutProject },
   ];
