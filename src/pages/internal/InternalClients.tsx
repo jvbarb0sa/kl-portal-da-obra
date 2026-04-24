@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
@@ -308,10 +308,15 @@ export default function InternalClients() {
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="relative">
                     <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-10 w-10" />
-                    <div className="absolute -top-0.5 -right-0.5"><HealthDot clientId={c.id} /></div>
+                    <div className="absolute -top-0.5 -right-0.5">
+                      <ClientHealthBadge health={healthMap.get(c.id)!} variant="dot" />
+                    </div>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-foreground truncate">{c.company}</p>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <p className="text-sm font-bold text-foreground truncate">{c.company}</p>
+                      <ClientHealthBadge health={healthMap.get(c.id)!} variant="compact" />
+                    </div>
                     <p className="text-xs text-muted-foreground">{c.name}</p>
                   </div>
                 </div>
@@ -348,7 +353,11 @@ export default function InternalClients() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-8" />
+                <TableHead className="w-[88px]">
+                  <button onClick={() => toggleSort('health')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    Saúde <SortIcon col="health" />
+                  </button>
+                </TableHead>
                 <TableHead>
                   <button onClick={() => toggleSort('company')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
                     Empresa <SortIcon col="company" />
@@ -393,7 +402,9 @@ export default function InternalClients() {
                   onClick={() => setSpotlightClient(c)}
                   className="group hover:bg-muted/50 transition-colors cursor-pointer border-b border-border last:border-0"
                 >
-                  <TableCell className="w-8 pr-0"><HealthDot clientId={c.id} /></TableCell>
+                  <TableCell className="pr-0">
+                    <ClientHealthBadge health={healthMap.get(c.id)!} variant="badge" />
+                  </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2.5">
                       <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-8 w-8" />
