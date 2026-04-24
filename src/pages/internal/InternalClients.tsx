@@ -24,7 +24,9 @@ import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
 import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
 import { ClientHealthBadge } from '@/components/clients/ClientHealthBadge';
 import { useClientHealthSignals } from '@/hooks/useClientHealthSignals';
+import { useClientFinancialSignals } from '@/hooks/useClientFinancialSignals';
 import { calculateClientHealth, type ClientHealth } from '@/lib/clientHealth';
+import { calculateClientRevenueMetrics } from '@/lib/clientRevenue';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -46,6 +48,8 @@ export default function InternalClients() {
   const updateClientMutation = useUpdateClient();
   const deleteClientMutation = useDeleteClient();
   const { data: healthSignals } = useClientHealthSignals();
+  const projectIds = useMemo(() => projects.map((project) => project.id), [projects]);
+  const { data: financialSignals } = useClientFinancialSignals(projectIds);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -96,6 +100,20 @@ export default function InternalClients() {
     }
     return map;
   }, [clients, projects, healthSignals]);
+
+  const revenueMetricsMap = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof calculateClientRevenueMetrics>>();
+    for (const client of clients) {
+      map.set(client.id, calculateClientRevenueMetrics(client, projects, financialSignals));
+    }
+    return map;
+  }, [clients, projects, financialSignals]);
+
+  const topRevenueClient = useMemo(() => {
+    return [...revenueMetricsMap.values()]
+      .filter((metrics) => metrics.received > 0)
+      .sort((a, b) => b.received - a.received)[0];
+  }, [revenueMetricsMap]);
 
   const attentionClients = useMemo(
     () => clients.filter(c => {
@@ -332,6 +350,7 @@ export default function InternalClients() {
         totalBudget={totalBudget}
         avgTicket={avgTicket}
         riskClients={riskClients}
+        topRevenueClient={topRevenueClient ? { company: topRevenueClient.company, received: topRevenueClient.received } : undefined}
       />
 
       {/* Revenue Chart */}
@@ -543,6 +562,7 @@ export default function InternalClients() {
         onReport={() => spotlightClient && generateClientReport(spotlightClient.id)}
         onInvite={() => spotlightClient && openInviteForClient(spotlightClient.id)}
         isGeneratingReport={!!spotlightClient && generatingReportClientId === spotlightClient.id}
+        revenueMetrics={spotlightClient ? revenueMetricsMap.get(spotlightClient.id) : undefined}
       />
 
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />

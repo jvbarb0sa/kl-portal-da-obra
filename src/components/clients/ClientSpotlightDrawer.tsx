@@ -3,8 +3,10 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
-import { Building2, Mail, Phone, HardHat, DollarSign, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Loader2 } from 'lucide-react';
+import { Building2, Mail, Phone, HardHat, DollarSign, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Loader2, TrendingUp, Receipt, AlertTriangle } from 'lucide-react';
 import type { Client, Project } from '@/types';
+import { formatCurrency } from '@/lib/utils';
+import type { ClientRevenueMetrics } from '@/lib/clientRevenue';
 
 interface ClientSpotlightDrawerProps {
   client: Client | null;
@@ -17,6 +19,7 @@ interface ClientSpotlightDrawerProps {
   onReport?: () => void;
   onInvite?: () => void;
   isGeneratingReport?: boolean;
+  revenueMetrics?: ClientRevenueMetrics;
 }
 
 const statusLabel: Record<string, string> = {
@@ -31,7 +34,7 @@ const statusColor: Record<string, string> = {
   paused: 'text-muted-foreground bg-muted',
 };
 
-export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessage, onSchedule, onApproval, onReport, onInvite, isGeneratingReport }: ClientSpotlightDrawerProps) {
+export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessage, onSchedule, onApproval, onReport, onInvite, isGeneratingReport, revenueMetrics }: ClientSpotlightDrawerProps) {
   if (!client) return null;
 
   const clientProjects = projects.filter(p => p.clientId === client.id);
@@ -103,6 +106,46 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessa
                 <span>R$ {totalSpent.toLocaleString('pt-BR')}</span>
                 <span>R$ {totalBudget.toLocaleString('pt-BR')}</span>
               </div>
+            </div>
+          )}
+
+
+          {revenueMetrics && revenueMetrics.contractValue > 0 && (
+            <div className="rounded-[6px] border border-border bg-card p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <TrendingUp className="h-3 w-3" /> Receita &amp; LTV
+                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground font-mono-data">
+                  {revenueMetrics.receivedPct}% recebido
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-[6px] bg-muted/40 p-3">
+                  <p className="text-[10px] text-muted-foreground font-medium flex items-center gap-1"><Receipt className="h-3 w-3" /> Recebido</p>
+                  <p className="text-[15px] font-bold text-foreground font-mono-data mt-1">{formatCurrency(revenueMetrics.received)}</p>
+                </div>
+                <div className="rounded-[6px] bg-muted/40 p-3">
+                  <p className="text-[10px] text-muted-foreground font-medium">A receber</p>
+                  <p className="text-[15px] font-bold text-foreground font-mono-data mt-1">{formatCurrency(revenueMetrics.pending)}</p>
+                </div>
+                <div className="rounded-[6px] bg-muted/40 p-3">
+                  <p className="text-[10px] text-muted-foreground font-medium">Ticket médio</p>
+                  <p className="text-[15px] font-bold text-foreground font-mono-data mt-1">{formatCurrency(revenueMetrics.avgTicket)}</p>
+                </div>
+                <div className="rounded-[6px] bg-muted/40 p-3">
+                  <p className="text-[10px] text-muted-foreground font-medium">LTV operacional</p>
+                  <p className="text-[15px] font-bold text-foreground font-mono-data mt-1">{formatCurrency(revenueMetrics.ltv)}</p>
+                </div>
+              </div>
+              {revenueMetrics.overdueCount > 0 && (
+                <div className="flex items-center gap-2 rounded-[6px] border border-destructive/20 bg-destructive/5 px-3 py-2">
+                  <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
+                  <span className="text-[11px] font-semibold text-destructive">
+                    {revenueMetrics.overdueCount} parcela{revenueMetrics.overdueCount > 1 ? 's' : ''} vencida{revenueMetrics.overdueCount > 1 ? 's' : ''} · {formatCurrency(revenueMetrics.overdueAmount)}
+                  </span>
+                </div>
+              )}
             </div>
           )}
 

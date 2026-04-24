@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useCountUp } from '@/hooks/useCountUp';
-import { Building2, HardHat, DollarSign, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Building2, HardHat, DollarSign, TrendingUp, AlertTriangle, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
   totalBudget: number;
   avgTicket: number;
   riskClients: number;
+  topRevenueClient?: { company: string; received: number };
 }
 
 const stagger = {
@@ -69,11 +70,12 @@ function KpiCard({ value, label, interpretation, icon: Icon, tone = 'neutral', a
   );
 }
 
-export function ClientSummaryStrip({ totalClients, totalProjects, clientsWithoutProject, totalBudget, avgTicket, riskClients }: Props) {
+export function ClientSummaryStrip({ totalClients, totalProjects, clientsWithoutProject, totalBudget, avgTicket, riskClients, topRevenueClient }: Props) {
   const animClients = useCountUp(totalClients);
   const animProjects = useCountUp(totalProjects);
   const animBudget = useCountUp(Math.round(totalBudget / 1000));
   const animTicket = useCountUp(Math.round(avgTicket / 1000));
+  const animTopRevenue = useCountUp(Math.round((topRevenueClient?.received || 0) / 1000));
 
   const budgetInterpretation = totalBudget > 1_000_000
     ? 'Portfólio de alto volume'
@@ -112,6 +114,16 @@ export function ClientSummaryStrip({ totalClients, totalProjects, clientsWithout
       tone: 'neutral' as const,
     },
   ];
+
+  if (topRevenueClient && topRevenueClient.received > 0) {
+    items.push({
+      value: `R$ ${animTopRevenue.toLocaleString('pt-BR')}k`,
+      label: 'Top receita',
+      interpretation: topRevenueClient.company,
+      icon: Trophy,
+      tone: 'positive' as const,
+    });
+  }
 
   // Add risk card only when there are risks
   if (riskClients > 0) {
