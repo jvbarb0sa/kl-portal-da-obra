@@ -1,8 +1,9 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
-import { Building2, Mail, Phone, HardHat, DollarSign } from 'lucide-react';
+import { Building2, Mail, Phone, HardHat, DollarSign, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Loader2 } from 'lucide-react';
 import type { Client, Project } from '@/types';
 
 interface ClientSpotlightDrawerProps {
@@ -10,6 +11,12 @@ interface ClientSpotlightDrawerProps {
   projects: Project[];
   open: boolean;
   onClose: () => void;
+  onMessage?: () => void;
+  onSchedule?: () => void;
+  onApproval?: () => void;
+  onReport?: () => void;
+  onInvite?: () => void;
+  isGeneratingReport?: boolean;
 }
 
 const statusLabel: Record<string, string> = {
@@ -24,7 +31,7 @@ const statusColor: Record<string, string> = {
   paused: 'text-muted-foreground bg-muted',
 };
 
-export function ClientSpotlightDrawer({ client, projects, open, onClose }: ClientSpotlightDrawerProps) {
+export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessage, onSchedule, onApproval, onReport, onInvite, isGeneratingReport }: ClientSpotlightDrawerProps) {
   if (!client) return null;
 
   const clientProjects = projects.filter(p => p.clientId === client.id);
@@ -56,6 +63,16 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose }: Clien
         </DialogHeader>
 
         <div className="space-y-5">
+          <div className="grid grid-cols-5 gap-2">
+            <Button variant="outline" size="icon" title="Enviar mensagem" onClick={onMessage}><MessageSquare className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon" title="Agendar reunião" onClick={onSchedule}><CalendarPlus className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon" title="Solicitar aprovação" onClick={onApproval} disabled={clientProjects.length === 0}><CheckCircle2 className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon" title="Gerar relatório" onClick={onReport} disabled={clientProjects.length === 0 || isGeneratingReport}>
+              {isGeneratingReport ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+            </Button>
+            <Button variant="outline" size="icon" title="Convidar usuário" onClick={onInvite}><UserPlus className="h-4 w-4" /></Button>
+          </div>
+
           {/* KPI Row */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-[6px] p-3 text-center">
