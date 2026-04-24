@@ -16,7 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3, Activity } from 'lucide-react';
+import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3, Crown } from 'lucide-react';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
@@ -29,12 +29,13 @@ import { useClientRelationshipSignals } from '@/hooks/useClientRelationshipSigna
 import { calculateClientHealth, type ClientHealth } from '@/lib/clientHealth';
 import { calculateClientRevenueMetrics } from '@/lib/clientRevenue';
 import { calculateClientRelationshipPulse, type ClientRelationshipPulse } from '@/lib/clientRelationship';
+import { calculateClientPortfolioSegment, type ClientPortfolioSegment } from '@/lib/clientSegmentation';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 
-type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship';
+type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship' | 'segment';
 type SortDir = 'asc' | 'desc';
-type StatusFilter = 'all' | 'attention' | 'stale' | 'risk' | 'no_project';
+type StatusFilter = 'all' | 'strategic' | 'attention' | 'stale' | 'risk' | 'no_project';
 
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
