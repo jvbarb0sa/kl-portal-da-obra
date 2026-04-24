@@ -3,12 +3,11 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
-import { Building2, Mail, Phone, HardHat, DollarSign, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Loader2, TrendingUp, Receipt, AlertTriangle, Crown } from 'lucide-react';
+import { Building2, Mail, Phone, HardHat, DollarSign, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Loader2, TrendingUp, Receipt, AlertTriangle } from 'lucide-react';
 import type { Client, Project } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import type { ClientRevenueMetrics } from '@/lib/clientRevenue';
 import type { ClientRelationshipPulse } from '@/lib/clientRelationship';
-import type { ClientPortfolioSegment } from '@/lib/clientSegmentation';
 
 interface ClientSpotlightDrawerProps {
   client: Client | null;
@@ -23,7 +22,6 @@ interface ClientSpotlightDrawerProps {
   isGeneratingReport?: boolean;
   revenueMetrics?: ClientRevenueMetrics;
   relationshipPulse?: ClientRelationshipPulse;
-  portfolioSegment?: ClientPortfolioSegment;
 }
 
 const statusLabel: Record<string, string> = {
@@ -38,7 +36,7 @@ const statusColor: Record<string, string> = {
   paused: 'text-muted-foreground bg-muted',
 };
 
-export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessage, onSchedule, onApproval, onReport, onInvite, isGeneratingReport, revenueMetrics, relationshipPulse, portfolioSegment }: ClientSpotlightDrawerProps) {
+export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessage, onSchedule, onApproval, onReport, onInvite, isGeneratingReport, revenueMetrics, relationshipPulse }: ClientSpotlightDrawerProps) {
   if (!client) return null;
 
   const clientProjects = projects.filter(p => p.clientId === client.id);
@@ -185,24 +183,6 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessa
                   ))}
                 </div>
               )}
-            </div>
-          )}
-
-          {portfolioSegment && (
-            <div className="rounded-[6px] border border-border bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <Crown className="h-3 w-3" /> Segmento da carteira
-                </span>
-                <span className="text-[11px] font-semibold text-muted-foreground font-mono-data">Score {portfolioSegment.score}</span>
-              </div>
-              <div className="rounded-[6px] bg-muted/40 p-3">
-                <p className="text-[16px] font-bold text-foreground">{portfolioSegment.segment} · {portfolioSegment.label}</p>
-                <p className="text-[11px] text-muted-foreground mt-1">{portfolioSegment.reason}</p>
-              </div>
-              <div className="rounded-[6px] border border-primary/20 bg-primary/5 px-3 py-2">
-                <p className="text-[11px] font-semibold text-primary">Playbook: {portfolioSegment.playbook}</p>
-              </div>
             </div>
           )}
 
