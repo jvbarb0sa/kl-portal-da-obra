@@ -7,6 +7,7 @@ import { Building2, Mail, Phone, HardHat, DollarSign, MessageSquare, CalendarPlu
 import type { Client, Project } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import type { ClientRevenueMetrics } from '@/lib/clientRevenue';
+import type { ClientRelationshipPulse } from '@/lib/clientRelationship';
 
 interface ClientSpotlightDrawerProps {
   client: Client | null;
@@ -20,6 +21,7 @@ interface ClientSpotlightDrawerProps {
   onInvite?: () => void;
   isGeneratingReport?: boolean;
   revenueMetrics?: ClientRevenueMetrics;
+  relationshipPulse?: ClientRelationshipPulse;
 }
 
 const statusLabel: Record<string, string> = {
@@ -34,7 +36,7 @@ const statusColor: Record<string, string> = {
   paused: 'text-muted-foreground bg-muted',
 };
 
-export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessage, onSchedule, onApproval, onReport, onInvite, isGeneratingReport, revenueMetrics }: ClientSpotlightDrawerProps) {
+export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessage, onSchedule, onApproval, onReport, onInvite, isGeneratingReport, revenueMetrics, relationshipPulse }: ClientSpotlightDrawerProps) {
   if (!client) return null;
 
   const clientProjects = projects.filter(p => p.clientId === client.id);
@@ -144,6 +146,41 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessa
                   <span className="text-[11px] font-semibold text-destructive">
                     {revenueMetrics.overdueCount} parcela{revenueMetrics.overdueCount > 1 ? 's' : ''} vencida{revenueMetrics.overdueCount > 1 ? 's' : ''} · {formatCurrency(revenueMetrics.overdueAmount)}
                   </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {relationshipPulse && (
+            <div className="rounded-[6px] border border-border bg-card p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <MessageSquare className="h-3 w-3" /> Relacionamento
+                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground font-mono-data">{relationshipPulse.lastTouchLabel}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-[6px] bg-muted/40 p-3">
+                  <p className="text-[10px] text-muted-foreground font-medium">Aprovações</p>
+                  <p className="text-[15px] font-bold text-foreground font-mono-data mt-1">{relationshipPulse.pendingApprovals}</p>
+                </div>
+                <div className="rounded-[6px] bg-muted/40 p-3">
+                  <p className="text-[10px] text-muted-foreground font-medium">Reuniões</p>
+                  <p className="text-[15px] font-bold text-foreground font-mono-data mt-1">{relationshipPulse.upcomingCalls}</p>
+                </div>
+                <div className="rounded-[6px] bg-muted/40 p-3">
+                  <p className="text-[10px] text-muted-foreground font-medium">Ação</p>
+                  <p className="text-[12px] font-bold text-foreground mt-1 leading-tight">{relationshipPulse.nextActionLabel}</p>
+                </div>
+              </div>
+              {relationshipPulse.recentSignals.length > 0 && (
+                <div className="space-y-1.5">
+                  {relationshipPulse.recentSignals.map((signal) => (
+                    <div key={`${signal.kind}-${signal.id}`} className="flex items-center justify-between gap-3 rounded-[6px] bg-muted/30 px-3 py-2">
+                      <span className="text-[11px] font-medium text-foreground truncate">{signal.title}</span>
+                      <span className="text-[10px] text-muted-foreground font-mono-data shrink-0">{new Date(signal.createdAt).toLocaleDateString('pt-BR')}</span>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
