@@ -52,6 +52,7 @@ export default function InternalClients() {
   const { data: healthSignals } = useClientHealthSignals();
   const projectIds = useMemo(() => projects.map((project) => project.id), [projects]);
   const { data: financialSignals } = useClientFinancialSignals(projectIds);
+  const { data: relationshipSignals } = useClientRelationshipSignals(projectIds);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -111,6 +112,14 @@ export default function InternalClients() {
     return map;
   }, [clients, projects, financialSignals]);
 
+  const relationshipMap = useMemo(() => {
+    const map = new Map<string, ClientRelationshipPulse>();
+    for (const client of clients) {
+      map.set(client.id, calculateClientRelationshipPulse(client.id, projects, relationshipSignals));
+    }
+    return map;
+  }, [clients, projects, relationshipSignals]);
+
   const topRevenueClient = useMemo(() => {
     return [...revenueMetricsMap.values()]
       .filter((metrics) => metrics.received > 0)
@@ -123,6 +132,11 @@ export default function InternalClients() {
       return h && h.score !== null && h.score < 60;
     }).length,
     [clients, healthMap],
+  );
+
+  const staleClients = useMemo(
+    () => clients.filter(c => relationshipMap.get(c.id)?.priority !== 'normal').length,
+    [clients, relationshipMap],
   );
 
   // KPIs
@@ -142,6 +156,7 @@ export default function InternalClients() {
       const h = healthMap.get(c.id);
       return h && h.score !== null && h.score < 60;
     });
+    if (statusFilter === 'stale') result = result.filter(c => relationshipMap.get(c.id)?.priority !== 'normal');
     if (statusFilter === 'risk') result = result.filter(c => (riskProjectCountMap[c.id] || 0) > 0);
     if (statusFilter === 'no_project') result = result.filter(c => !projectCountMap[c.id]);
 
@@ -154,11 +169,16 @@ export default function InternalClients() {
         const ha = healthMap.get(a.id)?.score ?? -1;
         const hb = healthMap.get(b.id)?.score ?? -1;
         cmp = ha - hb;
+      } else if (sortKey === 'relationship') {
+        const priorityWeight = { critical: 0, warning: 1, normal: 2 };
+        const ra = relationshipMap.get(a.id);
+        const rb = relationshipMap.get(b.id);
+        cmp = (priorityWeight[ra?.priority || 'normal'] - priorityWeight[rb?.priority || 'normal']) || ((rb?.staleDays ?? -1) - (ra?.staleDays ?? -1));
       }
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return result;
-  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap]);
+  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap, relationshipMap]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
