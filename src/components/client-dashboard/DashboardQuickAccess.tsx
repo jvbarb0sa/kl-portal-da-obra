@@ -34,54 +34,54 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
     <motion.div custom={index} initial="hidden" animate="visible" variants={chipVariants} className="min-w-0">
       <Link
         to={href}
-        className={`group relative flex flex-col gap-2.5 h-full bg-card transition-colors duration-200 active:bg-secondary/40 hover:bg-secondary/30 overflow-hidden ${
+        className={`group relative flex h-full min-h-[88px] items-center gap-3 bg-card transition-colors duration-200 active:bg-secondary/40 hover:bg-secondary/30 overflow-hidden ${
           urgent ? 'bg-primary/[0.03]' : ''
         }`}
-        style={{ padding: '18px 20px', minWidth: 0 }}
+        style={{ padding: '14px 16px', minWidth: 0 }}
       >
         {urgent && (
           <div className="absolute left-0 top-0 bottom-0" style={{ width: 2, background: 'hsl(var(--primary))' }} />
         )}
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-3 rounded-[6px] border border-border bg-muted/30 px-3 py-2.5">
           <div
-            className={`flex items-center justify-center shrink-0 ${urgent ? 'bg-primary/10' : 'bg-white dark:bg-secondary'}`}
-            style={{ width: 32, height: 32, borderRadius: 6 }}
+            className={`flex items-center justify-center shrink-0 ${urgent ? 'bg-primary/10' : 'bg-background'}`}
+            style={{ width: 40, height: 40, borderRadius: 6 }}
           >
             <Icon
               className={urgent ? 'text-primary' : 'text-foreground/70'}
-              style={{ width: 16, height: 16, strokeWidth: 1.8 }}
+              style={{ width: 17, height: 17, strokeWidth: 1.8 }}
             />
           </div>
-          {actionLabel ? (
-            <div
-              className="shrink-0 bg-primary text-primary-foreground transition-transform duration-150 group-hover:scale-[1.03]"
-              style={{ borderRadius: 6, padding: '4px 10px', fontSize: 10, fontWeight: 600 }}
+          <div className="flex min-w-0 flex-col gap-1">
+            <span
+              className="text-muted-foreground/70 uppercase tracking-wide"
+              style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', lineHeight: 1 }}
             >
-              {actionLabel}
-            </div>
-          ) : (
-            <ArrowRight
-              className="text-muted-foreground/30 transition-transform duration-150 group-hover:translate-x-0.5"
-              style={{ width: 12, height: 12 }}
-            />
-          )}
+              {label}
+            </span>
+            <span
+              className={`font-mono-data tabular-nums ${urgent ? 'text-primary' : 'text-foreground'}`}
+              style={{ fontSize: 20, fontWeight: 650, lineHeight: 1 }}
+            >
+              {animatedValue}
+            </span>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-0.5">
-          <span
-            className="text-muted-foreground/60 uppercase tracking-wide"
-            style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', lineHeight: 1 }}
+        {actionLabel ? (
+          <div
+            className="inline-flex h-[62px] shrink-0 items-center justify-center gap-2 rounded-[6px] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-transform duration-150 group-hover:translate-y-[-1px]"
           >
-            {label}
-          </span>
-          <span
-            className={`font-mono-data tabular-nums ${urgent ? 'text-primary' : 'text-foreground'}`}
-            style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.1 }}
-          >
-            {animatedValue}
-          </span>
-        </div>
+            <ArrowRight style={{ width: 15, height: 15 }} />
+            {actionLabel}
+          </div>
+        ) : (
+          <ArrowRight
+            className="shrink-0 text-muted-foreground/30 transition-transform duration-150 group-hover:translate-x-0.5"
+            style={{ width: 14, height: 14 }}
+          />
+        )}
       </Link>
     </motion.div>
   );
