@@ -417,6 +417,8 @@ export default function InternalClients() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                      <QuickActionsMenuItems clientId={c.id} />
+                      <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => openEdit(c.id)}><Pencil className="h-4 w-4 mr-2" /> Editar</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(c.id)}><Trash2 className="h-4 w-4 mr-2" /> Excluir</DropdownMenuItem>
@@ -514,6 +516,8 @@ export default function InternalClients() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <QuickActionsMenuItems clientId={c.id} />
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openEdit(c.id); }}><Pencil className="h-4 w-4 mr-2" /> Editar</DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive" onClick={(e) => { e.stopPropagation(); setDeleteId(c.id); }}><Trash2 className="h-4 w-4 mr-2" /> Excluir</DropdownMenuItem>
@@ -533,9 +537,17 @@ export default function InternalClients() {
         projects={projects}
         open={!!spotlightClient}
         onClose={() => setSpotlightClient(null)}
+        onMessage={() => navigate('/internal/chat')}
+        onSchedule={() => navigate('/internal/agenda')}
+        onApproval={() => spotlightClient && goToProjectAction(spotlightClient.id, 'approvals')}
+        onReport={() => spotlightClient && generateClientReport(spotlightClient.id)}
+        onInvite={() => spotlightClient && openInviteForClient(spotlightClient.id)}
+        isGeneratingReport={!!spotlightClient && generatingReportClientId === spotlightClient.id}
       />
 
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
+
+      <InviteUserWizard open={inviteOpen} onOpenChange={setInviteOpen} onSubmit={handleInviteSubmit} initialData={inviteInitialData} />
 
       {/* Edit Dialog */}
       <Dialog open={!!editId} onOpenChange={(open) => { if (!open) setEditId(null); }}>
