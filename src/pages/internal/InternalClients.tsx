@@ -383,8 +383,26 @@ export default function InternalClients() {
     );
   }
 
+  function SegmentBadge({ segment }: { segment: ClientPortfolioSegment }) {
+    const segmentClass = segment.segment === 'A'
+      ? 'border-primary/30 bg-primary/10 text-primary'
+      : segment.segment === 'B'
+        ? 'border-border bg-muted text-foreground'
+        : 'border-border bg-muted/50 text-muted-foreground';
+    return (
+      <div className="space-y-1 min-w-[130px]">
+        <div className={cn('inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-[11px] font-bold', segmentClass)}>
+          {segment.segment === 'A' && <Crown className="h-3 w-3" />}
+          {segment.segment} · {segment.label}
+        </div>
+        <p className="text-[10px] text-muted-foreground font-mono-data">Score {segment.score}</p>
+      </div>
+    );
+  }
+
   const filterChips: { key: StatusFilter; label: string; count?: number }[] = [
     { key: 'all', label: 'Todas' },
+    { key: 'strategic', label: 'Estratégicas', count: strategicClients },
     { key: 'attention', label: 'Atenção primeiro', count: attentionClients },
     { key: 'stale', label: 'Relacionamento', count: staleClients },
     { key: 'risk', label: 'Com risco', count: riskClients },
