@@ -529,6 +529,7 @@ export default function InternalClients() {
                 {c.phone && <div className="flex items-center gap-1.5"><Phone className="h-3 w-3" /><span>{c.phone}</span></div>}
                 <div className="flex items-center justify-between gap-2 mt-2">
                   <RelationshipPulseCell pulse={relationshipMap.get(c.id)!} />
+                  <SegmentBadge segment={segmentMap.get(c.id)!} />
                   <ProjectMiniStatus clientId={c.id} />
                 </div>
               </div>
@@ -565,6 +566,11 @@ export default function InternalClients() {
                 <TableHead>Email</TableHead>
                 <TableHead>Telefone</TableHead>
                 <TableHead>
+                  <button onClick={() => toggleSort('segment')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    Segmento <SortIcon col="segment" />
+                  </button>
+                </TableHead>
+                <TableHead>
                   <button onClick={() => toggleSort('projects')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
                     Projetos <SortIcon col="projects" />
                   </button>
@@ -580,7 +586,7 @@ export default function InternalClients() {
             <TableBody>
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center text-muted-foreground py-12">
+                  <TableCell colSpan={10} className="text-center text-muted-foreground py-12">
                     {clients.length === 0 ? (
                       <div className="flex flex-col items-center gap-3">
                         <ClientAvatar company="?" className="h-10 w-10" />
@@ -613,6 +619,7 @@ export default function InternalClients() {
                   <TableCell className="text-[13px]">{c.name}</TableCell>
                   <TableCell className="font-mono tabular-nums text-xs">{c.email}</TableCell>
                   <TableCell className="font-mono tabular-nums text-xs">{c.phone || '-'}</TableCell>
+                  <TableCell><SegmentBadge segment={segmentMap.get(c.id)!} /></TableCell>
                   <TableCell><ProjectMiniStatus clientId={c.id} /></TableCell>
                   <TableCell><RelationshipPulseCell pulse={relationshipMap.get(c.id)!} /></TableCell>
                   <TableCell>
@@ -652,6 +659,7 @@ export default function InternalClients() {
         isGeneratingReport={!!spotlightClient && generatingReportClientId === spotlightClient.id}
         revenueMetrics={spotlightClient ? revenueMetricsMap.get(spotlightClient.id) : undefined}
         relationshipPulse={spotlightClient ? relationshipMap.get(spotlightClient.id) : undefined}
+        portfolioSegment={spotlightClient ? segmentMap.get(spotlightClient.id) : undefined}
       />
 
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
