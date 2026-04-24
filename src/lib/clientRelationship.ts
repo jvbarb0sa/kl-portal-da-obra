@@ -20,6 +20,7 @@ export interface ClientRelationshipPulse {
   nextActionLabel: string;
   priority: 'critical' | 'warning' | 'normal';
   recentSignals: RelationshipSignal[];
+  timelineSignals: RelationshipSignal[];
 }
 
 interface RelationshipInputs {
@@ -55,8 +56,9 @@ export function calculateClientRelationshipPulse(clientId: string, projects: Pro
   const now = Date.now();
   const pendingApprovals = (inputs?.approvals || []).filter((signal) => clientProjectIds.has(signal.projectId) && signal.status === 'pending').length;
   const upcomingCalls = (inputs?.calls || []).filter((signal) => clientProjectIds.has(signal.projectId) && new Date(signal.createdAt).getTime() >= now).length;
-  const recentSignals = [...allSignals].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 3);
-  const lastTouchAt = recentSignals[0]?.createdAt || null;
+  const timelineSignals = [...allSignals].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 12);
+  const recentSignals = timelineSignals.slice(0, 3);
+  const lastTouchAt = timelineSignals[0]?.createdAt || null;
   const staleDays = lastTouchAt ? daysSince(lastTouchAt) : null;
 
   let nextAction: ClientRelationshipPulse['nextAction'] = 'open_project';
@@ -89,5 +91,6 @@ export function calculateClientRelationshipPulse(clientId: string, projects: Pro
     nextActionLabel,
     priority,
     recentSignals,
+    timelineSignals,
   };
 }

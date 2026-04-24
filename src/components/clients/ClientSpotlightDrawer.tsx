@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
-import { Building2, Mail, Phone, HardHat, DollarSign, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Loader2, TrendingUp, Receipt, AlertTriangle } from 'lucide-react';
+import { Building2, Mail, Phone, HardHat, DollarSign, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Loader2, TrendingUp, Receipt, AlertTriangle, Clock3, CircleDot } from 'lucide-react';
 import type { Client, Project } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import type { ClientRevenueMetrics } from '@/lib/clientRevenue';
@@ -35,6 +35,13 @@ const statusColor: Record<string, string> = {
   completed: 'text-primary bg-primary/10',
   paused: 'text-muted-foreground bg-muted',
 };
+
+const signalConfig = {
+  update: { label: 'Atualização', icon: MessageSquare },
+  document: { label: 'Documento', icon: FileText },
+  call: { label: 'Chamada', icon: Phone },
+  approval: { label: 'Aprovação', icon: CheckCircle2 },
+} as const;
 
 export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessage, onSchedule, onApproval, onReport, onInvite, isGeneratingReport, revenueMetrics, relationshipPulse }: ClientSpotlightDrawerProps) {
   if (!client) return null;
@@ -183,6 +190,45 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessa
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {relationshipPulse && relationshipPulse.timelineSignals.length > 0 && (
+            <div className="rounded-[6px] border border-border bg-card p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                  <Clock3 className="h-3 w-3" /> Timeline Unificada
+                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground font-mono-data">
+                  {relationshipPulse.timelineSignals.length} eventos
+                </span>
+              </div>
+              <div className="relative space-y-3 before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-px before:bg-border">
+                {relationshipPulse.timelineSignals.map((signal) => {
+                  const config = signalConfig[signal.kind];
+                  const Icon = config.icon;
+                  return (
+                    <div key={`${signal.kind}-${signal.id}`} className="relative flex gap-3">
+                      <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background text-muted-foreground">
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0 flex-1 rounded-[6px] bg-muted/30 px-3 py-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-[12px] font-semibold text-foreground truncate">{signal.title}</p>
+                            <p className="text-[10px] text-muted-foreground font-medium flex items-center gap-1 mt-0.5">
+                              <CircleDot className="h-2.5 w-2.5" /> {config.label}
+                            </p>
+                          </div>
+                          <span className="text-[10px] text-muted-foreground font-mono-data shrink-0">
+                            {new Date(signal.createdAt).toLocaleDateString('pt-BR')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
