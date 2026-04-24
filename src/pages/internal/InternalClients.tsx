@@ -1,9 +1,11 @@
 import { useState, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
 import { useUpdateClient, useDeleteClient } from '@/hooks/useSupabaseMutations';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
+import { InviteUserWizard, type InviteFormData } from '@/components/InviteUserWizard';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2 } from 'lucide-react';
+import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus } from 'lucide-react';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
@@ -39,6 +41,7 @@ export default function InternalClients() {
   const { clients } = useClientStore();
   const { projects } = useProjectStore();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const updateClientMutation = useUpdateClient();
   const deleteClientMutation = useDeleteClient();
@@ -63,6 +66,9 @@ export default function InternalClients() {
   const [sortKey, setSortKey] = useState<SortKey>('company');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [spotlightClient, setSpotlightClient] = useState<typeof clients[0] | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteInitialData, setInviteInitialData] = useState<InviteFormData | undefined>();
+  const [generatingReportClientId, setGeneratingReportClientId] = useState<string | null>(null);
 
   const projectCountMap = useMemo(() =>
     projects.reduce<Record<string, number>>((acc, p) => { acc[p.clientId] = (acc[p.clientId] || 0) + 1; return acc; }, {}),
@@ -189,6 +195,90 @@ export default function InternalClients() {
       setDeleteId(null); return;
     }
     deleteClientMutation.mutate(deleteId, { onSuccess: () => setDeleteId(null), onError: () => setDeleteId(null) });
+  }
+
+  function getPrimaryClientProject(clientId: string) {
+    const clientProjects = projects.filter((p) => p.clientId === clientId);
+    return clientProjects.find((p) => p.status === 'risk') || clientProjects.find((p) => p.status === 'active') || clientProjects[0];
+  }
+
+  function openInviteForClient(clientId: string) {
+    const c = clients.find((x) => x.id === clientId);
+    const clientProjects = projects.filter((p) => p.clientId === clientId).map((p) => p.id);
+    setInviteInitialData({
+      companyId: clientId,
+      projectIds: clientProjects,
+      name: c?.name || '',
+      email: c?.email || '',
+      role: '',
+      phone: c?.phone || '',
+      portalRole: 'acompanhante',
+    });
+    setInviteOpen(true);
+  }
+
+  async function handleInviteSubmit(data: InviteFormData) {
+    try {
+      const { data: result, error } = await supabase.functions.invoke('invite-user', {
+        body: {
+          email: data.email,
+          fullName: data.name,
+          title: data.role,
+          phone: data.phone || '',
+          clientId: data.companyId,
+          projectIds: data.projectIds,
+          portalRole: data.portalRole,
+        },
+      });
+      if (error) throw error;
+      if (result?.error) throw new Error(result.error);
+      toast({ title: 'Convite enviado', description: `Convite enviado para ${data.email}` });
+    } catch (err: any) {
+      toast({ title: 'Erro ao convidar', description: err?.message || 'Tente novamente.', variant: 'destructive' });
+    }
+  }
+
+  async function generateClientReport(clientId: string) {
+    const project = getPrimaryClientProject(clientId);
+    if (!project) {
+      toast({ title: 'Sem projeto vinculado', description: 'Cadastre uma obra antes de gerar o relatório.', variant: 'destructive' });
+      return;
+    }
+    setGeneratingReportClientId(clientId);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-report', { body: { projectId: project.id } });
+      if (error) throw error;
+      const blob = new Blob([data.html], { type: 'text/html' });
+      window.open(URL.createObjectURL(blob), '_blank');
+      toast({ title: 'Relatório gerado', description: `Relatório de ${project.name} aberto em uma nova aba.` });
+    } catch (err) {
+      toast({ title: 'Erro ao gerar relatório', variant: 'destructive' });
+    } finally {
+      setGeneratingReportClientId(null);
+    }
+  }
+
+  function goToProjectAction(clientId: string, tab: 'approvals' | 'overview' = 'overview') {
+    const project = getPrimaryClientProject(clientId);
+    if (!project) {
+      toast({ title: 'Sem projeto vinculado', description: 'Cadastre uma obra antes de abrir esta ação.', variant: 'destructive' });
+      return;
+    }
+    navigate(`/internal/projects/${project.id}${tab === 'approvals' ? '?tab=approvals' : ''}`);
+  }
+
+  function QuickActionsMenuItems({ clientId }: { clientId: string }) {
+    const c = clients.find((x) => x.id === clientId);
+    return (
+      <>
+        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); navigate('/internal/chat'); }}><MessageSquare className="h-4 w-4 mr-2" /> Enviar mensagem</DropdownMenuItem>
+        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); navigate('/internal/agenda'); }}><CalendarPlus className="h-4 w-4 mr-2" /> Agendar reunião</DropdownMenuItem>
+        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); goToProjectAction(clientId, 'approvals'); }}><CheckCircle2 className="h-4 w-4 mr-2" /> Solicitar aprovação</DropdownMenuItem>
+        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); generateClientReport(clientId); }} disabled={generatingReportClientId === clientId}><FileText className="h-4 w-4 mr-2" /> Gerar relatório</DropdownMenuItem>
+        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); openInviteForClient(clientId); }}><UserPlus className="h-4 w-4 mr-2" /> Convidar usuário</DropdownMenuItem>
+        {c?.email && <DropdownMenuItem onClick={(e) => e.stopPropagation()} asChild><a href={`mailto:${c.email}`}><Mail className="h-4 w-4 mr-2" /> E-mail direto</a></DropdownMenuItem>}
+      </>
+    );
   }
 
   function ProjectMiniStatus({ clientId }: { clientId: string }) {
