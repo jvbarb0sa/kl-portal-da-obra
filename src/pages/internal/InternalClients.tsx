@@ -345,9 +345,31 @@ export default function InternalClients() {
     );
   }
 
+  function RelationshipPulseCell({ pulse }: { pulse: ClientRelationshipPulse }) {
+    const pulseClass = pulse.priority === 'critical'
+      ? 'border-destructive/30 bg-destructive/10 text-destructive'
+      : pulse.priority === 'warning'
+        ? 'border-primary/30 bg-primary/10 text-primary'
+        : 'border-border bg-muted/50 text-muted-foreground';
+    return (
+      <div className="space-y-1.5 min-w-[180px]">
+        <div className={cn('inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-[11px] font-semibold', pulseClass)}>
+          <Clock3 className="h-3 w-3" />
+          {pulse.lastTouchLabel}
+        </div>
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />{pulse.pendingApprovals}</span>
+          <span className="inline-flex items-center gap-1"><CalendarPlus className="h-3 w-3" />{pulse.upcomingCalls}</span>
+          <span className="truncate font-medium text-foreground">{pulse.nextActionLabel}</span>
+        </div>
+      </div>
+    );
+  }
+
   const filterChips: { key: StatusFilter; label: string; count?: number }[] = [
     { key: 'all', label: 'Todas' },
     { key: 'attention', label: 'Atenção primeiro', count: attentionClients },
+    { key: 'stale', label: 'Relacionamento', count: staleClients },
     { key: 'risk', label: 'Com risco', count: riskClients },
     { key: 'no_project', label: 'Sem projeto', count: clientsWithoutProject },
   ];
