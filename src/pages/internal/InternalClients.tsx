@@ -16,7 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { PageHero } from '@/components/PageHero';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3, Activity } from 'lucide-react';
+import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3, Crown } from 'lucide-react';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
@@ -29,12 +29,13 @@ import { useClientRelationshipSignals } from '@/hooks/useClientRelationshipSigna
 import { calculateClientHealth, type ClientHealth } from '@/lib/clientHealth';
 import { calculateClientRevenueMetrics } from '@/lib/clientRevenue';
 import { calculateClientRelationshipPulse, type ClientRelationshipPulse } from '@/lib/clientRelationship';
+import { calculateClientPortfolioSegment, type ClientPortfolioSegment } from '@/lib/clientSegmentation';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 
-type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship';
+type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship' | 'segment';
 type SortDir = 'asc' | 'desc';
-type StatusFilter = 'all' | 'attention' | 'stale' | 'risk' | 'no_project';
+type StatusFilter = 'all' | 'strategic' | 'attention' | 'stale' | 'risk' | 'no_project';
 
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
@@ -120,6 +121,14 @@ export default function InternalClients() {
     return map;
   }, [clients, projects, relationshipSignals]);
 
+  const segmentMap = useMemo(() => {
+    const map = new Map<string, ClientPortfolioSegment>();
+    for (const client of clients) {
+      map.set(client.id, calculateClientPortfolioSegment(revenueMetricsMap.get(client.id), healthMap.get(client.id), relationshipMap.get(client.id)));
+    }
+    return map;
+  }, [clients, revenueMetricsMap, healthMap, relationshipMap]);
+
   const topRevenueClient = useMemo(() => {
     return [...revenueMetricsMap.values()]
       .filter((metrics) => metrics.received > 0)
@@ -139,6 +148,11 @@ export default function InternalClients() {
     [clients, relationshipMap],
   );
 
+  const strategicClients = useMemo(
+    () => clients.filter(c => segmentMap.get(c.id)?.segment === 'A').length,
+    [clients, segmentMap],
+  );
+
   // KPIs
   const totalProjects = projects.length;
   const clientsWithoutProject = clients.filter(c => !projectCountMap[c.id]).length;
@@ -156,6 +170,7 @@ export default function InternalClients() {
       const h = healthMap.get(c.id);
       return h && h.score !== null && h.score < 60;
     });
+    if (statusFilter === 'strategic') result = result.filter(c => segmentMap.get(c.id)?.segment === 'A');
     if (statusFilter === 'stale') result = result.filter(c => relationshipMap.get(c.id)?.priority !== 'normal');
     if (statusFilter === 'risk') result = result.filter(c => (riskProjectCountMap[c.id] || 0) > 0);
     if (statusFilter === 'no_project') result = result.filter(c => !projectCountMap[c.id]);
@@ -174,11 +189,13 @@ export default function InternalClients() {
         const ra = relationshipMap.get(a.id);
         const rb = relationshipMap.get(b.id);
         cmp = (priorityWeight[ra?.priority || 'normal'] - priorityWeight[rb?.priority || 'normal']) || ((rb?.staleDays ?? -1) - (ra?.staleDays ?? -1));
+      } else if (sortKey === 'segment') {
+        cmp = (segmentMap.get(a.id)?.score ?? 0) - (segmentMap.get(b.id)?.score ?? 0);
       }
       return sortDir === 'asc' ? cmp : -cmp;
     });
     return result;
-  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap, relationshipMap]);
+  }, [clients, search, statusFilter, sortKey, sortDir, projectCountMap, riskProjectCountMap, healthMap, relationshipMap, segmentMap]);
 
   function toggleSort(key: SortKey) {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -366,8 +383,26 @@ export default function InternalClients() {
     );
   }
 
+  function SegmentBadge({ segment }: { segment: ClientPortfolioSegment }) {
+    const segmentClass = segment.segment === 'A'
+      ? 'border-primary/30 bg-primary/10 text-primary'
+      : segment.segment === 'B'
+        ? 'border-border bg-muted text-foreground'
+        : 'border-border bg-muted/50 text-muted-foreground';
+    return (
+      <div className="space-y-1 min-w-[130px]">
+        <div className={cn('inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-[11px] font-bold', segmentClass)}>
+          {segment.segment === 'A' && <Crown className="h-3 w-3" />}
+          {segment.segment} · {segment.label}
+        </div>
+        <p className="text-[10px] text-muted-foreground font-mono-data">Score {segment.score}</p>
+      </div>
+    );
+  }
+
   const filterChips: { key: StatusFilter; label: string; count?: number }[] = [
     { key: 'all', label: 'Todas' },
+    { key: 'strategic', label: 'Estratégicas', count: strategicClients },
     { key: 'attention', label: 'Atenção primeiro', count: attentionClients },
     { key: 'stale', label: 'Relacionamento', count: staleClients },
     { key: 'risk', label: 'Com risco', count: riskClients },
@@ -494,6 +529,7 @@ export default function InternalClients() {
                 {c.phone && <div className="flex items-center gap-1.5"><Phone className="h-3 w-3" /><span>{c.phone}</span></div>}
                 <div className="flex items-center justify-between gap-2 mt-2">
                   <RelationshipPulseCell pulse={relationshipMap.get(c.id)!} />
+                  <SegmentBadge segment={segmentMap.get(c.id)!} />
                   <ProjectMiniStatus clientId={c.id} />
                 </div>
               </div>
@@ -530,6 +566,11 @@ export default function InternalClients() {
                 <TableHead>Email</TableHead>
                 <TableHead>Telefone</TableHead>
                 <TableHead>
+                  <button onClick={() => toggleSort('segment')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    Segmento <SortIcon col="segment" />
+                  </button>
+                </TableHead>
+                <TableHead>
                   <button onClick={() => toggleSort('projects')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
                     Projetos <SortIcon col="projects" />
                   </button>
@@ -545,7 +586,7 @@ export default function InternalClients() {
             <TableBody>
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center text-muted-foreground py-12">
+                  <TableCell colSpan={10} className="text-center text-muted-foreground py-12">
                     {clients.length === 0 ? (
                       <div className="flex flex-col items-center gap-3">
                         <ClientAvatar company="?" className="h-10 w-10" />
@@ -578,6 +619,7 @@ export default function InternalClients() {
                   <TableCell className="text-[13px]">{c.name}</TableCell>
                   <TableCell className="font-mono tabular-nums text-xs">{c.email}</TableCell>
                   <TableCell className="font-mono tabular-nums text-xs">{c.phone || '-'}</TableCell>
+                  <TableCell><SegmentBadge segment={segmentMap.get(c.id)!} /></TableCell>
                   <TableCell><ProjectMiniStatus clientId={c.id} /></TableCell>
                   <TableCell><RelationshipPulseCell pulse={relationshipMap.get(c.id)!} /></TableCell>
                   <TableCell>
@@ -617,6 +659,7 @@ export default function InternalClients() {
         isGeneratingReport={!!spotlightClient && generatingReportClientId === spotlightClient.id}
         revenueMetrics={spotlightClient ? revenueMetricsMap.get(spotlightClient.id) : undefined}
         relationshipPulse={spotlightClient ? relationshipMap.get(spotlightClient.id) : undefined}
+        portfolioSegment={spotlightClient ? segmentMap.get(spotlightClient.id) : undefined}
       />
 
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
