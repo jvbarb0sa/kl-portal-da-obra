@@ -19,11 +19,11 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusDot: Record<string, string> = {
-  completed: 'bg-status-success',
+  completed: 'bg-status-active',
   in_progress: 'bg-primary',
-  pending: 'bg-muted',
-  blocked: 'bg-status-error',
-  active: 'bg-status-success',
+  pending: 'bg-muted-foreground/40',
+  blocked: 'bg-status-risk',
+  active: 'bg-status-active',
   cooling: 'bg-status-cooling',
   risk: 'bg-status-risk',
   lost: 'bg-status-lost',
@@ -57,7 +57,7 @@ export function GanttTooltip({ children, name, startDate, endDate, status, progr
       </TooltipTrigger>
       <TooltipContent
         side="top"
-        className="max-w-[280px] space-y-2 p-3 text-xs animate-none data-[state=closed]:animate-none data-[state=closed]:zoom-in-100 data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0 data-[state=instant-open]:fade-in-0"
+        className="max-w-[280px] space-y-2 p-3 text-xs"
       >
         <p className="font-medium text-popover-foreground text-[13px] leading-tight truncate">{name}</p>
 
@@ -92,13 +92,13 @@ export function GanttTooltip({ children, name, startDate, endDate, status, progr
             <span className="text-popover-foreground/50">⏱ {elapsedDays} de {plannedDays} dias</span>
             <span className="text-popover-foreground/30">·</span>
             {delta > 0 && (
-              <span className="text-status-success font-semibold">{delta}d adiantado</span>
+              <span className="text-status-active font-semibold">{delta}d adiantado</span>
             )}
             {delta === 0 && (
               <span className="text-popover-foreground/60 font-semibold">No prazo</span>
             )}
             {delta < 0 && (
-              <span className="text-status-error font-semibold">{Math.abs(delta)}d de atraso</span>
+              <span className="text-status-risk font-semibold">{Math.abs(delta)}d de atraso</span>
             )}
           </div>
         )}

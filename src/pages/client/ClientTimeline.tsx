@@ -2,13 +2,19 @@ import { useState, useEffect } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { GanttChart } from '@/components/GanttChart';
 import { MobileTimelineFeed } from '@/components/MobileTimelineFeed';
+import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { CalendarRange } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const fadeIn = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.12, ease: 'easeOut' } },
+const fadeUp = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+};
+
+const stagger = {
+  animate: { transition: { staggerChildren: 0.06 } },
 };
 
 const ClientTimeline = () => {
@@ -38,16 +44,23 @@ const ClientTimeline = () => {
   }
 
   return (
-    <motion.div className="p-5 md:p-8 space-y-4" initial="initial" animate="animate" variants={fadeIn}>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[22px] font-semibold tracking-[-0.4px] text-foreground">Cronograma</h1>
-      </div>
-      <GanttChart
-        projects={clientProjects}
-        basePath="/client/projects"
-        title="Cronograma"
-        hideHeader
-      />
+    <motion.div className="p-5 md:p-8 space-y-6" initial="initial" animate="animate" variants={stagger}>
+      <motion.div variants={fadeUp}>
+        <PageHero title="Cronograma" subtitle="Timeline de execução das suas obras" icon={<CalendarRange />}>
+          {clientProjects.length > 0 && (
+            <HeroStatChip label="Obras" value={clientProjects.length} />
+          )}
+        </PageHero>
+      </motion.div>
+      <motion.div variants={fadeUp}>
+        <GanttChart
+          projects={clientProjects}
+          basePath="/client/projects"
+          title="Cronograma"
+          subtitle="Timeline de execução das suas obras"
+          hideHeader
+        />
+      </motion.div>
     </motion.div>
   );
 };
