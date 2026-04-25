@@ -300,6 +300,21 @@
   .bg-status-risk { background-color: hsl(var(--status-risk)); }
   .status-lost { color: hsl(var(--status-lost)); }
   .bg-status-lost { background-color: hsl(var(--status-lost)); }
+  .text-status-success { color: hsl(var(--status-success)); }
+  .bg-status-success { background-color: hsl(var(--status-success) / 0.12); }
+  .border-status-success { border-color: hsl(var(--status-success) / 0.35); }
+  .text-status-warning { color: hsl(var(--status-warning)); }
+  .bg-status-warning { background-color: hsl(var(--status-warning) / 0.14); }
+  .border-status-warning { border-color: hsl(var(--status-warning) / 0.4); }
+  .text-status-error { color: hsl(var(--status-error)); }
+  .bg-status-error { background-color: hsl(var(--status-error) / 0.12); }
+  .border-status-error { border-color: hsl(var(--status-error) / 0.35); }
+  .text-status-info { color: hsl(var(--status-info)); }
+  .bg-status-info { background-color: hsl(var(--status-info) / 0.12); }
+  .border-status-info { border-color: hsl(var(--status-info) / 0.35); }
+  .text-status-neutral { color: hsl(var(--status-neutral)); }
+  .bg-status-neutral { background-color: hsl(var(--status-neutral) / 0.1); }
+  .border-status-neutral { border-color: hsl(var(--status-neutral) / 0.25); }
 
   /* Mono data */
   .font-mono-data {
@@ -316,7 +331,7 @@
 
   /* Table styling — refined */
   table thead tr {
-    background-color: hsl(var(--secondary));
+    background-color: hsl(var(--black-haze-200) / 0.55);
   }
   table thead th {
     font-size: 11px;
@@ -345,7 +360,7 @@
     border-bottom: none;
   }
   table tbody tr:hover {
-    background-color: hsl(var(--accent) / 0.5);
+    background-color: hsl(var(--accent));
   }
 
   :is(.dark) table thead tr {
