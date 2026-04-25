@@ -12,7 +12,7 @@ interface GanttItem {
   status: string;
 }
 
-export function MiniGantt({ items, basePath = '/internal/projects' }: { items: GanttItem[]; basePath?: string }) {
+export function MiniGantt({ items }: { items: GanttItem[] }) {
   if (items.length === 0) return null;
 
   // Calculate global range
@@ -58,8 +58,8 @@ export function MiniGantt({ items, basePath = '/internal/projects' }: { items: G
               <Tooltip key={item.id}>
                 <TooltipTrigger asChild>
                   <Link
-                    to={`${basePath}/${item.id}`}
-                    className="group block relative h-7 transition-colors"
+                    to={`/internal/projects/${item.id}`}
+                    className="group block relative h-7 hover:scale-y-110 transition-transform origin-center"
                   >
                     {/* Label */}
                     <span className="absolute -top-0.5 text-[10px] font-medium text-muted-foreground group-hover:text-foreground truncate max-w-[120px] transition-colors" style={{ left: `${leftPct}%` }}>
