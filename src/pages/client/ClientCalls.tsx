@@ -204,13 +204,13 @@ const ClientCalls = () => {
                     })}
                     {scheduled.length <= 2 && (
                       <motion.div variants={fadeUp}>
-                        <div className="flex items-center gap-3 bg-muted/40 border border-border/50 rounded-[6px] px-5 py-4">
-                          <div className="h-9 w-9 rounded-[6px] bg-primary/8 flex items-center justify-center shrink-0">
-                            <Plus className="h-4 w-4 text-primary/70" />
+                        <div className="flex items-center gap-3 bg-card border border-border rounded-[6px] px-5 py-4">
+                          <div className="h-9 w-9 rounded-[6px] bg-primary/10 flex items-center justify-center shrink-0">
+                            <Plus className="h-4 w-4 text-primary" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-[13px] font-medium text-foreground">Precisa alinhar com a equipe?</p>
-                            <p className="text-[12px] text-muted-foreground/60">Solicite uma chamada para discutir andamento, dúvidas ou decisões.</p>
+                            <p className="text-[13px] font-semibold text-foreground">Precisa alinhar com a equipe?</p>
+                            <p className="text-[12px] text-muted-foreground">Solicite uma chamada para discutir andamento, dúvidas ou decisões.</p>
                           </div>
                           <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)} className="shrink-0">Solicitar</Button>
                         </div>
