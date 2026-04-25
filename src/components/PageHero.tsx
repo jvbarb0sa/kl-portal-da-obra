@@ -21,18 +21,21 @@ interface PageHeroProps {
 export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
   return (
     <motion.div
-      className="relative overflow-hidden surface-hero"
+      className="relative overflow-hidden bg-card border border-border rounded-[6px]"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={heroTransition}
     >
-      <div className="absolute inset-y-0 left-0 w-1 bg-primary" />
-      <div className="px-6 py-5 pl-7 flex items-center justify-between">
+      <div
+        className="absolute top-0 left-0 right-0 h-[3px]"
+        style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.4), transparent)' }}
+      />
+      <div className="px-6 py-6 md:px-7 md:py-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center gap-4">
           {icon && (
             <motion.div
               className="shrink-0 flex items-center justify-center bg-primary/10 border border-primary/20 rounded-[6px]"
-              style={{ width: 48, height: 48 }}
+              style={{ width: 52, height: 52 }}
               custom={0}
               initial="hidden"
               animate="visible"
@@ -42,10 +45,10 @@ export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
             </motion.div>
           )}
           <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
-            <h1 className="text-foreground" style={{ fontSize: 24, fontWeight: 700, letterSpacing: 0, lineHeight: 1.15 }}>
+            <h1 className="text-foreground" style={{ fontSize: 24, fontWeight: 600, letterSpacing: 0, lineHeight: 1 }}>
               {title}
             </h1>
-            <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 4 }}>
+            <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 6 }}>
               {subtitle}
             </p>
           </motion.div>
