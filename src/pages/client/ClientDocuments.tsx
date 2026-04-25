@@ -76,27 +76,27 @@ const ClientDocuments = () => {
         {/* Search + Filter row */}
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               placeholder="Buscar documento…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 h-9 text-[13px]"
+              className="pl-9 h-9 text-[13px] bg-card border-border placeholder:text-muted-foreground"
             />
           </div>
-          <div className="flex gap-1 p-1 bg-muted/60 rounded-[6px] w-max overflow-x-auto">
+          <div className="flex gap-1 p-1 bg-muted border border-border rounded-[6px] w-max overflow-x-auto">
             {visibleTypes.map((t) => (
               <button
                 key={t}
                 onClick={() => setFilter(t)}
                 className={`px-3.5 py-1.5 text-[12px] rounded-[6px] font-medium transition-all whitespace-nowrap active:scale-[0.97] ${
                   filter === t
-                    ? 'bg-card text-foreground shadow-sm'
-                    : 'text-muted-foreground/60 hover:text-foreground'
+                    ? 'bg-card text-foreground border border-border'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {typeLabels[t]}
-                <span className="ml-1 tabular-nums text-[10px] text-muted-foreground/40">{typeCounts[t]}</span>
+                <span className="ml-1 tabular-nums text-[10px] text-muted-foreground">{typeCounts[t]}</span>
               </button>
             ))}
           </div>
