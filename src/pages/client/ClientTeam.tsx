@@ -82,12 +82,12 @@ const ClientTeam = () => {
         {clientTeam.length > 0 && (
           <motion.div variants={fadeUp}>
             <div className="relative w-full md:max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 placeholder="Buscar profissional…"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="pl-9 h-9 text-[13px]"
+                className="pl-9 h-9 text-[13px] bg-card border-border placeholder:text-muted-foreground"
               />
             </div>
           </motion.div>
