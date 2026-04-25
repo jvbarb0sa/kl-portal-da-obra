@@ -21,30 +21,31 @@ interface PageHeroProps {
 export function PageHero({ title, subtitle, children, icon }: PageHeroProps) {
   return (
     <motion.div
-      className="relative overflow-hidden bg-card border border-border rounded-[6px]"
+      className="relative overflow-hidden surface-hero"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={heroTransition}
     >
-      <div className="px-6 py-5 flex items-center justify-between">
+      <div className="absolute inset-y-0 left-0 w-1 bg-primary" />
+      <div className="px-6 py-5 pl-7 flex items-center justify-between">
         <div className="flex items-center gap-4">
           {icon && (
             <motion.div
-              className="shrink-0 flex items-center justify-center bg-secondary rounded-[6px]"
+              className="shrink-0 flex items-center justify-center bg-primary/10 border border-primary/20 rounded-[6px]"
               style={{ width: 48, height: 48 }}
               custom={0}
               initial="hidden"
               animate="visible"
               variants={childVariants}
             >
-              <div className="text-foreground [&>svg]:h-5 [&>svg]:w-5">{icon}</div>
+              <div className="text-primary [&>svg]:h-5 [&>svg]:w-5">{icon}</div>
             </motion.div>
           )}
           <motion.div custom={1} initial="hidden" animate="visible" variants={childVariants}>
-            <h1 className="text-foreground" style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+            <h1 className="text-foreground" style={{ fontSize: 24, fontWeight: 700, letterSpacing: 0, lineHeight: 1.15 }}>
               {title}
             </h1>
-            <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 3 }}>
+            <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 4 }}>
               {subtitle}
             </p>
           </motion.div>
@@ -71,13 +72,13 @@ export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; 
     >
       {chipIcon && (
         <div
-          className="flex items-center justify-center shrink-0 bg-white rounded-[6px]"
+          className="flex items-center justify-center shrink-0 bg-card border border-border rounded-[6px]"
           style={{
             width: 36,
             height: 36,
           }}
         >
-          <div className="text-muted-foreground [&>svg]:h-4 [&>svg]:w-4">{chipIcon}</div>
+          <div className="text-primary [&>svg]:h-4 [&>svg]:w-4">{chipIcon}</div>
         </div>
       )}
       <div className="flex flex-col">
@@ -89,7 +90,7 @@ export function HeroStatChip({ label, value, icon: chipIcon }: { label: string; 
         </span>
         <span
           className="tabular-nums text-foreground"
-          style={{ fontSize: 22, fontWeight: 600, lineHeight: 1.15, marginTop: 2, letterSpacing: '-0.3px' }}
+          style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.15, marginTop: 2, letterSpacing: 0 }}
         >
           {value}
         </span>
