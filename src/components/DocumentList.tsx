@@ -9,7 +9,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Download, Eye, FileImage, FileText, FileType2, Map, Ruler, Trash2 } from 'lucide-react';
+import { Download, Eye, FileText, Trash2 } from 'lucide-react';
 import { useDeleteDocument } from '@/hooks/useSupabaseMutations';
 
 interface DocumentListProps {
@@ -20,26 +20,6 @@ interface DocumentListProps {
 
 function isImageUrl(url: string) {
   return url.startsWith('blob:') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url);
-}
-
-function getDocumentVisual(doc: ProjectDocument) {
-  const name = doc.name.toLowerCase();
-  const isPlan = /planta|projeto|layout|as built|diagrama|unifilar|dwg|cad/.test(name);
-  const isPdf = /\.pdf($|\?)/i.test(doc.url) || name.endsWith('.pdf');
-
-  if (isImageUrl(doc.url) && doc.url !== '#') {
-    return { icon: FileImage, label: 'Imagem', tone: 'bg-primary/10 text-primary' };
-  }
-
-  if (isPlan || doc.type === 'technical') {
-    return { icon: isPlan ? Ruler : Map, label: 'Planta', tone: 'bg-accent/70 text-accent-foreground' };
-  }
-
-  if (isPdf || doc.type === 'contract' || doc.type === 'report') {
-    return { icon: FileType2, label: isPdf ? 'PDF' : 'Documento', tone: 'bg-secondary text-secondary-foreground' };
-  }
-
-  return { icon: FileText, label: 'Arquivo', tone: 'bg-muted text-muted-foreground' };
 }
 
 export function DocumentList({ documents, className, canDelete = true }: DocumentListProps) {
@@ -61,30 +41,14 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
         {documents.map((doc) => (
           <div
             key={doc.id}
-            className="flex flex-col gap-3 px-4 py-4 hover:bg-muted/40 transition-colors duration-150 sm:flex-row sm:items-center sm:px-5"
+            className="flex items-center gap-4 px-5 py-3.5 hover:bg-muted/40 transition-colors duration-150"
           >
-            <div className="relative h-24 w-full overflow-hidden rounded-[6px] border border-border bg-muted sm:h-16 sm:w-24 sm:shrink-0">
+            <div className="h-9 w-9 rounded-md bg-muted flex items-center justify-center shrink-0 overflow-hidden">
               {isImageUrl(doc.url) && doc.url !== '#' ? (
-                <img src={doc.url} alt={doc.name} className="h-full w-full object-cover" loading="lazy" />
+                <img src={doc.url} alt={doc.name} className="h-9 w-9 object-cover rounded-md" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-card">
-                  {(() => {
-                    const visual = getDocumentVisual(doc);
-                    const Icon = visual.icon;
-                    return <Icon className="h-7 w-7 text-muted-foreground" />;
-                  })()}
-                </div>
+                <FileText className="h-4 w-4 text-muted-foreground" />
               )}
-              {(() => {
-                const visual = getDocumentVisual(doc);
-                const Icon = visual.icon;
-                return (
-                  <div className={cn('absolute left-2 top-2 flex items-center gap-1 rounded-[6px] px-2 py-1 text-[10px] font-semibold', visual.tone)}>
-                    <Icon className="h-3 w-3" />
-                    {visual.label}
-                  </div>
-                );
-              })()}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground truncate">{doc.name}</p>
