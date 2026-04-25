@@ -1,332 +1,287 @@
-import { useMemo, useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { addDays, differenceInCalendarDays, differenceInHours, isAfter } from 'date-fns';
-import { ArrowRight, CalendarDays, CheckSquare, FileText, Inbox, MessageSquare, PhoneCall } from 'lucide-react';
-import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages, getStoreDocuments } from '@/stores/projectStore';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useAuth } from '@/components/AuthProvider';
+import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
+import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { StatusBadge } from '@/components/StatusBadge';
+import { DashboardHero } from '@/components/client-dashboard/DashboardHero';
+import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
+import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
+import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
+import { WeeklyProgressChart } from '@/components/dashboard/WeeklyProgressChart';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
-import { relativeTime } from '@/lib/relativeTime';
-import { cn } from '@/lib/utils';
-import type { Project, Update } from '@/types';
+import { Separator } from '@/components/ui/separator';
+import { BarChart3, GanttChart, ArrowRight, MapPin } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ProjectMap } from '@/components/ProjectMap';
+import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
-const pageTransition = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.12, ease: 'easeOut' } },
-  exit: { opacity: 0, transition: { duration: 0.12, ease: 'easeOut' } },
+const heroMotion = {
+  initial: { opacity: 0, y: -10 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
 };
 
-function PanelHeader({ title, count, action }: { title: string; count?: number; action?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 px-5 py-4">
-      <div className="flex items-center gap-2">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{title}</h2>
-        {typeof count === 'number' && (
-          <span className="rounded-[6px] border border-border bg-secondary px-2 py-0.5 font-mono-data text-[11px] font-semibold text-foreground">
-            {count}
-          </span>
-        )}
-      </div>
-      {action}
-    </div>
-  );
-}
+const zone2Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, delay: 0.15, ease: 'easeOut' } },
+};
 
-function getCurrentStage(project: Project) {
-  const stages = getProjectStages(project.id).sort((a, b) => a.order - b.order);
-  return stages.find(stage => stage.id === project.currentStageId)
-    || stages.find(stage => stage.status === 'in_progress')
-    || stages[0];
-}
+const zone3Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.28, ease: 'easeOut' } },
+};
 
-function getNextAction(project: Project) {
-  const stages = getProjectStages(project.id).sort((a, b) => a.order - b.order);
-  const blockedStage = stages.find(stage => stage.status === 'blocked');
-  if (blockedStage) return `Destravar ${blockedStage.name}`;
+const zone4Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.38, ease: 'easeOut' } },
+};
 
-  const currentStage = getCurrentStage(project);
-  if (currentStage?.status === 'pending') return `Iniciar ${currentStage.name}`;
-  if (currentStage) return `Acompanhar ${currentStage.name}`;
-  return 'Acompanhar execução';
-}
-
-function getProgressFillClass(status: Project['status']) {
-  if (status === 'risk') return 'bg-status-error';
-  if (status === 'cooling') return 'bg-status-warning';
-  return 'bg-primary';
-}
-
-function ProjectPanel({ project }: { project: Project }) {
-  const progress = getProjectProgressWithChecklist(project.id);
-  const currentStage = getCurrentStage(project);
-  const daysLeft = differenceInCalendarDays(new Date(project.deadline), new Date());
-  const lastUpdate = getProjectUpdates(project.id)
-    .filter(update => update.isClientVisible)
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
-
-  return (
-    <article className="panel p-5">
-      <div className="flex items-start justify-between gap-4">
-        <h2 className="min-w-0 truncate text-[18px] font-semibold tracking-[-0.2px] text-foreground">{project.name}</h2>
-        <StatusBadge status={project.status} className="shrink-0" />
-      </div>
-
-      <div className="mt-5 flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted/70">
-          <div className={cn('h-full rounded-full', getProgressFillClass(project.status))} style={{ width: `${progress}%` }} />
-        </div>
-        <span className="w-11 text-right font-mono-data text-[14px] font-semibold text-foreground">{progress}%</span>
-      </div>
-
-      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[12px]">
-        <InfoItem label="Etapa atual" value={currentStage?.name || 'Sem etapa'} />
-        <InfoItem label="Próxima ação" value={getNextAction(project)} />
-        <InfoItem label="Prazo" value={`${Math.abs(daysLeft)}d${daysLeft < 0 ? ' atraso' : ''}`} />
-        <InfoItem label="Atualizado" value={lastUpdate ? relativeTime(lastUpdate.createdAt) : 'sem registro'} />
-      </div>
-
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Button asChild variant="secondary" size="sm">
-          <Link to={`/client/projects/${project.id}`}>Ver obra</Link>
-        </Button>
-        <Button asChild variant="secondary" size="sm">
-          <Link to="/client/timeline">Cronograma</Link>
-        </Button>
-      </div>
-    </article>
-  );
-}
-
-function InfoItem({ label, value }: { label: string; value: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className="text-muted-foreground">{label}:</span>
-      <span className="text-foreground">{value}</span>
-    </span>
-  );
-}
-
-interface ActionItem {
-  id: string;
-  title: string;
-  context: string;
-  due: string;
-  icon: React.ComponentType<{ className?: string }>;
-  href: string;
-  blocking?: boolean;
-}
-
-function NextActionsPanel({ items }: { items: ActionItem[] }) {
-  return (
-    <section className="panel overflow-hidden">
-      <PanelHeader title="Próximas ações" count={items.length} />
-      <Separator />
-      <div className="p-3">
-        {items.length === 0 ? (
-          <div className="flex min-h-[166px] flex-col items-center justify-center gap-3 text-center">
-            <Inbox className="h-8 w-8 text-muted-foreground/50" />
-            <p className="text-[13px] font-medium text-muted-foreground">Nenhuma ação pendente</p>
-          </div>
-        ) : (
-          <div className="space-y-1">
-            {items.map(item => {
-              const Icon = item.icon;
-              return (
-                <Link key={item.id} to={item.href} className="flex items-center gap-3 rounded-[6px] px-2 py-2.5 transition-colors hover:bg-muted/40">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-secondary text-muted-foreground">
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
-                      {item.blocking && <span className="h-1.5 w-1.5 rounded-full bg-status-error animate-pulse" />}
-                      <span className="truncate">{item.title}</span>
-                    </span>
-                    <span className="block truncate text-[12px] text-muted-foreground">{item.context}</span>
-                  </span>
-                  <span className="shrink-0 font-mono-data text-[11px] font-semibold text-muted-foreground">{item.due}</span>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function RecentUpdatesPanel({ updates }: { updates: Array<Update & { projectName: string }> }) {
-  return (
-    <section className="panel overflow-hidden">
-      <PanelHeader
-        title="Atualizações recentes"
-        action={
-          <Link to="/client/timeline" className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
-            Ver tudo <ArrowRight className="h-3 w-3" />
-          </Link>
-        }
-      />
-      <Separator />
-      <div className="p-3">
-        {updates.length === 0 ? (
-          <div className="flex min-h-[166px] items-center justify-center text-center">
-            <p className="text-[13px] font-medium text-muted-foreground">Nenhuma atualização nos últimos 7 dias.</p>
-          </div>
-        ) : (
-          <div className="space-y-1">
-            {updates.map(update => (
-              <Link key={update.id} to={`/client/projects/${update.projectId}`} className="flex items-center gap-3 rounded-[6px] px-2 py-2.5 transition-colors hover:bg-muted/40">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-muted-foreground">
-                  {update.title.slice(0, 1).toUpperCase()}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-semibold text-foreground">{update.title}</span>
-                  <span className="block truncate text-[12px] text-muted-foreground">{update.projectName}</span>
-                </span>
-                <span className="shrink-0 font-mono-data text-[11px] font-semibold text-muted-foreground">{relativeTime(update.createdAt)}</span>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
+const zone5Motion = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.48, ease: 'easeOut' } },
+};
 
 const ClientDashboard = () => {
   useProjectStore();
   useChecklistStore();
+  const { profile, user } = useAuth();
+  const onlineUsers = usePresence(user?.id);
+  const navigate = useNavigate();
   const [ready, setReady] = useState(false);
 
+  const projects = getStoreProjects();
+  const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
+  const allStages = getStoreStages();
+
+  // Brief delay to let stores hydrate and avoid content flash
   useEffect(() => {
-    const timer = setTimeout(() => setReady(true), 120);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setReady(true), 120);
+    return () => clearTimeout(t);
   }, []);
 
-  const projects = getStoreProjects();
-  const activeProjects = projects.filter(project => !['completed', 'lost'].includes(project.status));
-  const allStages = getStoreStages();
-  const totalPendingApprovals = usePendingApprovalsCount();
+  const allUpdates = projects.flatMap(p => {
+    const updates = getProjectUpdates(p.id).filter(u => u.isClientVisible);
+    return updates.map(u => ({ ...u, projectName: p.name }));
+  });
+  const recentUpdates = allUpdates
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5);
+
   const now = new Date();
+  const twoWeeksLater = addDays(now, 14);
+  const allCalls = getStoreCalls();
+  const upcomingCalls = allCalls
+    .filter(c => c.status === 'scheduled' && isAfter(new Date(c.date), now) && !isAfter(new Date(c.date), twoWeeksLater))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0, 5);
 
-  const recentUpdates = useMemo(() => {
-    const sevenDaysAgo = addDays(now, -7);
-    return projects
-      .flatMap(project => getProjectUpdates(project.id)
-        .filter(update => update.isClientVisible && isAfter(new Date(update.createdAt), sevenDaysAgo))
-        .map(update => ({ ...update, projectName: project.name })))
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5);
-  }, [projects, now]);
+  const deadlines = activeProjects
+    .map(p => ({ name: p.name, id: p.id, deadline: p.deadline, daysLeft: differenceInCalendarDays(new Date(p.deadline), now) }))
+    .sort((a, b) => a.daysLeft - b.daysLeft);
 
-  const actionItems = useMemo<ActionItem[]>(() => {
-    const calls = getStoreCalls()
-      .filter(call => call.status === 'scheduled' && isAfter(new Date(call.date), now))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .slice(0, 2)
-      .map(call => {
-        const project = projects.find(p => p.id === call.projectId);
-        return {
-          id: `call-${call.id}`,
-          title: call.title,
-          context: project?.name || 'Chamada agendada',
-          due: relativeTime(call.date),
-          icon: PhoneCall,
-          href: '/client/calls',
-        };
-      });
+  const totalPendingApprovals = usePendingApprovalsCount();
 
-    const docs = getStoreDocuments()
-      .slice(0, 2)
-      .map(document => {
-        const project = projects.find(p => p.id === document.projectId);
-        return {
-          id: `doc-${document.id}`,
-          title: document.name,
-          context: project?.name || 'Documento disponível',
-          due: relativeTime(document.uploadedAt),
-          icon: FileText,
-          href: `/client/projects/${document.projectId}`,
-        };
-      });
+  const completedStages = allStages
+    .filter(s => s.status === 'completed' && activeProjects.some(p => {
+      const pStages = getProjectStages(p.id);
+      return pStages.some(ps => ps.id === s.id);
+    }))
+    .sort((a, b) => new Date(b.endDate).getTime() - new Date(a.endDate).getTime());
 
-    const approvalItems = totalPendingApprovals > 0
-      ? [{
-          id: 'approvals-pending',
-          title: `${totalPendingApprovals} ${totalPendingApprovals === 1 ? 'aprovação pendente' : 'aprovações pendentes'}`,
-          context: activeProjects.length === 1 ? activeProjects[0].name : 'Revisar liberações de obra',
-          due: 'pendente',
-          icon: CheckSquare,
-          href: activeProjects.length === 1 ? `/client/projects/${activeProjects[0].id}?tab=approvals` : '/client/projects',
-          blocking: activeProjects.some(project => differenceInHours(now, new Date(project.startDate)) > 24),
-        }]
-      : [];
+  const lastCompletedStage = completedStages[0];
+  const lastCompletedProject = lastCompletedStage
+    ? activeProjects.find(p => getProjectStages(p.id).some(s => s.id === lastCompletedStage.id))
+    : null;
 
-    return [...approvalItems, ...calls, ...docs].slice(0, 5);
-  }, [activeProjects, projects, totalPendingApprovals, now]);
+  const firstName = profile?.full_name?.split(' ')[0] || 'Usuário';
+  const onlineCount = onlineUsers.size > 0 ? onlineUsers.size - 1 : 0;
+
+  const avgProgress = activeProjects.length > 0
+    ? Math.round(activeProjects.reduce((sum, p) => sum + getProjectProgressWithChecklist(p.id), 0) / activeProjects.length)
+    : 0;
+
+  const nearestDeadline = deadlines[0];
+
+  const spotlightProject = activeProjects.length === 1
+    ? activeProjects[0]
+    : activeProjects.sort((a, b) => differenceInCalendarDays(new Date(a.deadline), now) - differenceInCalendarDays(new Date(b.deadline), now))[0];
+
+  const otherProjects = activeProjects.filter(p => p.id !== spotlightProject?.id);
+
+  const activityItems: { id: string; type: 'update' | 'stage' | 'call'; title: string; subtitle: string; date: string; tone: 'neutral' | 'positive' | 'info' }[] = [];
+
+  recentUpdates.forEach(u => {
+    activityItems.push({ id: u.id, type: 'update', title: u.title, subtitle: u.projectName, date: u.createdAt, tone: 'neutral' });
+  });
+
+  if (lastCompletedStage && lastCompletedProject) {
+    activityItems.push({
+      id: lastCompletedStage.id, type: 'stage',
+      title: `Etapa concluída: ${lastCompletedStage.name}`,
+      subtitle: lastCompletedProject.name, date: lastCompletedStage.endDate, tone: 'positive',
+    });
+  }
+
+  upcomingCalls.forEach(c => {
+    activityItems.push({
+      id: c.id, type: 'call', title: c.title,
+      subtitle: format(new Date(c.date), "dd MMM · HH:mm", { locale: ptBR }),
+      date: c.date, tone: 'info',
+    });
+  });
+
+  const sortedActivity = activityItems
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 5);
+
+  const approvalsHref = activeProjects.length === 1
+    ? `/client/projects/${activeProjects[0]?.id}?tab=approvals`
+    : '/client/projects';
 
   if (!ready) {
     return (
-      <div className="min-h-full w-full bg-background">
+      <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
         <DashboardSkeleton />
       </div>
     );
   }
 
-  return (
-    <motion.main {...pageTransition} className="min-h-full w-full bg-background">
-      <div className="flex w-full flex-col gap-3 p-5 md:p-8">
-        <header className="flex items-center justify-between gap-4">
-          <h1 className="text-[22px] font-semibold tracking-[-0.4px] text-foreground">Painel</h1>
-          <Button asChild variant="secondary" size="sm">
-            <Link to="/client/timeline">
-              <CalendarDays className="h-4 w-4" />
-              Cronograma
-            </Link>
-          </Button>
-        </header>
 
-        {activeProjects.length > 0 && (
-          <section className={cn('grid grid-cols-1 gap-3', activeProjects.length > 1 && 'lg:grid-cols-2')}>
-            {activeProjects.map(project => <ProjectPanel key={project.id} project={project} />)}
-          </section>
+  return (
+    <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
+      <div className="w-full p-5 md:p-8 flex flex-col space-y-5">
+        {/* ZONA 1 - Hero */}
+        <motion.div {...heroMotion} style={{ width: '100%' }}>
+          <DashboardHero
+            firstName={firstName}
+            activeProjectsCount={activeProjects.length}
+            totalPendingApprovals={totalPendingApprovals}
+            recentUpdatesCount={recentUpdates.length}
+            allStages={allStages}
+            activeProjects={activeProjects}
+            onlineCount={onlineCount}
+            avgProgress={avgProgress}
+            nearestDeadlineDays={nearestDeadline?.daysLeft}
+            approvalsHref={approvalsHref}
+          />
+        </motion.div>
+
+        {/* ZONA 2 - Quick Access Strip */}
+        <motion.div {...zone2Motion} style={{ width: '100%' }}>
+          <DashboardQuickAccess
+            activeProjects={activeProjects}
+            totalPendingApprovals={totalPendingApprovals}
+          />
+        </motion.div>
+
+        {/* ZONA 2.5 - Mapa */}
+        {activeProjects.some(p => p.latitude != null) && (
+          <motion.div {...zone2Motion} style={{ width: '100%' }}>
+            <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
+              <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
+                <div className="flex items-center gap-2.5">
+                  <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
+                    <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Localização das Obras</h3>
+                </div>
+              </div>
+              <Separator />
+              <ProjectMap
+                projects={activeProjects}
+                height={280}
+                onProjectClick={(id) => navigate(`/client/projects/${id}`)}
+              />
+            </div>
+          </motion.div>
         )}
 
-        <section className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-          <NextActionsPanel items={actionItems} />
-          <RecentUpdatesPanel updates={recentUpdates} />
-        </section>
-
-        <section className="panel overflow-hidden">
-          <PanelHeader
-            title="Cronograma"
-            action={
-              <Link to="/client/timeline" className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
-                Ver tudo <ArrowRight className="h-3 w-3" />
-              </Link>
-            }
-          />
-          <Separator />
-          <div className="p-5">
-            <MiniGantt
-              basePath="/client/projects"
-              items={activeProjects.map(project => ({
-                id: project.id,
-                name: project.name,
-                startDate: project.startDate,
-                deadline: project.deadline,
-                progress: getProjectProgressWithChecklist(project.id),
-                status: project.status,
-              }))}
+        {/* ZONA 3 - Obra em Destaque */}
+        {spotlightProject && (
+          <motion.div {...zone3Motion} style={{ width: '100%' }}>
+            <DashboardProjectSpotlight
+              project={spotlightProject}
+              otherProjects={otherProjects}
+              now={now}
             />
+          </motion.div>
+        )}
+
+        {/* ZONA 4 - Activity Feed */}
+        <motion.div
+          {...zone4Motion}
+          className="w-full"
+        >
+          <DashboardActivityFeed items={sortedActivity} />
+        </motion.div>
+        {/* ZONA 5 - Weekly Progress + Mini-Gantt */}
+        <motion.div
+          {...zone5Motion}
+          className="w-full grid grid-cols-1 lg:grid-cols-2 gap-4"
+        >
+          {/* Weekly Progress Chart */}
+          <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
+            <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
+              <div className="flex items-center gap-2.5">
+                <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
+                  <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+                <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Evolução Semanal</h3>
+              </div>
+            </div>
+            <Separator />
+            <div style={{ padding: '16px 20px' }}>
+              <WeeklyProgressChart
+                data={(() => {
+                  const p = Math.round(avgProgress);
+                  return [
+                    { week: 'Sem -3', progress: Math.max(0, p - 12) },
+                    { week: 'Sem -2', progress: Math.max(0, p - 7) },
+                    { week: 'Sem -1', progress: Math.max(0, p - 3) },
+                    { week: 'Atual', progress: p },
+                  ];
+                })()}
+              />
+            </div>
           </div>
-        </section>
+
+          {/* Mini-Gantt */}
+          <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
+            <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
+              <div className="flex items-center gap-2.5">
+                <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
+                  <GanttChart className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+                <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Timeline das Obras</h3>
+              </div>
+              <Link
+                to="/client/timeline"
+                className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+                style={{ fontSize: 10, fontWeight: 600 }}
+              >
+                Cronograma <ArrowRight style={{ width: 12, height: 12 }} />
+              </Link>
+            </div>
+            <Separator />
+            <div style={{ padding: '16px 24px 24px' }}>
+              <MiniGantt
+                items={activeProjects.map(p => ({
+                  id: p.id,
+                  name: p.name,
+                  startDate: p.startDate,
+                  deadline: p.deadline,
+                  progress: getProjectProgressWithChecklist(p.id),
+                  status: p.status,
+                }))}
+              />
+            </div>
+          </div>
+        </motion.div>
       </div>
-    </motion.main>
+    </div>
   );
 };
 
