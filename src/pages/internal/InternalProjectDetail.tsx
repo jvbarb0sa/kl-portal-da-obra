@@ -38,7 +38,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useInstallments, usePayments } from '@/hooks/useProjectFinancial';
 import { FinancialGateway } from '@/components/financial/FinancialGateway';
 import { ArrowDown, ArrowLeft, ArrowUp, AlertTriangle, Calendar, Camera, ChevronDown, DollarSign, FileText, Image as ImageIcon, MapPin, MessageSquare, Pencil, Phone, Plus, ShieldCheck, Target, Upload, User, Wallet, X } from 'lucide-react';
-import { PageHero } from '@/components/PageHero';
 
 const InternalProjectDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -91,13 +90,17 @@ const InternalProjectDetail = () => {
   return (
     <div className="p-8">
       {/* Header */}
-      <div className="mb-6 space-y-4">
+      <div className="mb-6">
         <Link to="/internal/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-4">
           <ArrowLeft className="h-4 w-4" /> Projetos
         </Link>
-        <PageHero title={project.name} subtitle={project.description || 'Visão operacional da obra'} icon={<Target />}>
-          <StatusBadge status={project.status} />
-        </PageHero>
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{project.name}</h1>
+            <StatusBadge status={project.status} />
+          </div>
+          <p className="text-sm text-muted-foreground">{project.description}</p>
+        </div>
       </div>
 
 

@@ -308,22 +308,22 @@ export default function InternalAgenda() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="relative overflow-hidden bg-card border-b border-border"
+        className={cn(
+          'relative px-6 md:px-8 pt-7 pb-5',
+          'bg-card/40 dark:bg-card/60 backdrop-blur-sm',
+          'border-b border-border/70',
+        )}
       >
-        <div
-          className="absolute top-0 left-0 right-0 h-[3px]"
-          style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.4), transparent)' }}
-        />
         {/* Row 1: title + CTA */}
-        <div className="px-6 py-6 md:px-8 md:py-7 flex items-start justify-between gap-4 flex-wrap">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1 min-w-0">
             <div className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground/60 mb-1.5">
               Operacional
             </div>
-            <h1 className="text-[24px] font-semibold text-foreground tracking-normal leading-none">
+            <h1 className="text-[26px] font-semibold text-foreground tracking-tight leading-none">
               Agenda
             </h1>
-            <p className="mt-1.5 text-[13px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="mt-2 text-[13px] text-muted-foreground/90 leading-relaxed max-w-xl">
               Sua visão unificada de reuniões, visitas, prazos e tarefas.
             </p>
           </div>
@@ -338,7 +338,7 @@ export default function InternalAgenda() {
         </div>
 
         {/* Row 2: navigation + view switcher */}
-        <div className="px-6 md:px-8 pb-5 flex items-center justify-between gap-4 flex-wrap">
+        <div className="mt-7 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <Button
               variant="outline"

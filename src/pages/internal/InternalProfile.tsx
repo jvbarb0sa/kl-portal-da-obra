@@ -16,7 +16,6 @@ import { Activity, Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Mo
 import { Badge } from '@/components/ui/badge';
 import AuditTab from '@/components/compliance/AuditTab';
 import IntegrationsTab from '@/components/settings/IntegrationsTab';
-import { PageHero } from '@/components/PageHero';
 
 /* ── Static data ──────────────────────────────────────── */
 
@@ -111,9 +110,7 @@ export default function InternalProfile() {
       <div className="min-h-full bg-background">
         <div className="px-4 py-6 md:px-9 md:py-8">
           {/* Title */}
-          <div className="mb-6">
-            <PageHero title="Minha conta" subtitle="Perfil, preferências, segurança e integrações" icon={<User />} />
-          </div>
+          <h1 className="text-foreground" style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>Minha conta</h1>
 
           {/* Tabs */}
           <div className="border-b border-border" style={{ marginBottom: 28 }}>
