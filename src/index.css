@@ -71,7 +71,6 @@
     --status-warning: 38 92% 50%;
     --status-error: 0 84% 60%;
     --status-info: 217 91% 60%;
-    --status-neutral: var(--black-haze-600);
 
     /* Status mappings — project */
     --status-active: 142 71% 45%;
@@ -223,31 +222,31 @@
   .panel {
     @apply bg-card border border-border;
     border-radius: 6px;
-    box-shadow: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.03);
   }
   .panel:hover {
-    border-color: hsl(var(--black-haze-300));
+    box-shadow: 0 4px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
   }
 
   /* Surface: Hero — strong identity block at top of page */
   .surface-hero {
-    @apply bg-card border border-border;
+    @apply bg-card border border-border/80;
     border-radius: 6px;
-    box-shadow: none;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.01);
   }
 
   /* Surface: Primary — dominant content block */
   .surface-primary {
-    @apply bg-card border border-border;
+    @apply bg-card border border-border/70;
     border-radius: 6px;
-    box-shadow: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
   }
 
   /* Surface: Support — secondary/compact info block */
   .surface-support {
-    @apply bg-card border border-border;
+    @apply bg-card border border-border/50;
     border-radius: 6px;
-    box-shadow: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
   }
 
   /* Surface: Stream — list/timeline items */
@@ -300,21 +299,6 @@
   .bg-status-risk { background-color: hsl(var(--status-risk)); }
   .status-lost { color: hsl(var(--status-lost)); }
   .bg-status-lost { background-color: hsl(var(--status-lost)); }
-  .text-status-success { color: hsl(var(--status-success)); }
-  .bg-status-success { background-color: hsl(var(--status-success) / 0.12); }
-  .border-status-success { border-color: hsl(var(--status-success) / 0.35); }
-  .text-status-warning { color: hsl(var(--status-warning)); }
-  .bg-status-warning { background-color: hsl(var(--status-warning) / 0.14); }
-  .border-status-warning { border-color: hsl(var(--status-warning) / 0.4); }
-  .text-status-error { color: hsl(var(--status-error)); }
-  .bg-status-error { background-color: hsl(var(--status-error) / 0.12); }
-  .border-status-error { border-color: hsl(var(--status-error) / 0.35); }
-  .text-status-info { color: hsl(var(--status-info)); }
-  .bg-status-info { background-color: hsl(var(--status-info) / 0.12); }
-  .border-status-info { border-color: hsl(var(--status-info) / 0.35); }
-  .text-status-neutral { color: hsl(var(--status-neutral)); }
-  .bg-status-neutral { background-color: hsl(var(--status-neutral) / 0.1); }
-  .border-status-neutral { border-color: hsl(var(--status-neutral) / 0.25); }
 
   /* Mono data */
   .font-mono-data {
@@ -331,7 +315,7 @@
 
   /* Table styling — refined */
   table thead tr {
-    background-color: hsl(var(--black-haze-200) / 0.55);
+    background-color: hsl(var(--secondary));
   }
   table thead th {
     font-size: 11px;
@@ -360,7 +344,7 @@
     border-bottom: none;
   }
   table tbody tr:hover {
-    background-color: hsl(var(--accent));
+    background-color: hsl(var(--accent) / 0.5);
   }
 
   :is(.dark) table thead tr {
