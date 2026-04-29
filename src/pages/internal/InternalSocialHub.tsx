@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -27,7 +27,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/components/AuthProvider';
 import { cn } from '@/lib/utils';
 
@@ -51,6 +52,19 @@ type SocialCreative = {
   postUrl?: string;
   checklist: { label: string; done: boolean }[];
   previewTone: 'primary' | 'info' | 'success' | 'warning' | 'neutral';
+};
+
+type CreativeForm = {
+  title: string;
+  campaign: string;
+  channel: SocialChannel;
+  format: string;
+  owner: 'João' | 'Lucas';
+  status: SocialStatus;
+  priority: CreativePriority;
+  plannedDate: string;
+  caption: string;
+  notes: string;
 };
 
 const SOCIAL_LINKS = {
