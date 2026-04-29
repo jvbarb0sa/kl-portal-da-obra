@@ -147,6 +147,22 @@ const priorityOptions: { value: CreativePriority; label: string; description: st
 
 const SOCIAL_HUB_ONBOARDING_KEY = 'kl-social-hub-onboarding-seen';
 
+type SocialCreativeRow = {
+  id: string;
+  title: string;
+  campaign: string;
+  channel: SocialChannel;
+  format: string;
+  owner: 'João' | 'Lucas';
+  status: SocialStatus;
+  priority: CreativePriority;
+  planned_date: string;
+  posted_date: string | null;
+  caption: string;
+  notes: string;
+  post_url: string | null;
+};
+
 function normalizeText(value?: string | null) {
   return (value ?? '')
     .normalize('NFD')
