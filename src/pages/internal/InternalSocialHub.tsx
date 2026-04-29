@@ -386,7 +386,7 @@ export default function InternalSocialHub() {
   return (
     <div className="space-y-6 p-5 md:p-7">
       <section className="overflow-hidden rounded-[6px] border border-border bg-card">
-        <div className="grid gap-6 p-5 md:grid-cols-[1.45fr_0.55fr] md:p-7">
+        <div className="grid gap-6 p-5 md:grid-cols-[1.35fr_0.65fr] md:p-7">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-[6px] border border-primary/30 bg-primary/10 px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-foreground">
@@ -400,33 +400,33 @@ export default function InternalSocialHub() {
             </div>
             <div>
               <h1 className="font-display text-3xl font-bold leading-tight text-foreground md:text-4xl">
-                Central de criativos, aprovações e publicações da KL.
+                Social Hub
               </h1>
               <p className="mt-3 max-w-2xl text-[14px] font-medium leading-relaxed text-muted-foreground">
-                Controle executivo para transformar ideias em peças aprovadas, prontas e publicadas nos canais oficiais da empresa.
+                O que precisa de atenção agora nos criativos, aprovações e publicações oficiais da KL.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button className="gap-2" onClick={() => setIsCreateOpen(true)}>
-                <Sparkles className="h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Novo criativo
               </Button>
-              <Button variant="outline" className="gap-2" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')}>
-                <Camera className="h-4 w-4" />
+              <button type="button" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')} className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-background px-3 text-[12px] font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground">
+                <Camera className="h-3.5 w-3.5 text-primary" />
                 Instagram
-              </Button>
-              <Button variant="outline" className="gap-2" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')}>
-                <BriefcaseBusiness className="h-4 w-4" />
+              </button>
+              <button type="button" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')} className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-background px-3 text-[12px] font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground">
+                <BriefcaseBusiness className="h-3.5 w-3.5 text-primary" />
                 LinkedIn
-              </Button>
+              </button>
             </div>
           </div>
 
           <div className="rounded-[6px] border border-border bg-background p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Ritmo da semana</p>
-                <p className="mt-1 text-2xl font-bold text-foreground">{upcoming.length} entregas</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Atenção agora</p>
+                <p className="mt-1 text-2xl font-bold text-foreground">{upcoming.length} no radar</p>
               </div>
               <div className="flex h-11 w-11 items-center justify-center rounded-[6px] border border-border bg-card">
                 <Target className="h-5 w-5 text-primary" />
@@ -435,7 +435,7 @@ export default function InternalSocialHub() {
             <div className="mt-5 space-y-3">
               {upcoming.length === 0 && (
                 <div className="rounded-[6px] border border-dashed border-border bg-card p-4 text-[12px] font-medium leading-relaxed text-muted-foreground">
-                  Nenhuma entrega planejada ainda. Crie o primeiro criativo para iniciar o fluxo.
+                  Nenhuma peça exige atenção agora. Comece criando o primeiro briefing.
                 </div>
               )}
               {upcoming.slice(0, 3).map((item) => (
