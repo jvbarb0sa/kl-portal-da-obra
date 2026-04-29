@@ -1042,6 +1042,54 @@ export default function InternalSocialHub() {
                     </div>
                   </div>
 
+                  <div className="rounded-[6px] border border-border bg-background p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                        <ThumbsUp className="h-4 w-4 text-primary" />
+                        Aprovação
+                      </div>
+                      <span className={cn('rounded-[6px] border px-2 py-1 text-[11px] font-bold', selected.approvalStatus === 'approved' && 'border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]', selected.approvalStatus === 'rejected' && 'border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] text-foreground', selected.approvalStatus === 'pending' && 'border-border bg-card text-muted-foreground')}>{approvalLabel(selected.approvalStatus)}</span>
+                    </div>
+                    {selected.approvalNote && <p className="mt-3 rounded-[6px] border border-border bg-card p-3 text-[13px] font-medium leading-relaxed text-foreground">{selected.approvalNote}</p>}
+                    {selected.approvedAt && <p className="mt-2 text-[11px] font-semibold text-muted-foreground">Aprovado em {formatDateTime(selected.approvedAt)}</p>}
+                    <Textarea value={approvalNote} onChange={(event) => setApprovalNote(event.target.value)} placeholder="Observação da decisão..." className="mt-3 min-h-20 bg-card text-[13px]" />
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" onClick={() => submitApproval('rejected')} disabled={savingApproval}>
+                        <XCircle className="h-4 w-4" />
+                        Pedir ajustes
+                      </Button>
+                      <Button type="button" onClick={() => submitApproval('approved')} disabled={savingApproval}>
+                        <BadgeCheck className="h-4 w-4" />
+                        Aprovar
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[6px] border border-border bg-background p-4">
+                    <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                      <MessageCircle className="h-4 w-4 text-primary" />
+                      Comentários
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <Input value={commentDraft} onChange={(event) => setCommentDraft(event.target.value)} placeholder="Adicionar comentário interno..." className="bg-card" />
+                      <Button type="button" onClick={addComment} disabled={savingComment || !commentDraft.trim()}>
+                        <Send className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="mt-4 space-y-2">
+                      {selectedComments.length === 0 && <p className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[12px] font-medium text-muted-foreground">Nenhum comentário ainda.</p>}
+                      {selectedComments.map((comment) => (
+                        <div key={comment.id} className="rounded-[6px] border border-border bg-card p-3">
+                          <div className="flex items-center justify-between gap-3 text-[11px] font-bold text-muted-foreground">
+                            <span>{comment.authorName}</span>
+                            <span>{formatDateTime(comment.createdAt)}</span>
+                          </div>
+                          <p className="mt-2 text-[13px] font-medium leading-relaxed text-foreground">{comment.content}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" onClick={() => openEditDialog(selected)}>
                       <Pencil className="h-4 w-4" />
