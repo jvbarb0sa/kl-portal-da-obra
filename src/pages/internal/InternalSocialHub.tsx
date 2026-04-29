@@ -1026,6 +1026,11 @@ export default function InternalSocialHub() {
               <CalendarCheck className="h-4 w-4 text-primary" />
               {calendarView === 'month' ? new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date()) : 'Semana atual'}
             </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+              <span className="rounded-[6px] border border-primary bg-primary/10 px-2 py-1 text-foreground">Hoje</span>
+              <span className="rounded-[6px] border border-destructive/35 bg-destructive/10 px-2 py-1 text-destructive">Atrasado</span>
+              <span className="rounded-[6px] border border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] px-2 py-1 text-foreground">Aprovação</span>
+            </div>
           </div>
         </div>
         <div className="mt-5 overflow-x-auto">
@@ -1038,15 +1043,19 @@ export default function InternalSocialHub() {
             <div className="grid grid-cols-7">
               {visibleCalendarDays.map(({ day, key, items }) => {
                 const inMonth = day.getMonth() === new Date().getMonth();
+                const marker = getCalendarMarker(items, key);
                 return (
-                  <div key={key} className={cn(calendarView === 'month' ? 'min-h-[118px]' : 'min-h-[260px]', 'border-r border-t border-border p-2 transition-colors last:border-r-0', inMonth ? 'bg-background' : 'bg-muted/45', items.length > 0 && inMonth && 'bg-primary/5')}>
+                  <div key={key} className={cn(calendarView === 'month' ? 'min-h-[118px]' : 'min-h-[260px]', 'border-r border-t border-border p-2 transition-colors last:border-r-0', inMonth ? 'bg-background' : 'bg-muted/45', items.length > 0 && inMonth && 'bg-primary/5', marker?.cell)}>
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <span className={cn('flex h-6 w-6 items-center justify-center rounded-[6px] font-mono text-[12px] font-bold', inMonth ? 'bg-card text-foreground' : 'bg-background/70 text-muted-foreground')}>{day.getDate()}</span>
-                      {items.length > 0 && <span className="rounded-[6px] border border-primary/35 bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-foreground">{items.length}</span>}
+                      <div className="flex items-center gap-1">
+                        {marker && <span className={cn('rounded-[6px] border px-1.5 py-0.5 text-[9px] font-bold', marker.tone)}>{marker.label}</span>}
+                        {items.length > 0 && <span className="rounded-[6px] border border-primary/35 bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-foreground">{items.length}</span>}
+                      </div>
                     </div>
                     <div className="space-y-1.5">
                       {items.slice(0, calendarView === 'month' ? 3 : 8).map((item) => (
-                        <button key={item.id} type="button" onClick={() => setSelected(item)} className={cn('w-full rounded-[4px] border border-primary/25 bg-card text-left hover:border-primary/60', calendarView === 'month' ? 'px-2 py-1.5' : 'px-3 py-2.5')}>
+                        <button key={item.id} type="button" onClick={() => setSelected(item)} className={cn('w-full rounded-[4px] border bg-card text-left hover:border-primary/60', calendarView === 'month' ? 'px-2 py-1.5' : 'px-3 py-2.5', getSmartState(item).label === 'Atrasado' ? 'border-destructive/45' : getSmartState(item).label === 'Aguardando decisão' ? 'border-[hsl(var(--status-warning)/0.55)]' : 'border-primary/25')}>
                           <p className="truncate text-[11px] font-bold text-foreground">{item.title}</p>
                           <p className="mt-0.5 truncate text-[10px] font-semibold text-muted-foreground">{channelLabel(item.channel)} · {statusMeta[item.status].label}</p>
                         </button>
