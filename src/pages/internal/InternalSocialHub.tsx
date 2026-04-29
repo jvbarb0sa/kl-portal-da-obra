@@ -1147,7 +1147,7 @@ export default function InternalSocialHub() {
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Prévia do criativo</p>
                     <div className="mt-3 rounded-[6px] border border-border bg-card p-3">
-                      <CreativePreview creative={{ id: 'preview', title: form.title.trim() || 'Título do criativo', campaign: form.campaign.trim() || 'Campanha Social HUB', channel: form.channel, format: form.format.trim() || 'Post', owner: form.owner, status: form.status, priority: form.priority, plannedDate: form.plannedDate, caption: form.caption, notes: form.notes, checklist: createChecklist(form.status), previewTone: previewToneFromStatus(form.status) }} />
+                      <CreativePreview creative={{ id: 'preview', title: form.title.trim() || 'Título do criativo', campaign: form.campaign.trim() || 'Campanha Social HUB', channel: form.channel, format: form.format.trim() || 'Post', owner: form.owner, status: form.status, priority: form.priority, plannedDate: form.plannedDate, caption: form.caption, notes: form.notes, approvalStatus: 'pending', approvalNote: '', checklist: createChecklist(form.status), previewTone: previewToneFromStatus(form.status) }} />
                     </div>
                   </div>
                   <div className="rounded-[6px] border border-border bg-card p-4">
