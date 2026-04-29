@@ -11,7 +11,9 @@ import {
   Clock3,
   BriefcaseBusiness,
   Camera,
+  ExternalLink,
   FileText,
+  Link,
   LockKeyhole,
   Megaphone,
   MessageCircle,
@@ -26,6 +28,7 @@ import {
   Target,
   ThumbsUp,
   Timer,
+  Upload,
   UserRound,
   XCircle,
   Zap,
@@ -73,6 +76,17 @@ type SocialComment = {
   authorId: string;
   authorName: string;
   content: string;
+  createdAt: string;
+};
+
+type SocialAsset = {
+  id: string;
+  creativeId: string;
+  type: 'file' | 'reference';
+  name: string;
+  filePath?: string;
+  externalUrl?: string;
+  description: string;
   createdAt: string;
 };
 
@@ -191,6 +205,17 @@ type SocialCommentRow = {
   created_at: string;
 };
 
+type SocialAssetRow = {
+  id: string;
+  creative_id: string;
+  asset_type: 'file' | 'reference';
+  name: string;
+  file_path: string | null;
+  external_url: string | null;
+  description: string;
+  created_at: string;
+};
+
 function normalizeText(value?: string | null) {
   return (value ?? '')
     .normalize('NFD')
@@ -274,6 +299,22 @@ function approvalLabel(status: ApprovalStatus) {
   if (status === 'approved') return 'Aprovado';
   if (status === 'rejected') return 'Ajustes pedidos';
   return 'Pendente';
+}
+
+function getSmartState(creative: SocialCreative) {
+  const today = new Date().toISOString().slice(0, 10);
+  const planned = creative.plannedDate;
+  if (creative.status !== 'posted' && planned < today) return { label: 'Atrasado', tone: 'border-destructive/35 bg-destructive/10 text-destructive' };
+  if (creative.status !== 'posted' && planned === today) return { label: 'Planejado para hoje', tone: 'border-[hsl(var(--status-info)/0.35)] bg-[hsl(var(--status-info)/0.12)] text-foreground' };
+  if (creative.status === 'waiting_approval') return { label: 'Aguardando decisão', tone: 'border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] text-foreground' };
+  if (creative.approvalStatus === 'rejected') return { label: 'Com ajustes pedidos', tone: 'border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] text-foreground' };
+  if (creative.status === 'ready') return { label: 'Pronto para publicar', tone: 'border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]' };
+  return { label: 'Dentro do fluxo', tone: 'border-border bg-card text-muted-foreground' };
+}
+
+function SmartStateBadge({ creative }: { creative: SocialCreative }) {
+  const state = getSmartState(creative);
+  return <span className={cn('inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-1 text-[11px] font-bold', state.tone)}><AlertCircle className="h-3.5 w-3.5" />{state.label}</span>;
 }
 
 function formFromCreative(creative: SocialCreative): CreativeForm {
@@ -397,9 +438,13 @@ export default function InternalSocialHub() {
   const [loadingCreatives, setLoadingCreatives] = useState(true);
   const [savingCreative, setSavingCreative] = useState(false);
   const [comments, setComments] = useState<SocialComment[]>([]);
+  const [assets, setAssets] = useState<SocialAsset[]>([]);
   const [commentDraft, setCommentDraft] = useState('');
+  const [referenceUrl, setReferenceUrl] = useState('');
+  const [referenceName, setReferenceName] = useState('');
   const [approvalNote, setApprovalNote] = useState('');
   const [savingComment, setSavingComment] = useState(false);
+  const [savingAsset, setSavingAsset] = useState(false);
   const [savingApproval, setSavingApproval] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
@@ -458,8 +503,32 @@ export default function InternalSocialHub() {
       }
     };
 
+    const loadAssets = async () => {
+      const { data, error } = await (supabase as any)
+        .from('social_creative_assets')
+        .select('id,creative_id,asset_type,name,file_path,external_url,description,created_at')
+        .order('created_at', { ascending: false });
+
+      if (!active) return;
+      if (error) {
+        toast({ title: 'Erro ao carregar anexos', description: error.message, variant: 'destructive' });
+      } else {
+        setAssets(((data ?? []) as SocialAssetRow[]).map((row) => ({
+          id: row.id,
+          creativeId: row.creative_id,
+          type: row.asset_type,
+          name: row.name,
+          filePath: row.file_path ?? undefined,
+          externalUrl: row.external_url ?? undefined,
+          description: row.description,
+          createdAt: row.created_at,
+        })));
+      }
+    };
+
     loadCreatives();
     loadComments();
+    loadAssets();
 
     return () => {
       active = false;
@@ -500,6 +569,8 @@ export default function InternalSocialHub() {
     .slice(0, 4), [creatives]);
 
   const selectedComments = useMemo(() => comments.filter((comment) => comment.creativeId === selected?.id), [comments, selected?.id]);
+  const selectedAssets = useMemo(() => assets.filter((asset) => asset.creativeId === selected?.id), [assets, selected?.id]);
+  const urgentStates = useMemo(() => creatives.filter((creative) => ['Atrasado', 'Planejado para hoje', 'Aguardando decisão', 'Com ajustes pedidos'].includes(getSmartState(creative).label)).slice(0, 4), [creatives]);
 
   const calendarDays = useMemo(() => {
     const now = new Date();
@@ -585,6 +656,65 @@ export default function InternalSocialHub() {
     const row = data as SocialCommentRow;
     setComments((current) => [{ id: row.id, creativeId: row.creative_id, authorId: row.author_id, authorName: profile?.full_name || 'Você', content: row.content, createdAt: row.created_at }, ...current]);
     setCommentDraft('');
+  };
+
+  const addReference = async () => {
+    if (!selected || !referenceUrl.trim() || !user?.id) return;
+    setSavingAsset(true);
+    const { data, error } = await (supabase as any)
+      .from('social_creative_assets')
+      .insert({ creative_id: selected.id, asset_type: 'reference', name: referenceName.trim() || referenceUrl.trim(), external_url: referenceUrl.trim(), description: '', created_by: user.id })
+      .select('id,creative_id,asset_type,name,file_path,external_url,description,created_at')
+      .single();
+
+    setSavingAsset(false);
+    if (error) {
+      toast({ title: 'Erro ao adicionar referência', description: error.message, variant: 'destructive' });
+      return;
+    }
+    const row = data as SocialAssetRow;
+    setAssets((current) => [{ id: row.id, creativeId: row.creative_id, type: row.asset_type, name: row.name, filePath: row.file_path ?? undefined, externalUrl: row.external_url ?? undefined, description: row.description, createdAt: row.created_at }, ...current]);
+    setReferenceName('');
+    setReferenceUrl('');
+  };
+
+  const uploadAsset = async (file: File) => {
+    if (!selected || !user?.id) return;
+    setSavingAsset(true);
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+    const filePath = `${selected.id}/${Date.now()}-${safeName}`;
+    const upload = await supabase.storage.from('social-hub-assets').upload(filePath, file);
+    if (upload.error) {
+      setSavingAsset(false);
+      toast({ title: 'Erro ao enviar anexo', description: upload.error.message, variant: 'destructive' });
+      return;
+    }
+    const { data, error } = await (supabase as any)
+      .from('social_creative_assets')
+      .insert({ creative_id: selected.id, asset_type: 'file', name: file.name, file_path: filePath, description: file.type || 'Arquivo', created_by: user.id })
+      .select('id,creative_id,asset_type,name,file_path,external_url,description,created_at')
+      .single();
+    setSavingAsset(false);
+    if (error) {
+      toast({ title: 'Arquivo enviado, mas não registrado', description: error.message, variant: 'destructive' });
+      return;
+    }
+    const row = data as SocialAssetRow;
+    setAssets((current) => [{ id: row.id, creativeId: row.creative_id, type: row.asset_type, name: row.name, filePath: row.file_path ?? undefined, externalUrl: row.external_url ?? undefined, description: row.description, createdAt: row.created_at }, ...current]);
+  };
+
+  const openAsset = async (asset: SocialAsset) => {
+    if (asset.externalUrl) {
+      window.open(asset.externalUrl, '_blank');
+      return;
+    }
+    if (!asset.filePath) return;
+    const { data, error } = await supabase.storage.from('social-hub-assets').createSignedUrl(asset.filePath, 60);
+    if (error) {
+      toast({ title: 'Erro ao abrir anexo', description: error.message, variant: 'destructive' });
+      return;
+    }
+    window.open(data.signedUrl, '_blank');
   };
 
   const finishOnboarding = () => {
@@ -730,6 +860,27 @@ export default function InternalSocialHub() {
       {loadingCreatives && (
         <section className="rounded-[6px] border border-border bg-card p-4 text-[13px] font-semibold text-muted-foreground">
           Sincronizando criativos do Social Hub...
+        </section>
+      )}
+
+      {urgentStates.length > 0 && (
+        <section className="rounded-[6px] border border-border bg-card p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-foreground">Estados inteligentes</h2>
+              <p className="mt-1 text-[12px] font-medium text-muted-foreground">Alertas derivados automaticamente do prazo, aprovação e status.</p>
+            </div>
+            <AlertCircle className="h-5 w-5 text-primary" />
+          </div>
+          <div className="mt-4 grid gap-2 md:grid-cols-2 lg:grid-cols-4">
+            {urgentStates.map((item) => (
+              <button key={item.id} type="button" onClick={() => setSelected(item)} className="rounded-[6px] border border-border bg-background p-3 text-left hover:border-primary/40">
+                <SmartStateBadge creative={item} />
+                <p className="mt-3 line-clamp-2 text-[13px] font-bold text-foreground">{item.title}</p>
+                <p className="mt-1 text-[11px] font-semibold text-muted-foreground">{formatDate(item.plannedDate)} · {item.owner}</p>
+              </button>
+            ))}
+          </div>
         </section>
       )}
 
@@ -962,6 +1113,7 @@ export default function InternalSocialHub() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <StatusBadge status={item.status} />
                   <ChannelBadge channel={item.channel} />
+                  <SmartStateBadge creative={item} />
                   <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-2 py-1 text-[11px] font-semibold text-foreground">
                     <Target className="h-3.5 w-3.5 text-primary" />
                     Prioridade {priorityLabel(item.priority)}
@@ -987,6 +1139,7 @@ export default function InternalSocialHub() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <StatusBadge status={selected.status} />
                   <ChannelBadge channel={selected.channel} />
+                  <SmartStateBadge creative={selected} />
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-[6px] border border-border bg-card p-3">
@@ -1023,6 +1176,39 @@ export default function InternalSocialHub() {
                       Observações internas
                     </div>
                     <p className="mt-3 text-[13px] font-medium leading-relaxed text-muted-foreground">{selected.notes}</p>
+                  </div>
+
+                  <div className="rounded-[6px] border border-border bg-background p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                        <Upload className="h-4 w-4 text-primary" />
+                        Anexos e referências
+                      </div>
+                      <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-card px-3 text-[12px] font-bold text-foreground hover:border-primary/40">
+                        <Upload className="h-3.5 w-3.5 text-primary" />
+                        Anexar
+                        <input type="file" className="hidden" disabled={savingAsset} onChange={(event) => { const file = event.target.files?.[0]; if (file) uploadAsset(file); event.currentTarget.value = ''; }} />
+                      </label>
+                    </div>
+                    <div className="mt-3 grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+                      <Input value={referenceName} onChange={(event) => setReferenceName(event.target.value)} placeholder="Nome da referência" className="bg-card" />
+                      <Input value={referenceUrl} onChange={(event) => setReferenceUrl(event.target.value)} placeholder="https://..." className="bg-card" />
+                      <Button type="button" variant="outline" onClick={addReference} disabled={savingAsset || !referenceUrl.trim()}>
+                        <Link className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="mt-4 grid gap-2">
+                      {selectedAssets.length === 0 && <p className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[12px] font-medium text-muted-foreground">Nenhum anexo ou referência ainda.</p>}
+                      {selectedAssets.map((asset) => (
+                        <button key={asset.id} type="button" onClick={() => openAsset(asset)} className="flex items-center justify-between gap-3 rounded-[6px] border border-border bg-card p-3 text-left hover:border-primary/40">
+                          <span className="min-w-0">
+                            <span className="block truncate text-[13px] font-bold text-foreground">{asset.name}</span>
+                            <span className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">{asset.type === 'file' ? <FileText className="h-3.5 w-3.5" /> : <Link className="h-3.5 w-3.5" />}{asset.type === 'file' ? 'Arquivo privado' : 'Referência externa'}</span>
+                          </span>
+                          <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="rounded-[6px] border border-border bg-background p-4">
