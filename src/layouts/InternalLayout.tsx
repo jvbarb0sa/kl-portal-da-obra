@@ -150,6 +150,7 @@ function InternalSidebar() {
 
       <SidebarContent className="pt-2">
         <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <div className="mx-5 my-2 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
         <NavSection label="Gestão" items={visibleGestaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
       </SidebarContent>
 
