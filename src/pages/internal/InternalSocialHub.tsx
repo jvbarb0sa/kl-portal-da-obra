@@ -541,17 +541,19 @@ export default function InternalSocialHub() {
             <h2 className="font-display text-lg font-semibold text-foreground">Pipeline criativo</h2>
             <p className="mt-1 text-[12px] font-medium text-muted-foreground">Da ideia ao post publicado, sem perder aprovações no caminho.</p>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-background px-3 py-2 text-[12px] font-semibold text-muted-foreground">
+          <div className="inline-flex items-center gap-3 rounded-[6px] border border-border bg-background px-4 py-3 text-foreground">
             <Clock3 className="h-4 w-4 text-primary" />
-            {creatives.length} criativos no fluxo
+            <span className="font-mono text-2xl font-bold leading-none">{creatives.length}</span>
+            <span className="text-[12px] font-semibold text-muted-foreground">criativos no fluxo</span>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 xl:grid-cols-6">
+        <div className="mt-5 overflow-x-auto pb-2">
+          <div className="flex min-w-max gap-3">
           {pipeline.map((status) => {
             const items = creatives.filter((item) => item.status === status);
             return (
-              <div key={status} className="min-h-[220px] rounded-[6px] border border-border bg-background p-3">
+              <div key={status} className="min-h-[260px] w-[240px] shrink-0 rounded-[6px] border border-border bg-background p-3">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={cn('h-2.5 w-2.5 rounded-full', statusMeta[status].dot)} />
@@ -561,9 +563,16 @@ export default function InternalSocialHub() {
                 </div>
                 <div className="space-y-2">
                   {items.length === 0 && (
-                    <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
-                      Vazio
-                    </div>
+                    status === 'briefing' ? (
+                      <button type="button" onClick={() => { setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10), status: 'briefing' }); setIsCreateOpen(true); }} className="w-full rounded-[6px] border border-dashed border-primary/45 bg-primary/10 p-3 text-left text-[12px] font-semibold text-foreground hover:border-primary">
+                        <Plus className="mb-2 h-4 w-4 text-primary" />
+                        Criar primeiro briefing
+                      </button>
+                    ) : (
+                      <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
+                        Aguardando avanço do fluxo
+                      </div>
+                    )
                   )}
                   {items.map((item) => (
                     <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40">
@@ -579,6 +588,7 @@ export default function InternalSocialHub() {
               </div>
             );
           })}
+          </div>
         </div>
       </section>
 
