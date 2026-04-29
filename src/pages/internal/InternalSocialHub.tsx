@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowUpRight,
   BadgeCheck,
+  CalendarCheck,
   CalendarDays,
   CheckCircle2,
   CircleDot,
@@ -13,6 +14,7 @@ import {
   FileText,
   LockKeyhole,
   Megaphone,
+  MessageCircle,
   MessageSquareText,
   Plus,
   PlaySquare,
@@ -22,8 +24,10 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  ThumbsUp,
   Timer,
   UserRound,
+  XCircle,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
@@ -40,6 +44,7 @@ import { cn } from '@/lib/utils';
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
 type CreativePriority = 'high' | 'medium' | 'low';
+type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 
 type SocialCreative = {
   id: string;
@@ -55,8 +60,20 @@ type SocialCreative = {
   caption: string;
   notes: string;
   postUrl?: string;
+  approvalStatus: ApprovalStatus;
+  approvalNote: string;
+  approvedAt?: string;
   checklist: { label: string; done: boolean }[];
   previewTone: 'primary' | 'info' | 'success' | 'warning' | 'neutral';
+};
+
+type SocialComment = {
+  id: string;
+  creativeId: string;
+  authorId: string;
+  authorName: string;
+  content: string;
+  createdAt: string;
 };
 
 type CreativeForm = {
@@ -161,6 +178,17 @@ type SocialCreativeRow = {
   caption: string;
   notes: string;
   post_url: string | null;
+  approval_status?: ApprovalStatus;
+  approval_note?: string;
+  approved_at?: string | null;
+};
+
+type SocialCommentRow = {
+  id: string;
+  creative_id: string;
+  author_id: string;
+  content: string;
+  created_at: string;
 };
 
 function normalizeText(value?: string | null) {
