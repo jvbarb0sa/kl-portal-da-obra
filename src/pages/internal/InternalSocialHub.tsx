@@ -299,6 +299,7 @@ export default function InternalSocialHub() {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<SocialStatus | 'all'>('all');
   const [channelFilter, setChannelFilter] = useState<SocialChannel | 'all'>('all');
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     if (!hasAccess) return;
@@ -349,6 +350,10 @@ export default function InternalSocialHub() {
 
   const createCreative = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!form.title.trim()) {
+      setFormError('Informe um título para criar o criativo.');
+      return;
+    }
     const newCreative: SocialCreative = {
       id: `cr-${Date.now()}`,
       ...form,
@@ -364,6 +369,7 @@ export default function InternalSocialHub() {
     };
     setCreatives((current) => [newCreative, ...current]);
     setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10) });
+    setFormError('');
     setIsCreateOpen(false);
     setSelected(newCreative);
   };
