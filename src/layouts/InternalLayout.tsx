@@ -127,7 +127,7 @@ function NavSection({ label, items, collapsed, badgeCounts }: { label: string; i
 function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
-  const { signOut, profile } = useAuth();
+  const { signOut, profile, user } = useAuth();
   const location = useLocation();
   const chatUnread = useChatUnreadCount();
   const { projects } = useProjectStore();
