@@ -14,6 +14,7 @@ import {
   LockKeyhole,
   Megaphone,
   MessageSquareText,
+  Plus,
   PlaySquare,
   Search,
   Send,
@@ -77,20 +78,20 @@ const statusMeta: Record<SocialStatus, { label: string; icon: LucideIcon; tone: 
   briefing: {
     label: 'Briefing',
     icon: CircleDot,
-    tone: 'bg-muted text-foreground border-border',
-    dot: 'bg-muted-foreground',
+    tone: 'bg-[hsl(var(--chart-1)/0.12)] text-foreground border-[hsl(var(--chart-1)/0.35)]',
+    dot: 'bg-[hsl(var(--chart-1))]',
   },
   production: {
     label: 'Em produção',
     icon: Zap,
-    tone: 'bg-[hsl(var(--status-info)/0.12)] text-foreground border-[hsl(var(--status-info)/0.35)]',
-    dot: 'bg-[hsl(var(--status-info))]',
+    tone: 'bg-[hsl(var(--status-warning)/0.14)] text-foreground border-[hsl(var(--status-warning)/0.4)]',
+    dot: 'bg-[hsl(var(--status-warning))]',
   },
   waiting_approval: {
-    label: 'Aguardando aprovação',
+    label: 'Em aprovação',
     icon: Timer,
-    tone: 'bg-[hsl(var(--status-warning)/0.16)] text-foreground border-[hsl(var(--status-warning)/0.45)]',
-    dot: 'bg-[hsl(var(--status-warning))]',
+    tone: 'bg-[hsl(var(--status-info)/0.12)] text-foreground border-[hsl(var(--status-info)/0.35)]',
+    dot: 'bg-[hsl(var(--status-info))]',
   },
   approved: {
     label: 'Aprovado',
@@ -101,8 +102,8 @@ const statusMeta: Record<SocialStatus, { label: string; icon: LucideIcon; tone: 
   ready: {
     label: 'Pronto',
     icon: CheckCircle2,
-    tone: 'bg-primary/10 text-foreground border-primary/35',
-    dot: 'bg-primary',
+    tone: 'bg-[hsl(var(--chart-2)/0.12)] text-foreground border-[hsl(var(--chart-2)/0.35)]',
+    dot: 'bg-[hsl(var(--chart-2))]',
   },
   posted: {
     label: 'Postado',
@@ -252,7 +253,7 @@ function CreativePreview({ creative, compact = false }: { creative: SocialCreati
   );
 }
 
-function KpiCard({ title, value, description, icon: Icon, tone }: { title: string; value: number; description: string; icon: LucideIcon; tone: string }) {
+function KpiCard({ title, value, description, context, icon: Icon, tone }: { title: string; value: number; description: string; context: string; icon: LucideIcon; tone: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -269,6 +270,7 @@ function KpiCard({ title, value, description, icon: Icon, tone }: { title: strin
         </div>
       </div>
       <p className="mt-4 text-[12px] font-medium leading-relaxed text-muted-foreground">{description}</p>
+      <p className="mt-3 rounded-[6px] border border-border bg-background px-2 py-1.5 text-[11px] font-semibold text-muted-foreground">{context}</p>
     </motion.div>
   );
 }
@@ -319,6 +321,10 @@ export default function InternalSocialHub() {
     instagram: creatives.filter((item) => item.channel === 'instagram' || item.channel === 'both').length,
     linkedin: creatives.filter((item) => item.channel === 'linkedin' || item.channel === 'both').length,
   }), [creatives]);
+
+  const channelTotal = channelSplit.instagram + channelSplit.linkedin;
+  const instagramPercent = channelTotal ? Math.round((channelSplit.instagram / channelTotal) * 100) : 0;
+  const linkedinPercent = channelTotal ? 100 - instagramPercent : 0;
 
   const filteredCreatives = useMemo(() => {
     const normalizedQuery = normalizeText(query);
@@ -380,7 +386,7 @@ export default function InternalSocialHub() {
   return (
     <div className="space-y-6 p-5 md:p-7">
       <section className="overflow-hidden rounded-[6px] border border-border bg-card">
-        <div className="grid gap-6 p-5 md:grid-cols-[1.45fr_0.55fr] md:p-7">
+        <div className="grid gap-6 p-5 md:grid-cols-[1.35fr_0.65fr] md:p-7">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-[6px] border border-primary/30 bg-primary/10 px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-foreground">
@@ -394,33 +400,33 @@ export default function InternalSocialHub() {
             </div>
             <div>
               <h1 className="font-display text-3xl font-bold leading-tight text-foreground md:text-4xl">
-                Central de criativos, aprovações e publicações da KL.
+                Social Hub
               </h1>
               <p className="mt-3 max-w-2xl text-[14px] font-medium leading-relaxed text-muted-foreground">
-                Controle executivo para transformar ideias em peças aprovadas, prontas e publicadas nos canais oficiais da empresa.
+                O que precisa de atenção agora nos criativos, aprovações e publicações oficiais da KL.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button className="gap-2" onClick={() => setIsCreateOpen(true)}>
-                <Sparkles className="h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Novo criativo
               </Button>
-              <Button variant="outline" className="gap-2" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')}>
-                <Camera className="h-4 w-4" />
+              <button type="button" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')} className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-background px-3 text-[12px] font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground">
+                <Camera className="h-3.5 w-3.5 text-primary" />
                 Instagram
-              </Button>
-              <Button variant="outline" className="gap-2" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')}>
-                <BriefcaseBusiness className="h-4 w-4" />
+              </button>
+              <button type="button" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')} className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-background px-3 text-[12px] font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground">
+                <BriefcaseBusiness className="h-3.5 w-3.5 text-primary" />
                 LinkedIn
-              </Button>
+              </button>
             </div>
           </div>
 
           <div className="rounded-[6px] border border-border bg-background p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Ritmo da semana</p>
-                <p className="mt-1 text-2xl font-bold text-foreground">{upcoming.length} entregas</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Atenção agora</p>
+                <p className="mt-1 text-2xl font-bold text-foreground">{upcoming.length} no radar</p>
               </div>
               <div className="flex h-11 w-11 items-center justify-center rounded-[6px] border border-border bg-card">
                 <Target className="h-5 w-5 text-primary" />
@@ -429,7 +435,7 @@ export default function InternalSocialHub() {
             <div className="mt-5 space-y-3">
               {upcoming.length === 0 && (
                 <div className="rounded-[6px] border border-dashed border-border bg-card p-4 text-[12px] font-medium leading-relaxed text-muted-foreground">
-                  Nenhuma entrega planejada ainda. Crie o primeiro criativo para iniciar o fluxo.
+                  Nenhuma peça exige atenção agora. Comece criando o primeiro briefing.
                 </div>
               )}
               {upcoming.slice(0, 3).map((item) => (
@@ -450,10 +456,10 @@ export default function InternalSocialHub() {
       </section>
 
       <section className="grid gap-3 md:grid-cols-4">
-        <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." icon={Send} tone="border-border bg-foreground text-background" />
-        <KpiCard title="Prontos" value={metrics.ready} description="Peças finalizadas aguardando janela de postagem." icon={CheckCircle2} tone="border-primary/35 bg-primary/10 text-primary" />
-        <KpiCard title="Aprovados" value={metrics.approved} description="Conteúdos liberados para finalização ou agenda." icon={BadgeCheck} tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]" />
-        <KpiCard title="Aguardando aprovação" value={metrics.waiting} description="Itens que precisam de decisão antes de avançar." icon={AlertCircle} tone="border-[hsl(var(--status-warning)/0.45)] bg-[hsl(var(--status-warning)/0.16)] text-[hsl(var(--status-warning))]" />
+        <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." context="Sem comparação anterior ainda" icon={Send} tone="border-border bg-foreground text-background" />
+        <KpiCard title="Prontos" value={metrics.ready} description="Peças finalizadas aguardando janela de postagem." context={`${metrics.ready} de ${creatives.length} no fluxo`} icon={CheckCircle2} tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]" />
+        <KpiCard title="Aprovados" value={metrics.approved} description="Conteúdos liberados para finalização ou agenda." context={`${metrics.approved} de ${creatives.length} no fluxo`} icon={BadgeCheck} tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]" />
+        <KpiCard title="Em aprovação" value={metrics.waiting} description="Itens que precisam de decisão antes de avançar." context={metrics.waiting ? 'Requer decisão agora' : 'Sem pendências agora'} icon={AlertCircle} tone="border-[hsl(var(--status-info)/0.35)] bg-[hsl(var(--status-info)/0.12)] text-[hsl(var(--status-info))]" />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
@@ -466,19 +472,32 @@ export default function InternalSocialHub() {
             <PlaySquare className="h-5 w-5 text-primary" />
           </div>
           <div className="mt-5 space-y-4">
+            {channelTotal === 0 && (
+              <div className="rounded-[6px] border border-dashed border-border bg-background p-4 text-[12px] font-medium leading-relaxed text-muted-foreground">
+                A distribuição aparece quando o primeiro briefing entrar no fluxo.
+              </div>
+            )}
+            {channelTotal > 0 && (
+              <div className="overflow-hidden rounded-[6px] border border-border bg-background">
+                <div className="flex h-3">
+                  <div className="bg-primary" style={{ width: `${instagramPercent}%` }} />
+                  <div className="bg-[hsl(var(--status-info))]" style={{ width: `${linkedinPercent}%` }} />
+                </div>
+              </div>
+            )}
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
                 <span className="inline-flex items-center gap-2"><Camera className="h-4 w-4 text-primary" />Instagram</span>
-                <span className="font-mono">{channelSplit.instagram}</span>
+                <span className="font-mono">{channelSplit.instagram} · {instagramPercent}%</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-primary" style={{ width: `${Math.min(100, channelSplit.instagram * 16)}%` }} /></div>
+              <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-primary" style={{ width: `${instagramPercent}%` }} /></div>
             </div>
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
                 <span className="inline-flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4 text-primary" />LinkedIn</span>
-                <span className="font-mono">{channelSplit.linkedin}</span>
+                <span className="font-mono">{channelSplit.linkedin} · {linkedinPercent}%</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-[hsl(var(--status-info))]" style={{ width: `${Math.min(100, channelSplit.linkedin * 16)}%` }} /></div>
+              <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-[hsl(var(--status-info))]" style={{ width: `${linkedinPercent}%` }} /></div>
             </div>
           </div>
         </div>
@@ -522,17 +541,19 @@ export default function InternalSocialHub() {
             <h2 className="font-display text-lg font-semibold text-foreground">Pipeline criativo</h2>
             <p className="mt-1 text-[12px] font-medium text-muted-foreground">Da ideia ao post publicado, sem perder aprovações no caminho.</p>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-background px-3 py-2 text-[12px] font-semibold text-muted-foreground">
+          <div className="inline-flex items-center gap-3 rounded-[6px] border border-border bg-background px-4 py-3 text-foreground">
             <Clock3 className="h-4 w-4 text-primary" />
-            {creatives.length} criativos no fluxo
+            <span className="font-mono text-2xl font-bold leading-none">{creatives.length}</span>
+            <span className="text-[12px] font-semibold text-muted-foreground">criativos no fluxo</span>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 xl:grid-cols-6">
+        <div className="mt-5 overflow-x-auto pb-2">
+          <div className="flex min-w-max gap-3">
           {pipeline.map((status) => {
             const items = creatives.filter((item) => item.status === status);
             return (
-              <div key={status} className="min-h-[220px] rounded-[6px] border border-border bg-background p-3">
+              <div key={status} className="min-h-[260px] w-[240px] shrink-0 rounded-[6px] border border-border bg-background p-3">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={cn('h-2.5 w-2.5 rounded-full', statusMeta[status].dot)} />
@@ -542,9 +563,16 @@ export default function InternalSocialHub() {
                 </div>
                 <div className="space-y-2">
                   {items.length === 0 && (
-                    <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
-                      Vazio
-                    </div>
+                    status === 'briefing' ? (
+                      <button type="button" onClick={() => { setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10), status: 'briefing' }); setIsCreateOpen(true); }} className="w-full rounded-[6px] border border-dashed border-primary/45 bg-primary/10 p-3 text-left text-[12px] font-semibold text-foreground hover:border-primary">
+                        <Plus className="mb-2 h-4 w-4 text-primary" />
+                        Criar primeiro briefing
+                      </button>
+                    ) : (
+                      <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
+                        Aguardando avanço do fluxo
+                      </div>
+                    )
                   )}
                   {items.map((item) => (
                     <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40">
@@ -560,6 +588,7 @@ export default function InternalSocialHub() {
               </div>
             );
           })}
+          </div>
         </div>
       </section>
 
@@ -569,29 +598,35 @@ export default function InternalSocialHub() {
             <h2 className="font-display text-lg font-semibold text-foreground">Biblioteca de criativos</h2>
             <p className="mt-1 text-[12px] font-medium text-muted-foreground">Busca, filtros e reconhecimento rápido das peças.</p>
           </div>
-          <div className="flex flex-col gap-2 md:flex-row">
-            <div className="relative md:w-72">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar criativo..." className="bg-card pl-9 placeholder:text-muted-foreground" />
+          {creatives.length > 0 && (
+            <div className="flex flex-col gap-2 md:flex-row">
+              <div className="relative md:w-72">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar criativo..." className="bg-card pl-9 placeholder:text-muted-foreground" />
+              </div>
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as SocialStatus | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
+                <option value="all">Todos os status</option>
+                {pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}
+              </select>
+              <select value={channelFilter} onChange={(event) => setChannelFilter(event.target.value as SocialChannel | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
+                <option value="all">Todos os canais</option>
+                <option value="instagram">Instagram</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="both">Ambos</option>
+              </select>
             </div>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as SocialStatus | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
-              <option value="all">Todos os status</option>
-              {pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}
-            </select>
-            <select value={channelFilter} onChange={(event) => setChannelFilter(event.target.value as SocialChannel | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
-              <option value="all">Todos os canais</option>
-              <option value="instagram">Instagram</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="both">Ambos</option>
-            </select>
-          </div>
+          )}
         </div>
 
         <div className="mt-5 grid gap-3">
           {filteredCreatives.length === 0 && (
             <div className="rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
-              <p className="font-display text-lg font-semibold text-foreground">Nenhum criativo cadastrado</p>
-              <p className="mt-2 text-[13px] font-medium text-muted-foreground">Use “Novo criativo” para criar o primeiro post do Social HUB.</p>
+              <p className="font-display text-lg font-semibold text-foreground">Comece pelo primeiro briefing</p>
+              <p className="mx-auto mt-2 max-w-md text-[13px] font-medium text-muted-foreground">A biblioteca será preenchida automaticamente conforme os criativos entrarem no pipeline.</p>
+              <Button className="mt-4 gap-2" onClick={() => { setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10), status: 'briefing' }); setIsCreateOpen(true); }}>
+                <Plus className="h-4 w-4" />
+                Criar primeiro briefing
+              </Button>
             </div>
           )}
           {filteredCreatives.map((item) => (
