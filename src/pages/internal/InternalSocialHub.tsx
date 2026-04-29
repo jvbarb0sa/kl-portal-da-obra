@@ -485,7 +485,6 @@ export default function InternalSocialHub() {
           <div className="mt-5 space-y-4">
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
-                <span className="inline-flex items-center gap-2"><Instagram className="h-4 w-4 text-primary" />Instagram</span>
                 <span className="inline-flex items-center gap-2"><Camera className="h-4 w-4 text-primary" />Instagram</span>
                 <span className="font-mono">{channelSplit.instagram}</span>
               </div>
