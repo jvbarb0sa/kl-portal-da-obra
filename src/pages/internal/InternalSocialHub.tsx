@@ -443,6 +443,20 @@ export default function InternalSocialHub() {
     setIsOnboardingOpen(false);
   };
 
+  const openCreateDialog = (status: SocialStatus = 'briefing') => {
+    setEditingId(null);
+    setForm({ ...emptyCreativeForm, status, plannedDate: new Date().toISOString().slice(0, 10) });
+    setFormError('');
+    setIsCreateOpen(true);
+  };
+
+  const openEditDialog = (creative: SocialCreative) => {
+    setEditingId(creative.id);
+    setForm(formFromCreative(creative));
+    setFormError('');
+    setIsCreateOpen(true);
+  };
+
   const createCreative = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.title.trim()) {
