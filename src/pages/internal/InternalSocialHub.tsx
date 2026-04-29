@@ -712,28 +712,144 @@ export default function InternalSocialHub() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Novo criativo</DialogTitle>
-            <DialogDescription>Cadastre uma peça para acompanhar no pipeline do Social HUB.</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={createCreative} className="space-y-4">
-            <div className="grid gap-3 md:grid-cols-2">
-              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Título<Input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Ex: Case de obra industrial" /></label>
-              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Campanha<Input value={form.campaign} onChange={(event) => setForm({ ...form, campaign: event.target.value })} placeholder="Ex: Autoridade técnica" /></label>
-              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Canal<select value={form.channel} onChange={(event) => setForm({ ...form, channel: event.target.value as SocialChannel })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="both">Instagram + LinkedIn</option></select></label>
-              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Formato<Input value={form.format} onChange={(event) => setForm({ ...form, format: event.target.value })} placeholder="Reels, carrossel, post..." /></label>
-              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Responsável<select value={form.owner} onChange={(event) => setForm({ ...form, owner: event.target.value as 'João' | 'Lucas' })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="João">João</option><option value="Lucas">Lucas</option></select></label>
-              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Data planejada<Input type="date" value={form.plannedDate} onChange={(event) => setForm({ ...form, plannedDate: event.target.value })} /></label>
-              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Status<select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as SocialStatus })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground">{pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}</select></label>
-              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Prioridade<select value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value as CreativePriority })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select></label>
+      <Dialog open={isCreateOpen} onOpenChange={(open) => { setIsCreateOpen(open); if (!open) setFormError(''); }}>
+        <DialogContent className="max-h-[90vh] max-w-6xl overflow-y-auto p-0">
+          <form onSubmit={createCreative} noValidate>
+            <div className="border-b border-border bg-background p-5 md:p-6">
+              <DialogHeader>
+                <div className="flex items-start gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-primary/35 bg-primary/10 text-primary">
+                    <Sparkles className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <DialogTitle className="text-2xl text-foreground">Novo criativo</DialogTitle>
+                    <DialogDescription className="mt-1 text-[14px] font-medium">
+                      Registre a peça com contexto, prioridade e data antes de entrar no pipeline.
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
             </div>
-            <label className="block space-y-1.5 text-[12px] font-bold text-foreground">Copy sugerida<Textarea value={form.caption} onChange={(event) => setForm({ ...form, caption: event.target.value })} placeholder="Legenda, ideia central ou texto do post..." /></label>
-            <label className="block space-y-1.5 text-[12px] font-bold text-foreground">Observações internas<Textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} placeholder="Pontos de aprovação, referências, pendências..." /></label>
-            <DialogFooter>
+
+            <div className="grid gap-0 lg:grid-cols-[1fr_360px]">
+              <div className="space-y-4 p-5 md:p-6">
+                <section className="rounded-[6px] border border-border bg-background p-4">
+                  <div className="mb-4 flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-primary" />
+                    <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-foreground">Identificação</h3>
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="creative-title" className="text-[12px] font-bold text-foreground">Título obrigatório</Label>
+                      <Input id="creative-title" value={form.title} onChange={(event) => { setForm({ ...form, title: event.target.value }); setFormError(''); }} placeholder="Ex: Case de obra industrial" className={cn('h-11 bg-card text-[15px]', formError && 'border-destructive focus-visible:ring-destructive')} />
+                      {formError && <p className="text-[12px] font-semibold text-destructive">{formError}</p>}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="creative-campaign" className="text-[12px] font-bold text-foreground">Campanha</Label>
+                      <Input id="creative-campaign" value={form.campaign} onChange={(event) => setForm({ ...form, campaign: event.target.value })} placeholder="Ex: Autoridade técnica" className="h-11 bg-card text-[15px]" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="creative-format" className="text-[12px] font-bold text-foreground">Formato</Label>
+                      <Input id="creative-format" value={form.format} onChange={(event) => setForm({ ...form, format: event.target.value })} placeholder="Post, Reels, carrossel..." className="h-11 bg-card text-[15px]" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="creative-owner" className="text-[12px] font-bold text-foreground">Responsável</Label>
+                      <select id="creative-owner" value={form.owner} onChange={(event) => setForm({ ...form, owner: event.target.value as 'João' | 'Lucas' })} className="h-11 w-full rounded-[6px] border border-input bg-card px-3 text-[15px] font-semibold text-foreground">
+                        <option value="João">João</option>
+                        <option value="Lucas">Lucas</option>
+                      </select>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded-[6px] border border-border bg-background p-4">
+                  <div className="mb-4 flex items-center gap-2">
+                    <Target className="h-4 w-4 text-primary" />
+                    <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-foreground">Planejamento</h3>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-[12px] font-bold text-foreground">Canal</Label>
+                      <div className="grid gap-2 md:grid-cols-3">
+                        {channelOptions.map((option) => (
+                          <button key={option.value} type="button" onClick={() => setForm({ ...form, channel: option.value })} className={cn('rounded-[6px] border bg-card p-3 text-left transition-colors hover:border-primary/45', form.channel === option.value ? 'border-primary bg-primary/10' : 'border-border')}>
+                            <option.icon className="h-4 w-4 text-primary" />
+                            <p className="mt-2 text-[13px] font-bold text-foreground">{option.label}</p>
+                            <p className="mt-1 text-[11px] font-medium leading-relaxed text-muted-foreground">{option.description}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="creative-date" className="text-[12px] font-bold text-foreground">Data planejada</Label>
+                        <Input id="creative-date" type="date" value={form.plannedDate} onChange={(event) => setForm({ ...form, plannedDate: event.target.value })} className="h-11 bg-card text-[15px] font-semibold" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="creative-status" className="text-[12px] font-bold text-foreground">Status inicial</Label>
+                        <select id="creative-status" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as SocialStatus })} className="h-11 w-full rounded-[6px] border border-input bg-card px-3 text-[15px] font-semibold text-foreground">
+                          {pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[12px] font-bold text-foreground">Prioridade</Label>
+                      <div className="grid gap-2 md:grid-cols-3">
+                        {priorityOptions.map((option) => (
+                          <button key={option.value} type="button" onClick={() => setForm({ ...form, priority: option.value })} className={cn('rounded-[6px] border bg-card p-3 text-left transition-colors hover:border-primary/45', form.priority === option.value ? 'border-primary bg-primary/10' : 'border-border')}>
+                            <p className="text-[13px] font-bold text-foreground">{option.label}</p>
+                            <p className="mt-1 text-[11px] font-medium leading-relaxed text-muted-foreground">{option.description}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded-[6px] border border-border bg-background p-4">
+                  <div className="mb-4 flex items-center gap-2">
+                    <MessageSquareText className="h-4 w-4 text-primary" />
+                    <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-foreground">Conteúdo</h3>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="creative-caption" className="text-[12px] font-bold text-foreground">Copy sugerida</Label>
+                      <Textarea id="creative-caption" value={form.caption} onChange={(event) => setForm({ ...form, caption: event.target.value })} placeholder="Legenda, ideia central ou texto base do post..." className="min-h-28 bg-card text-[14px]" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="creative-notes" className="text-[12px] font-bold text-foreground">Observações internas</Label>
+                      <Textarea id="creative-notes" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} placeholder="Referências, pendências, pontos de aprovação..." className="min-h-24 bg-card text-[14px]" />
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <aside className="border-t border-border bg-background p-5 lg:border-l lg:border-t-0 md:p-6">
+                <div className="sticky top-5 space-y-4">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Prévia do criativo</p>
+                    <div className="mt-3 rounded-[6px] border border-border bg-card p-3">
+                      <CreativePreview creative={{ id: 'preview', title: form.title.trim() || 'Título do criativo', campaign: form.campaign.trim() || 'Campanha Social HUB', channel: form.channel, format: form.format.trim() || 'Post', owner: form.owner, status: form.status, priority: form.priority, plannedDate: form.plannedDate, caption: form.caption, notes: form.notes, checklist: createChecklist(form.status), previewTone: previewToneFromStatus(form.status) }} />
+                    </div>
+                  </div>
+                  <div className="rounded-[6px] border border-border bg-card p-4">
+                    <div className="flex flex-wrap gap-2">
+                      <StatusBadge status={form.status} />
+                      <ChannelBadge channel={form.channel} />
+                    </div>
+                    <div className="mt-4 grid gap-3 text-[12px] font-semibold">
+                      <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Responsável</span><span className="text-foreground">{form.owner}</span></div>
+                      <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Prioridade</span><span className="text-foreground">{priorityLabel(form.priority)}</span></div>
+                      <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Data</span><span className="text-foreground">{formatDate(form.plannedDate)}</span></div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+
+            <DialogFooter className="border-t border-border bg-background p-5 md:p-6">
               <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
-              <Button type="submit"><Sparkles className="h-4 w-4" />Criar criativo</Button>
+              <Button type="submit" className="gap-2"><Sparkles className="h-4 w-4" />Criar criativo</Button>
             </DialogFooter>
           </form>
         </DialogContent>
