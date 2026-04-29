@@ -463,6 +463,7 @@ export default function InternalSocialHub() {
     setEditingId(creative.id);
     setForm(formFromCreative(creative));
     setFormError('');
+    setSelected(null);
     setIsCreateOpen(true);
   };
 
