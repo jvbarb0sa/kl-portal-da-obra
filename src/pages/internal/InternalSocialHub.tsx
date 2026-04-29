@@ -16,6 +16,7 @@ import {
   MessageSquareText,
   Plus,
   PlaySquare,
+  Pencil,
   Search,
   Send,
   ShieldCheck,
@@ -32,6 +33,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/components/AuthProvider';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
@@ -144,6 +147,22 @@ const priorityOptions: { value: CreativePriority; label: string; description: st
 
 const SOCIAL_HUB_ONBOARDING_KEY = 'kl-social-hub-onboarding-seen';
 
+type SocialCreativeRow = {
+  id: string;
+  title: string;
+  campaign: string;
+  channel: SocialChannel;
+  format: string;
+  owner: 'João' | 'Lucas';
+  status: SocialStatus;
+  priority: CreativePriority;
+  planned_date: string;
+  posted_date: string | null;
+  caption: string;
+  notes: string;
+  post_url: string | null;
+};
+
 function normalizeText(value?: string | null) {
   return (value ?? '')
     .normalize('NFD')
@@ -194,6 +213,41 @@ function previewToneFromStatus(status: SocialStatus): SocialCreative['previewTon
   if (status === 'waiting_approval') return 'warning';
   if (status === 'production') return 'info';
   return 'neutral';
+}
+
+function creativeFromRow(row: SocialCreativeRow): SocialCreative {
+  return {
+    id: row.id,
+    title: row.title,
+    campaign: row.campaign,
+    channel: row.channel,
+    format: row.format,
+    owner: row.owner,
+    status: row.status,
+    priority: row.priority,
+    plannedDate: row.planned_date,
+    postedDate: row.posted_date ?? undefined,
+    caption: row.caption || 'Copy ainda não definida.',
+    notes: row.notes || 'Sem observações internas.',
+    postUrl: row.post_url ?? undefined,
+    checklist: createChecklist(row.status),
+    previewTone: previewToneFromStatus(row.status),
+  };
+}
+
+function formFromCreative(creative: SocialCreative): CreativeForm {
+  return {
+    title: creative.title,
+    campaign: creative.campaign,
+    channel: creative.channel,
+    format: creative.format,
+    owner: creative.owner,
+    status: creative.status,
+    priority: creative.priority,
+    plannedDate: creative.plannedDate,
+    caption: creative.caption,
+    notes: creative.notes,
+  };
 }
 
 function StatusBadge({ status }: { status: SocialStatus }) {
@@ -293,10 +347,14 @@ function RestrictedSocialHub() {
 
 export default function InternalSocialHub() {
   const { profile, user } = useAuth();
+  const { toast } = useToast();
   const hasAccess = canAccessSocialHub(profile?.full_name, user?.email);
   const [creatives, setCreatives] = useState<SocialCreative[]>(initialCreatives);
   const [selected, setSelected] = useState<SocialCreative | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loadingCreatives, setLoadingCreatives] = useState(true);
+  const [savingCreative, setSavingCreative] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
   const [query, setQuery] = useState('');
@@ -309,6 +367,36 @@ export default function InternalSocialHub() {
     const seen = window.localStorage.getItem(SOCIAL_HUB_ONBOARDING_KEY);
     if (!seen) setIsOnboardingOpen(true);
   }, [hasAccess]);
+
+  useEffect(() => {
+    if (!hasAccess) {
+      setLoadingCreatives(false);
+      return;
+    }
+
+    let active = true;
+    const loadCreatives = async () => {
+      setLoadingCreatives(true);
+      const { data, error } = await supabase
+        .from('social_creatives')
+        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url')
+        .order('planned_date', { ascending: true });
+
+      if (!active) return;
+      if (error) {
+        toast({ title: 'Erro ao carregar criativos', description: error.message, variant: 'destructive' });
+      } else {
+        setCreatives(((data ?? []) as SocialCreativeRow[]).map(creativeFromRow));
+      }
+      setLoadingCreatives(false);
+    };
+
+    loadCreatives();
+
+    return () => {
+      active = false;
+    };
+  }, [hasAccess, toast]);
 
   const metrics = useMemo(() => ({
     posted: creatives.filter((item) => item.status === 'posted').length,
@@ -343,11 +431,20 @@ export default function InternalSocialHub() {
     .sort((a, b) => a.plannedDate.localeCompare(b.plannedDate))
     .slice(0, 4), [creatives]);
 
-  const moveSelectedTo = (status: SocialStatus) => {
+  const moveSelectedTo = async (status: SocialStatus) => {
     if (!selected) return;
-    const updated = { ...selected, status, checklist: createChecklist(status), postedDate: status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate };
+    const postedDate = status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate;
+    const updated = { ...selected, status, checklist: createChecklist(status), postedDate, previewTone: previewToneFromStatus(status) };
     setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
     setSelected(updated);
+    const { error } = await supabase
+      .from('social_creatives')
+      .update({ status, posted_date: postedDate ?? null, updated_by: user?.id ?? null })
+      .eq('id', selected.id);
+
+    if (error) {
+      toast({ title: 'Erro ao atualizar status', description: error.message, variant: 'destructive' });
+    }
   };
 
   const finishOnboarding = () => {
@@ -355,30 +452,65 @@ export default function InternalSocialHub() {
     setIsOnboardingOpen(false);
   };
 
-  const createCreative = (event: FormEvent<HTMLFormElement>) => {
+  const openCreateDialog = (status: SocialStatus = 'briefing') => {
+    setEditingId(null);
+    setForm({ ...emptyCreativeForm, status, plannedDate: new Date().toISOString().slice(0, 10) });
+    setFormError('');
+    setIsCreateOpen(true);
+  };
+
+  const openEditDialog = (creative: SocialCreative) => {
+    setEditingId(creative.id);
+    setForm(formFromCreative(creative));
+    setFormError('');
+    setSelected(null);
+    setIsCreateOpen(true);
+  };
+
+  const createCreative = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.title.trim()) {
       setFormError('Informe um título para criar o criativo.');
       return;
     }
-    const newCreative: SocialCreative = {
-      id: `cr-${Date.now()}`,
-      ...form,
+
+    setSavingCreative(true);
+    const payload = {
       title: form.title.trim(),
       campaign: form.campaign.trim() || 'Campanha Social HUB',
+      channel: form.channel,
       format: form.format.trim() || 'Post',
-      caption: form.caption.trim() || 'Copy ainda não definida.',
-      notes: form.notes.trim() || 'Sem observações internas.',
-      postedDate: form.status === 'posted' ? new Date().toISOString().slice(0, 10) : undefined,
-      postUrl: form.status === 'posted' ? (form.channel === 'linkedin' ? SOCIAL_LINKS.linkedin : SOCIAL_LINKS.instagram) : undefined,
-      checklist: createChecklist(form.status),
-      previewTone: previewToneFromStatus(form.status),
+      owner: form.owner,
+      status: form.status,
+      priority: form.priority,
+      planned_date: form.plannedDate,
+      caption: form.caption.trim(),
+      notes: form.notes.trim(),
+      posted_date: form.status === 'posted' ? new Date().toISOString().slice(0, 10) : null,
+      post_url: form.status === 'posted' ? (form.channel === 'linkedin' ? SOCIAL_LINKS.linkedin : SOCIAL_LINKS.instagram) : null,
+      updated_by: user?.id ?? null,
     };
-    setCreatives((current) => [newCreative, ...current]);
+
+    const query = editingId
+      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url').single()
+      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url').single();
+
+    const { data, error } = await query;
+    setSavingCreative(false);
+
+    if (error) {
+      toast({ title: editingId ? 'Erro ao editar criativo' : 'Erro ao criar criativo', description: error.message, variant: 'destructive' });
+      return;
+    }
+
+    const savedCreative = creativeFromRow(data as SocialCreativeRow);
+    setCreatives((current) => editingId ? current.map((item) => (item.id === savedCreative.id ? savedCreative : item)) : [savedCreative, ...current]);
     setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10) });
     setFormError('');
+    setEditingId(null);
     setIsCreateOpen(false);
-    setSelected(newCreative);
+    setSelected(savedCreative);
+    toast({ title: editingId ? 'Criativo atualizado' : 'Criativo criado', description: 'O Social Hub foi sincronizado.' });
   };
 
   if (!hasAccess) return <RestrictedSocialHub />;
@@ -407,7 +539,7 @@ export default function InternalSocialHub() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button className="gap-2" onClick={() => setIsCreateOpen(true)}>
+              <Button className="gap-2" onClick={() => openCreateDialog()}>
                 <Plus className="h-4 w-4" />
                 Novo criativo
               </Button>
@@ -454,6 +586,12 @@ export default function InternalSocialHub() {
           </div>
         </div>
       </section>
+
+      {loadingCreatives && (
+        <section className="rounded-[6px] border border-border bg-card p-4 text-[13px] font-semibold text-muted-foreground">
+          Sincronizando criativos do Social Hub...
+        </section>
+      )}
 
       <section className="grid gap-3 md:grid-cols-4">
         <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." context="Sem comparação anterior ainda" icon={Send} tone="border-border bg-foreground text-background" />
@@ -564,7 +702,7 @@ export default function InternalSocialHub() {
                 <div className="space-y-2">
                   {items.length === 0 && (
                     status === 'briefing' ? (
-                      <button type="button" onClick={() => { setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10), status: 'briefing' }); setIsCreateOpen(true); }} className="w-full rounded-[6px] border border-dashed border-primary/45 bg-primary/10 p-3 text-left text-[12px] font-semibold text-foreground hover:border-primary">
+                      <button type="button" onClick={() => openCreateDialog('briefing')} className="w-full rounded-[6px] border border-dashed border-primary/45 bg-primary/10 p-3 text-left text-[12px] font-semibold text-foreground hover:border-primary">
                         <Plus className="mb-2 h-4 w-4 text-primary" />
                         Criar primeiro briefing
                       </button>
@@ -623,7 +761,7 @@ export default function InternalSocialHub() {
             <div className="rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
               <p className="font-display text-lg font-semibold text-foreground">Comece pelo primeiro briefing</p>
               <p className="mx-auto mt-2 max-w-md text-[13px] font-medium text-muted-foreground">A biblioteca será preenchida automaticamente conforme os criativos entrarem no pipeline.</p>
-              <Button className="mt-4 gap-2" onClick={() => { setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10), status: 'briefing' }); setIsCreateOpen(true); }}>
+              <Button className="mt-4 gap-2" onClick={() => openCreateDialog('briefing')}>
                 <Plus className="h-4 w-4" />
                 Criar primeiro briefing
               </Button>
@@ -722,6 +860,10 @@ export default function InternalSocialHub() {
                   </div>
 
                   <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" onClick={() => openEditDialog(selected)}>
+                      <Pencil className="h-4 w-4" />
+                      Editar
+                    </Button>
                     <Button variant="outline" onClick={() => moveSelectedTo('approved')} disabled={selected.status === 'approved'}>
                       <BadgeCheck className="h-4 w-4" />
                       Marcar aprovado
@@ -748,7 +890,7 @@ export default function InternalSocialHub() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isCreateOpen} onOpenChange={(open) => { setIsCreateOpen(open); if (!open) setFormError(''); }}>
+      <Dialog open={isCreateOpen} onOpenChange={(open) => { setIsCreateOpen(open); if (!open) { setFormError(''); setEditingId(null); } }}>
         <DialogContent className="max-h-[90vh] max-w-6xl overflow-y-auto p-0">
           <form onSubmit={createCreative} noValidate>
             <div className="border-b border-border bg-background p-5 md:p-6">
@@ -758,9 +900,9 @@ export default function InternalSocialHub() {
                     <Sparkles className="h-5 w-5" />
                   </div>
                   <div>
-                    <DialogTitle className="text-2xl text-foreground">Novo criativo</DialogTitle>
+                    <DialogTitle className="text-2xl text-foreground">{editingId ? 'Editar criativo' : 'Novo criativo'}</DialogTitle>
                     <DialogDescription className="mt-1 text-[14px] font-medium">
-                      Registre a peça com contexto, prioridade e data antes de entrar no pipeline.
+                      {editingId ? 'Atualize contexto, prioridade, status e conteúdo do criativo.' : 'Registre a peça com contexto, prioridade e data antes de entrar no pipeline.'}
                     </DialogDescription>
                   </div>
                 </div>
@@ -884,8 +1026,8 @@ export default function InternalSocialHub() {
             </div>
 
             <DialogFooter className="border-t border-border bg-background p-5 md:p-6">
-              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
-              <Button type="submit" className="gap-2"><Sparkles className="h-4 w-4" />Criar criativo</Button>
+              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)} disabled={savingCreative}>Cancelar</Button>
+              <Button type="submit" className="gap-2" disabled={savingCreative}><Sparkles className="h-4 w-4" />{savingCreative ? 'Salvando...' : editingId ? 'Salvar alterações' : 'Criar criativo'}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

@@ -974,6 +974,66 @@ export type Database = {
           },
         ]
       }
+      social_creatives: {
+        Row: {
+          campaign: string
+          caption: string
+          channel: Database["public"]["Enums"]["social_creative_channel"]
+          created_at: string
+          created_by: string | null
+          format: string
+          id: string
+          notes: string
+          owner: string
+          planned_date: string
+          post_url: string | null
+          posted_date: string | null
+          priority: Database["public"]["Enums"]["social_creative_priority"]
+          status: Database["public"]["Enums"]["social_creative_status"]
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          campaign?: string
+          caption?: string
+          channel?: Database["public"]["Enums"]["social_creative_channel"]
+          created_at?: string
+          created_by?: string | null
+          format?: string
+          id?: string
+          notes?: string
+          owner?: string
+          planned_date?: string
+          post_url?: string | null
+          posted_date?: string | null
+          priority?: Database["public"]["Enums"]["social_creative_priority"]
+          status?: Database["public"]["Enums"]["social_creative_status"]
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          campaign?: string
+          caption?: string
+          channel?: Database["public"]["Enums"]["social_creative_channel"]
+          created_at?: string
+          created_by?: string | null
+          format?: string
+          id?: string
+          notes?: string
+          owner?: string
+          planned_date?: string
+          post_url?: string | null
+          posted_date?: string | null
+          priority?: Database["public"]["Enums"]["social_creative_priority"]
+          status?: Database["public"]["Enums"]["social_creative_status"]
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       stages: {
         Row: {
           end_date: string
@@ -1251,6 +1311,15 @@ export type Database = {
         | "lost"
         | "completed"
         | "paused"
+      social_creative_channel: "instagram" | "linkedin" | "both"
+      social_creative_priority: "high" | "medium" | "low"
+      social_creative_status:
+        | "briefing"
+        | "production"
+        | "waiting_approval"
+        | "approved"
+        | "ready"
+        | "posted"
       stage_status: "pending" | "in_progress" | "completed" | "blocked"
     }
     CompositeTypes: {
@@ -1426,6 +1495,16 @@ export const Constants = {
         "lost",
         "completed",
         "paused",
+      ],
+      social_creative_channel: ["instagram", "linkedin", "both"],
+      social_creative_priority: ["high", "medium", "low"],
+      social_creative_status: [
+        "briefing",
+        "production",
+        "waiting_approval",
+        "approved",
+        "ready",
+        "posted",
       ],
       stage_status: ["pending", "in_progress", "completed", "blocked"],
     },
