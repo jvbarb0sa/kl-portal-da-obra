@@ -50,6 +50,7 @@ type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' 
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
 type CreativePriority = 'high' | 'medium' | 'low';
 type ApprovalStatus = 'pending' | 'approved' | 'rejected';
+type CalendarView = 'month' | 'week';
 
 type SocialCreative = {
   id: string;
@@ -454,6 +455,7 @@ export default function InternalSocialHub() {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<SocialStatus | 'all'>('all');
   const [channelFilter, setChannelFilter] = useState<SocialChannel | 'all'>('all');
+  const [calendarView, setCalendarView] = useState<CalendarView>('month');
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
