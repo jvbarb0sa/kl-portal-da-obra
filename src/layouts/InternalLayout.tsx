@@ -29,10 +29,10 @@ const gestaoItems = [
   { title: 'Equipe', url: '/internal/team', icon: Users },
   { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
   { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
-  { title: 'Social HUB', url: '/internal/social-hub', icon: Megaphone },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
   { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
+  { title: 'Social HUB', url: '/internal/social-hub', icon: Megaphone },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
