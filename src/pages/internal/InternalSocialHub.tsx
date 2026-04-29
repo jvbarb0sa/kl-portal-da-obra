@@ -538,7 +538,7 @@ export default function InternalSocialHub() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button className="gap-2" onClick={() => setIsCreateOpen(true)}>
+              <Button className="gap-2" onClick={() => openCreateDialog()}>
                 <Plus className="h-4 w-4" />
                 Novo criativo
               </Button>
@@ -695,7 +695,7 @@ export default function InternalSocialHub() {
                 <div className="space-y-2">
                   {items.length === 0 && (
                     status === 'briefing' ? (
-                      <button type="button" onClick={() => { setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10), status: 'briefing' }); setIsCreateOpen(true); }} className="w-full rounded-[6px] border border-dashed border-primary/45 bg-primary/10 p-3 text-left text-[12px] font-semibold text-foreground hover:border-primary">
+                      <button type="button" onClick={() => openCreateDialog('briefing')} className="w-full rounded-[6px] border border-dashed border-primary/45 bg-primary/10 p-3 text-left text-[12px] font-semibold text-foreground hover:border-primary">
                         <Plus className="mb-2 h-4 w-4 text-primary" />
                         Criar primeiro briefing
                       </button>
@@ -754,7 +754,7 @@ export default function InternalSocialHub() {
             <div className="rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
               <p className="font-display text-lg font-semibold text-foreground">Comece pelo primeiro briefing</p>
               <p className="mx-auto mt-2 max-w-md text-[13px] font-medium text-muted-foreground">A biblioteca será preenchida automaticamente conforme os criativos entrarem no pipeline.</p>
-              <Button className="mt-4 gap-2" onClick={() => { setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10), status: 'briefing' }); setIsCreateOpen(true); }}>
+              <Button className="mt-4 gap-2" onClick={() => openCreateDialog('briefing')}>
                 <Plus className="h-4 w-4" />
                 Criar primeiro briefing
               </Button>
