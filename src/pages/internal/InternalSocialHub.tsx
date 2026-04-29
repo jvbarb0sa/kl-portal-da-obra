@@ -692,6 +692,54 @@ export default function InternalSocialHub() {
           )}
         </DialogContent>
       </Dialog>
+
+      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+        <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Novo criativo</DialogTitle>
+            <DialogDescription>Cadastre uma peça para acompanhar no pipeline do Social HUB.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={createCreative} className="space-y-4">
+            <div className="grid gap-3 md:grid-cols-2">
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Título<Input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Ex: Case de obra industrial" /></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Campanha<Input value={form.campaign} onChange={(event) => setForm({ ...form, campaign: event.target.value })} placeholder="Ex: Autoridade técnica" /></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Canal<select value={form.channel} onChange={(event) => setForm({ ...form, channel: event.target.value as SocialChannel })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="both">Instagram + LinkedIn</option></select></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Formato<Input value={form.format} onChange={(event) => setForm({ ...form, format: event.target.value })} placeholder="Reels, carrossel, post..." /></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Responsável<select value={form.owner} onChange={(event) => setForm({ ...form, owner: event.target.value as 'João' | 'Lucas' })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="João">João</option><option value="Lucas">Lucas</option></select></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Data planejada<Input type="date" value={form.plannedDate} onChange={(event) => setForm({ ...form, plannedDate: event.target.value })} /></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Status<select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as SocialStatus })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground">{pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}</select></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Prioridade<select value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value as CreativePriority })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select></label>
+            </div>
+            <label className="block space-y-1.5 text-[12px] font-bold text-foreground">Copy sugerida<Textarea value={form.caption} onChange={(event) => setForm({ ...form, caption: event.target.value })} placeholder="Legenda, ideia central ou texto do post..." /></label>
+            <label className="block space-y-1.5 text-[12px] font-bold text-foreground">Observações internas<Textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} placeholder="Pontos de aprovação, referências, pendências..." /></label>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
+              <Button type="submit"><Sparkles className="h-4 w-4" />Criar criativo</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isOnboardingOpen} onOpenChange={(open) => !open && finishOnboarding()}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Bem-vindo ao Social HUB</DialogTitle>
+            <DialogDescription>Um controle interno para João e Lucas organizarem ideias, aprovações e publicações.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3 md:grid-cols-3">
+            {[{ icon: Sparkles, title: 'Crie criativos', text: 'Use Novo criativo para registrar posts, responsáveis, formatos e datas.' }, { icon: Timer, title: 'Acompanhe o fluxo', text: 'Cada peça entra no pipeline: briefing, produção, aprovação, pronto e postado.' }, { icon: Target, title: 'Controle o painel', text: 'Os KPIs mostram postados, prontos, aprovados e pendentes em tempo real.' }].map((step) => (
+              <div key={step.title} className="rounded-[6px] border border-border bg-background p-4">
+                <step.icon className="h-5 w-5 text-primary" />
+                <p className="mt-3 text-[13px] font-bold text-foreground">{step.title}</p>
+                <p className="mt-2 text-[12px] font-medium leading-relaxed text-muted-foreground">{step.text}</p>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button onClick={finishOnboarding}>Começar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
