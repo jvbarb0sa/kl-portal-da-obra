@@ -472,19 +472,32 @@ export default function InternalSocialHub() {
             <PlaySquare className="h-5 w-5 text-primary" />
           </div>
           <div className="mt-5 space-y-4">
+            {channelTotal === 0 && (
+              <div className="rounded-[6px] border border-dashed border-border bg-background p-4 text-[12px] font-medium leading-relaxed text-muted-foreground">
+                A distribuição aparece quando o primeiro briefing entrar no fluxo.
+              </div>
+            )}
+            {channelTotal > 0 && (
+              <div className="overflow-hidden rounded-[6px] border border-border bg-background">
+                <div className="flex h-3">
+                  <div className="bg-primary" style={{ width: `${instagramPercent}%` }} />
+                  <div className="bg-[hsl(var(--status-info))]" style={{ width: `${linkedinPercent}%` }} />
+                </div>
+              </div>
+            )}
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
                 <span className="inline-flex items-center gap-2"><Camera className="h-4 w-4 text-primary" />Instagram</span>
-                <span className="font-mono">{channelSplit.instagram}</span>
+                <span className="font-mono">{channelSplit.instagram} · {instagramPercent}%</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-primary" style={{ width: `${Math.min(100, channelSplit.instagram * 16)}%` }} /></div>
+              <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-primary" style={{ width: `${instagramPercent}%` }} /></div>
             </div>
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
                 <span className="inline-flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4 text-primary" />LinkedIn</span>
-                <span className="font-mono">{channelSplit.linkedin}</span>
+                <span className="font-mono">{channelSplit.linkedin} · {linkedinPercent}%</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-[hsl(var(--status-info))]" style={{ width: `${Math.min(100, channelSplit.linkedin * 16)}%` }} /></div>
+              <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-[hsl(var(--status-info))]" style={{ width: `${linkedinPercent}%` }} /></div>
             </div>
           </div>
         </div>
