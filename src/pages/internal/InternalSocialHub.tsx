@@ -863,6 +863,27 @@ export default function InternalSocialHub() {
         </section>
       )}
 
+      {urgentStates.length > 0 && (
+        <section className="rounded-[6px] border border-border bg-card p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-foreground">Estados inteligentes</h2>
+              <p className="mt-1 text-[12px] font-medium text-muted-foreground">Alertas derivados automaticamente do prazo, aprovação e status.</p>
+            </div>
+            <AlertCircle className="h-5 w-5 text-primary" />
+          </div>
+          <div className="mt-4 grid gap-2 md:grid-cols-2 lg:grid-cols-4">
+            {urgentStates.map((item) => (
+              <button key={item.id} type="button" onClick={() => setSelected(item)} className="rounded-[6px] border border-border bg-background p-3 text-left hover:border-primary/40">
+                <SmartStateBadge creative={item} />
+                <p className="mt-3 line-clamp-2 text-[13px] font-bold text-foreground">{item.title}</p>
+                <p className="mt-1 text-[11px] font-semibold text-muted-foreground">{formatDate(item.plannedDate)} · {item.owner}</p>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="grid gap-3 md:grid-cols-4">
         <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." context="Sem comparação anterior ainda" icon={Send} tone="border-border bg-foreground text-background" />
         <KpiCard title="Prontos" value={metrics.ready} description="Peças finalizadas aguardando janela de postagem." context={`${metrics.ready} de ${creatives.length} no fluxo`} icon={CheckCircle2} tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]" />
