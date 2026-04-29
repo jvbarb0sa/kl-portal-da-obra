@@ -381,7 +381,7 @@ export default function InternalSocialHub() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button className="gap-2" onClick={() => setSelected(creatives.find((item) => item.status !== 'posted') ?? creatives[0])}>
+              <Button className="gap-2" onClick={() => setIsCreateOpen(true)}>
                 <Sparkles className="h-4 w-4" />
                 Novo criativo
               </Button>
@@ -407,6 +407,11 @@ export default function InternalSocialHub() {
               </div>
             </div>
             <div className="mt-5 space-y-3">
+              {upcoming.length === 0 && (
+                <div className="rounded-[6px] border border-dashed border-border bg-card p-4 text-[12px] font-medium leading-relaxed text-muted-foreground">
+                  Nenhuma entrega planejada ainda. Crie o primeiro criativo para iniciar o fluxo.
+                </div>
+              )}
               {upcoming.slice(0, 3).map((item) => (
                 <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-3 text-left hover:border-primary/40">
                   <div className="flex items-center justify-between gap-3">
@@ -467,6 +472,11 @@ export default function InternalSocialHub() {
             <CalendarDays className="h-5 w-5 text-primary" />
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-2">
+            {upcoming.length === 0 && (
+              <div className="rounded-[6px] border border-dashed border-border bg-background p-5 text-[13px] font-medium text-muted-foreground md:col-span-2">
+                A agenda está zerada. Os próximos criativos aparecerão aqui após o cadastro.
+              </div>
+            )}
             {upcoming.map((item) => (
               <button key={item.id} onClick={() => setSelected(item)} className="rounded-[6px] border border-border bg-background p-3 text-left hover:border-primary/40">
                 <div className="flex items-start justify-between gap-3">
@@ -511,6 +521,11 @@ export default function InternalSocialHub() {
                   <span className="font-mono text-[11px] font-bold text-muted-foreground">{items.length}</span>
                 </div>
                 <div className="space-y-2">
+                  {items.length === 0 && (
+                    <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
+                      Vazio
+                    </div>
+                  )}
                   {items.map((item) => (
                     <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40">
                       <CreativePreview creative={item} />
@@ -553,6 +568,12 @@ export default function InternalSocialHub() {
         </div>
 
         <div className="mt-5 grid gap-3">
+          {filteredCreatives.length === 0 && (
+            <div className="rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
+              <p className="font-display text-lg font-semibold text-foreground">Nenhum criativo cadastrado</p>
+              <p className="mt-2 text-[13px] font-medium text-muted-foreground">Use “Novo criativo” para criar o primeiro post do Social HUB.</p>
+            </div>
+          )}
           {filteredCreatives.map((item) => (
             <button key={item.id} onClick={() => setSelected(item)} className="grid gap-3 rounded-[6px] border border-border bg-background p-3 text-left hover:border-primary/40 md:grid-cols-[96px_1fr_auto] md:items-center">
               <CreativePreview creative={item} compact />
