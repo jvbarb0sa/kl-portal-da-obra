@@ -368,6 +368,36 @@ export default function InternalSocialHub() {
     if (!seen) setIsOnboardingOpen(true);
   }, [hasAccess]);
 
+  useEffect(() => {
+    if (!hasAccess) {
+      setLoadingCreatives(false);
+      return;
+    }
+
+    let active = true;
+    const loadCreatives = async () => {
+      setLoadingCreatives(true);
+      const { data, error } = await supabase
+        .from('social_creatives')
+        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url')
+        .order('planned_date', { ascending: true });
+
+      if (!active) return;
+      if (error) {
+        toast({ title: 'Erro ao carregar criativos', description: error.message, variant: 'destructive' });
+      } else {
+        setCreatives(((data ?? []) as SocialCreativeRow[]).map(creativeFromRow));
+      }
+      setLoadingCreatives(false);
+    };
+
+    loadCreatives();
+
+    return () => {
+      active = false;
+    };
+  }, [hasAccess, toast]);
+
   const metrics = useMemo(() => ({
     posted: creatives.filter((item) => item.status === 'posted').length,
     ready: creatives.filter((item) => item.status === 'ready').length,
