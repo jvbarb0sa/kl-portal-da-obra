@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -27,7 +27,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/components/AuthProvider';
 import { cn } from '@/lib/utils';
 
@@ -51,6 +52,19 @@ type SocialCreative = {
   postUrl?: string;
   checklist: { label: string; done: boolean }[];
   previewTone: 'primary' | 'info' | 'success' | 'warning' | 'neutral';
+};
+
+type CreativeForm = {
+  title: string;
+  campaign: string;
+  channel: SocialChannel;
+  format: string;
+  owner: 'João' | 'Lucas';
+  status: SocialStatus;
+  priority: CreativePriority;
+  plannedDate: string;
+  caption: string;
+  notes: string;
 };
 
 const SOCIAL_LINKS = {
@@ -99,130 +113,22 @@ const statusMeta: Record<SocialStatus, { label: string; icon: LucideIcon; tone: 
 
 const pipeline: SocialStatus[] = ['briefing', 'production', 'waiting_approval', 'approved', 'ready', 'posted'];
 
-const initialCreatives: SocialCreative[] = [
-  {
-    id: 'cr-001',
-    title: 'Bastidores da montagem em campo',
-    campaign: 'Rotina KL em obra',
-    channel: 'instagram',
-    format: 'Reels',
-    owner: 'João',
-    status: 'posted',
-    priority: 'high',
-    plannedDate: '2026-04-24',
-    postedDate: '2026-04-24',
-    caption: 'Execução elétrica com precisão começa no planejamento e aparece no detalhe da montagem.',
-    notes: 'Usar cortes rápidos, close nos painéis e fechamento com assinatura KL.',
-    postUrl: SOCIAL_LINKS.instagram,
-    checklist: [
-      { label: 'Roteiro validado', done: true },
-      { label: 'Vídeo editado', done: true },
-      { label: 'Legenda revisada', done: true },
-      { label: 'Publicado', done: true },
-    ],
-    previewTone: 'primary',
-  },
-  {
-    id: 'cr-002',
-    title: 'Segurança em painéis elétricos',
-    campaign: 'Conteúdo técnico',
-    channel: 'both',
-    format: 'Carrossel',
-    owner: 'Lucas',
-    status: 'ready',
-    priority: 'high',
-    plannedDate: '2026-04-30',
-    caption: 'Cinco pontos que reduzem risco operacional em painéis elétricos industriais.',
-    notes: 'Peça pronta para Instagram e adaptação técnica para LinkedIn.',
-    checklist: [
-      { label: 'Tema definido', done: true },
-      { label: 'Arte finalizada', done: true },
-      { label: 'Copy aprovada', done: true },
-      { label: 'Agendar publicação', done: false },
-    ],
-    previewTone: 'warning',
-  },
-  {
-    id: 'cr-003',
-    title: 'Case de eficiência energética',
-    campaign: 'Autoridade LinkedIn',
-    channel: 'linkedin',
-    format: 'Post técnico',
-    owner: 'João',
-    status: 'approved',
-    priority: 'medium',
-    plannedDate: '2026-05-02',
-    caption: 'Como a engenharia elétrica bem dimensionada melhora previsibilidade, segurança e custo operacional.',
-    notes: 'Aprovado. Falta transformar o texto em versão final para publicação.',
-    checklist: [
-      { label: 'Dados organizados', done: true },
-      { label: 'Texto aprovado', done: true },
-      { label: 'Imagem de apoio', done: false },
-      { label: 'Publicação agendada', done: false },
-    ],
-    previewTone: 'info',
-  },
-  {
-    id: 'cr-004',
-    title: 'Visita técnica em subestação',
-    campaign: 'Prova operacional',
-    channel: 'instagram',
-    format: 'Story',
-    owner: 'Lucas',
-    status: 'waiting_approval',
-    priority: 'medium',
-    plannedDate: '2026-05-03',
-    caption: 'Acompanhamento técnico de campo para garantir segurança antes da execução.',
-    notes: 'Aguardando validação para publicar imagens do local.',
-    checklist: [
-      { label: 'Fotos selecionadas', done: true },
-      { label: 'Cliente autorizado', done: false },
-      { label: 'Texto revisado', done: true },
-      { label: 'Publicação liberada', done: false },
-    ],
-    previewTone: 'success',
-  },
-  {
-    id: 'cr-005',
-    title: 'Gestão elétrica industrial',
-    campaign: 'Educação de mercado',
-    channel: 'linkedin',
-    format: 'Artigo',
-    owner: 'João',
-    status: 'production',
-    priority: 'low',
-    plannedDate: '2026-05-07',
-    caption: 'Por que a gestão elétrica precisa sair do modo reativo e entrar no ciclo de previsibilidade.',
-    notes: 'Estrutura pronta; falta revisão técnica final do João.',
-    checklist: [
-      { label: 'Tópicos definidos', done: true },
-      { label: 'Primeira versão escrita', done: true },
-      { label: 'Revisão técnica', done: false },
-      { label: 'Arte de capa', done: false },
-    ],
-    previewTone: 'neutral',
-  },
-  {
-    id: 'cr-006',
-    title: 'Checklist pré-energização',
-    campaign: 'Série segurança',
-    channel: 'both',
-    format: 'Documento visual',
-    owner: 'Lucas',
-    status: 'briefing',
-    priority: 'high',
-    plannedDate: '2026-05-10',
-    caption: 'Antes de energizar, confirme os pontos que protegem equipe, operação e patrimônio.',
-    notes: 'Transformar checklist técnico em peça didática para redes.',
-    checklist: [
-      { label: 'Briefing inicial', done: true },
-      { label: 'Validar tópicos', done: false },
-      { label: 'Criar layout', done: false },
-      { label: 'Aprovação final', done: false },
-    ],
-    previewTone: 'primary',
-  },
-];
+const initialCreatives: SocialCreative[] = [];
+
+const emptyCreativeForm: CreativeForm = {
+  title: '',
+  campaign: '',
+  channel: 'instagram',
+  format: 'Post',
+  owner: 'João',
+  status: 'briefing',
+  priority: 'medium',
+  plannedDate: new Date().toISOString().slice(0, 10),
+  caption: '',
+  notes: '',
+};
+
+const SOCIAL_HUB_ONBOARDING_KEY = 'kl-social-hub-onboarding-seen';
 
 function normalizeText(value?: string | null) {
   return (value ?? '')
@@ -256,6 +162,23 @@ function priorityLabel(priority: CreativePriority) {
 
 function formatDate(date: string) {
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(`${date}T12:00:00`));
+}
+
+function createChecklist(status: SocialStatus) {
+  return [
+    { label: 'Briefing definido', done: true },
+    { label: 'Criativo produzido', done: ['production', 'waiting_approval', 'approved', 'ready', 'posted'].includes(status) },
+    { label: 'Aprovação concluída', done: ['approved', 'ready', 'posted'].includes(status) },
+    { label: 'Publicado', done: status === 'posted' },
+  ];
+}
+
+function previewToneFromStatus(status: SocialStatus): SocialCreative['previewTone'] {
+  if (status === 'approved' || status === 'posted') return 'success';
+  if (status === 'ready') return 'primary';
+  if (status === 'waiting_approval') return 'warning';
+  if (status === 'production') return 'info';
+  return 'neutral';
 }
 
 function StatusBadge({ status }: { status: SocialStatus }) {
@@ -357,9 +280,18 @@ export default function InternalSocialHub() {
   const hasAccess = canAccessSocialHub(profile?.full_name, user?.email);
   const [creatives, setCreatives] = useState<SocialCreative[]>(initialCreatives);
   const [selected, setSelected] = useState<SocialCreative | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<SocialStatus | 'all'>('all');
   const [channelFilter, setChannelFilter] = useState<SocialChannel | 'all'>('all');
+
+  useEffect(() => {
+    if (!hasAccess) return;
+    const seen = window.localStorage.getItem(SOCIAL_HUB_ONBOARDING_KEY);
+    if (!seen) setIsOnboardingOpen(true);
+  }, [hasAccess]);
 
   const metrics = useMemo(() => ({
     posted: creatives.filter((item) => item.status === 'posted').length,
@@ -392,9 +324,35 @@ export default function InternalSocialHub() {
 
   const moveSelectedTo = (status: SocialStatus) => {
     if (!selected) return;
-    const updated = { ...selected, status, postedDate: status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate };
+    const updated = { ...selected, status, checklist: createChecklist(status), postedDate: status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate };
     setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
     setSelected(updated);
+  };
+
+  const finishOnboarding = () => {
+    window.localStorage.setItem(SOCIAL_HUB_ONBOARDING_KEY, 'true');
+    setIsOnboardingOpen(false);
+  };
+
+  const createCreative = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const newCreative: SocialCreative = {
+      id: `cr-${Date.now()}`,
+      ...form,
+      title: form.title.trim(),
+      campaign: form.campaign.trim() || 'Campanha Social HUB',
+      format: form.format.trim() || 'Post',
+      caption: form.caption.trim() || 'Copy ainda não definida.',
+      notes: form.notes.trim() || 'Sem observações internas.',
+      postedDate: form.status === 'posted' ? new Date().toISOString().slice(0, 10) : undefined,
+      postUrl: form.status === 'posted' ? (form.channel === 'linkedin' ? SOCIAL_LINKS.linkedin : SOCIAL_LINKS.instagram) : undefined,
+      checklist: createChecklist(form.status),
+      previewTone: previewToneFromStatus(form.status),
+    };
+    setCreatives((current) => [newCreative, ...current]);
+    setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10) });
+    setIsCreateOpen(false);
+    setSelected(newCreative);
   };
 
   if (!hasAccess) return <RestrictedSocialHub />;
@@ -423,7 +381,7 @@ export default function InternalSocialHub() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button className="gap-2" onClick={() => setSelected(creatives.find((item) => item.status !== 'posted') ?? creatives[0])}>
+              <Button className="gap-2" onClick={() => setIsCreateOpen(true)}>
                 <Sparkles className="h-4 w-4" />
                 Novo criativo
               </Button>
@@ -449,6 +407,11 @@ export default function InternalSocialHub() {
               </div>
             </div>
             <div className="mt-5 space-y-3">
+              {upcoming.length === 0 && (
+                <div className="rounded-[6px] border border-dashed border-border bg-card p-4 text-[12px] font-medium leading-relaxed text-muted-foreground">
+                  Nenhuma entrega planejada ainda. Crie o primeiro criativo para iniciar o fluxo.
+                </div>
+              )}
               {upcoming.slice(0, 3).map((item) => (
                 <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-3 text-left hover:border-primary/40">
                   <div className="flex items-center justify-between gap-3">
@@ -509,6 +472,11 @@ export default function InternalSocialHub() {
             <CalendarDays className="h-5 w-5 text-primary" />
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-2">
+            {upcoming.length === 0 && (
+              <div className="rounded-[6px] border border-dashed border-border bg-background p-5 text-[13px] font-medium text-muted-foreground md:col-span-2">
+                A agenda está zerada. Os próximos criativos aparecerão aqui após o cadastro.
+              </div>
+            )}
             {upcoming.map((item) => (
               <button key={item.id} onClick={() => setSelected(item)} className="rounded-[6px] border border-border bg-background p-3 text-left hover:border-primary/40">
                 <div className="flex items-start justify-between gap-3">
@@ -553,6 +521,11 @@ export default function InternalSocialHub() {
                   <span className="font-mono text-[11px] font-bold text-muted-foreground">{items.length}</span>
                 </div>
                 <div className="space-y-2">
+                  {items.length === 0 && (
+                    <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
+                      Vazio
+                    </div>
+                  )}
                   {items.map((item) => (
                     <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40">
                       <CreativePreview creative={item} />
@@ -595,6 +568,12 @@ export default function InternalSocialHub() {
         </div>
 
         <div className="mt-5 grid gap-3">
+          {filteredCreatives.length === 0 && (
+            <div className="rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
+              <p className="font-display text-lg font-semibold text-foreground">Nenhum criativo cadastrado</p>
+              <p className="mt-2 text-[13px] font-medium text-muted-foreground">Use “Novo criativo” para criar o primeiro post do Social HUB.</p>
+            </div>
+          )}
           {filteredCreatives.map((item) => (
             <button key={item.id} onClick={() => setSelected(item)} className="grid gap-3 rounded-[6px] border border-border bg-background p-3 text-left hover:border-primary/40 md:grid-cols-[96px_1fr_auto] md:items-center">
               <CreativePreview creative={item} compact />
@@ -711,6 +690,54 @@ export default function InternalSocialHub() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+        <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Novo criativo</DialogTitle>
+            <DialogDescription>Cadastre uma peça para acompanhar no pipeline do Social HUB.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={createCreative} className="space-y-4">
+            <div className="grid gap-3 md:grid-cols-2">
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Título<Input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Ex: Case de obra industrial" /></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Campanha<Input value={form.campaign} onChange={(event) => setForm({ ...form, campaign: event.target.value })} placeholder="Ex: Autoridade técnica" /></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Canal<select value={form.channel} onChange={(event) => setForm({ ...form, channel: event.target.value as SocialChannel })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="both">Instagram + LinkedIn</option></select></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Formato<Input value={form.format} onChange={(event) => setForm({ ...form, format: event.target.value })} placeholder="Reels, carrossel, post..." /></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Responsável<select value={form.owner} onChange={(event) => setForm({ ...form, owner: event.target.value as 'João' | 'Lucas' })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="João">João</option><option value="Lucas">Lucas</option></select></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Data planejada<Input type="date" value={form.plannedDate} onChange={(event) => setForm({ ...form, plannedDate: event.target.value })} /></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Status<select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as SocialStatus })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground">{pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}</select></label>
+              <label className="space-y-1.5 text-[12px] font-bold text-foreground">Prioridade<select value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value as CreativePriority })} className="h-9 w-full rounded-[6px] border border-input bg-background px-3 text-sm font-medium text-foreground"><option value="high">Alta</option><option value="medium">Média</option><option value="low">Baixa</option></select></label>
+            </div>
+            <label className="block space-y-1.5 text-[12px] font-bold text-foreground">Copy sugerida<Textarea value={form.caption} onChange={(event) => setForm({ ...form, caption: event.target.value })} placeholder="Legenda, ideia central ou texto do post..." /></label>
+            <label className="block space-y-1.5 text-[12px] font-bold text-foreground">Observações internas<Textarea value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} placeholder="Pontos de aprovação, referências, pendências..." /></label>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
+              <Button type="submit"><Sparkles className="h-4 w-4" />Criar criativo</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isOnboardingOpen} onOpenChange={(open) => !open && finishOnboarding()}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Bem-vindo ao Social HUB</DialogTitle>
+            <DialogDescription>Um controle interno para João e Lucas organizarem ideias, aprovações e publicações.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3 md:grid-cols-3">
+            {[{ icon: Sparkles, title: 'Crie criativos', text: 'Use Novo criativo para registrar posts, responsáveis, formatos e datas.' }, { icon: Timer, title: 'Acompanhe o fluxo', text: 'Cada peça entra no pipeline: briefing, produção, aprovação, pronto e postado.' }, { icon: Target, title: 'Controle o painel', text: 'Os KPIs mostram postados, prontos, aprovados e pendentes em tempo real.' }].map((step) => (
+              <div key={step.title} className="rounded-[6px] border border-border bg-background p-4">
+                <step.icon className="h-5 w-5 text-primary" />
+                <p className="mt-3 text-[13px] font-bold text-foreground">{step.title}</p>
+                <p className="mt-2 text-[12px] font-medium leading-relaxed text-muted-foreground">{step.text}</p>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            <Button onClick={finishOnboarding}>Começar</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
