@@ -1138,6 +1138,7 @@ export default function InternalSocialHub() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <StatusBadge status={selected.status} />
                   <ChannelBadge channel={selected.channel} />
+                  <SmartStateBadge creative={selected} />
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-[6px] border border-border bg-card p-3">
@@ -1174,6 +1175,39 @@ export default function InternalSocialHub() {
                       Observações internas
                     </div>
                     <p className="mt-3 text-[13px] font-medium leading-relaxed text-muted-foreground">{selected.notes}</p>
+                  </div>
+
+                  <div className="rounded-[6px] border border-border bg-background p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                        <Upload className="h-4 w-4 text-primary" />
+                        Anexos e referências
+                      </div>
+                      <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-card px-3 text-[12px] font-bold text-foreground hover:border-primary/40">
+                        <Upload className="h-3.5 w-3.5 text-primary" />
+                        Anexar
+                        <input type="file" className="hidden" disabled={savingAsset} onChange={(event) => { const file = event.target.files?.[0]; if (file) uploadAsset(file); event.currentTarget.value = ''; }} />
+                      </label>
+                    </div>
+                    <div className="mt-3 grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+                      <Input value={referenceName} onChange={(event) => setReferenceName(event.target.value)} placeholder="Nome da referência" className="bg-card" />
+                      <Input value={referenceUrl} onChange={(event) => setReferenceUrl(event.target.value)} placeholder="https://..." className="bg-card" />
+                      <Button type="button" variant="outline" onClick={addReference} disabled={savingAsset || !referenceUrl.trim()}>
+                        <Link className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="mt-4 grid gap-2">
+                      {selectedAssets.length === 0 && <p className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[12px] font-medium text-muted-foreground">Nenhum anexo ou referência ainda.</p>}
+                      {selectedAssets.map((asset) => (
+                        <button key={asset.id} type="button" onClick={() => openAsset(asset)} className="flex items-center justify-between gap-3 rounded-[6px] border border-border bg-card p-3 text-left hover:border-primary/40">
+                          <span className="min-w-0">
+                            <span className="block truncate text-[13px] font-bold text-foreground">{asset.name}</span>
+                            <span className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">{asset.type === 'file' ? <FileText className="h-3.5 w-3.5" /> : <Link className="h-3.5 w-3.5" />}{asset.type === 'file' ? 'Arquivo privado' : 'Referência externa'}</span>
+                          </span>
+                          <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="rounded-[6px] border border-border bg-background p-4">
