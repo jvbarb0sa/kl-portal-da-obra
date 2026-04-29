@@ -36,6 +36,12 @@ const gestaoItems = [
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
+const socialHubNewTagExpiresAt = new Date('2026-05-13T23:59:59-03:00').getTime();
+
+function shouldShowSocialHubNewTag() {
+  return Date.now() <= socialHubNewTagExpiresAt;
+}
+
 type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
 
 function normalizeAccessName(value?: string | null) {
@@ -67,6 +73,7 @@ function MenuBadge({ count }: { count: number }) {
 function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: NavItem; collapsed: boolean; badgeCount?: number; badgeAccent?: boolean }) {
   const location = useLocation();
   const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
+  const showSocialHubNewTag = item.title === 'Social HUB' && shouldShowSocialHubNewTag();
 
   return (
     <SidebarMenuItem className="mx-2">
@@ -94,7 +101,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
           )}
           <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.85, transition: 'opacity 180ms ease' }} />
           {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
-          {!collapsed && item.title === 'Social HUB' && (
+          {!collapsed && showSocialHubNewTag && (
             <span className="rounded-[6px] border border-primary/35 bg-primary/15 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none text-primary">
               new
             </span>
