@@ -14,6 +14,7 @@ import {
   LockKeyhole,
   Megaphone,
   MessageSquareText,
+  Plus,
   PlaySquare,
   Search,
   Send,
@@ -77,20 +78,20 @@ const statusMeta: Record<SocialStatus, { label: string; icon: LucideIcon; tone: 
   briefing: {
     label: 'Briefing',
     icon: CircleDot,
-    tone: 'bg-muted text-foreground border-border',
-    dot: 'bg-muted-foreground',
+    tone: 'bg-[hsl(var(--chart-1)/0.12)] text-foreground border-[hsl(var(--chart-1)/0.35)]',
+    dot: 'bg-[hsl(var(--chart-1))]',
   },
   production: {
     label: 'Em produção',
     icon: Zap,
-    tone: 'bg-[hsl(var(--status-info)/0.12)] text-foreground border-[hsl(var(--status-info)/0.35)]',
-    dot: 'bg-[hsl(var(--status-info))]',
+    tone: 'bg-[hsl(var(--status-warning)/0.14)] text-foreground border-[hsl(var(--status-warning)/0.4)]',
+    dot: 'bg-[hsl(var(--status-warning))]',
   },
   waiting_approval: {
-    label: 'Aguardando aprovação',
+    label: 'Em aprovação',
     icon: Timer,
-    tone: 'bg-[hsl(var(--status-warning)/0.16)] text-foreground border-[hsl(var(--status-warning)/0.45)]',
-    dot: 'bg-[hsl(var(--status-warning))]',
+    tone: 'bg-[hsl(var(--status-info)/0.12)] text-foreground border-[hsl(var(--status-info)/0.35)]',
+    dot: 'bg-[hsl(var(--status-info))]',
   },
   approved: {
     label: 'Aprovado',
@@ -101,8 +102,8 @@ const statusMeta: Record<SocialStatus, { label: string; icon: LucideIcon; tone: 
   ready: {
     label: 'Pronto',
     icon: CheckCircle2,
-    tone: 'bg-primary/10 text-foreground border-primary/35',
-    dot: 'bg-primary',
+    tone: 'bg-[hsl(var(--chart-2)/0.12)] text-foreground border-[hsl(var(--chart-2)/0.35)]',
+    dot: 'bg-[hsl(var(--chart-2))]',
   },
   posted: {
     label: 'Postado',
