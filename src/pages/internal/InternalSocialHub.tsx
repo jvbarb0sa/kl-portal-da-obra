@@ -560,7 +560,7 @@ export default function InternalSocialHub() {
     { icon: Timer, title: 'Use o pipeline para conduzir', text: 'As colunas mostram o estágio de cada peça, do briefing ao postado, com cards clicáveis para abrir a ficha completa.', signal: `${creatives.length} criativo(s) no fluxo` },
     { icon: CalendarCheck, title: 'Planeje no calendário', text: 'A visão mensal mostra a concentração de publicações por dia e ajuda a evitar buracos ou excesso no cronograma.', signal: 'Agenda mensal' },
     { icon: MessageCircle, title: 'Feche decisão no detalhe', text: 'Na ficha do criativo ficam aprovação, comentários, anexos privados, links de referência e ações de avanço.', signal: 'Aprovação + referências' },
-  ], [creatives.length, urgentStates.length]);
+  ], [creatives.length]);
 
   const filteredCreatives = useMemo(() => {
     const normalizedQuery = normalizeText(query);
