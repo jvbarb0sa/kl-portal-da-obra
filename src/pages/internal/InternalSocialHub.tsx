@@ -396,6 +396,11 @@ export default function InternalSocialHub() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loadingCreatives, setLoadingCreatives] = useState(true);
   const [savingCreative, setSavingCreative] = useState(false);
+  const [comments, setComments] = useState<SocialComment[]>([]);
+  const [commentDraft, setCommentDraft] = useState('');
+  const [approvalNote, setApprovalNote] = useState('');
+  const [savingComment, setSavingComment] = useState(false);
+  const [savingApproval, setSavingApproval] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
   const [query, setQuery] = useState('');
@@ -432,12 +437,34 @@ export default function InternalSocialHub() {
       setLoadingCreatives(false);
     };
 
+    const loadComments = async () => {
+      const { data, error } = await (supabase as any)
+        .from('social_creative_comments')
+        .select('id,creative_id,author_id,content,created_at')
+        .order('created_at', { ascending: false });
+
+      if (!active) return;
+      if (error) {
+        toast({ title: 'Erro ao carregar comentários', description: error.message, variant: 'destructive' });
+      } else {
+        setComments(((data ?? []) as SocialCommentRow[]).map((row) => ({
+          id: row.id,
+          creativeId: row.creative_id,
+          authorId: row.author_id,
+          authorName: row.author_id === user?.id ? (profile?.full_name || 'Você') : 'Equipe KL',
+          content: row.content,
+          createdAt: row.created_at,
+        })));
+      }
+    };
+
     loadCreatives();
+    loadComments();
 
     return () => {
       active = false;
     };
-  }, [hasAccess, toast]);
+  }, [hasAccess, profile?.full_name, toast, user?.id]);
 
   const metrics = useMemo(() => ({
     posted: creatives.filter((item) => item.status === 'posted').length,
@@ -471,6 +498,21 @@ export default function InternalSocialHub() {
     .filter((item) => item.status !== 'posted')
     .sort((a, b) => a.plannedDate.localeCompare(b.plannedDate))
     .slice(0, 4), [creatives]);
+
+  const selectedComments = useMemo(() => comments.filter((comment) => comment.creativeId === selected?.id), [comments, selected?.id]);
+
+  const calendarDays = useMemo(() => {
+    const now = new Date();
+    const first = new Date(now.getFullYear(), now.getMonth(), 1);
+    const start = new Date(first);
+    start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+    return Array.from({ length: 35 }, (_, index) => {
+      const day = new Date(start);
+      day.setDate(start.getDate() + index);
+      const key = day.toISOString().slice(0, 10);
+      return { day, key, items: creatives.filter((item) => item.plannedDate === key) };
+    });
+  }, [creatives]);
 
   const moveSelectedTo = async (status: SocialStatus) => {
     if (!selected) return;
