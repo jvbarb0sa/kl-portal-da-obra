@@ -457,30 +457,50 @@ export default function InternalSocialHub() {
     setIsCreateOpen(true);
   };
 
-  const createCreative = (event: FormEvent<HTMLFormElement>) => {
+  const createCreative = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!form.title.trim()) {
       setFormError('Informe um título para criar o criativo.');
       return;
     }
-    const newCreative: SocialCreative = {
-      id: `cr-${Date.now()}`,
-      ...form,
+
+    setSavingCreative(true);
+    const payload = {
       title: form.title.trim(),
       campaign: form.campaign.trim() || 'Campanha Social HUB',
+      channel: form.channel,
       format: form.format.trim() || 'Post',
-      caption: form.caption.trim() || 'Copy ainda não definida.',
-      notes: form.notes.trim() || 'Sem observações internas.',
-      postedDate: form.status === 'posted' ? new Date().toISOString().slice(0, 10) : undefined,
-      postUrl: form.status === 'posted' ? (form.channel === 'linkedin' ? SOCIAL_LINKS.linkedin : SOCIAL_LINKS.instagram) : undefined,
-      checklist: createChecklist(form.status),
-      previewTone: previewToneFromStatus(form.status),
+      owner: form.owner,
+      status: form.status,
+      priority: form.priority,
+      planned_date: form.plannedDate,
+      caption: form.caption.trim(),
+      notes: form.notes.trim(),
+      posted_date: form.status === 'posted' ? new Date().toISOString().slice(0, 10) : null,
+      post_url: form.status === 'posted' ? (form.channel === 'linkedin' ? SOCIAL_LINKS.linkedin : SOCIAL_LINKS.instagram) : null,
+      updated_by: user?.id ?? null,
     };
-    setCreatives((current) => [newCreative, ...current]);
+
+    const query = editingId
+      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url').single()
+      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url').single();
+
+    const { data, error } = await query;
+    setSavingCreative(false);
+
+    if (error) {
+      toast({ title: editingId ? 'Erro ao editar criativo' : 'Erro ao criar criativo', description: error.message, variant: 'destructive' });
+      return;
+    }
+
+    const savedCreative = creativeFromRow(data as SocialCreativeRow);
+    setCreatives((current) => editingId ? current.map((item) => (item.id === savedCreative.id ? savedCreative : item)) : [savedCreative, ...current]);
     setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10) });
     setFormError('');
+    setEditingId(null);
     setIsCreateOpen(false);
-    setSelected(newCreative);
+    setSelected(savedCreative);
+    toast({ title: editingId ? 'Criativo atualizado' : 'Criativo criado', description: 'O Social Hub foi sincronizado.' });
   };
 
   if (!hasAccess) return <RestrictedSocialHub />;
