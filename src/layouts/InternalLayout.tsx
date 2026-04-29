@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, DollarSign, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone } from 'lucide-react';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
@@ -29,6 +29,7 @@ const gestaoItems = [
   { title: 'Equipe', url: '/internal/team', icon: Users },
   { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
   { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
+  { title: 'Social HUB', url: '/internal/social-hub', icon: Megaphone },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
   { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
@@ -36,6 +37,15 @@ const gestaoItems = [
 ];
 
 type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
+
+function normalizeAccessName(value?: string | null) {
+  return (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function canAccessSocialHub(fullName?: string | null, email?: string | null) {
+  const identity = `${normalizeAccessName(fullName)} ${normalizeAccessName(email)}`;
+  return identity.includes('joao') || identity.includes('lucas');
+}
 
 function MenuBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -117,10 +127,13 @@ function NavSection({ label, items, collapsed, badgeCounts }: { label: string; i
 function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
-  const { signOut, profile } = useAuth();
+  const { signOut, profile, user } = useAuth();
   const location = useLocation();
   const chatUnread = useChatUnreadCount();
   const { projects } = useProjectStore();
+  const visibleGestaoItems = canAccessSocialHub(profile?.full_name, user?.email)
+    ? gestaoItems
+    : gestaoItems.filter((item) => item.url !== '/internal/social-hub');
 
   const badgeCounts: Record<string, { count: number; accent?: boolean }> = {
     projects: { count: projects.length },
@@ -137,7 +150,7 @@ function InternalSidebar() {
 
       <SidebarContent className="pt-2">
         <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Gestão" items={gestaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Gestão" items={visibleGestaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
       </SidebarContent>
 
       {/* Footer */}
