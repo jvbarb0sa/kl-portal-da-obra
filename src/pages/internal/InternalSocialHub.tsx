@@ -280,9 +280,18 @@ export default function InternalSocialHub() {
   const hasAccess = canAccessSocialHub(profile?.full_name, user?.email);
   const [creatives, setCreatives] = useState<SocialCreative[]>(initialCreatives);
   const [selected, setSelected] = useState<SocialCreative | null>(null);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<SocialStatus | 'all'>('all');
   const [channelFilter, setChannelFilter] = useState<SocialChannel | 'all'>('all');
+
+  useEffect(() => {
+    if (!hasAccess) return;
+    const seen = window.localStorage.getItem(SOCIAL_HUB_ONBOARDING_KEY);
+    if (!seen) setIsOnboardingOpen(true);
+  }, [hasAccess]);
 
   const metrics = useMemo(() => ({
     posted: creatives.filter((item) => item.status === 'posted').length,
@@ -315,9 +324,35 @@ export default function InternalSocialHub() {
 
   const moveSelectedTo = (status: SocialStatus) => {
     if (!selected) return;
-    const updated = { ...selected, status, postedDate: status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate };
+    const updated = { ...selected, status, checklist: createChecklist(status), postedDate: status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate };
     setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
     setSelected(updated);
+  };
+
+  const finishOnboarding = () => {
+    window.localStorage.setItem(SOCIAL_HUB_ONBOARDING_KEY, 'true');
+    setIsOnboardingOpen(false);
+  };
+
+  const createCreative = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const newCreative: SocialCreative = {
+      id: `cr-${Date.now()}`,
+      ...form,
+      title: form.title.trim(),
+      campaign: form.campaign.trim() || 'Campanha Social HUB',
+      format: form.format.trim() || 'Post',
+      caption: form.caption.trim() || 'Copy ainda não definida.',
+      notes: form.notes.trim() || 'Sem observações internas.',
+      postedDate: form.status === 'posted' ? new Date().toISOString().slice(0, 10) : undefined,
+      postUrl: form.status === 'posted' ? (form.channel === 'linkedin' ? SOCIAL_LINKS.linkedin : SOCIAL_LINKS.instagram) : undefined,
+      checklist: createChecklist(form.status),
+      previewTone: previewToneFromStatus(form.status),
+    };
+    setCreatives((current) => [newCreative, ...current]);
+    setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10) });
+    setIsCreateOpen(false);
+    setSelected(newCreative);
   };
 
   if (!hasAccess) return <RestrictedSocialHub />;
