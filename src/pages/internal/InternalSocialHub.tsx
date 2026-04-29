@@ -449,6 +449,7 @@ export default function InternalSocialHub() {
   const [savingAsset, setSavingAsset] = useState(false);
   const [savingApproval, setSavingApproval] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState(0);
   const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<SocialStatus | 'all'>('all');
