@@ -322,6 +322,10 @@ export default function InternalSocialHub() {
     linkedin: creatives.filter((item) => item.channel === 'linkedin' || item.channel === 'both').length,
   }), [creatives]);
 
+  const channelTotal = channelSplit.instagram + channelSplit.linkedin;
+  const instagramPercent = channelTotal ? Math.round((channelSplit.instagram / channelTotal) * 100) : 0;
+  const linkedinPercent = channelTotal ? 100 - instagramPercent : 0;
+
   const filteredCreatives = useMemo(() => {
     const normalizedQuery = normalizeText(query);
     return creatives
