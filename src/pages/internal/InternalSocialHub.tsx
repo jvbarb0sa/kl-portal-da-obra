@@ -658,6 +658,65 @@ export default function InternalSocialHub() {
     setCommentDraft('');
   };
 
+  const addReference = async () => {
+    if (!selected || !referenceUrl.trim() || !user?.id) return;
+    setSavingAsset(true);
+    const { data, error } = await (supabase as any)
+      .from('social_creative_assets')
+      .insert({ creative_id: selected.id, asset_type: 'reference', name: referenceName.trim() || referenceUrl.trim(), external_url: referenceUrl.trim(), description: '', created_by: user.id })
+      .select('id,creative_id,asset_type,name,file_path,external_url,description,created_at')
+      .single();
+
+    setSavingAsset(false);
+    if (error) {
+      toast({ title: 'Erro ao adicionar referência', description: error.message, variant: 'destructive' });
+      return;
+    }
+    const row = data as SocialAssetRow;
+    setAssets((current) => [{ id: row.id, creativeId: row.creative_id, type: row.asset_type, name: row.name, filePath: row.file_path ?? undefined, externalUrl: row.external_url ?? undefined, description: row.description, createdAt: row.created_at }, ...current]);
+    setReferenceName('');
+    setReferenceUrl('');
+  };
+
+  const uploadAsset = async (file: File) => {
+    if (!selected || !user?.id) return;
+    setSavingAsset(true);
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+    const filePath = `${selected.id}/${Date.now()}-${safeName}`;
+    const upload = await supabase.storage.from('social-hub-assets').upload(filePath, file);
+    if (upload.error) {
+      setSavingAsset(false);
+      toast({ title: 'Erro ao enviar anexo', description: upload.error.message, variant: 'destructive' });
+      return;
+    }
+    const { data, error } = await (supabase as any)
+      .from('social_creative_assets')
+      .insert({ creative_id: selected.id, asset_type: 'file', name: file.name, file_path: filePath, description: file.type || 'Arquivo', created_by: user.id })
+      .select('id,creative_id,asset_type,name,file_path,external_url,description,created_at')
+      .single();
+    setSavingAsset(false);
+    if (error) {
+      toast({ title: 'Arquivo enviado, mas não registrado', description: error.message, variant: 'destructive' });
+      return;
+    }
+    const row = data as SocialAssetRow;
+    setAssets((current) => [{ id: row.id, creativeId: row.creative_id, type: row.asset_type, name: row.name, filePath: row.file_path ?? undefined, externalUrl: row.external_url ?? undefined, description: row.description, createdAt: row.created_at }, ...current]);
+  };
+
+  const openAsset = async (asset: SocialAsset) => {
+    if (asset.externalUrl) {
+      window.open(asset.externalUrl, '_blank');
+      return;
+    }
+    if (!asset.filePath) return;
+    const { data, error } = await supabase.storage.from('social-hub-assets').createSignedUrl(asset.filePath, 60);
+    if (error) {
+      toast({ title: 'Erro ao abrir anexo', description: error.message, variant: 'destructive' });
+      return;
+    }
+    window.open(data.signedUrl, '_blank');
+  };
+
   const finishOnboarding = () => {
     window.localStorage.setItem(SOCIAL_HUB_ONBOARDING_KEY, 'true');
     setIsOnboardingOpen(false);
