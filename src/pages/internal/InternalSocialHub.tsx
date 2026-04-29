@@ -1471,22 +1471,63 @@ export default function InternalSocialHub() {
       </Dialog>
 
       <Dialog open={isOnboardingOpen} onOpenChange={(open) => !open && finishOnboarding()}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Bem-vindo ao Social HUB</DialogTitle>
-            <DialogDescription>Um controle interno para João e Lucas organizarem ideias, aprovações e publicações.</DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3 md:grid-cols-3">
-            {[{ icon: Sparkles, title: 'Crie criativos', text: 'Use Novo criativo para registrar posts, responsáveis, formatos e datas.' }, { icon: Timer, title: 'Acompanhe o fluxo', text: 'Cada peça entra no pipeline: briefing, produção, aprovação, pronto e postado.' }, { icon: Target, title: 'Controle o painel', text: 'Os KPIs mostram postados, prontos, aprovados e pendentes em tempo real.' }].map((step) => (
-              <div key={step.title} className="rounded-[6px] border border-border bg-background p-4">
-                <step.icon className="h-5 w-5 text-primary" />
-                <p className="mt-3 text-[13px] font-bold text-foreground">{step.title}</p>
-                <p className="mt-2 text-[12px] font-medium leading-relaxed text-muted-foreground">{step.text}</p>
-              </div>
-            ))}
+        <DialogContent className="max-w-3xl p-0">
+          <div className="border-b border-border bg-background p-5 md:p-6">
+            <DialogHeader>
+              <DialogTitle className="text-2xl text-foreground">Tour guiado do Social Hub</DialogTitle>
+              <DialogDescription>Uma passada rápida pelo fluxo real: briefing, alertas, pipeline, calendário e ficha do criativo.</DialogDescription>
+            </DialogHeader>
           </div>
-          <DialogFooter>
-            <Button onClick={finishOnboarding}>Começar</Button>
+          <div className="grid gap-0 md:grid-cols-[220px_1fr]">
+            <div className="border-b border-border bg-background p-4 md:border-b-0 md:border-r">
+              <div className="space-y-2">
+                {onboardingSteps.map((step, index) => (
+                  <button key={step.title} type="button" onClick={() => setOnboardingStep(index)} className={cn('flex w-full items-center gap-2 rounded-[6px] border p-2 text-left text-[12px] font-bold transition-colors', onboardingStep === index ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-card text-muted-foreground hover:border-primary/40')}>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background font-mono text-[11px]">{index + 1}</span>
+                    <span className="line-clamp-2">{step.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="p-5 md:p-6">
+              {(() => {
+                const step = onboardingSteps[onboardingStep];
+                const Icon = step.icon;
+                return (
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[6px] border border-primary/35 bg-primary/10 text-primary">
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <span className="rounded-[6px] border border-border bg-background px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{onboardingStep + 1} de {onboardingSteps.length}</span>
+                    </div>
+                    <h3 className="mt-5 font-display text-2xl font-bold text-foreground">{step.title}</h3>
+                    <p className="mt-3 text-[14px] font-medium leading-relaxed text-muted-foreground">{step.text}</p>
+                    <div className="mt-5 rounded-[6px] border border-border bg-background p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Sinal na tela</p>
+                      <p className="mt-2 text-[14px] font-bold text-foreground">{step.signal}</p>
+                    </div>
+                    <div className="mt-5 h-2 overflow-hidden rounded-[6px] bg-muted">
+                      <div className="h-full rounded-[6px] bg-primary transition-all" style={{ width: `${((onboardingStep + 1) / onboardingSteps.length) * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+          <DialogFooter className="border-t border-border bg-background p-5 md:p-6">
+            <Button type="button" variant="outline" onClick={() => setOnboardingStep((current) => Math.max(0, current - 1))} disabled={onboardingStep === 0}>
+              <ChevronLeft className="h-4 w-4" />
+              Voltar
+            </Button>
+            {onboardingStep < onboardingSteps.length - 1 ? (
+              <Button type="button" onClick={() => setOnboardingStep((current) => Math.min(onboardingSteps.length - 1, current + 1))}>
+                Próximo
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            ) : (
+              <Button type="button" onClick={finishOnboarding}>Começar</Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
