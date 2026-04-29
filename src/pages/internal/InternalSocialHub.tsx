@@ -425,7 +425,7 @@ export default function InternalSocialHub() {
       setLoadingCreatives(true);
       const { data, error } = await supabase
         .from('social_creatives')
-        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url')
+        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at')
         .order('planned_date', { ascending: true });
 
       if (!active) return;
@@ -632,8 +632,8 @@ export default function InternalSocialHub() {
     };
 
     const query = editingId
-      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url').single()
-      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url').single();
+      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at').single()
+      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at').single();
 
     const { data, error } = await query;
     setSavingCreative(false);
