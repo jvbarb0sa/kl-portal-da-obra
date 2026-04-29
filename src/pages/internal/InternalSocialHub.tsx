@@ -431,11 +431,20 @@ export default function InternalSocialHub() {
     .sort((a, b) => a.plannedDate.localeCompare(b.plannedDate))
     .slice(0, 4), [creatives]);
 
-  const moveSelectedTo = (status: SocialStatus) => {
+  const moveSelectedTo = async (status: SocialStatus) => {
     if (!selected) return;
-    const updated = { ...selected, status, checklist: createChecklist(status), postedDate: status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate };
+    const postedDate = status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate;
+    const updated = { ...selected, status, checklist: createChecklist(status), postedDate, previewTone: previewToneFromStatus(status) };
     setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
     setSelected(updated);
+    const { error } = await supabase
+      .from('social_creatives')
+      .update({ status, posted_date: postedDate ?? null, updated_by: user?.id ?? null })
+      .eq('id', selected.id);
+
+    if (error) {
+      toast({ title: 'Erro ao atualizar status', description: error.message, variant: 'destructive' });
+    }
   };
 
   const finishOnboarding = () => {
