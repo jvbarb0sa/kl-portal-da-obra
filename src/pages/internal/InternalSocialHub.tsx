@@ -530,6 +530,63 @@ export default function InternalSocialHub() {
     }
   };
 
+  const submitApproval = async (approvalStatus: ApprovalStatus) => {
+    if (!selected) return;
+    setSavingApproval(true);
+    const nextStatus: SocialStatus = approvalStatus === 'approved' ? 'approved' : 'waiting_approval';
+    const approvedAt = approvalStatus === 'approved' ? new Date().toISOString() : undefined;
+    const updated = {
+      ...selected,
+      status: nextStatus,
+      approvalStatus,
+      approvalNote: approvalNote.trim(),
+      approvedAt,
+      checklist: createChecklist(nextStatus),
+      previewTone: previewToneFromStatus(nextStatus),
+    };
+
+    const { error } = await supabase
+      .from('social_creatives')
+      .update({
+        status: nextStatus,
+        approval_status: approvalStatus,
+        approval_note: approvalNote.trim(),
+        approved_at: approvedAt ?? null,
+        approved_by: approvalStatus === 'approved' ? user?.id ?? null : null,
+        updated_by: user?.id ?? null,
+      } as any)
+      .eq('id', selected.id);
+
+    setSavingApproval(false);
+    if (error) {
+      toast({ title: 'Erro ao registrar aprovação', description: error.message, variant: 'destructive' });
+      return;
+    }
+    setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
+    setSelected(updated);
+    setApprovalNote('');
+    toast({ title: approvalStatus === 'approved' ? 'Criativo aprovado' : 'Ajustes registrados', description: 'A decisão foi sincronizada no Social Hub.' });
+  };
+
+  const addComment = async () => {
+    if (!selected || !commentDraft.trim() || !user?.id) return;
+    setSavingComment(true);
+    const { data, error } = await (supabase as any)
+      .from('social_creative_comments')
+      .insert({ creative_id: selected.id, author_id: user.id, content: commentDraft.trim() })
+      .select('id,creative_id,author_id,content,created_at')
+      .single();
+
+    setSavingComment(false);
+    if (error) {
+      toast({ title: 'Erro ao comentar', description: error.message, variant: 'destructive' });
+      return;
+    }
+    const row = data as SocialCommentRow;
+    setComments((current) => [{ id: row.id, creativeId: row.creative_id, authorId: row.author_id, authorName: profile?.full_name || 'Você', content: row.content, createdAt: row.created_at }, ...current]);
+    setCommentDraft('');
+  };
+
   const finishOnboarding = () => {
     window.localStorage.setItem(SOCIAL_HUB_ONBOARDING_KEY, 'true');
     setIsOnboardingOpen(false);
