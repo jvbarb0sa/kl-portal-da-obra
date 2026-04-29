@@ -456,10 +456,10 @@ export default function InternalSocialHub() {
       </section>
 
       <section className="grid gap-3 md:grid-cols-4">
-        <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." icon={Send} tone="border-border bg-foreground text-background" />
-        <KpiCard title="Prontos" value={metrics.ready} description="Peças finalizadas aguardando janela de postagem." icon={CheckCircle2} tone="border-primary/35 bg-primary/10 text-primary" />
-        <KpiCard title="Aprovados" value={metrics.approved} description="Conteúdos liberados para finalização ou agenda." icon={BadgeCheck} tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]" />
-        <KpiCard title="Aguardando aprovação" value={metrics.waiting} description="Itens que precisam de decisão antes de avançar." icon={AlertCircle} tone="border-[hsl(var(--status-warning)/0.45)] bg-[hsl(var(--status-warning)/0.16)] text-[hsl(var(--status-warning))]" />
+        <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." context="Sem comparação anterior ainda" icon={Send} tone="border-border bg-foreground text-background" />
+        <KpiCard title="Prontos" value={metrics.ready} description="Peças finalizadas aguardando janela de postagem." context={`${metrics.ready} de ${creatives.length} no fluxo`} icon={CheckCircle2} tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]" />
+        <KpiCard title="Aprovados" value={metrics.approved} description="Conteúdos liberados para finalização ou agenda." context={`${metrics.approved} de ${creatives.length} no fluxo`} icon={BadgeCheck} tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]" />
+        <KpiCard title="Em aprovação" value={metrics.waiting} description="Itens que precisam de decisão antes de avançar." context={metrics.waiting ? 'Requer decisão agora' : 'Sem pendências agora'} icon={AlertCircle} tone="border-[hsl(var(--status-info)/0.35)] bg-[hsl(var(--status-info)/0.12)] text-[hsl(var(--status-info))]" />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
