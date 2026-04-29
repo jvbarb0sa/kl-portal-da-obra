@@ -347,10 +347,14 @@ function RestrictedSocialHub() {
 
 export default function InternalSocialHub() {
   const { profile, user } = useAuth();
+  const { toast } = useToast();
   const hasAccess = canAccessSocialHub(profile?.full_name, user?.email);
   const [creatives, setCreatives] = useState<SocialCreative[]>(initialCreatives);
   const [selected, setSelected] = useState<SocialCreative | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loadingCreatives, setLoadingCreatives] = useState(true);
+  const [savingCreative, setSavingCreative] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
   const [query, setQuery] = useState('');
