@@ -253,7 +253,7 @@ function CreativePreview({ creative, compact = false }: { creative: SocialCreati
   );
 }
 
-function KpiCard({ title, value, description, icon: Icon, tone }: { title: string; value: number; description: string; icon: LucideIcon; tone: string }) {
+function KpiCard({ title, value, description, context, icon: Icon, tone }: { title: string; value: number; description: string; context: string; icon: LucideIcon; tone: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -270,6 +270,7 @@ function KpiCard({ title, value, description, icon: Icon, tone }: { title: strin
         </div>
       </div>
       <p className="mt-4 text-[12px] font-medium leading-relaxed text-muted-foreground">{description}</p>
+      <p className="mt-3 rounded-[6px] border border-border bg-background px-2 py-1.5 text-[11px] font-semibold text-muted-foreground">{context}</p>
     </motion.div>
   );
 }
