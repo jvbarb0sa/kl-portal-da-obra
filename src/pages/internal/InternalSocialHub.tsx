@@ -733,6 +733,11 @@ export default function InternalSocialHub() {
     setIsOnboardingOpen(false);
   };
 
+  const restartOnboarding = () => {
+    setOnboardingStep(0);
+    setIsOnboardingOpen(true);
+  };
+
   const openCreateDialog = (status: SocialStatus = 'briefing') => {
     setEditingId(null);
     setForm({ ...emptyCreativeForm, status, plannedDate: new Date().toISOString().slice(0, 10) });
