@@ -587,6 +587,12 @@ export default function InternalSocialHub() {
         </div>
       </section>
 
+      {loadingCreatives && (
+        <section className="rounded-[6px] border border-border bg-card p-4 text-[13px] font-semibold text-muted-foreground">
+          Sincronizando criativos do Social Hub...
+        </section>
+      )}
+
       <section className="grid gap-3 md:grid-cols-4">
         <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." context="Sem comparação anterior ainda" icon={Send} tone="border-border bg-foreground text-background" />
         <KpiCard title="Prontos" value={metrics.ready} description="Peças finalizadas aguardando janela de postagem." context={`${metrics.ready} de ${creatives.length} no fluxo`} icon={CheckCircle2} tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]" />
