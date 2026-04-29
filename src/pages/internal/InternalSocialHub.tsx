@@ -598,6 +598,20 @@ export default function InternalSocialHub() {
     });
   }, [creatives]);
 
+  const weekDays = useMemo(() => {
+    const today = new Date();
+    const start = new Date(today);
+    start.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+    return Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(start);
+      day.setDate(start.getDate() + index);
+      const key = day.toISOString().slice(0, 10);
+      return { day, key, items: creatives.filter((item) => item.plannedDate === key) };
+    });
+  }, [creatives]);
+
+  const visibleCalendarDays = calendarView === 'month' ? calendarDays : weekDays;
+
   const moveSelectedTo = async (status: SocialStatus) => {
     if (!selected) return;
     const postedDate = status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate;
