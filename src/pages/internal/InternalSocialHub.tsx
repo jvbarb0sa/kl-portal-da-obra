@@ -215,6 +215,41 @@ function previewToneFromStatus(status: SocialStatus): SocialCreative['previewTon
   return 'neutral';
 }
 
+function creativeFromRow(row: SocialCreativeRow): SocialCreative {
+  return {
+    id: row.id,
+    title: row.title,
+    campaign: row.campaign,
+    channel: row.channel,
+    format: row.format,
+    owner: row.owner,
+    status: row.status,
+    priority: row.priority,
+    plannedDate: row.planned_date,
+    postedDate: row.posted_date ?? undefined,
+    caption: row.caption || 'Copy ainda não definida.',
+    notes: row.notes || 'Sem observações internas.',
+    postUrl: row.post_url ?? undefined,
+    checklist: createChecklist(row.status),
+    previewTone: previewToneFromStatus(row.status),
+  };
+}
+
+function formFromCreative(creative: SocialCreative): CreativeForm {
+  return {
+    title: creative.title,
+    campaign: creative.campaign,
+    channel: creative.channel,
+    format: creative.format,
+    owner: creative.owner,
+    status: creative.status,
+    priority: creative.priority,
+    plannedDate: creative.plannedDate,
+    caption: creative.caption,
+    notes: creative.notes,
+  };
+}
+
 function StatusBadge({ status }: { status: SocialStatus }) {
   const meta = statusMeta[status];
   const Icon = meta.icon;
