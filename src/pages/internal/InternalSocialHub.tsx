@@ -837,6 +837,10 @@ export default function InternalSocialHub() {
                 <BriefcaseBusiness className="h-3.5 w-3.5 text-primary" />
                 LinkedIn
               </button>
+              <Button type="button" variant="outline" className="gap-2" onClick={restartOnboarding}>
+                <Sparkles className="h-4 w-4" />
+                Tour guiado
+              </Button>
             </div>
           </div>
 
