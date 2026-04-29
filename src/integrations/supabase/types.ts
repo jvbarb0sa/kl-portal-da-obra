@@ -974,8 +974,39 @@ export type Database = {
           },
         ]
       }
+      social_creative_comments: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          creative_id: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string
+          creative_id: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          creative_id?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       social_creatives: {
         Row: {
+          approval_note: string
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
           campaign: string
           caption: string
           channel: Database["public"]["Enums"]["social_creative_channel"]
@@ -995,6 +1026,10 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          approval_note?: string
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           campaign?: string
           caption?: string
           channel?: Database["public"]["Enums"]["social_creative_channel"]
@@ -1014,6 +1049,10 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          approval_note?: string
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           campaign?: string
           caption?: string
           channel?: Database["public"]["Enums"]["social_creative_channel"]

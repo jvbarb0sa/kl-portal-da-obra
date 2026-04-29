@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowUpRight,
   BadgeCheck,
+  CalendarCheck,
   CalendarDays,
   CheckCircle2,
   CircleDot,
@@ -13,6 +14,7 @@ import {
   FileText,
   LockKeyhole,
   Megaphone,
+  MessageCircle,
   MessageSquareText,
   Plus,
   PlaySquare,
@@ -22,8 +24,10 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  ThumbsUp,
   Timer,
   UserRound,
+  XCircle,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
@@ -40,6 +44,7 @@ import { cn } from '@/lib/utils';
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
 type CreativePriority = 'high' | 'medium' | 'low';
+type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 
 type SocialCreative = {
   id: string;
@@ -55,8 +60,20 @@ type SocialCreative = {
   caption: string;
   notes: string;
   postUrl?: string;
+  approvalStatus: ApprovalStatus;
+  approvalNote: string;
+  approvedAt?: string;
   checklist: { label: string; done: boolean }[];
   previewTone: 'primary' | 'info' | 'success' | 'warning' | 'neutral';
+};
+
+type SocialComment = {
+  id: string;
+  creativeId: string;
+  authorId: string;
+  authorName: string;
+  content: string;
+  createdAt: string;
 };
 
 type CreativeForm = {
@@ -161,6 +178,17 @@ type SocialCreativeRow = {
   caption: string;
   notes: string;
   post_url: string | null;
+  approval_status?: ApprovalStatus;
+  approval_note?: string;
+  approved_at?: string | null;
+};
+
+type SocialCommentRow = {
+  id: string;
+  creative_id: string;
+  author_id: string;
+  content: string;
+  created_at: string;
 };
 
 function normalizeText(value?: string | null) {
@@ -198,6 +226,10 @@ function formatDate(date: string) {
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(`${date}T12:00:00`));
 }
 
+function formatDateTime(value: string) {
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
+}
+
 function createChecklist(status: SocialStatus) {
   return [
     { label: 'Briefing definido', done: true },
@@ -230,9 +262,18 @@ function creativeFromRow(row: SocialCreativeRow): SocialCreative {
     caption: row.caption || 'Copy ainda não definida.',
     notes: row.notes || 'Sem observações internas.',
     postUrl: row.post_url ?? undefined,
+    approvalStatus: row.approval_status ?? 'pending',
+    approvalNote: row.approval_note ?? '',
+    approvedAt: row.approved_at ?? undefined,
     checklist: createChecklist(row.status),
     previewTone: previewToneFromStatus(row.status),
   };
+}
+
+function approvalLabel(status: ApprovalStatus) {
+  if (status === 'approved') return 'Aprovado';
+  if (status === 'rejected') return 'Ajustes pedidos';
+  return 'Pendente';
 }
 
 function formFromCreative(creative: SocialCreative): CreativeForm {
@@ -355,6 +396,11 @@ export default function InternalSocialHub() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loadingCreatives, setLoadingCreatives] = useState(true);
   const [savingCreative, setSavingCreative] = useState(false);
+  const [comments, setComments] = useState<SocialComment[]>([]);
+  const [commentDraft, setCommentDraft] = useState('');
+  const [approvalNote, setApprovalNote] = useState('');
+  const [savingComment, setSavingComment] = useState(false);
+  const [savingApproval, setSavingApproval] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
   const [query, setQuery] = useState('');
@@ -379,7 +425,7 @@ export default function InternalSocialHub() {
       setLoadingCreatives(true);
       const { data, error } = await supabase
         .from('social_creatives')
-        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url')
+        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at')
         .order('planned_date', { ascending: true });
 
       if (!active) return;
@@ -391,12 +437,34 @@ export default function InternalSocialHub() {
       setLoadingCreatives(false);
     };
 
+    const loadComments = async () => {
+      const { data, error } = await (supabase as any)
+        .from('social_creative_comments')
+        .select('id,creative_id,author_id,content,created_at')
+        .order('created_at', { ascending: false });
+
+      if (!active) return;
+      if (error) {
+        toast({ title: 'Erro ao carregar comentários', description: error.message, variant: 'destructive' });
+      } else {
+        setComments(((data ?? []) as SocialCommentRow[]).map((row) => ({
+          id: row.id,
+          creativeId: row.creative_id,
+          authorId: row.author_id,
+          authorName: row.author_id === user?.id ? (profile?.full_name || 'Você') : 'Equipe KL',
+          content: row.content,
+          createdAt: row.created_at,
+        })));
+      }
+    };
+
     loadCreatives();
+    loadComments();
 
     return () => {
       active = false;
     };
-  }, [hasAccess, toast]);
+  }, [hasAccess, profile?.full_name, toast, user?.id]);
 
   const metrics = useMemo(() => ({
     posted: creatives.filter((item) => item.status === 'posted').length,
@@ -431,6 +499,21 @@ export default function InternalSocialHub() {
     .sort((a, b) => a.plannedDate.localeCompare(b.plannedDate))
     .slice(0, 4), [creatives]);
 
+  const selectedComments = useMemo(() => comments.filter((comment) => comment.creativeId === selected?.id), [comments, selected?.id]);
+
+  const calendarDays = useMemo(() => {
+    const now = new Date();
+    const first = new Date(now.getFullYear(), now.getMonth(), 1);
+    const start = new Date(first);
+    start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+    return Array.from({ length: 35 }, (_, index) => {
+      const day = new Date(start);
+      day.setDate(start.getDate() + index);
+      const key = day.toISOString().slice(0, 10);
+      return { day, key, items: creatives.filter((item) => item.plannedDate === key) };
+    });
+  }, [creatives]);
+
   const moveSelectedTo = async (status: SocialStatus) => {
     if (!selected) return;
     const postedDate = status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate;
@@ -445,6 +528,63 @@ export default function InternalSocialHub() {
     if (error) {
       toast({ title: 'Erro ao atualizar status', description: error.message, variant: 'destructive' });
     }
+  };
+
+  const submitApproval = async (approvalStatus: ApprovalStatus) => {
+    if (!selected) return;
+    setSavingApproval(true);
+    const nextStatus: SocialStatus = approvalStatus === 'approved' ? 'approved' : 'waiting_approval';
+    const approvedAt = approvalStatus === 'approved' ? new Date().toISOString() : undefined;
+    const updated = {
+      ...selected,
+      status: nextStatus,
+      approvalStatus,
+      approvalNote: approvalNote.trim(),
+      approvedAt,
+      checklist: createChecklist(nextStatus),
+      previewTone: previewToneFromStatus(nextStatus),
+    };
+
+    const { error } = await supabase
+      .from('social_creatives')
+      .update({
+        status: nextStatus,
+        approval_status: approvalStatus,
+        approval_note: approvalNote.trim(),
+        approved_at: approvedAt ?? null,
+        approved_by: approvalStatus === 'approved' ? user?.id ?? null : null,
+        updated_by: user?.id ?? null,
+      } as any)
+      .eq('id', selected.id);
+
+    setSavingApproval(false);
+    if (error) {
+      toast({ title: 'Erro ao registrar aprovação', description: error.message, variant: 'destructive' });
+      return;
+    }
+    setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
+    setSelected(updated);
+    setApprovalNote('');
+    toast({ title: approvalStatus === 'approved' ? 'Criativo aprovado' : 'Ajustes registrados', description: 'A decisão foi sincronizada no Social Hub.' });
+  };
+
+  const addComment = async () => {
+    if (!selected || !commentDraft.trim() || !user?.id) return;
+    setSavingComment(true);
+    const { data, error } = await (supabase as any)
+      .from('social_creative_comments')
+      .insert({ creative_id: selected.id, author_id: user.id, content: commentDraft.trim() })
+      .select('id,creative_id,author_id,content,created_at')
+      .single();
+
+    setSavingComment(false);
+    if (error) {
+      toast({ title: 'Erro ao comentar', description: error.message, variant: 'destructive' });
+      return;
+    }
+    const row = data as SocialCommentRow;
+    setComments((current) => [{ id: row.id, creativeId: row.creative_id, authorId: row.author_id, authorName: profile?.full_name || 'Você', content: row.content, createdAt: row.created_at }, ...current]);
+    setCommentDraft('');
   };
 
   const finishOnboarding = () => {
@@ -492,8 +632,8 @@ export default function InternalSocialHub() {
     };
 
     const query = editingId
-      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url').single()
-      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url').single();
+      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at').single()
+      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at').single();
 
     const { data, error } = await query;
     setSavingCreative(false);
@@ -669,6 +809,49 @@ export default function InternalSocialHub() {
                 </div>
               </button>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-[6px] border border-border bg-card p-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-foreground">Calendário de publicações</h2>
+            <p className="mt-1 text-[12px] font-medium text-muted-foreground">Visão mensal das datas planejadas para cada criativo.</p>
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-background px-3 py-2 text-[12px] font-bold text-foreground">
+            <CalendarCheck className="h-4 w-4 text-primary" />
+            {new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date())}
+          </div>
+        </div>
+        <div className="mt-5 overflow-x-auto">
+          <div className="min-w-[760px] rounded-[6px] border border-border bg-background">
+            <div className="grid grid-cols-7 border-b border-border bg-card">
+              {['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((day) => (
+                <div key={day} className="border-r border-border/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground last:border-r-0">{day}</div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7">
+              {calendarDays.map(({ day, key, items }) => {
+                const inMonth = day.getMonth() === new Date().getMonth();
+                return (
+                  <div key={key} className={cn('min-h-[112px] border-r border-t border-border/40 p-2 last:border-r-0', !inMonth && 'bg-muted/20 text-muted-foreground')}>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="font-mono text-[12px] font-bold text-foreground">{day.getDate()}</span>
+                      {items.length > 0 && <span className="rounded-[6px] border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">{items.length}</span>}
+                    </div>
+                    <div className="space-y-1.5">
+                      {items.slice(0, 3).map((item) => (
+                        <button key={item.id} type="button" onClick={() => setSelected(item)} className="w-full rounded-[4px] border border-border bg-card px-2 py-1.5 text-left hover:border-primary/40">
+                          <p className="truncate text-[11px] font-bold text-foreground">{item.title}</p>
+                          <p className="mt-0.5 truncate text-[10px] font-semibold text-muted-foreground">{channelLabel(item.channel)} · {statusMeta[item.status].label}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
@@ -859,6 +1042,54 @@ export default function InternalSocialHub() {
                     </div>
                   </div>
 
+                  <div className="rounded-[6px] border border-border bg-background p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                        <ThumbsUp className="h-4 w-4 text-primary" />
+                        Aprovação
+                      </div>
+                      <span className={cn('rounded-[6px] border px-2 py-1 text-[11px] font-bold', selected.approvalStatus === 'approved' && 'border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]', selected.approvalStatus === 'rejected' && 'border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] text-foreground', selected.approvalStatus === 'pending' && 'border-border bg-card text-muted-foreground')}>{approvalLabel(selected.approvalStatus)}</span>
+                    </div>
+                    {selected.approvalNote && <p className="mt-3 rounded-[6px] border border-border bg-card p-3 text-[13px] font-medium leading-relaxed text-foreground">{selected.approvalNote}</p>}
+                    {selected.approvedAt && <p className="mt-2 text-[11px] font-semibold text-muted-foreground">Aprovado em {formatDateTime(selected.approvedAt)}</p>}
+                    <Textarea value={approvalNote} onChange={(event) => setApprovalNote(event.target.value)} placeholder="Observação da decisão..." className="mt-3 min-h-20 bg-card text-[13px]" />
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" onClick={() => submitApproval('rejected')} disabled={savingApproval}>
+                        <XCircle className="h-4 w-4" />
+                        Pedir ajustes
+                      </Button>
+                      <Button type="button" onClick={() => submitApproval('approved')} disabled={savingApproval}>
+                        <BadgeCheck className="h-4 w-4" />
+                        Aprovar
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[6px] border border-border bg-background p-4">
+                    <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                      <MessageCircle className="h-4 w-4 text-primary" />
+                      Comentários
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <Input value={commentDraft} onChange={(event) => setCommentDraft(event.target.value)} placeholder="Adicionar comentário interno..." className="bg-card" />
+                      <Button type="button" onClick={addComment} disabled={savingComment || !commentDraft.trim()}>
+                        <Send className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="mt-4 space-y-2">
+                      {selectedComments.length === 0 && <p className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[12px] font-medium text-muted-foreground">Nenhum comentário ainda.</p>}
+                      {selectedComments.map((comment) => (
+                        <div key={comment.id} className="rounded-[6px] border border-border bg-card p-3">
+                          <div className="flex items-center justify-between gap-3 text-[11px] font-bold text-muted-foreground">
+                            <span>{comment.authorName}</span>
+                            <span>{formatDateTime(comment.createdAt)}</span>
+                          </div>
+                          <p className="mt-2 text-[13px] font-medium leading-relaxed text-foreground">{comment.content}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" onClick={() => openEditDialog(selected)}>
                       <Pencil className="h-4 w-4" />
@@ -1007,7 +1238,7 @@ export default function InternalSocialHub() {
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Prévia do criativo</p>
                     <div className="mt-3 rounded-[6px] border border-border bg-card p-3">
-                      <CreativePreview creative={{ id: 'preview', title: form.title.trim() || 'Título do criativo', campaign: form.campaign.trim() || 'Campanha Social HUB', channel: form.channel, format: form.format.trim() || 'Post', owner: form.owner, status: form.status, priority: form.priority, plannedDate: form.plannedDate, caption: form.caption, notes: form.notes, checklist: createChecklist(form.status), previewTone: previewToneFromStatus(form.status) }} />
+                      <CreativePreview creative={{ id: 'preview', title: form.title.trim() || 'Título do criativo', campaign: form.campaign.trim() || 'Campanha Social HUB', channel: form.channel, format: form.format.trim() || 'Post', owner: form.owner, status: form.status, priority: form.priority, plannedDate: form.plannedDate, caption: form.caption, notes: form.notes, approvalStatus: 'pending', approvalNote: '', checklist: createChecklist(form.status), previewTone: previewToneFromStatus(form.status) }} />
                     </div>
                   </div>
                   <div className="rounded-[6px] border border-border bg-card p-4">
