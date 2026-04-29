@@ -1017,7 +1017,7 @@ export default function InternalSocialHub() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-[6px] border border-border bg-background p-1">
               {(['month', 'week'] as CalendarView[]).map((view) => (
-                <button key={view} type="button" onClick={() => setCalendarView(view)} className={cn('rounded-[4px] px-3 py-1.5 text-[12px] font-bold transition-colors', calendarView === view ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                <button key={view} type="button" aria-pressed={calendarView === view} onClick={() => setCalendarView(view)} className={cn('rounded-[4px] px-3 py-1.5 text-[12px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background', calendarView === view ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:text-foreground')}>
                   {view === 'month' ? 'Mês' : 'Semana'}
                 </button>
               ))}
@@ -1055,7 +1055,7 @@ export default function InternalSocialHub() {
                     </div>
                     <div className="space-y-1.5">
                       {items.slice(0, calendarView === 'month' ? 3 : 8).map((item) => (
-                        <button key={item.id} type="button" onClick={() => setSelected(item)} className={cn('w-full rounded-[4px] border bg-card text-left hover:border-primary/60', calendarView === 'month' ? 'px-2 py-1.5' : 'px-3 py-2.5', getSmartState(item).label === 'Atrasado' ? 'border-status-error/50' : getSmartState(item).label === 'Aguardando decisão' ? 'border-status-warning/60' : 'border-primary/25')}>
+                        <button key={item.id} type="button" aria-label={`Abrir criativo ${item.title}`} onClick={() => setSelected(item)} className={cn('w-full rounded-[4px] border bg-card text-left transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background', calendarView === 'month' ? 'px-2 py-1.5' : 'px-3 py-2.5', getSmartState(item).label === 'Atrasado' ? 'border-status-error/50 hover:border-status-error focus-visible:border-status-error' : getSmartState(item).label === 'Aguardando decisão' ? 'border-status-warning/60 hover:border-status-warning focus-visible:border-status-warning' : 'border-primary/25 hover:border-primary/70 focus-visible:border-primary')}>
                           <p className="truncate text-[11px] font-bold text-foreground">{item.title}</p>
                           <p className="mt-0.5 truncate text-[10px] font-semibold text-muted-foreground">{channelLabel(item.channel)} · {statusMeta[item.status].label}</p>
                         </button>
