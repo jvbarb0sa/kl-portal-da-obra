@@ -438,9 +438,13 @@ export default function InternalSocialHub() {
   const [loadingCreatives, setLoadingCreatives] = useState(true);
   const [savingCreative, setSavingCreative] = useState(false);
   const [comments, setComments] = useState<SocialComment[]>([]);
+  const [assets, setAssets] = useState<SocialAsset[]>([]);
   const [commentDraft, setCommentDraft] = useState('');
+  const [referenceUrl, setReferenceUrl] = useState('');
+  const [referenceName, setReferenceName] = useState('');
   const [approvalNote, setApprovalNote] = useState('');
   const [savingComment, setSavingComment] = useState(false);
+  const [savingAsset, setSavingAsset] = useState(false);
   const [savingApproval, setSavingApproval] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [form, setForm] = useState<CreativeForm>(emptyCreativeForm);
@@ -499,8 +503,32 @@ export default function InternalSocialHub() {
       }
     };
 
+    const loadAssets = async () => {
+      const { data, error } = await (supabase as any)
+        .from('social_creative_assets')
+        .select('id,creative_id,asset_type,name,file_path,external_url,description,created_at')
+        .order('created_at', { ascending: false });
+
+      if (!active) return;
+      if (error) {
+        toast({ title: 'Erro ao carregar anexos', description: error.message, variant: 'destructive' });
+      } else {
+        setAssets(((data ?? []) as SocialAssetRow[]).map((row) => ({
+          id: row.id,
+          creativeId: row.creative_id,
+          type: row.asset_type,
+          name: row.name,
+          filePath: row.file_path ?? undefined,
+          externalUrl: row.external_url ?? undefined,
+          description: row.description,
+          createdAt: row.created_at,
+        })));
+      }
+    };
+
     loadCreatives();
     loadComments();
+    loadAssets();
 
     return () => {
       active = false;
@@ -541,6 +569,8 @@ export default function InternalSocialHub() {
     .slice(0, 4), [creatives]);
 
   const selectedComments = useMemo(() => comments.filter((comment) => comment.creativeId === selected?.id), [comments, selected?.id]);
+  const selectedAssets = useMemo(() => assets.filter((asset) => asset.creativeId === selected?.id), [assets, selected?.id]);
+  const urgentStates = useMemo(() => creatives.filter((creative) => ['Atrasado', 'Planejado para hoje', 'Aguardando decisão', 'Com ajustes pedidos'].includes(getSmartState(creative).label)).slice(0, 4), [creatives]);
 
   const calendarDays = useMemo(() => {
     const now = new Date();
