@@ -974,6 +974,45 @@ export type Database = {
           },
         ]
       }
+      social_creative_assets: {
+        Row: {
+          asset_type: string
+          created_at: string
+          created_by: string | null
+          creative_id: string
+          description: string
+          external_url: string | null
+          file_path: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          asset_type?: string
+          created_at?: string
+          created_by?: string | null
+          creative_id: string
+          description?: string
+          external_url?: string | null
+          file_path?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          asset_type?: string
+          created_at?: string
+          created_by?: string | null
+          creative_id?: string
+          description?: string
+          external_url?: string | null
+          file_path?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       social_creative_comments: {
         Row: {
           author_id: string
