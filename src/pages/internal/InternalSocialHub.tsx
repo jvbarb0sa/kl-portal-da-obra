@@ -164,6 +164,23 @@ function formatDate(date: string) {
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(`${date}T12:00:00`));
 }
 
+function createChecklist(status: SocialStatus) {
+  return [
+    { label: 'Briefing definido', done: true },
+    { label: 'Criativo produzido', done: ['production', 'waiting_approval', 'approved', 'ready', 'posted'].includes(status) },
+    { label: 'Aprovação concluída', done: ['approved', 'ready', 'posted'].includes(status) },
+    { label: 'Publicado', done: status === 'posted' },
+  ];
+}
+
+function previewToneFromStatus(status: SocialStatus): SocialCreative['previewTone'] {
+  if (status === 'approved' || status === 'posted') return 'success';
+  if (status === 'ready') return 'primary';
+  if (status === 'waiting_approval') return 'warning';
+  if (status === 'production') return 'info';
+  return 'neutral';
+}
+
 function StatusBadge({ status }: { status: SocialStatus }) {
   const meta = statusMeta[status];
   const Icon = meta.icon;
