@@ -883,7 +883,7 @@ export default function InternalSocialHub() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={isCreateOpen} onOpenChange={(open) => { setIsCreateOpen(open); if (!open) setFormError(''); }}>
+      <Dialog open={isCreateOpen} onOpenChange={(open) => { setIsCreateOpen(open); if (!open) { setFormError(''); setEditingId(null); } }}>
         <DialogContent className="max-h-[90vh] max-w-6xl overflow-y-auto p-0">
           <form onSubmit={createCreative} noValidate>
             <div className="border-b border-border bg-background p-5 md:p-6">
@@ -893,9 +893,9 @@ export default function InternalSocialHub() {
                     <Sparkles className="h-5 w-5" />
                   </div>
                   <div>
-                    <DialogTitle className="text-2xl text-foreground">Novo criativo</DialogTitle>
+                    <DialogTitle className="text-2xl text-foreground">{editingId ? 'Editar criativo' : 'Novo criativo'}</DialogTitle>
                     <DialogDescription className="mt-1 text-[14px] font-medium">
-                      Registre a peça com contexto, prioridade e data antes de entrar no pipeline.
+                      {editingId ? 'Atualize contexto, prioridade, status e conteúdo do criativo.' : 'Registre a peça com contexto, prioridade e data antes de entrar no pipeline.'}
                     </DialogDescription>
                   </div>
                 </div>
@@ -1019,8 +1019,8 @@ export default function InternalSocialHub() {
             </div>
 
             <DialogFooter className="border-t border-border bg-background p-5 md:p-6">
-              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
-              <Button type="submit" className="gap-2"><Sparkles className="h-4 w-4" />Criar criativo</Button>
+              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)} disabled={savingCreative}>Cancelar</Button>
+              <Button type="submit" className="gap-2" disabled={savingCreative}><Sparkles className="h-4 w-4" />{savingCreative ? 'Salvando...' : editingId ? 'Salvar alterações' : 'Criar criativo'}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
