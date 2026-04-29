@@ -334,6 +334,11 @@ export default function InternalSocialHub() {
     setIsOnboardingOpen(false);
   };
 
+  const openCreateCreative = (status: SocialStatus = 'briefing') => {
+    setForm({ ...emptyCreativeForm, status, plannedDate: new Date().toISOString().slice(0, 10) });
+    setIsCreateOpen(true);
+  };
+
   const createCreative = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const newCreative: SocialCreative = {
@@ -381,7 +386,7 @@ export default function InternalSocialHub() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button className="gap-2" onClick={() => setIsCreateOpen(true)}>
+              <Button className="gap-2" onClick={() => openCreateCreative()}>
                 <Sparkles className="h-4 w-4" />
                 Novo criativo
               </Button>
