@@ -853,6 +853,10 @@ export default function InternalSocialHub() {
                   </div>
 
                   <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" onClick={() => openEditDialog(selected)}>
+                      <Pencil className="h-4 w-4" />
+                      Editar
+                    </Button>
                     <Button variant="outline" onClick={() => moveSelectedTo('approved')} disabled={selected.status === 'approved'}>
                       <BadgeCheck className="h-4 w-4" />
                       Marcar aprovado
