@@ -816,6 +816,49 @@ export default function InternalSocialHub() {
       <section className="rounded-[6px] border border-border bg-card p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
+            <h2 className="font-display text-lg font-semibold text-foreground">Calendário de publicações</h2>
+            <p className="mt-1 text-[12px] font-medium text-muted-foreground">Visão mensal das datas planejadas para cada criativo.</p>
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-background px-3 py-2 text-[12px] font-bold text-foreground">
+            <CalendarCheck className="h-4 w-4 text-primary" />
+            {new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date())}
+          </div>
+        </div>
+        <div className="mt-5 overflow-x-auto">
+          <div className="min-w-[760px] rounded-[6px] border border-border bg-background">
+            <div className="grid grid-cols-7 border-b border-border bg-card">
+              {['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((day) => (
+                <div key={day} className="border-r border-border/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground last:border-r-0">{day}</div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7">
+              {calendarDays.map(({ day, key, items }) => {
+                const inMonth = day.getMonth() === new Date().getMonth();
+                return (
+                  <div key={key} className={cn('min-h-[112px] border-r border-t border-border/40 p-2 last:border-r-0', !inMonth && 'bg-muted/20 text-muted-foreground')}>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="font-mono text-[12px] font-bold text-foreground">{day.getDate()}</span>
+                      {items.length > 0 && <span className="rounded-[6px] border border-border bg-card px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">{items.length}</span>}
+                    </div>
+                    <div className="space-y-1.5">
+                      {items.slice(0, 3).map((item) => (
+                        <button key={item.id} type="button" onClick={() => setSelected(item)} className="w-full rounded-[4px] border border-border bg-card px-2 py-1.5 text-left hover:border-primary/40">
+                          <p className="truncate text-[11px] font-bold text-foreground">{item.title}</p>
+                          <p className="mt-0.5 truncate text-[10px] font-semibold text-muted-foreground">{channelLabel(item.channel)} · {statusMeta[item.status].label}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-[6px] border border-border bg-card p-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
             <h2 className="font-display text-lg font-semibold text-foreground">Pipeline criativo</h2>
             <p className="mt-1 text-[12px] font-medium text-muted-foreground">Da ideia ao post publicado, sem perder aprovações no caminho.</p>
           </div>
