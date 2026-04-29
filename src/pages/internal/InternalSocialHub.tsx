@@ -174,6 +174,7 @@ function priorityLabel(priority: CreativePriority) {
 }
 
 function formatDate(date: string) {
+  if (!date) return 'Sem data';
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(`${date}T12:00:00`));
 }
 
