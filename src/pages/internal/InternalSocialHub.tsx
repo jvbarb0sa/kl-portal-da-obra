@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/components/AuthProvider';
@@ -127,6 +128,18 @@ const emptyCreativeForm: CreativeForm = {
   caption: '',
   notes: '',
 };
+
+const channelOptions: { value: SocialChannel; label: string; description: string; icon: LucideIcon }[] = [
+  { value: 'instagram', label: 'Instagram', description: 'Post para o perfil oficial', icon: Camera },
+  { value: 'linkedin', label: 'LinkedIn', description: 'Conteúdo institucional', icon: BriefcaseBusiness },
+  { value: 'both', label: 'Ambos', description: 'Publicar nas duas redes', icon: Megaphone },
+];
+
+const priorityOptions: { value: CreativePriority; label: string; description: string }[] = [
+  { value: 'high', label: 'Alta', description: 'Precisa avançar primeiro' },
+  { value: 'medium', label: 'Média', description: 'Prioridade padrão' },
+  { value: 'low', label: 'Baixa', description: 'Pode aguardar' },
+];
 
 const SOCIAL_HUB_ONBOARDING_KEY = 'kl-social-hub-onboarding-seen';
 
