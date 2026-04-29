@@ -334,11 +334,6 @@ export default function InternalSocialHub() {
     setIsOnboardingOpen(false);
   };
 
-  const openCreateCreative = (status: SocialStatus = 'briefing') => {
-    setForm({ ...emptyCreativeForm, status, plannedDate: new Date().toISOString().slice(0, 10) });
-    setIsCreateOpen(true);
-  };
-
   const createCreative = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const newCreative: SocialCreative = {
@@ -386,7 +381,7 @@ export default function InternalSocialHub() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button className="gap-2" onClick={() => openCreateCreative()}>
+              <Button className="gap-2" onClick={() => setIsCreateOpen(true)}>
                 <Sparkles className="h-4 w-4" />
                 Novo criativo
               </Button>
@@ -413,10 +408,8 @@ export default function InternalSocialHub() {
             </div>
             <div className="mt-5 space-y-3">
               {upcoming.length === 0 && (
-                <div className="rounded-[6px] border border-dashed border-border bg-card p-4">
-                  <p className="text-[13px] font-bold text-foreground">Sem entregas na semana</p>
-                  <p className="mt-1 text-[12px] font-medium leading-relaxed text-muted-foreground">Crie uma peça em briefing para ela entrar no ritmo de produção.</p>
-                  <Button size="sm" className="mt-3" onClick={() => openCreateCreative('briefing')}><Sparkles className="h-4 w-4" />Criar briefing</Button>
+                <div className="rounded-[6px] border border-dashed border-border bg-card p-4 text-[12px] font-medium leading-relaxed text-muted-foreground">
+                  Nenhuma entrega planejada ainda. Crie o primeiro criativo para iniciar o fluxo.
                 </div>
               )}
               {upcoming.slice(0, 3).map((item) => (
@@ -480,10 +473,8 @@ export default function InternalSocialHub() {
           </div>
           <div className="mt-5 grid gap-3 md:grid-cols-2">
             {upcoming.length === 0 && (
-              <div className="rounded-[6px] border border-dashed border-border bg-background p-5 md:col-span-2">
-                <p className="font-display text-lg font-semibold text-foreground">Agenda limpa</p>
-                <p className="mt-2 text-[13px] font-medium text-muted-foreground">Cadastre uma publicação já como pronta para alimentar a agenda rapidamente.</p>
-                <Button size="sm" variant="outline" className="mt-4" onClick={() => openCreateCreative('ready')}><CalendarDays className="h-4 w-4" />Criar publicação pronta</Button>
+              <div className="rounded-[6px] border border-dashed border-border bg-background p-5 text-[13px] font-medium text-muted-foreground md:col-span-2">
+                A agenda está zerada. Os próximos criativos aparecerão aqui após o cadastro.
               </div>
             )}
             {upcoming.map((item) => (
@@ -531,12 +522,8 @@ export default function InternalSocialHub() {
                 </div>
                 <div className="space-y-2">
                   {items.length === 0 && (
-                    <div className="rounded-[6px] border border-dashed border-border bg-card p-3">
-                      <p className="text-[11px] font-bold text-foreground">Sem itens</p>
-                      <button type="button" onClick={() => openCreateCreative(status)} className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-primary hover:underline">
-                        <Sparkles className="h-3.5 w-3.5" />
-                        Criar em {statusMeta[status].label.toLowerCase()}
-                      </button>
+                    <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
+                      Vazio
                     </div>
                   )}
                   {items.map((item) => (
@@ -584,11 +571,7 @@ export default function InternalSocialHub() {
           {filteredCreatives.length === 0 && (
             <div className="rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
               <p className="font-display text-lg font-semibold text-foreground">Nenhum criativo cadastrado</p>
-              <p className="mx-auto mt-2 max-w-md text-[13px] font-medium text-muted-foreground">Comece pelo briefing ou cadastre uma peça que já está em aprovação, pronta ou publicada.</p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <Button size="sm" onClick={() => openCreateCreative('briefing')}><Sparkles className="h-4 w-4" />Criar briefing</Button>
-                <Button size="sm" variant="outline" onClick={() => openCreateCreative('waiting_approval')}><Timer className="h-4 w-4" />Criar em aprovação</Button>
-              </div>
+              <p className="mt-2 text-[13px] font-medium text-muted-foreground">Use “Novo criativo” para criar o primeiro post do Social HUB.</p>
             </div>
           )}
           {filteredCreatives.map((item) => (
