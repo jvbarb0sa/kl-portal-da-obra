@@ -323,8 +323,8 @@ function SmartStateBadge({ creative }: { creative: SocialCreative }) {
 function getCalendarMarker(items: SocialCreative[], dayKey: string) {
   const today = new Date().toISOString().slice(0, 10);
   if (dayKey === today) return { label: 'Hoje', tone: 'border-primary bg-primary/10 text-foreground', cell: 'ring-2 ring-primary/45 bg-primary/10' };
-  if (items.some((item) => item.status !== 'posted' && item.plannedDate < today)) return { label: 'Atrasado', tone: 'border-destructive/35 bg-destructive/10 text-destructive', cell: 'bg-destructive/10' };
-  if (items.some((item) => item.status === 'waiting_approval' || item.approvalStatus === 'pending')) return { label: 'Aprovação', tone: 'border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] text-foreground', cell: 'bg-[hsl(var(--status-warning)/0.08)]' };
+  if (items.some((item) => item.status !== 'posted' && item.plannedDate < today)) return { label: 'Atrasado', tone: 'border-status-error/40 bg-status-error/10 text-status-error', cell: 'bg-status-error/10' };
+  if (items.some((item) => item.status === 'waiting_approval' || item.approvalStatus === 'pending')) return { label: 'Aprovação', tone: 'border-status-warning/40 bg-status-warning/15 text-foreground', cell: 'bg-status-warning/10' };
   return null;
 }
 
