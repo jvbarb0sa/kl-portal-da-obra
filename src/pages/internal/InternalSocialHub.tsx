@@ -226,6 +226,10 @@ function formatDate(date: string) {
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(`${date}T12:00:00`));
 }
 
+function formatDateTime(value: string) {
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
+}
+
 function createChecklist(status: SocialStatus) {
   return [
     { label: 'Briefing definido', done: true },
@@ -258,9 +262,18 @@ function creativeFromRow(row: SocialCreativeRow): SocialCreative {
     caption: row.caption || 'Copy ainda não definida.',
     notes: row.notes || 'Sem observações internas.',
     postUrl: row.post_url ?? undefined,
+    approvalStatus: row.approval_status ?? 'pending',
+    approvalNote: row.approval_note ?? '',
+    approvedAt: row.approved_at ?? undefined,
     checklist: createChecklist(row.status),
     previewTone: previewToneFromStatus(row.status),
   };
+}
+
+function approvalLabel(status: ApprovalStatus) {
+  if (status === 'approved') return 'Aprovado';
+  if (status === 'rejected') return 'Ajustes pedidos';
+  return 'Pendente';
 }
 
 function formFromCreative(creative: SocialCreative): CreativeForm {
