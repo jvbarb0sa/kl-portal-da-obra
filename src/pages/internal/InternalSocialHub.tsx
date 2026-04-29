@@ -1113,6 +1113,7 @@ export default function InternalSocialHub() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <StatusBadge status={item.status} />
                   <ChannelBadge channel={item.channel} />
+                  <SmartStateBadge creative={item} />
                   <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-card px-2 py-1 text-[11px] font-semibold text-foreground">
                     <Target className="h-3.5 w-3.5 text-primary" />
                     Prioridade {priorityLabel(item.priority)}
