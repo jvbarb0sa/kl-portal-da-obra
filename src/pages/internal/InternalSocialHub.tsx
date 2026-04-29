@@ -8,9 +8,9 @@ import {
   CheckCircle2,
   CircleDot,
   Clock3,
+  BriefcaseBusiness,
+  Camera,
   FileText,
-  Instagram,
-  Linkedin,
   LockKeyhole,
   Megaphone,
   MessageSquareText,
@@ -243,8 +243,8 @@ function channelLabel(channel: SocialChannel) {
 }
 
 function channelIcon(channel: SocialChannel) {
-  if (channel === 'instagram') return Instagram;
-  if (channel === 'linkedin') return Linkedin;
+  if (channel === 'instagram') return Camera;
+  if (channel === 'linkedin') return BriefcaseBusiness;
   return Megaphone;
 }
 
@@ -377,7 +377,7 @@ export default function InternalSocialHub() {
     const normalizedQuery = normalizeText(query);
     return creatives
       .filter((item) => statusFilter === 'all' || item.status === statusFilter)
-      .filter((item) => channelFilter === 'all' || item.channel === channelFilter || (channelFilter !== 'all' && item.channel === 'both'))
+      .filter((item) => channelFilter === 'all' || item.channel === channelFilter || item.channel === 'both')
       .filter((item) => {
         if (!normalizedQuery) return true;
         return normalizeText(`${item.title} ${item.campaign} ${item.owner} ${item.format}`).includes(normalizedQuery);
@@ -428,11 +428,11 @@ export default function InternalSocialHub() {
                 Novo criativo
               </Button>
               <Button variant="outline" className="gap-2" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')}>
-                <Instagram className="h-4 w-4" />
+                <Camera className="h-4 w-4" />
                 Instagram
               </Button>
               <Button variant="outline" className="gap-2" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')}>
-                <Linkedin className="h-4 w-4" />
+                <BriefcaseBusiness className="h-4 w-4" />
                 LinkedIn
               </Button>
             </div>
@@ -486,13 +486,14 @@ export default function InternalSocialHub() {
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
                 <span className="inline-flex items-center gap-2"><Instagram className="h-4 w-4 text-primary" />Instagram</span>
+                <span className="inline-flex items-center gap-2"><Camera className="h-4 w-4 text-primary" />Instagram</span>
                 <span className="font-mono">{channelSplit.instagram}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-primary" style={{ width: `${Math.min(100, channelSplit.instagram * 16)}%` }} /></div>
             </div>
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
-                <span className="inline-flex items-center gap-2"><Linkedin className="h-4 w-4 text-primary" />LinkedIn</span>
+                <span className="inline-flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4 text-primary" />LinkedIn</span>
                 <span className="font-mono">{channelSplit.linkedin}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-[hsl(var(--status-info))]" style={{ width: `${Math.min(100, channelSplit.linkedin * 16)}%` }} /></div>
