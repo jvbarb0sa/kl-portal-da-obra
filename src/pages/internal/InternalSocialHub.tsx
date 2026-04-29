@@ -16,6 +16,7 @@ import {
   MessageSquareText,
   Plus,
   PlaySquare,
+  Pencil,
   Search,
   Send,
   ShieldCheck,
@@ -32,6 +33,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/components/AuthProvider';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
