@@ -79,6 +79,17 @@ type SocialComment = {
   createdAt: string;
 };
 
+type SocialAsset = {
+  id: string;
+  creativeId: string;
+  type: 'file' | 'reference';
+  name: string;
+  filePath?: string;
+  externalUrl?: string;
+  description: string;
+  createdAt: string;
+};
+
 type CreativeForm = {
   title: string;
   campaign: string;
@@ -191,6 +202,17 @@ type SocialCommentRow = {
   creative_id: string;
   author_id: string;
   content: string;
+  created_at: string;
+};
+
+type SocialAssetRow = {
+  id: string;
+  creative_id: string;
+  asset_type: 'file' | 'reference';
+  name: string;
+  file_path: string | null;
+  external_url: string | null;
+  description: string;
   created_at: string;
 };
 
