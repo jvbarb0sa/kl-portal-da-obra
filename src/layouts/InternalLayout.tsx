@@ -102,7 +102,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
           <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.85, transition: 'opacity 180ms ease' }} />
           {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
           {!collapsed && showSocialHubNewTag && (
-            <span className="rounded-[6px] border border-primary/35 bg-primary/15 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none text-primary">
+            <span className="rounded-[6px] border border-primary/70 bg-primary/25 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none text-primary">
               new
             </span>
           )}
