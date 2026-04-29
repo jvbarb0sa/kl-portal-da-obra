@@ -1028,8 +1028,8 @@ export default function InternalSocialHub() {
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
               <span className="rounded-[6px] border border-primary bg-primary/10 px-2 py-1 text-foreground">Hoje</span>
-              <span className="rounded-[6px] border border-destructive/35 bg-destructive/10 px-2 py-1 text-destructive">Atrasado</span>
-              <span className="rounded-[6px] border border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] px-2 py-1 text-foreground">Aprovação</span>
+              <span className="rounded-[6px] border border-status-error/40 bg-status-error/10 px-2 py-1 text-status-error">Atrasado</span>
+              <span className="rounded-[6px] border border-status-warning/40 bg-status-warning/15 px-2 py-1 text-foreground">Aprovação</span>
             </div>
           </div>
         </div>
@@ -1055,7 +1055,7 @@ export default function InternalSocialHub() {
                     </div>
                     <div className="space-y-1.5">
                       {items.slice(0, calendarView === 'month' ? 3 : 8).map((item) => (
-                        <button key={item.id} type="button" onClick={() => setSelected(item)} className={cn('w-full rounded-[4px] border bg-card text-left hover:border-primary/60', calendarView === 'month' ? 'px-2 py-1.5' : 'px-3 py-2.5', getSmartState(item).label === 'Atrasado' ? 'border-destructive/45' : getSmartState(item).label === 'Aguardando decisão' ? 'border-[hsl(var(--status-warning)/0.55)]' : 'border-primary/25')}>
+                        <button key={item.id} type="button" onClick={() => setSelected(item)} className={cn('w-full rounded-[4px] border bg-card text-left hover:border-primary/60', calendarView === 'month' ? 'px-2 py-1.5' : 'px-3 py-2.5', getSmartState(item).label === 'Atrasado' ? 'border-status-error/50' : getSmartState(item).label === 'Aguardando decisão' ? 'border-status-warning/60' : 'border-primary/25')}>
                           <p className="truncate text-[11px] font-bold text-foreground">{item.title}</p>
                           <p className="mt-0.5 truncate text-[10px] font-semibold text-muted-foreground">{channelLabel(item.channel)} · {statusMeta[item.status].label}</p>
                         </button>
