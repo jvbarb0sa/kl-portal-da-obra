@@ -301,6 +301,22 @@ function approvalLabel(status: ApprovalStatus) {
   return 'Pendente';
 }
 
+function getSmartState(creative: SocialCreative) {
+  const today = new Date().toISOString().slice(0, 10);
+  const planned = creative.plannedDate;
+  if (creative.status !== 'posted' && planned < today) return { label: 'Atrasado', tone: 'border-destructive/35 bg-destructive/10 text-destructive' };
+  if (creative.status !== 'posted' && planned === today) return { label: 'Planejado para hoje', tone: 'border-[hsl(var(--status-info)/0.35)] bg-[hsl(var(--status-info)/0.12)] text-foreground' };
+  if (creative.status === 'waiting_approval') return { label: 'Aguardando decisão', tone: 'border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] text-foreground' };
+  if (creative.approvalStatus === 'rejected') return { label: 'Com ajustes pedidos', tone: 'border-[hsl(var(--status-warning)/0.4)] bg-[hsl(var(--status-warning)/0.14)] text-foreground' };
+  if (creative.status === 'ready') return { label: 'Pronto para publicar', tone: 'border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]' };
+  return { label: 'Dentro do fluxo', tone: 'border-border bg-card text-muted-foreground' };
+}
+
+function SmartStateBadge({ creative }: { creative: SocialCreative }) {
+  const state = getSmartState(creative);
+  return <span className={cn('inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-1 text-[11px] font-bold', state.tone)}><AlertCircle className="h-3.5 w-3.5" />{state.label}</span>;
+}
+
 function formFromCreative(creative: SocialCreative): CreativeForm {
   return {
     title: creative.title,
