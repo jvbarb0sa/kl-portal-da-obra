@@ -598,29 +598,35 @@ export default function InternalSocialHub() {
             <h2 className="font-display text-lg font-semibold text-foreground">Biblioteca de criativos</h2>
             <p className="mt-1 text-[12px] font-medium text-muted-foreground">Busca, filtros e reconhecimento rápido das peças.</p>
           </div>
-          <div className="flex flex-col gap-2 md:flex-row">
-            <div className="relative md:w-72">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar criativo..." className="bg-card pl-9 placeholder:text-muted-foreground" />
+          {creatives.length > 0 && (
+            <div className="flex flex-col gap-2 md:flex-row">
+              <div className="relative md:w-72">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar criativo..." className="bg-card pl-9 placeholder:text-muted-foreground" />
+              </div>
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as SocialStatus | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
+                <option value="all">Todos os status</option>
+                {pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}
+              </select>
+              <select value={channelFilter} onChange={(event) => setChannelFilter(event.target.value as SocialChannel | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
+                <option value="all">Todos os canais</option>
+                <option value="instagram">Instagram</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="both">Ambos</option>
+              </select>
             </div>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as SocialStatus | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
-              <option value="all">Todos os status</option>
-              {pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}
-            </select>
-            <select value={channelFilter} onChange={(event) => setChannelFilter(event.target.value as SocialChannel | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
-              <option value="all">Todos os canais</option>
-              <option value="instagram">Instagram</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="both">Ambos</option>
-            </select>
-          </div>
+          )}
         </div>
 
         <div className="mt-5 grid gap-3">
           {filteredCreatives.length === 0 && (
             <div className="rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
-              <p className="font-display text-lg font-semibold text-foreground">Nenhum criativo cadastrado</p>
-              <p className="mt-2 text-[13px] font-medium text-muted-foreground">Use “Novo criativo” para criar o primeiro post do Social HUB.</p>
+              <p className="font-display text-lg font-semibold text-foreground">Comece pelo primeiro briefing</p>
+              <p className="mx-auto mt-2 max-w-md text-[13px] font-medium text-muted-foreground">A biblioteca será preenchida automaticamente conforme os criativos entrarem no pipeline.</p>
+              <Button className="mt-4 gap-2" onClick={() => { setForm({ ...emptyCreativeForm, plannedDate: new Date().toISOString().slice(0, 10), status: 'briefing' }); setIsCreateOpen(true); }}>
+                <Plus className="h-4 w-4" />
+                Criar primeiro briefing
+              </Button>
             </div>
           )}
           {filteredCreatives.map((item) => (
