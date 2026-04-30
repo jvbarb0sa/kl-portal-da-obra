@@ -71,6 +71,7 @@ type SocialCreative = {
   caption: string;
   notes: string;
   postUrl?: string;
+  coverUrl?: string;
   approvalStatus: ApprovalStatus;
   approvalNote: string;
   approvedAt?: string;
@@ -109,6 +110,7 @@ type CreativeForm = {
   plannedDate: string;
   caption: string;
   notes: string;
+  coverUrl: string;
 };
 
 const SOCIAL_LINKS = {
@@ -260,6 +262,7 @@ type SocialCreativeRow = {
   caption: string;
   notes: string;
   post_url: string | null;
+  cover_url?: string | null;
   approval_status?: ApprovalStatus;
   approval_note?: string;
   approved_at?: string | null;
