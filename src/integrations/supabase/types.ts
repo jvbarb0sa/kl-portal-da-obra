@@ -1040,6 +1040,47 @@ export type Database = {
         }
         Relationships: []
       }
+      social_creative_versions: {
+        Row: {
+          approval_note: string
+          caption: string
+          change_reason: string
+          cover_url: string | null
+          created_at: string
+          creative_id: string
+          id: string
+          requested_by: string | null
+        }
+        Insert: {
+          approval_note?: string
+          caption?: string
+          change_reason?: string
+          cover_url?: string | null
+          created_at?: string
+          creative_id: string
+          id?: string
+          requested_by?: string | null
+        }
+        Update: {
+          approval_note?: string
+          caption?: string
+          change_reason?: string
+          cover_url?: string | null
+          created_at?: string
+          creative_id?: string
+          id?: string
+          requested_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_creative_versions_creative_id_fkey"
+            columns: ["creative_id"]
+            isOneToOne: false
+            referencedRelation: "social_creatives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_creatives: {
         Row: {
           approval_note: string
@@ -1052,6 +1093,7 @@ export type Database = {
           cover_url: string | null
           created_at: string
           created_by: string | null
+          custom_checklist: Json | null
           format: string
           id: string
           notes: string
@@ -1076,6 +1118,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           created_by?: string | null
+          custom_checklist?: Json | null
           format?: string
           id?: string
           notes?: string
@@ -1100,6 +1143,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           created_by?: string | null
+          custom_checklist?: Json | null
           format?: string
           id?: string
           notes?: string
