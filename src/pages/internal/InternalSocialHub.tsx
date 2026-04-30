@@ -422,6 +422,24 @@ function KpiCard({ title, value, description, context, icon: Icon, tone }: { tit
 
 function RestrictedSocialHub({ currentEmail }: { currentEmail?: string | null }) {
   const [refreshing, setRefreshing] = useState(false);
+  const { user } = useAuth();
+
+  useEffect(() => {
+    // Fire-and-forget audit log: best-effort, ignore failures so the UI stays clean
+    void supabase
+      .from('social_hub_access_attempts')
+      .insert({
+        user_id: user?.id ?? null,
+        attempted_email: (user?.email ?? currentEmail ?? '').toLowerCase().trim(),
+        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+        path: typeof window !== 'undefined' ? window.location.pathname : null,
+      })
+      .then(({ error }) => {
+        if (error) console.warn('[social-hub] failed to log access attempt', error.message);
+      });
+    // We only want one log per mount of the restricted view
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleRetry = async () => {
     setRefreshing(true);
