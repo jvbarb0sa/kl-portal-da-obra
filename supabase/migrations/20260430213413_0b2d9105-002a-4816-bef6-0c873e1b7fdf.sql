@@ -1,0 +1,1 @@
+ALTER TABLE public.social_creatives ADD COLUMN IF NOT EXISTS cover_url TEXT;

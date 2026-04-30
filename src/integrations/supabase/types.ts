@@ -1049,6 +1049,7 @@ export type Database = {
           campaign: string
           caption: string
           channel: Database["public"]["Enums"]["social_creative_channel"]
+          cover_url: string | null
           created_at: string
           created_by: string | null
           format: string
@@ -1072,6 +1073,7 @@ export type Database = {
           campaign?: string
           caption?: string
           channel?: Database["public"]["Enums"]["social_creative_channel"]
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
           format?: string
@@ -1095,6 +1097,7 @@ export type Database = {
           campaign?: string
           caption?: string
           channel?: Database["public"]["Enums"]["social_creative_channel"]
+          cover_url?: string | null
           created_at?: string
           created_by?: string | null
           format?: string
