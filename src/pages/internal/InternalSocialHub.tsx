@@ -47,7 +47,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
-import { canAccessSocialHub, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
+import { canAccessSocialHub, normalizeEmail, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
@@ -423,6 +423,7 @@ function KpiCard({ title, value, description, context, icon: Icon, tone }: { tit
 function RestrictedSocialHub({ currentEmail }: { currentEmail?: string | null }) {
   const [refreshing, setRefreshing] = useState(false);
   const { user } = useAuth();
+  const normalizedCurrentEmail = normalizeEmail(user?.email ?? currentEmail);
 
   useEffect(() => {
     // Fire-and-forget audit log: best-effort, ignore failures so the UI stays clean
@@ -430,7 +431,7 @@ function RestrictedSocialHub({ currentEmail }: { currentEmail?: string | null })
       .from('social_hub_access_attempts')
       .insert({
         user_id: user?.id ?? null,
-        attempted_email: (user?.email ?? currentEmail ?? '').toLowerCase().trim(),
+        attempted_email: normalizedCurrentEmail,
         user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
         path: typeof window !== 'undefined' ? window.location.pathname : null,
       })
@@ -482,10 +483,10 @@ function RestrictedSocialHub({ currentEmail }: { currentEmail?: string | null })
           </ul>
         </div>
 
-        {currentEmail && (
+        {normalizedCurrentEmail && (
           <p className="mt-4 text-[12px] text-muted-foreground">
             Você está conectado como{' '}
-            <span className="font-mono font-semibold text-foreground">{currentEmail}</span>.
+            <span className="font-mono font-semibold text-foreground">{normalizedCurrentEmail}</span>.
           </p>
         )}
 
@@ -514,7 +515,7 @@ function RestrictedSocialHub({ currentEmail }: { currentEmail?: string | null })
 export default function InternalSocialHub() {
   const { profile, user } = useAuth();
   const { toast } = useToast();
-  const hasAccess = canAccessSocialHub(user?.email);
+  const hasAccess = canAccessSocialHub(normalizeEmail(user?.email));
   const [creatives, setCreatives] = useState<SocialCreative[]>(initialCreatives);
   const [selected, setSelected] = useState<SocialCreative | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
