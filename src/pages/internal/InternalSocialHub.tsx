@@ -193,6 +193,59 @@ function normalizeText(value?: string | null) {
     .toLowerCase();
 }
 
+type CreativeTemplate = {
+  id: string;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  form: Partial<CreativeForm>;
+};
+
+const CREATIVE_TEMPLATES: CreativeTemplate[] = [
+  {
+    id: 'institucional',
+    label: 'Post institucional',
+    description: 'Comunicação de marca, valores e autoridade técnica.',
+    icon: Building2,
+    form: {
+      title: 'Post institucional KL',
+      campaign: 'Autoridade técnica',
+      channel: 'both',
+      format: 'Post',
+      caption: 'KL Engenharia Elétrica: soluções técnicas com segurança, prazo e excelência.',
+      notes: 'Reforçar tom institucional. Usar paleta da marca e foto profissional.',
+    },
+  },
+  {
+    id: 'case-obra',
+    label: 'Case de obra',
+    description: 'Antes/depois ou destaque técnico de uma obra entregue.',
+    icon: Rocket,
+    form: {
+      title: 'Case: [nome da obra]',
+      campaign: 'Cases de obra',
+      channel: 'instagram',
+      format: 'Carrossel',
+      caption: 'Mais uma obra entregue pela KL. Contexto, desafio técnico e resultado em 3 cards.',
+      notes: 'Levantar fotos de antes/depois e dados técnicos com o time de obra.',
+    },
+  },
+  {
+    id: 'bastidores',
+    label: 'Bastidores',
+    description: 'Equipe em campo, rotina técnica e cultura KL.',
+    icon: ImageIcon,
+    form: {
+      title: 'Bastidores da equipe',
+      campaign: 'Cultura KL',
+      channel: 'instagram',
+      format: 'Reels',
+      caption: 'Quem faz a KL acontecer todos os dias. Bastidores reais do time em obra.',
+      notes: 'Capturar curtos clipes verticais. Áudio em alta, sem trilhas com direitos autorais.',
+    },
+  },
+];
+
 type SocialCreativeRow = {
   id: string;
   title: string;
