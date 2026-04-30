@@ -172,6 +172,7 @@ const emptyCreativeForm: CreativeForm = {
   plannedDate: new Date().toISOString().slice(0, 10),
   caption: '',
   notes: '',
+  coverUrl: '',
 };
 
 const channelOptions: { value: SocialChannel; label: string; description: string; icon: LucideIcon }[] = [
@@ -396,6 +397,7 @@ function formFromCreative(creative: SocialCreative): CreativeForm {
     plannedDate: creative.plannedDate,
     caption: creative.caption,
     notes: creative.notes,
+    coverUrl: creative.coverUrl ?? '',
   };
 }
 
