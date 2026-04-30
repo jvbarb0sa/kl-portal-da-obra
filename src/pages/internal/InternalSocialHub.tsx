@@ -20,6 +20,8 @@ import {
   Megaphone,
   MessageCircle,
   MessageSquareText,
+  Mail,
+  RefreshCw,
   Plus,
   PlaySquare,
   Pencil,
@@ -45,7 +47,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
-import { canAccessSocialHub } from '@/lib/socialHubAccess';
+import { canAccessSocialHub, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
@@ -418,7 +420,21 @@ function KpiCard({ title, value, description, context, icon: Icon, tone }: { tit
   );
 }
 
-function RestrictedSocialHub() {
+function RestrictedSocialHub({ currentEmail }: { currentEmail?: string | null }) {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRetry = async () => {
+    setRefreshing(true);
+    try {
+      await supabase.auth.refreshSession();
+    } catch {
+      // ignore — we still re-evaluate below
+    } finally {
+      // Force a hard reload so AuthProvider re-reads the session and gates re-evaluate
+      window.location.reload();
+    }
+  };
+
   return (
     <div className="flex min-h-[calc(100vh-52px)] items-center justify-center p-6">
       <div className="w-full max-w-md rounded-[6px] border border-border bg-card p-7 text-center">
@@ -428,7 +444,50 @@ function RestrictedSocialHub() {
         <h1 className="mt-5 font-display text-xl font-semibold text-foreground">Acesso restrito</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           O Social HUB é uma área reservada para gestão estratégica de marketing da KL.
+          Apenas as contas autorizadas abaixo podem visualizar este conteúdo.
         </p>
+
+        <div className="mt-5 rounded-[6px] border border-border bg-muted/40 p-3 text-left">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            E-mails autorizados
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {SOCIAL_HUB_ALLOWED_EMAILS.map((email) => (
+              <li
+                key={email}
+                className="flex items-center gap-2 rounded-[6px] bg-background px-2 py-1.5 font-mono text-[12px] text-foreground"
+              >
+                <Mail className="h-3.5 w-3.5 text-muted-foreground" />
+                {email}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {currentEmail && (
+          <p className="mt-4 text-[12px] text-muted-foreground">
+            Você está conectado como{' '}
+            <span className="font-mono font-semibold text-foreground">{currentEmail}</span>.
+          </p>
+        )}
+
+        <div className="mt-5 rounded-[6px] border border-dashed border-border bg-background p-3 text-left text-[12px] leading-relaxed text-muted-foreground">
+          <p className="font-semibold text-foreground">Como obter acesso</p>
+          <p className="mt-1">
+            Faça login com uma das contas autorizadas. Se acabou de trocar de conta, atualize a sessão para
+            sincronizar suas permissões.
+          </p>
+        </div>
+
+        <Button
+          onClick={handleRetry}
+          disabled={refreshing}
+          className="mt-5 w-full gap-2"
+          variant="default"
+        >
+          <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
+          {refreshing ? 'Atualizando sessão…' : 'Atualizar sessão e tentar novamente'}
+        </Button>
       </div>
     </div>
   );
@@ -819,7 +878,7 @@ export default function InternalSocialHub() {
     toast({ title: editingId ? 'Criativo atualizado' : 'Criativo criado', description: 'O Social Hub foi sincronizado.' });
   };
 
-  if (!hasAccess) return <RestrictedSocialHub />;
+  if (!hasAccess) return <RestrictedSocialHub currentEmail={user?.email} />;
 
   return (
     <div className="space-y-6 p-5 md:p-7">

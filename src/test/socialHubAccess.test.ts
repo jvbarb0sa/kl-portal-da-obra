@@ -53,12 +53,12 @@ describe('Social HUB menu visibility (InternalLayout)', () => {
 describe('Social HUB route gating (InternalSocialHub)', () => {
   it('imports and uses canAccessSocialHub to gate the page', () => {
     expect(pageSource).toMatch(
-      /import\s*\{\s*canAccessSocialHub\s*\}\s*from\s*'@\/lib\/socialHubAccess'/,
+      /import\s*\{[^}]*\bcanAccessSocialHub\b[^}]*\}\s*from\s*'@\/lib\/socialHubAccess'/,
     );
     expect(pageSource).toMatch(/canAccessSocialHub\(user\?\.email\)/);
   });
 
   it('renders the RestrictedSocialHub view when access is denied', () => {
-    expect(pageSource).toMatch(/if\s*\(!hasAccess\)\s*return\s*<RestrictedSocialHub\s*\/>/);
+    expect(pageSource).toMatch(/if\s*\(!hasAccess\)\s*return\s*<RestrictedSocialHub\b/);
   });
 });
