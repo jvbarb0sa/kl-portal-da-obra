@@ -1739,7 +1739,7 @@ export default function InternalSocialHub() {
             </div>
           </div>
         ) : (
-        <div className="mt-5 overflow-x-auto pb-2">
+        <div className="mt-5 -mx-4 overflow-x-auto px-4 pb-2 snap-x snap-mandatory md:mx-0 md:px-0 md:snap-none">
           <div className="flex min-w-max gap-3">
           {pipeline.map((status) => {
             // Coluna 'approved' agora absorve itens com status legado 'ready' (fundido visualmente).
@@ -1756,16 +1756,18 @@ export default function InternalSocialHub() {
                 onDragLeave={() => { if (dragOverStatus === status) setDragOverStatus(null); }}
                 onDrop={(e) => { e.preventDefault(); void handleDropOnColumn(status); }}
                 className={cn(
-                  'min-h-[260px] w-[240px] shrink-0 rounded-[6px] border bg-background p-3 transition-colors',
+                  'min-h-[260px] w-[85vw] max-w-[280px] shrink-0 snap-start rounded-[6px] border bg-background p-3 transition-colors md:w-[260px]',
                   isDropTarget ? 'border-primary bg-primary/10 ring-2 ring-primary/30' : 'border-border',
                 )}
               >
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className={cn('h-2.5 w-2.5 rounded-full', statusMeta[status].dot)} />
-                    <p className="text-[12px] font-bold text-foreground">{statusMeta[status].label}</p>
+                <div className="sticky top-0 z-[1] -mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-t-[6px] border-b border-border bg-background/95 px-3 py-2.5 backdrop-blur">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className={cn('h-2 w-2 shrink-0 rounded-full', statusMeta[status].dot)} />
+                    <p className="truncate text-[11px] font-bold uppercase tracking-wide text-foreground">{statusMeta[status].label}</p>
                   </div>
-                  <span className="font-mono text-[11px] font-bold text-muted-foreground">{items.length}</span>
+                  <span className="inline-flex h-5 min-w-[22px] items-center justify-center rounded-full bg-muted px-1.5 font-mono-data text-[10px] font-bold text-muted-foreground">
+                    {items.length}
+                  </span>
                 </div>
                 <div className="space-y-2">
                   {items.length === 0 && (
@@ -1791,41 +1793,55 @@ export default function InternalSocialHub() {
                       onClick={() => setSelected(item)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(item); } }}
                       className={cn(
-                        'w-full cursor-grab rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                        'group/card w-full cursor-grab overflow-hidden rounded-[6px] border border-border bg-card text-left transition-all hover:border-primary/50 hover:-translate-y-0.5 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         draggingId === item.id && 'opacity-40',
                       )}
                       title="Arraste para outra coluna ou clique para abrir"
                     >
-                      <CreativePreview creative={item} />
-                      <p className="mt-2 line-clamp-2 text-[12px] font-semibold leading-snug text-foreground">{item.title}</p>
-                      <div className="mt-2 flex items-center justify-between gap-2 text-[11px] font-medium text-muted-foreground">
-                        <span>{item.owner}</span>
-                        <span>{formatDate(item.plannedDate)}</span>
-                      </div>
-                      {item.status === 'waiting_approval' && (
-                        <div className="mt-2 grid grid-cols-2 gap-1.5" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            type="button"
-                            disabled={quickApprovingId === item.id}
-                            onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'rejected'); }}
-                            className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-warning/40 bg-status-warning/10 text-[11px] font-bold text-foreground hover:border-status-warning hover:bg-status-warning/20 disabled:opacity-50"
-                            title="Pedir ajustes (sem comentário)"
-                          >
-                            <XCircle className="h-3.5 w-3.5" />
-                            Ajustes
-                          </button>
-                          <button
-                            type="button"
-                            disabled={quickApprovingId === item.id}
-                            onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'approved'); }}
-                            className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-success/40 bg-status-success/10 text-[11px] font-bold text-[hsl(var(--status-success))] hover:border-status-success hover:bg-status-success/20 disabled:opacity-50"
-                            title="Aprovar agora"
-                          >
-                            <BadgeCheck className="h-3.5 w-3.5" />
-                            Aprovar
-                          </button>
+                      {/* Cover dominante (4/5) — foco visual no conteúdo */}
+                      <CreativePreview creative={item} variant="kanban" />
+                      {/* Meta condensada — título + rodapé com 1 linha */}
+                      <div className="space-y-1.5 p-2.5">
+                        <p className="line-clamp-2 text-[12.5px] font-bold leading-snug text-foreground">
+                          {item.title}
+                        </p>
+                        <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold text-muted-foreground">
+                          <span className="inline-flex items-center gap-1 truncate">
+                            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-bold text-foreground uppercase">
+                              {item.owner.charAt(0)}
+                            </span>
+                            <span className="truncate">{item.owner.split(' ')[0]}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono-data tabular-nums">
+                            <CalendarDays className="h-3 w-3" />
+                            {formatDate(item.plannedDate)}
+                          </span>
                         </div>
-                      )}
+                        {item.status === 'waiting_approval' && (
+                          <div className="grid grid-cols-2 gap-1.5 pt-1" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              disabled={quickApprovingId === item.id}
+                              onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'rejected'); }}
+                              className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-warning/40 bg-status-warning/10 text-[10.5px] font-bold text-foreground hover:border-status-warning hover:bg-status-warning/20 disabled:opacity-50"
+                              title="Pedir ajustes (sem comentário)"
+                            >
+                              <XCircle className="h-3 w-3" />
+                              Ajustes
+                            </button>
+                            <button
+                              type="button"
+                              disabled={quickApprovingId === item.id}
+                              onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'approved'); }}
+                              className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-success/40 bg-status-success/10 text-[10.5px] font-bold text-[hsl(var(--status-success))] hover:border-status-success hover:bg-status-success/20 disabled:opacity-50"
+                              title="Aprovar agora"
+                            >
+                              <BadgeCheck className="h-3 w-3" />
+                              Aprovar
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
