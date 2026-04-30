@@ -45,6 +45,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
+import { canAccessSocialHub } from '@/lib/socialHubAccess';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
@@ -218,18 +219,6 @@ type SocialAssetRow = {
   description: string;
   created_at: string;
 };
-
-function normalizeText(value?: string | null) {
-  return (value ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-}
-
-function canAccessSocialHub(fullName?: string | null, email?: string | null) {
-  const identity = `${normalizeText(fullName)} ${normalizeText(email)}`;
-  return identity.includes('joao') || identity.includes('lucas');
-}
 
 function channelLabel(channel: SocialChannel) {
   if (channel === 'instagram') return 'Instagram';
@@ -441,7 +430,7 @@ function RestrictedSocialHub() {
 export default function InternalSocialHub() {
   const { profile, user } = useAuth();
   const { toast } = useToast();
-  const hasAccess = canAccessSocialHub(profile?.full_name, user?.email);
+  const hasAccess = canAccessSocialHub(user?.email);
   const [creatives, setCreatives] = useState<SocialCreative[]>(initialCreatives);
   const [selected, setSelected] = useState<SocialCreative | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
