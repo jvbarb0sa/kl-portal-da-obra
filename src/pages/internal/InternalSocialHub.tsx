@@ -1659,7 +1659,9 @@ export default function InternalSocialHub() {
         </div>
         )}
       </section>
+      )}
 
+      {activeTab === 'library' && (
       <section className="rounded-[6px] border border-border bg-card p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
