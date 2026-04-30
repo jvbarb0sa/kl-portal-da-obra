@@ -1,55 +1,31 @@
-Vou aplicar sua análise como uma refatoração de IA/UX do Social Hub, priorizando estrutura e fluxo antes de detalhes visuais.
+Vou corrigir o controle de acesso do Social HUB para ficar exatamente como você pediu: aparecer sempre para estes dois e-mails e para ninguém além deles.
 
-Plano de implementação:
+Plano:
 
-1. Reorganizar a hierarquia da página
-- Trocar o título longo por “Social Hub”.
-- Manter a explicação no subtítulo, mais direta e curta.
-- Separar melhor a lógica visual em: visão do momento, ação necessária agora, pipeline e biblioteca.
-- Reduzir competição visual no topo.
+1. Trocar a regra atual baseada em nome
+   - Hoje o menu usa uma verificação frágil: procura “joao” ou “lucas” no nome/e-mail.
+   - Vou substituir por uma lista explícita de e-mails autorizados:
+     - `lucaslessa@klengeletrica.com.br`
+     - `joao@klengenharia.com.br`
 
-2. Corrigir hierarquia de CTAs no header
-- Manter “Novo criativo” como CTA primário, com ícone de criação mais explícito.
-- Rebaixar Instagram e LinkedIn para chips/atalhos menores, sem o mesmo peso do CTA principal.
-- Preservar acesso externo aos canais, mas com menor protagonismo.
+2. Aplicar a mesma regra nos dois pontos críticos
+   - Menu lateral interno: para o item “Social HUB” aparecer só para esses e-mails.
+   - Página `/internal/social-hub`: para bloquear acesso direto caso alguém tente digitar a rota manualmente.
 
-3. Melhorar os cards de métricas
-- Renomear “Aguardando aprovação” para “Em aprovação”.
-- Adicionar contexto textual do tipo “sem comparação ainda”, “de X no fluxo” ou “sem dados anteriores”.
-- Padronizar o tratamento visual dos cards para parecerem parte do mesmo sistema.
-- Ajustar ícones/tons para usar a semântica já existente do design system.
+3. Normalizar o e-mail antes de comparar
+   - Converter para minúsculas.
+   - Remover espaços antes/depois.
+   - Assim `Joao@...`, ` joao@... ` etc. continuam funcionando.
 
-4. Reposicionar e compactar “Ritmo da semana” e “Distribuição por canal”
-- Transformar “Ritmo da semana” em uma seção/card de atenção com leitura mais objetiva.
-- Melhorar “Distribuição por canal” com proporção real: barra dividida ou percentuais calculados.
-- No estado vazio, evitar que a seção ocupe peso demais para mostrar apenas zeros.
+4. Evitar divergência futura
+   - Criar uma função/constante única de acesso ao Social HUB e reutilizar no menu e na página.
+   - Isso evita acontecer de novo: menu escondendo mas rota liberando, ou rota bloqueando mas menu aparecendo.
 
-5. Refatorar o Pipeline Kanban
-- Trocar o grid comprimido de 6 colunas por scroll horizontal.
-- Definir largura mínima por coluna em torno de 220–240px.
-- Manter o fluxo linear da esquerda para a direita.
-- Tornar “0 criativos no fluxo” mais proeminente.
-- Ajustar os estados vazios: CTA claro apenas na coluna de entrada “Briefing”; demais colunas com vazio discreto.
-- Realinhar cores/dots dos status aos tokens semânticos existentes.
-
-6. Melhorar Biblioteca no estado vazio
-- Quando não houver criativos, ocultar ou reduzir filtros que não têm função.
-- Mostrar uma ação única e clara: “Criar primeiro briefing”.
-- Manter busca/filtros completos apenas quando houver conteúdo.
-
-7. Preservar regras do projeto
-- Manter Dialogs, sem Drawers.
-- Não usar sombras.
-- Manter raio de 6px.
-- Usar apenas `lucide-react`.
-- Não alterar backend/banco nesta etapa.
-
-Arquivo principal:
-- `src/pages/internal/InternalSocialHub.tsx`
+5. Manter segurança no backend
+   - As tabelas do Social HUB já têm RLS para usuários internos.
+   - Essa alteração será uma restrição adicional na interface para os dois e-mails autorizados, sem abrir acesso para outros usuários.
 
 Resultado esperado:
-- A primeira leitura responde “o que precisa da minha atenção agora?”.
-- O CTA primário fica evidente.
-- Métricas deixam de ser zeros soltos.
-- O kanban fica utilizável quando houver conteúdo real.
-- Estados vazios guiam o usuário sem oferecer caminhos confusos.
+- João (`joao@klengenharia.com.br`) sempre verá “Social HUB”.
+- Lucas (`lucaslessa@klengeletrica.com.br`) sempre verá “Social HUB”.
+- Qualquer outro usuário interno não verá o item e verá bloqueio se tentar acessar a rota direta.
