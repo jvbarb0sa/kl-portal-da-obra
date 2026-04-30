@@ -1176,10 +1176,48 @@ export default function InternalSocialHub() {
       )}
 
       <section className="grid gap-3 md:grid-cols-4">
-        <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." context="Sem comparação anterior ainda" icon={Send} tone="border-border bg-foreground text-background" />
-        <KpiCard title="Prontos" value={metrics.ready} description="Peças finalizadas aguardando janela de postagem." context={`${metrics.ready} de ${creatives.length} no fluxo`} icon={CheckCircle2} tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]" />
-        <KpiCard title="Aprovados" value={metrics.approved} description="Conteúdos liberados para finalização ou agenda." context={`${metrics.approved} de ${creatives.length} no fluxo`} icon={BadgeCheck} tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]" />
-        <KpiCard title="Em aprovação" value={metrics.waiting} description="Itens que precisam de decisão antes de avançar." context={metrics.waiting ? 'Requer decisão agora' : 'Sem pendências agora'} icon={AlertCircle} tone="border-[hsl(var(--status-info)/0.35)] bg-[hsl(var(--status-info)/0.12)] text-[hsl(var(--status-info))]" />
+        <KpiCard
+          title="Postados"
+          value={metrics.posted}
+          description="Criativos já publicados nos canais oficiais."
+          context={`${weeklyTrends.postedDelta >= 0 ? '+' : ''}${weeklyTrends.postedDelta} vs semana passada`}
+          icon={Send}
+          tone="border-border bg-foreground text-background"
+          delta={{ value: weeklyTrends.postedDelta, label: 'vs semana passada' }}
+          sparkData={weeklyTrends.postedSpark}
+          sparkColor="hsl(var(--foreground))"
+        />
+        <KpiCard
+          title="Prontos"
+          value={metrics.ready}
+          description="Peças finalizadas aguardando janela de postagem."
+          context={`${metrics.ready} de ${creatives.length} no fluxo`}
+          icon={CheckCircle2}
+          tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]"
+          sparkData={weeklyTrends.readySpark}
+          sparkColor="hsl(var(--chart-2))"
+        />
+        <KpiCard
+          title="Aprovados"
+          value={metrics.approved}
+          description="Conteúdos liberados para finalização ou agenda."
+          context={`${weeklyTrends.approvedDelta >= 0 ? '+' : ''}${weeklyTrends.approvedDelta} aprovados nesta semana`}
+          icon={BadgeCheck}
+          tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]"
+          delta={{ value: weeklyTrends.approvedDelta, label: 'vs semana passada' }}
+          sparkData={weeklyTrends.approvedSpark}
+          sparkColor="hsl(var(--status-success))"
+        />
+        <KpiCard
+          title="Em aprovação"
+          value={metrics.waiting}
+          description="Itens que precisam de decisão antes de avançar."
+          context={metrics.waiting ? 'Requer decisão agora' : 'Sem pendências agora'}
+          icon={AlertCircle}
+          tone="border-[hsl(var(--status-info)/0.35)] bg-[hsl(var(--status-info)/0.12)] text-[hsl(var(--status-info))]"
+          sparkData={weeklyTrends.waitingSpark}
+          sparkColor="hsl(var(--status-info))"
+        />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
