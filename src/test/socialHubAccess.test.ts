@@ -59,6 +59,6 @@ describe('Social HUB route gating (InternalSocialHub)', () => {
   });
 
   it('renders the RestrictedSocialHub view when access is denied', () => {
-    expect(pageSource).toMatch(/if\s*\(!hasAccess\)\s*return\s*<RestrictedSocialHub\s*\/>/);
+    expect(pageSource).toMatch(/if\s*\(!hasAccess\)\s*return\s*<RestrictedSocialHub\b/);
   });
 });
