@@ -1461,6 +1461,7 @@ export default function InternalSocialHub() {
           { id: 'pipeline', label: 'Pipeline', icon: Timer, hint: 'Executar: status e fluxo' },
           { id: 'calendar', label: 'Calendário', icon: CalendarCheck, hint: 'Planejar: mês e semana' },
           { id: 'library', label: 'Biblioteca', icon: Search, hint: 'Buscar e filtrar' },
+          { id: 'assets', label: 'Assets', icon: FolderOpen, hint: 'Reaproveitar arquivos e refer�ncias' },
         ] as const).map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
