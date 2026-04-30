@@ -56,7 +56,7 @@ type SocialChannel = 'instagram' | 'linkedin' | 'both';
 type CreativePriority = 'high' | 'medium' | 'low';
 type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 type CalendarView = 'month' | 'week';
-type SocialHubTab = 'pipeline' | 'calendar' | 'library';
+type SocialHubTab = 'pipeline' | 'calendar' | 'library' | 'assets';
 
 type SocialCreative = {
   id: string;
@@ -77,6 +77,7 @@ type SocialCreative = {
   approvalNote: string;
   approvedAt?: string;
   checklist: { label: string; done: boolean }[];
+  customChecklist?: { label: string; done: boolean }[];
   previewTone: 'primary' | 'info' | 'success' | 'warning' | 'neutral';
 };
 
@@ -112,6 +113,7 @@ type CreativeForm = {
   caption: string;
   notes: string;
   coverUrl: string;
+  customChecklist: { label: string; done: boolean }[] | null;
 };
 
 const SOCIAL_LINKS = {
@@ -174,6 +176,7 @@ const emptyCreativeForm: CreativeForm = {
   caption: '',
   notes: '',
   coverUrl: '',
+  customChecklist: null,
 };
 
 const channelOptions: { value: SocialChannel; label: string; description: string; icon: LucideIcon }[] = [
