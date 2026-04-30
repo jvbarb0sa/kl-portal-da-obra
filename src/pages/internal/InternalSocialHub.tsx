@@ -1295,6 +1295,41 @@ export default function InternalSocialHub() {
         />
       </section>
 
+      {/* Tabs: separar mindsets de planejar (Calendário) e executar (Pipeline) */}
+      <nav
+        aria-label="Visões do Social Hub"
+        className="flex flex-wrap items-center gap-1 rounded-[6px] border border-border bg-card p-1"
+      >
+        {([
+          { id: 'pipeline', label: 'Pipeline', icon: Timer, hint: 'Executar: status e fluxo' },
+          { id: 'calendar', label: 'Calendário', icon: CalendarCheck, hint: 'Planejar: mês e semana' },
+          { id: 'library', label: 'Biblioteca', icon: Search, hint: 'Buscar e filtrar' },
+        ] as const).map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              title={tab.hint}
+              className={cn(
+                'inline-flex items-center gap-2 rounded-[6px] px-4 py-2 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                isActive
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {activeTab === 'calendar' && (<>
       <section className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="rounded-[6px] border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
