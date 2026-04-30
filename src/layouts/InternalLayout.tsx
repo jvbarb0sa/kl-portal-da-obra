@@ -19,7 +19,7 @@ import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
 import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { canAccessSocialHub } from '@/lib/socialHubAccess';
+import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
@@ -68,7 +68,8 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
   const { user } = useAuth();
   const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
   const isSocialHub = item.title === 'Social HUB';
-  const socialHubRestricted = isSocialHub && !canAccessSocialHub(user?.email);
+  const normalizedEmail = normalizeEmail(user?.email);
+  const socialHubRestricted = isSocialHub && !canAccessSocialHub(normalizedEmail);
   const showSocialHubNewTag = isSocialHub && !socialHubRestricted && shouldShowSocialHubNewTag();
 
   const navContent = (
