@@ -2209,13 +2209,13 @@ export default function InternalSocialHub() {
                       <Pencil className="h-4 w-4" />
                       Editar
                     </Button>
-                    <Button variant="outline" onClick={() => moveSelectedTo('approved')} disabled={selected.status === 'approved'}>
+                    <Button
+                      variant="outline"
+                      onClick={() => moveSelectedTo('approved')}
+                      disabled={selected.status === 'approved' || selected.status === 'ready'}
+                    >
                       <BadgeCheck className="h-4 w-4" />
-                      Marcar aprovado
-                    </Button>
-                    <Button variant="outline" onClick={() => moveSelectedTo('ready')} disabled={selected.status === 'ready'}>
-                      <CheckCircle2 className="h-4 w-4" />
-                      Marcar pronto
+                      Marcar aprovado · pronto
                     </Button>
                     <Button onClick={() => moveSelectedTo('posted')} disabled={selected.status === 'posted'}>
                       <Send className="h-4 w-4" />
