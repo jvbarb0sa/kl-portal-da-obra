@@ -803,9 +803,15 @@ export default function InternalSocialHub() {
     { icon: MessageCircle, title: 'Feche decisão no detalhe', text: 'Na ficha do criativo ficam aprovação, comentários, anexos privados, links de referência e ações de avanço.', signal: 'Aprovação + referências' },
   ], [creatives.length]);
 
+  const overdueCount = useMemo(
+    () => creatives.filter((c) => getSmartState(c).label === 'Atrasado').length,
+    [creatives],
+  );
+
   const filteredCreatives = useMemo(() => {
     const normalizedQuery = normalizeText(query);
     return creatives
+      .filter((item) => !showOnlyOverdue || getSmartState(item).label === 'Atrasado')
       .filter((item) => statusFilter === 'all' || item.status === statusFilter)
       .filter((item) => channelFilter === 'all' || item.channel === channelFilter || item.channel === 'both')
       .filter((item) => {
@@ -813,7 +819,7 @@ export default function InternalSocialHub() {
         return normalizeText(`${item.title} ${item.campaign} ${item.owner} ${item.format}`).includes(normalizedQuery);
       })
       .sort((a, b) => a.plannedDate.localeCompare(b.plannedDate));
-  }, [channelFilter, creatives, query, statusFilter]);
+  }, [channelFilter, creatives, query, showOnlyOverdue, statusFilter]);
 
   const upcoming = useMemo(() => creatives
     .filter((item) => item.status !== 'posted')
