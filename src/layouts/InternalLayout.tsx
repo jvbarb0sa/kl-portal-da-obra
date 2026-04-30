@@ -11,6 +11,7 @@ import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import logoWhite from '@/assets/logo-white.svg';
 import PortalSwitcher from '@/components/PortalSwitcher';
+import { canAccessSocialHub } from '@/lib/socialHubAccess';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
@@ -43,15 +44,6 @@ function shouldShowSocialHubNewTag() {
 }
 
 type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
-
-function normalizeAccessName(value?: string | null) {
-  return (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
-
-function canAccessSocialHub(fullName?: string | null, email?: string | null) {
-  const identity = `${normalizeAccessName(fullName)} ${normalizeAccessName(email)}`;
-  return identity.includes('joao') || identity.includes('lucas');
-}
 
 function MenuBadge({ count }: { count: number }) {
   if (!count) return null;
@@ -143,7 +135,7 @@ function InternalSidebar() {
   const location = useLocation();
   const chatUnread = useChatUnreadCount();
   const { projects } = useProjectStore();
-  const visibleGestaoItems = canAccessSocialHub(profile?.full_name, user?.email)
+  const visibleGestaoItems = canAccessSocialHub(user?.email)
     ? gestaoItems
     : gestaoItems.filter((item) => item.url !== '/internal/social-hub');
 
