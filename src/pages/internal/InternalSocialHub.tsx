@@ -49,7 +49,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { canAccessSocialHub, normalizeEmail, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
 import { Sparkline } from '@/components/dashboard/Sparkline';
-import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon, FolderOpen, History, ListChecks, Trash2 } from 'lucide-react';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
@@ -290,6 +290,28 @@ type SocialAssetRow = {
   file_path: string | null;
   external_url: string | null;
   description: string;
+  created_at: string;
+};
+
+type SocialCreativeVersion = {
+  id: string;
+  creativeId: string;
+  caption: string;
+  coverUrl?: string;
+  approvalNote: string;
+  changeReason: string;
+  requestedBy?: string;
+  createdAt: string;
+};
+
+type SocialCreativeVersionRow = {
+  id: string;
+  creative_id: string;
+  caption: string;
+  cover_url: string | null;
+  approval_note: string;
+  change_reason: string;
+  requested_by: string | null;
   created_at: string;
 };
 
