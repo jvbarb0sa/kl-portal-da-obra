@@ -1906,6 +1906,118 @@ export default function InternalSocialHub() {
       </section>
       )}
 
+      {activeTab === 'assets' && (
+      <section className="rounded-[6px] border border-border bg-card p-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-foreground">Biblioteca de assets</h2>
+            <p className="mt-1 text-[12px] font-medium text-muted-foreground">
+              Todos os arquivos e refer�ncias enviados, agrupados para reaproveitar entre criativos.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 md:flex-row">
+            <div className="relative md:w-72">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={assetQuery}
+                onChange={(event) => setAssetQuery(event.target.value)}
+                placeholder="Buscar por nome, criativo, campanha..."
+                className="bg-background pl-9 placeholder:text-muted-foreground"
+              />
+            </div>
+            <span className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-background px-3 text-[12px] font-bold text-foreground">
+              <FolderOpen className="h-3.5 w-3.5 text-primary" />
+              {assets.length} {assets.length === 1 ? 'asset' : 'assets'}
+            </span>
+          </div>
+        </div>
+
+        {(() => {
+          const normalizedAssetQuery = normalizeText(assetQuery);
+          const enriched = assets
+            .map((asset) => {
+              const owner = creatives.find((c) => c.id === asset.creativeId);
+              return { asset, owner };
+            })
+            .filter(({ asset, owner }) => {
+              if (!normalizedAssetQuery) return true;
+              const haystack = `${asset.name} ${asset.description} ${owner?.title ?? ''} ${owner?.campaign ?? ''}`;
+              return normalizeText(haystack).includes(normalizedAssetQuery);
+            });
+
+          if (assets.length === 0) {
+            return (
+              <div className="mt-5 rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
+                <FolderOpen className="mx-auto h-8 w-8 text-muted-foreground" />
+                <p className="mt-3 font-display text-lg font-semibold text-foreground">
+                  Nenhum asset enviado ainda
+                </p>
+                <p className="mx-auto mt-2 max-w-md text-[13px] font-medium text-muted-foreground">
+                  Anexe arquivos ou cole refer�ncias dentro de qualquer criativo. Eles aparecem aqui
+                  agrupados para voc� reaproveitar entre posts.
+                </p>
+              </div>
+            );
+          }
+
+          if (enriched.length === 0) {
+            return (
+              <div className="mt-5 rounded-[6px] border border-dashed border-border bg-background p-5 text-center text-[13px] font-medium text-muted-foreground">
+                Nenhum asset bate com a busca.
+              </div>
+            );
+          }
+
+          return (
+            <div className="mt-5 grid gap-2">
+              {enriched.map(({ asset, owner }) => (
+                <div
+                  key={asset.id}
+                  className="grid gap-3 rounded-[6px] border border-border bg-background p-3 md:grid-cols-[1fr_auto_auto] md:items-center"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openAsset(asset)}
+                    className="flex min-w-0 items-center gap-3 text-left hover:text-foreground"
+                  >
+                    <span className={cn(
+                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card',
+                      asset.type === 'file' ? 'text-primary' : 'text-foreground',
+                    )}>
+                      {asset.type === 'file' ? <FileText className="h-4 w-4" /> : <Link className="h-4 w-4" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-bold text-foreground">{asset.name}</span>
+                      <span className="mt-0.5 block truncate text-[11px] font-semibold text-muted-foreground">
+                        {asset.type === 'file' ? 'Arquivo privado' : 'Refer�ncia externa'} � {formatDate(asset.createdAt.slice(0, 10))}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => owner && setSelected(owner)}
+                    disabled={!owner}
+                    className="rounded-[6px] border border-border bg-card px-2 py-1 text-[11px] font-bold text-foreground hover:border-primary/40 disabled:opacity-50"
+                    title={owner ? `Abrir criativo: ${owner.title}` : 'Criativo n�o encontrado'}
+                  >
+                    {owner ? owner.title : 'Sem criativo'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAsset(asset)}
+                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-border bg-card px-3 text-[11px] font-bold text-foreground hover:border-primary/40"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Abrir
+                  </button>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+      </section>
+      )}
+
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto p-0">
           {selected && (
