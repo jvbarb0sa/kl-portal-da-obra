@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { canAccessSocialHub } from '@/lib/socialHubAccess';
-// @ts-expect-error - Vite raw import
 import layoutSource from '../layouts/InternalLayout.tsx?raw';
-// @ts-expect-error - Vite raw import
 import pageSource from '../pages/internal/InternalSocialHub.tsx?raw';
 
 describe('canAccessSocialHub - whitelist', () => {
