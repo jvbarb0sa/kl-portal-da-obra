@@ -56,6 +56,7 @@ type SocialChannel = 'instagram' | 'linkedin' | 'both';
 type CreativePriority = 'high' | 'medium' | 'low';
 type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 type CalendarView = 'month' | 'week';
+type SocialHubTab = 'pipeline' | 'calendar' | 'library';
 
 type SocialCreative = {
   id: string;
