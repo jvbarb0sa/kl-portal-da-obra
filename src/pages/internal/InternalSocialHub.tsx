@@ -2312,6 +2312,10 @@ export default function InternalSocialHub() {
                         <Label htmlFor="creative-status" className="text-[12px] font-bold text-foreground">Status inicial</Label>
                         <select id="creative-status" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as SocialStatus })} className="h-11 w-full rounded-[6px] border border-input bg-card px-3 text-[15px] font-semibold text-foreground">
                           {pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}
+                          {/* Compatibilidade: se o criativo ainda estiver em 'ready' legado, mantemos a opção visível para não quebrar a edição. */}
+                          {!pipeline.includes(form.status) && (
+                            <option value={form.status}>{statusMeta[form.status]?.label ?? form.status}</option>
+                          )}
                         </select>
                       </div>
                     </div>
