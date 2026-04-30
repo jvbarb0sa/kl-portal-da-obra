@@ -1746,6 +1746,7 @@ export default function InternalSocialHub() {
           ))}
         </div>
       </section>
+      )}
 
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto p-0">
