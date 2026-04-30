@@ -453,7 +453,35 @@ function CreativePreview({ creative, compact = false }: { creative: SocialCreati
   );
 }
 
-function KpiCard({ title, value, description, context, icon: Icon, tone }: { title: string; value: number; description: string; context: string; icon: LucideIcon; tone: string }) {
+function KpiCard({
+  title,
+  value,
+  description,
+  context,
+  icon: Icon,
+  tone,
+  delta,
+  sparkData,
+  sparkColor,
+}: {
+  title: string;
+  value: number;
+  description: string;
+  context: string;
+  icon: LucideIcon;
+  tone: string;
+  delta?: { value: number; label: string };
+  sparkData?: number[];
+  sparkColor?: string;
+}) {
+  const direction: 'up' | 'down' | 'flat' = !delta || delta.value === 0 ? 'flat' : delta.value > 0 ? 'up' : 'down';
+  const DeltaIcon = direction === 'up' ? TrendingUp : direction === 'down' ? TrendingDown : Minus;
+  const deltaTone =
+    direction === 'up'
+      ? 'text-[hsl(var(--status-success))]'
+      : direction === 'down'
+        ? 'text-destructive'
+        : 'text-muted-foreground';
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -461,15 +489,28 @@ function KpiCard({ title, value, description, context, icon: Icon, tone }: { tit
       className="rounded-[6px] border border-border bg-card p-4"
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{title}</p>
-          <p className="mt-2 font-mono text-3xl font-bold leading-none text-foreground">{value}</p>
+          <div className="mt-2 flex items-baseline gap-2">
+            <p className="font-mono text-3xl font-bold leading-none text-foreground">{value}</p>
+            {delta && (
+              <span className={cn('inline-flex items-center gap-0.5 text-[11px] font-bold', deltaTone)}>
+                <DeltaIcon className="h-3 w-3" />
+                {delta.value > 0 ? '+' : ''}{delta.value} {delta.label}
+              </span>
+            )}
+          </div>
         </div>
         <div className={cn('flex h-10 w-10 items-center justify-center rounded-[6px] border', tone)}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
-      <p className="mt-4 text-[12px] font-medium leading-relaxed text-muted-foreground">{description}</p>
+      {sparkData && sparkData.length >= 2 && (
+        <div className="mt-3">
+          <Sparkline data={sparkData} width={140} height={28} color={sparkColor ?? 'hsl(var(--primary))'} />
+        </div>
+      )}
+      <p className="mt-3 text-[12px] font-medium leading-relaxed text-muted-foreground">{description}</p>
       <p className="mt-3 rounded-[6px] border border-border bg-background px-2 py-1.5 text-[11px] font-semibold text-muted-foreground">{context}</p>
     </motion.div>
   );
