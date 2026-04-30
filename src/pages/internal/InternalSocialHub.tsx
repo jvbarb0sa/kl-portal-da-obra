@@ -518,53 +518,6 @@ function ChannelBadge({ channel }: { channel: SocialChannel }) {
   );
 }
 
-function CreativePreview({ creative, compact = false }: { creative: SocialCreative; compact?: boolean }) {
-  const Icon = channelIcon(creative.channel);
-  const hasCover = !!creative.coverUrl?.trim();
-  return (
-    <div
-      className={cn(
-        'relative overflow-hidden rounded-[6px] border border-border bg-muted',
-        compact ? 'h-20 w-24 shrink-0' : 'aspect-[16/10] w-full',
-      )}
-    >
-      {hasCover ? (
-        <>
-          <img
-            src={creative.coverUrl}
-            alt={`Prévia: ${creative.title}`}
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
-            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-        </>
-      ) : (
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(var(--card))_0%,hsl(var(--muted))_50%,hsl(var(--background))_100%)]" />
-      )}
-      <div className={cn(
-        // Cor do tone removida: a informação de status já vive no badge colorido.
-        // Mantemos apenas uma régua neutra sutil para preservar a hierarquia visual do card.
-        'absolute inset-x-0 top-0 h-1.5 bg-border',
-      )} />
-      <div className="absolute inset-0 flex flex-col justify-between p-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-[6px] border border-border bg-card px-2 py-1 text-[10px] font-bold uppercase text-foreground">
-            {creative.format}
-          </span>
-          <Icon className="h-4 w-4 text-primary" />
-        </div>
-        {!compact && (
-          <div>
-            <p className={cn('line-clamp-2 text-[13px] font-bold leading-tight', hasCover ? 'text-white drop-shadow' : 'text-foreground')}>{creative.title}</p>
-            <p className={cn('mt-1 text-[11px] font-medium', hasCover ? 'text-white/80 drop-shadow' : 'text-muted-foreground')}>{creative.campaign}</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 /**
  * Preview visual-first inspirado em grids de Figma/Dribbble.
  * - `compact`: thumb pequena (96x80) usada na biblioteca / lista.
