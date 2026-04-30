@@ -1065,12 +1065,13 @@ export default function InternalSocialHub() {
       notes: form.notes.trim(),
       posted_date: form.status === 'posted' ? new Date().toISOString().slice(0, 10) : null,
       post_url: form.status === 'posted' ? (form.channel === 'linkedin' ? SOCIAL_LINKS.linkedin : SOCIAL_LINKS.instagram) : null,
+      cover_url: form.coverUrl.trim() || null,
       updated_by: user?.id ?? null,
     };
 
     const query = editingId
-      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at').single()
-      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at').single();
+      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at').single()
+      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at').single();
 
     const { data, error } = await query;
     setSavingCreative(false);
