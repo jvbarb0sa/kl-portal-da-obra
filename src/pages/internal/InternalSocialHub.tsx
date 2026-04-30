@@ -425,6 +425,7 @@ function ChannelBadge({ channel }: { channel: SocialChannel }) {
 
 function CreativePreview({ creative, compact = false }: { creative: SocialCreative; compact?: boolean }) {
   const Icon = channelIcon(creative.channel);
+  const hasCover = !!creative.coverUrl?.trim();
   return (
     <div
       className={cn(
@@ -432,7 +433,20 @@ function CreativePreview({ creative, compact = false }: { creative: SocialCreati
         compact ? 'h-20 w-24 shrink-0' : 'aspect-[16/10] w-full',
       )}
     >
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(var(--card))_0%,hsl(var(--muted))_50%,hsl(var(--background))_100%)]" />
+      {hasCover ? (
+        <>
+          <img
+            src={creative.coverUrl}
+            alt={`Prévia: ${creative.title}`}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+        </>
+      ) : (
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(var(--card))_0%,hsl(var(--muted))_50%,hsl(var(--background))_100%)]" />
+      )}
       <div className={cn(
         'absolute inset-x-0 top-0 h-1.5',
         creative.previewTone === 'primary' && 'bg-primary',
@@ -450,8 +464,8 @@ function CreativePreview({ creative, compact = false }: { creative: SocialCreati
         </div>
         {!compact && (
           <div>
-            <p className="line-clamp-2 text-[13px] font-bold leading-tight text-foreground">{creative.title}</p>
-            <p className="mt-1 text-[11px] font-medium text-muted-foreground">{creative.campaign}</p>
+            <p className={cn('line-clamp-2 text-[13px] font-bold leading-tight', hasCover ? 'text-white drop-shadow' : 'text-foreground')}>{creative.title}</p>
+            <p className={cn('mt-1 text-[11px] font-medium', hasCover ? 'text-white/80 drop-shadow' : 'text-muted-foreground')}>{creative.campaign}</p>
           </div>
         )}
       </div>
