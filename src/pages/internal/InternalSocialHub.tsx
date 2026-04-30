@@ -182,6 +182,13 @@ const priorityOptions: { value: CreativePriority; label: string; description: st
 
 const SOCIAL_HUB_ONBOARDING_KEY = 'kl-social-hub-onboarding-seen';
 
+function normalizeText(value?: string | null) {
+  return (value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 type SocialCreativeRow = {
   id: string;
   title: string;
