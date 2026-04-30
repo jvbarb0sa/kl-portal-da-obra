@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import * as fs from 'fs';
+import * as path from 'path';
 import { canAccessSocialHub } from '@/lib/socialHubAccess';
+
+const projectRoot = path.resolve(process.cwd());
+const readSrc = (rel: string) => fs.readFileSync(path.join(projectRoot, rel), 'utf-8');
 
 describe('canAccessSocialHub - whitelist', () => {
   it('allows the two authorized emails', () => {
@@ -33,10 +36,7 @@ describe('canAccessSocialHub - whitelist', () => {
 });
 
 describe('Social HUB menu visibility (InternalLayout)', () => {
-  const layoutSource = readFileSync(
-    resolve(__dirname, '../layouts/InternalLayout.tsx'),
-    'utf-8',
-  );
+  const layoutSource = readSrc('src/layouts/InternalLayout.tsx');
 
   it('declares Social HUB inside the gestao menu items', () => {
     // Item is statically declared so it is rendered for every internal user
@@ -56,10 +56,7 @@ describe('Social HUB menu visibility (InternalLayout)', () => {
 });
 
 describe('Social HUB route gating (InternalSocialHub)', () => {
-  const pageSource = readFileSync(
-    resolve(__dirname, '../pages/internal/InternalSocialHub.tsx'),
-    'utf-8',
-  );
+  const pageSource = readSrc('src/pages/internal/InternalSocialHub.tsx');
 
   it('imports and uses canAccessSocialHub to gate the page', () => {
     expect(pageSource).toMatch(
