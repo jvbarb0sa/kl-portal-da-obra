@@ -656,6 +656,8 @@ export default function InternalSocialHub() {
   const [channelFilter, setChannelFilter] = useState<SocialChannel | 'all'>('all');
   const [calendarView, setCalendarView] = useState<CalendarView>('month');
   const [showOnlyOverdue, setShowOnlyOverdue] = useState(false);
+  const [activeTab, setActiveTab] = useState<SocialHubTab>('pipeline');
+  const [quickApprovingId, setQuickApprovingId] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
