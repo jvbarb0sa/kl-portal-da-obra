@@ -979,7 +979,7 @@ export default function InternalSocialHub() {
   const moveSelectedTo = async (status: SocialStatus) => {
     if (!selected) return;
     const postedDate = status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate;
-    const updated = { ...selected, status, checklist: createChecklist(status), postedDate, previewTone: previewToneFromStatus(status) };
+    const updated = { ...selected, status, checklist: buildChecklist(status, selected.format, selected.customChecklist), postedDate, previewTone: previewToneFromStatus(status) };
     setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
     setSelected(updated);
     const { error } = await supabase
@@ -990,6 +990,39 @@ export default function InternalSocialHub() {
     if (error) {
       toast({ title: 'Erro ao atualizar status', description: error.message, variant: 'destructive' });
     }
+  };
+
+  // Helper: registra um snapshot leve da vers�o atual quando algu�m pede ajustes (item 12)
+  const recordVersionSnapshot = async (creative: SocialCreative, note: string) => {
+    if (!user?.id) return;
+    const payload = {
+      creative_id: creative.id,
+      caption: creative.caption,
+      cover_url: creative.coverUrl ?? null,
+      approval_note: note,
+      change_reason: 'adjustments_requested',
+      requested_by: user.id,
+    };
+    const { data, error } = await (supabase as any)
+      .from('social_creative_versions')
+      .insert(payload)
+      .select('id,creative_id,caption,cover_url,approval_note,change_reason,requested_by,created_at')
+      .single();
+    if (error) {
+      console.warn('[social-hub] failed to record version snapshot:', error.message);
+      return;
+    }
+    const row = data as SocialCreativeVersionRow;
+    setVersions((current) => [{
+      id: row.id,
+      creativeId: row.creative_id,
+      caption: row.caption,
+      coverUrl: row.cover_url ?? undefined,
+      approvalNote: row.approval_note,
+      changeReason: row.change_reason,
+      requestedBy: row.requested_by ?? undefined,
+      createdAt: row.created_at,
+    }, ...current]);
   };
 
   const submitApproval = async (approvalStatus: ApprovalStatus) => {
@@ -1003,7 +1036,7 @@ export default function InternalSocialHub() {
       approvalStatus,
       approvalNote: approvalNote.trim(),
       approvedAt,
-      checklist: createChecklist(nextStatus),
+      checklist: buildChecklist(nextStatus, selected.format, selected.customChecklist),
       previewTone: previewToneFromStatus(nextStatus),
     };
 
@@ -1026,6 +1059,10 @@ export default function InternalSocialHub() {
     }
     setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
     setSelected(updated);
+    // Item 12: registra snapshot da vers�o anterior quando ajustes s�o pedidos
+    if (approvalStatus === 'rejected') {
+      await recordVersionSnapshot(selected, approvalNote.trim());
+    }
     setApprovalNote('');
     toast({ title: approvalStatus === 'approved' ? 'Criativo aprovado' : 'Ajustes registrados', description: 'A decisão foi sincronizada no Social Hub.' });
   };
@@ -1041,7 +1078,7 @@ export default function InternalSocialHub() {
       approvalStatus: decision,
       approvalNote: '',
       approvedAt,
-      checklist: createChecklist(nextStatus),
+      checklist: buildChecklist(nextStatus, creative.format, creative.customChecklist),
       previewTone: previewToneFromStatus(nextStatus),
     };
     // Otimista
@@ -1067,6 +1104,9 @@ export default function InternalSocialHub() {
       if (selected?.id === creative.id) setSelected(creative);
       toast({ title: 'Erro ao registrar decisão', description: error.message, variant: 'destructive' });
       return;
+    }
+    if (decision === 'rejected') {
+      await recordVersionSnapshot(creative, '');
     }
     toast({
       title: decision === 'approved' ? 'Criativo aprovado' : 'Ajustes solicitados',
@@ -1188,7 +1228,7 @@ export default function InternalSocialHub() {
     const updated: SocialCreative = {
       ...creative,
       status: targetStatus,
-      checklist: createChecklist(targetStatus),
+      checklist: buildChecklist(targetStatus, creative.format, creative.customChecklist),
       postedDate,
       previewTone: previewToneFromStatus(targetStatus),
     };
