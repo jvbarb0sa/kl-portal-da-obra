@@ -56,6 +56,7 @@ type SocialChannel = 'instagram' | 'linkedin' | 'both';
 type CreativePriority = 'high' | 'medium' | 'low';
 type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 type CalendarView = 'month' | 'week';
+type SocialHubTab = 'pipeline' | 'calendar' | 'library';
 
 type SocialCreative = {
   id: string;
@@ -655,6 +656,8 @@ export default function InternalSocialHub() {
   const [channelFilter, setChannelFilter] = useState<SocialChannel | 'all'>('all');
   const [calendarView, setCalendarView] = useState<CalendarView>('month');
   const [showOnlyOverdue, setShowOnlyOverdue] = useState(false);
+  const [activeTab, setActiveTab] = useState<SocialHubTab>('pipeline');
+  const [quickApprovingId, setQuickApprovingId] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
@@ -909,6 +912,50 @@ export default function InternalSocialHub() {
     setSelected(updated);
     setApprovalNote('');
     toast({ title: approvalStatus === 'approved' ? 'Criativo aprovado' : 'Ajustes registrados', description: 'A decisão foi sincronizada no Social Hub.' });
+  };
+
+  // Aprovação inline (1 clique) — sem abrir o dialog. Sem nota.
+  const quickApprove = async (creative: SocialCreative, decision: ApprovalStatus) => {
+    setQuickApprovingId(creative.id);
+    const nextStatus: SocialStatus = decision === 'approved' ? 'approved' : 'waiting_approval';
+    const approvedAt = decision === 'approved' ? new Date().toISOString() : undefined;
+    const updated: SocialCreative = {
+      ...creative,
+      status: nextStatus,
+      approvalStatus: decision,
+      approvalNote: '',
+      approvedAt,
+      checklist: createChecklist(nextStatus),
+      previewTone: previewToneFromStatus(nextStatus),
+    };
+    // Otimista
+    setCreatives((current) => current.map((item) => (item.id === creative.id ? updated : item)));
+    if (selected?.id === creative.id) setSelected(updated);
+
+    const { error } = await supabase
+      .from('social_creatives')
+      .update({
+        status: nextStatus,
+        approval_status: decision,
+        approval_note: '',
+        approved_at: approvedAt ?? null,
+        approved_by: decision === 'approved' ? user?.id ?? null : null,
+        updated_by: user?.id ?? null,
+      } as any)
+      .eq('id', creative.id);
+
+    setQuickApprovingId(null);
+    if (error) {
+      // Rollback
+      setCreatives((current) => current.map((item) => (item.id === creative.id ? creative : item)));
+      if (selected?.id === creative.id) setSelected(creative);
+      toast({ title: 'Erro ao registrar decisão', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({
+      title: decision === 'approved' ? 'Criativo aprovado' : 'Ajustes solicitados',
+      description: decision === 'approved' ? 'Movido para Aprovado.' : 'Mantido em Em aprovação para revisão.',
+    });
   };
 
   const addComment = async () => {
@@ -1248,6 +1295,41 @@ export default function InternalSocialHub() {
         />
       </section>
 
+      {/* Tabs: separar mindsets de planejar (Calendário) e executar (Pipeline) */}
+      <nav
+        aria-label="Visões do Social Hub"
+        className="flex flex-wrap items-center gap-1 rounded-[6px] border border-border bg-card p-1"
+      >
+        {([
+          { id: 'pipeline', label: 'Pipeline', icon: Timer, hint: 'Executar: status e fluxo' },
+          { id: 'calendar', label: 'Calendário', icon: CalendarCheck, hint: 'Planejar: mês e semana' },
+          { id: 'library', label: 'Biblioteca', icon: Search, hint: 'Buscar e filtrar' },
+        ] as const).map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              title={tab.hint}
+              className={cn(
+                'inline-flex items-center gap-2 rounded-[6px] px-4 py-2 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                isActive
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {activeTab === 'calendar' && (<>
       <section className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="rounded-[6px] border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
@@ -1429,7 +1511,9 @@ export default function InternalSocialHub() {
           </div>
         </div>
       </section>
+      </>)}
 
+      {activeTab === 'pipeline' && (
       <section className="rounded-[6px] border border-border bg-card p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
@@ -1520,14 +1604,17 @@ export default function InternalSocialHub() {
                     )
                   )}
                   {items.map((item) => (
-                    <button
+                    <div
                       key={item.id}
+                      role="button"
+                      tabIndex={0}
                       draggable
                       onDragStart={(e) => { setDraggingId(item.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); }}
                       onDragEnd={() => { setDraggingId(null); setDragOverStatus(null); }}
                       onClick={() => setSelected(item)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(item); } }}
                       className={cn(
-                        'w-full cursor-grab rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40 active:cursor-grabbing',
+                        'w-full cursor-grab rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         draggingId === item.id && 'opacity-40',
                       )}
                       title="Arraste para outra coluna ou clique para abrir"
@@ -1538,7 +1625,31 @@ export default function InternalSocialHub() {
                         <span>{item.owner}</span>
                         <span>{formatDate(item.plannedDate)}</span>
                       </div>
-                    </button>
+                      {item.status === 'waiting_approval' && (
+                        <div className="mt-2 grid grid-cols-2 gap-1.5" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            disabled={quickApprovingId === item.id}
+                            onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'rejected'); }}
+                            className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-warning/40 bg-status-warning/10 text-[11px] font-bold text-foreground hover:border-status-warning hover:bg-status-warning/20 disabled:opacity-50"
+                            title="Pedir ajustes (sem comentário)"
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                            Ajustes
+                          </button>
+                          <button
+                            type="button"
+                            disabled={quickApprovingId === item.id}
+                            onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'approved'); }}
+                            className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-success/40 bg-status-success/10 text-[11px] font-bold text-[hsl(var(--status-success))] hover:border-status-success hover:bg-status-success/20 disabled:opacity-50"
+                            title="Aprovar agora"
+                          >
+                            <BadgeCheck className="h-3.5 w-3.5" />
+                            Aprovar
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>
@@ -1548,7 +1659,9 @@ export default function InternalSocialHub() {
         </div>
         )}
       </section>
+      )}
 
+      {activeTab === 'library' && (
       <section className="rounded-[6px] border border-border bg-card p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
@@ -1633,6 +1746,7 @@ export default function InternalSocialHub() {
           ))}
         </div>
       </section>
+      )}
 
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto p-0">
