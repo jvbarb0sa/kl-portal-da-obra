@@ -673,7 +673,7 @@ export default function InternalSocialHub() {
       setLoadingCreatives(true);
       const { data, error } = await supabase
         .from('social_creatives')
-        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,approval_status,approval_note,approved_at')
+        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at')
         .order('planned_date', { ascending: true });
 
       if (!active) return;
