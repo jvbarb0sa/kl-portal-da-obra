@@ -11,7 +11,6 @@ import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import logoWhite from '@/assets/logo-white.svg';
 import PortalSwitcher from '@/components/PortalSwitcher';
-import { canAccessSocialHub } from '@/lib/socialHubAccess';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
@@ -131,13 +130,10 @@ function NavSection({ label, items, collapsed, badgeCounts }: { label: string; i
 function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
-  const { signOut, profile, user } = useAuth();
+  const { signOut, profile } = useAuth();
   const location = useLocation();
   const chatUnread = useChatUnreadCount();
   const { projects } = useProjectStore();
-  const visibleGestaoItems = canAccessSocialHub(user?.email)
-    ? gestaoItems
-    : gestaoItems.filter((item) => item.url !== '/internal/social-hub');
 
   const badgeCounts: Record<string, { count: number; accent?: boolean }> = {
     projects: { count: projects.length },
@@ -155,7 +151,7 @@ function InternalSidebar() {
       <SidebarContent className="pt-2">
         <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
         <div className="mx-5 my-2 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
-        <NavSection label="Gestão" items={visibleGestaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Gestão" items={gestaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
       </SidebarContent>
 
       {/* Footer */}
