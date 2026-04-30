@@ -1343,6 +1343,14 @@ export default function InternalSocialHub() {
               <span className="rounded-[6px] border border-primary bg-primary/10 px-2 py-1 text-foreground">Hoje</span>
               <span className="rounded-[6px] border border-status-error/40 bg-status-error/10 px-2 py-1 text-status-error">Atrasado</span>
               <span className="rounded-[6px] border border-status-warning/40 bg-status-warning/15 px-2 py-1 text-foreground">Aprovação</span>
+              <span className="inline-flex items-center gap-1 rounded-[6px] border border-primary/35 bg-primary/10 px-2 py-1 text-foreground">
+                <span className="flex items-center gap-[2px]">
+                  <span className="block h-1 w-1 rounded-full bg-primary" />
+                  <span className="block h-1 w-1 rounded-full bg-primary" />
+                  <span className="block h-1 w-1 rounded-full bg-primary" />
+                </span>
+                Carga do dia
+              </span>
             </div>
           </div>
         </div>
