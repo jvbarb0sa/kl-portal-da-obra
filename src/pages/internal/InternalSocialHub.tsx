@@ -48,6 +48,8 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { canAccessSocialHub, normalizeEmail, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
+import { Sparkline } from '@/components/dashboard/Sparkline';
+import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon } from 'lucide-react';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
