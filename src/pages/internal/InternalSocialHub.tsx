@@ -932,11 +932,48 @@ export default function InternalSocialHub() {
     setIsOnboardingOpen(true);
   };
 
-  const openCreateDialog = (status: SocialStatus = 'briefing') => {
+  const openCreateDialog = (status: SocialStatus = 'briefing', preset?: Partial<CreativeForm>) => {
     setEditingId(null);
-    setForm({ ...emptyCreativeForm, status, plannedDate: new Date().toISOString().slice(0, 10) });
+    setForm({
+      ...emptyCreativeForm,
+      status,
+      plannedDate: new Date().toISOString().slice(0, 10),
+      ...(preset ?? {}),
+    });
     setFormError('');
     setIsCreateOpen(true);
+  };
+
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverStatus, setDragOverStatus] = useState<SocialStatus | null>(null);
+
+  const handleDropOnColumn = async (targetStatus: SocialStatus) => {
+    setDragOverStatus(null);
+    const id = draggingId;
+    setDraggingId(null);
+    if (!id) return;
+    const creative = creatives.find((c) => c.id === id);
+    if (!creative || creative.status === targetStatus) return;
+    const postedDate = targetStatus === 'posted' ? new Date().toISOString().slice(0, 10) : creative.postedDate;
+    const updated: SocialCreative = {
+      ...creative,
+      status: targetStatus,
+      checklist: createChecklist(targetStatus),
+      postedDate,
+      previewTone: previewToneFromStatus(targetStatus),
+    };
+    setCreatives((current) => current.map((item) => (item.id === id ? updated : item)));
+    if (selected?.id === id) setSelected(updated);
+    const { error } = await supabase
+      .from('social_creatives')
+      .update({ status: targetStatus, posted_date: postedDate ?? null, updated_by: user?.id ?? null })
+      .eq('id', id);
+    if (error) {
+      toast({ title: 'Erro ao mover criativo', description: error.message, variant: 'destructive' });
+      // rollback
+      setCreatives((current) => current.map((item) => (item.id === id ? creative : item)));
+      if (selected?.id === id) setSelected(creative);
+    }
   };
 
   const openEditDialog = (creative: SocialCreative) => {
