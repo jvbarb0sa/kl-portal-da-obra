@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canAccessSocialHub } from '@/lib/socialHubAccess';
+import { canAccessSocialHub, normalizeEmail, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
 import layoutSource from '../layouts/InternalLayout.tsx?raw';
 import pageSource from '../pages/internal/InternalSocialHub.tsx?raw';
 
@@ -32,6 +32,24 @@ describe('canAccessSocialHub - whitelist', () => {
   });
 });
 
+describe('normalizeEmail', () => {
+  it('lowercases and trims', () => {
+    expect(normalizeEmail('  Foo@Bar.COM  ')).toBe('foo@bar.com');
+  });
+
+  it('handles null and undefined safely', () => {
+    expect(normalizeEmail(null)).toBe('');
+    expect(normalizeEmail(undefined)).toBe('');
+    expect(normalizeEmail('')).toBe('');
+  });
+
+  it('whitelist itself is stored normalized', () => {
+    for (const email of SOCIAL_HUB_ALLOWED_EMAILS) {
+      expect(email).toBe(normalizeEmail(email));
+    }
+  });
+});
+
 describe('Social HUB menu visibility (InternalLayout)', () => {
   it('declares Social HUB inside the gestao menu items', () => {
     // Item is statically declared so it is rendered for every internal user
@@ -46,7 +64,8 @@ describe('Social HUB menu visibility (InternalLayout)', () => {
 
   it('shows a restricted indicator (Lock icon) for unauthorized users in the sidebar', () => {
     expect(layoutSource).toMatch(/socialHubRestricted/);
-    expect(layoutSource).toMatch(/!canAccessSocialHub\(user\?\.email\)/);
+    expect(layoutSource).toMatch(/normalizeEmail\(user\?\.email\)/);
+    expect(layoutSource).toMatch(/!canAccessSocialHub\(normalizedEmail\)/);
   });
 });
 
@@ -55,7 +74,7 @@ describe('Social HUB route gating (InternalSocialHub)', () => {
     expect(pageSource).toMatch(
       /import\s*\{[^}]*\bcanAccessSocialHub\b[^}]*\}\s*from\s*'@\/lib\/socialHubAccess'/,
     );
-    expect(pageSource).toMatch(/canAccessSocialHub\(user\?\.email\)/);
+    expect(pageSource).toMatch(/canAccessSocialHub\(normalizeEmail\(user\?\.email\)\)/);
   });
 
   it('renders the RestrictedSocialHub view when access is denied', () => {
