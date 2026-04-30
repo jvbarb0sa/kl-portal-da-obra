@@ -1367,12 +1367,62 @@ export default function InternalSocialHub() {
           </div>
         </div>
 
+        {creatives.length === 0 ? (
+          <div className="mt-6 rounded-[6px] border border-dashed border-primary/35 bg-primary/5 p-6 md:p-10">
+            <div className="mx-auto max-w-2xl text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[6px] border border-primary/40 bg-primary/10">
+                <Sparkles className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="mt-4 font-display text-2xl font-bold text-foreground">Vamos criar o primeiro criativo do Social Hub</h3>
+              <p className="mx-auto mt-2 max-w-xl text-[13px] font-medium leading-relaxed text-muted-foreground">
+                Comece do zero ou use um dos templates abaixo para acelerar o briefing. O criativo já entra com canal, formato e copy preenchidos — você só ajusta.
+              </p>
+              <Button className="mt-5 gap-2" size="lg" onClick={() => openCreateDialog('briefing')}>
+                <Plus className="h-4 w-4" />
+                Criar primeiro criativo
+              </Button>
+            </div>
+
+            <div className="mt-8 grid gap-3 md:grid-cols-3">
+              {CREATIVE_TEMPLATES.map((template) => {
+                const Icon = template.icon;
+                return (
+                  <button
+                    key={template.id}
+                    type="button"
+                    onClick={() => openCreateDialog('briefing', template.form)}
+                    className="group rounded-[6px] border border-border bg-background p-4 text-left transition-colors hover:border-primary/45 hover:bg-card"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-border bg-card group-hover:border-primary/35">
+                      <Icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <p className="mt-3 text-[14px] font-bold text-foreground">{template.label}</p>
+                    <p className="mt-1 text-[12px] font-medium leading-relaxed text-muted-foreground">{template.description}</p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-primary">
+                      Usar template <ArrowUpRight className="h-3 w-3" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
         <div className="mt-5 overflow-x-auto pb-2">
           <div className="flex min-w-max gap-3">
           {pipeline.map((status) => {
             const items = creatives.filter((item) => item.status === status);
+            const isDropTarget = dragOverStatus === status;
             return (
-              <div key={status} className="min-h-[260px] w-[240px] shrink-0 rounded-[6px] border border-border bg-background p-3">
+              <div
+                key={status}
+                onDragOver={(e) => { e.preventDefault(); if (dragOverStatus !== status) setDragOverStatus(status); }}
+                onDragLeave={() => { if (dragOverStatus === status) setDragOverStatus(null); }}
+                onDrop={(e) => { e.preventDefault(); void handleDropOnColumn(status); }}
+                className={cn(
+                  'min-h-[260px] w-[240px] shrink-0 rounded-[6px] border bg-background p-3 transition-colors',
+                  isDropTarget ? 'border-primary bg-primary/10 ring-2 ring-primary/30' : 'border-border',
+                )}
+              >
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={cn('h-2.5 w-2.5 rounded-full', statusMeta[status].dot)} />
@@ -1389,12 +1439,23 @@ export default function InternalSocialHub() {
                       </button>
                     ) : (
                       <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
-                        Aguardando avanço do fluxo
+                        {isDropTarget ? 'Solte aqui para mover' : 'Arraste cards para esta coluna'}
                       </div>
                     )
                   )}
                   {items.map((item) => (
-                    <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40">
+                    <button
+                      key={item.id}
+                      draggable
+                      onDragStart={(e) => { setDraggingId(item.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); }}
+                      onDragEnd={() => { setDraggingId(null); setDragOverStatus(null); }}
+                      onClick={() => setSelected(item)}
+                      className={cn(
+                        'w-full cursor-grab rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40 active:cursor-grabbing',
+                        draggingId === item.id && 'opacity-40',
+                      )}
+                      title="Arraste para outra coluna ou clique para abrir"
+                    >
                       <CreativePreview creative={item} />
                       <p className="mt-2 line-clamp-2 text-[12px] font-semibold leading-snug text-foreground">{item.title}</p>
                       <div className="mt-2 flex items-center justify-between gap-2 text-[11px] font-medium text-muted-foreground">
@@ -1409,6 +1470,7 @@ export default function InternalSocialHub() {
           })}
           </div>
         </div>
+        )}
       </section>
 
       <section className="rounded-[6px] border border-border bg-card p-5">
