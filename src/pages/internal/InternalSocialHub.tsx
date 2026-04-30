@@ -1513,6 +1513,25 @@ export default function InternalSocialHub() {
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar criativo..." className="bg-card pl-9 placeholder:text-muted-foreground" />
               </div>
+              <button
+                type="button"
+                onClick={() => setShowOnlyOverdue((v) => !v)}
+                aria-pressed={showOnlyOverdue}
+                disabled={overdueCount === 0 && !showOnlyOverdue}
+                className={cn(
+                  'inline-flex h-9 items-center gap-2 rounded-[6px] border px-3 text-[12px] font-bold transition-colors',
+                  showOnlyOverdue
+                    ? 'border-destructive bg-destructive/15 text-destructive'
+                    : overdueCount > 0
+                      ? 'border-destructive/40 bg-destructive/10 text-destructive hover:border-destructive'
+                      : 'border-border bg-card text-muted-foreground opacity-60',
+                )}
+                title={overdueCount === 0 ? 'Nenhum criativo atrasado' : showOnlyOverdue ? 'Mostrar todos os criativos' : 'Filtrar apenas atrasados'}
+              >
+                <span className={cn('h-2 w-2 rounded-full', overdueCount > 0 ? 'bg-destructive animate-pulse' : 'bg-muted-foreground/40')} />
+                {overdueCount} {overdueCount === 1 ? 'atrasado' : 'atrasados'}
+                {showOnlyOverdue && <XCircle className="h-3.5 w-3.5" />}
+              </button>
               <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as SocialStatus | 'all')} className="h-9 rounded-[6px] border border-input bg-card px-3 text-sm font-medium text-foreground">
                 <option value="all">Todos os status</option>
                 {pipeline.map((status) => <option key={status} value={status}>{statusMeta[status].label}</option>)}
