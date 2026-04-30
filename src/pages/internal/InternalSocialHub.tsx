@@ -1567,14 +1567,17 @@ export default function InternalSocialHub() {
                     )
                   )}
                   {items.map((item) => (
-                    <button
+                    <div
                       key={item.id}
+                      role="button"
+                      tabIndex={0}
                       draggable
                       onDragStart={(e) => { setDraggingId(item.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); }}
                       onDragEnd={() => { setDraggingId(null); setDragOverStatus(null); }}
                       onClick={() => setSelected(item)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(item); } }}
                       className={cn(
-                        'w-full cursor-grab rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40 active:cursor-grabbing',
+                        'w-full cursor-grab rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         draggingId === item.id && 'opacity-40',
                       )}
                       title="Arraste para outra coluna ou clique para abrir"
@@ -1585,7 +1588,31 @@ export default function InternalSocialHub() {
                         <span>{item.owner}</span>
                         <span>{formatDate(item.plannedDate)}</span>
                       </div>
-                    </button>
+                      {item.status === 'waiting_approval' && (
+                        <div className="mt-2 grid grid-cols-2 gap-1.5" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            disabled={quickApprovingId === item.id}
+                            onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'rejected'); }}
+                            className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-warning/40 bg-status-warning/10 text-[11px] font-bold text-foreground hover:border-status-warning hover:bg-status-warning/20 disabled:opacity-50"
+                            title="Pedir ajustes (sem comentário)"
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                            Ajustes
+                          </button>
+                          <button
+                            type="button"
+                            disabled={quickApprovingId === item.id}
+                            onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'approved'); }}
+                            className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-success/40 bg-status-success/10 text-[11px] font-bold text-[hsl(var(--status-success))] hover:border-status-success hover:bg-status-success/20 disabled:opacity-50"
+                            title="Aprovar agora"
+                          >
+                            <BadgeCheck className="h-3.5 w-3.5" />
+                            Aprovar
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>
