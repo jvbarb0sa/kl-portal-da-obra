@@ -2139,6 +2139,51 @@ export default function InternalSocialHub() {
                     </div>
                   </div>
 
+                  {(() => {
+                    const creativeVersions = versions.filter((v) => v.creativeId === selected.id);
+                    if (creativeVersions.length === 0) return null;
+                    return (
+                      <div className="rounded-[6px] border border-border bg-background p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                            <History className="h-4 w-4 text-primary" />
+                            Hist�rico de vers�es
+                          </div>
+                          <span className="rounded-[6px] border border-border bg-card px-2 py-1 text-[11px] font-bold text-foreground">
+                            {creativeVersions.length} {creativeVersions.length === 1 ? 'snapshot' : 'snapshots'}
+                          </span>
+                        </div>
+                        <div className="mt-3 space-y-2">
+                          {creativeVersions.map((version) => (
+                            <div key={version.id} className="rounded-[6px] border border-border bg-card p-3">
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-muted-foreground">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <XCircle className="h-3.5 w-3.5 text-[hsl(var(--status-warning))]" />
+                                  Ajustes pedidos
+                                </span>
+                                <span>{formatDateTime(version.createdAt)}</span>
+                              </div>
+                              {version.approvalNote && (
+                                <p className="mt-2 text-[12px] font-semibold text-foreground">
+                                  �{version.approvalNote}�
+                                </p>
+                              )}
+                              <p className="mt-2 line-clamp-3 text-[12px] font-medium leading-relaxed text-muted-foreground">
+                                <span className="font-bold text-foreground">Copy anterior:</span> {version.caption || 'sem copy'}
+                              </p>
+                              {version.coverUrl && (
+                                <a href={version.coverUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline">
+                                  <ExternalLink className="h-3 w-3" />
+                                  Ver capa anterior
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   <div className="rounded-[6px] border border-border bg-background p-4">
                     <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
                       <MessageCircle className="h-4 w-4 text-primary" />
