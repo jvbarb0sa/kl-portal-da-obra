@@ -543,12 +543,9 @@ function CreativePreview({ creative, compact = false }: { creative: SocialCreati
         <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(var(--card))_0%,hsl(var(--muted))_50%,hsl(var(--background))_100%)]" />
       )}
       <div className={cn(
-        'absolute inset-x-0 top-0 h-1.5',
-        creative.previewTone === 'primary' && 'bg-primary',
-        creative.previewTone === 'info' && 'bg-[hsl(var(--status-info))]',
-        creative.previewTone === 'success' && 'bg-[hsl(var(--status-success))]',
-        creative.previewTone === 'warning' && 'bg-[hsl(var(--status-warning))]',
-        creative.previewTone === 'neutral' && 'bg-foreground',
+        // Cor do tone removida: a informação de status já vive no badge colorido.
+        // Mantemos apenas uma régua neutra sutil para preservar a hierarquia visual do card.
+        'absolute inset-x-0 top-0 h-1.5 bg-border',
       )} />
       <div className="absolute inset-0 flex flex-col justify-between p-3">
         <div className="flex items-center justify-between gap-2">
@@ -657,11 +654,12 @@ function RestrictedSocialHub({ currentEmail }: { currentEmail?: string | null })
     setRefreshing(true);
     try {
       await supabase.auth.refreshSession();
-    } catch {
-      // ignore — we still re-evaluate below
+      // O AuthProvider escuta onAuthStateChange e reavalia perfil/permissões automaticamente.
+      // Sem reload: a UI re-renderiza assim que a nova sessão chega.
+    } catch (err) {
+      console.warn('[social-hub] refreshSession failed', err);
     } finally {
-      // Force a hard reload so AuthProvider re-reads the session and gates re-evaluate
-      window.location.reload();
+      setRefreshing(false);
     }
   };
 
@@ -697,7 +695,7 @@ function RestrictedSocialHub({ currentEmail }: { currentEmail?: string | null })
         {normalizedCurrentEmail && (
           <p className="mt-4 text-[12px] text-muted-foreground">
             Você está conectado como{' '}
-            <span className="font-mono font-semibold text-foreground">{normalizedCurrentEmail}</span>.
+            <span className="font-semibold text-foreground">{normalizedCurrentEmail}</span>.
           </p>
         )}
 
@@ -1516,14 +1514,14 @@ export default function InternalSocialHub() {
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
                 <span className="inline-flex items-center gap-2"><Camera className="h-4 w-4 text-primary" />Instagram</span>
-                <span className="font-mono">{channelSplit.instagram} · {instagramPercent}%</span>
+                <span className="tabular-nums text-muted-foreground">{channelSplit.instagram} · {instagramPercent}%</span>
               </div>
               <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-primary" style={{ width: `${instagramPercent}%` }} /></div>
             </div>
             <div>
               <div className="mb-2 flex items-center justify-between text-[12px] font-semibold text-foreground">
                 <span className="inline-flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4 text-primary" />LinkedIn</span>
-                <span className="font-mono">{channelSplit.linkedin} · {linkedinPercent}%</span>
+                <span className="tabular-nums text-muted-foreground">{channelSplit.linkedin} · {linkedinPercent}%</span>
               </div>
               <div className="h-2 overflow-hidden rounded-[6px] bg-muted"><div className="h-full rounded-[6px] bg-[hsl(var(--status-info))]" style={{ width: `${linkedinPercent}%` }} /></div>
             </div>
@@ -1730,7 +1728,12 @@ export default function InternalSocialHub() {
         <div className="mt-5 overflow-x-auto pb-2">
           <div className="flex min-w-max gap-3">
           {pipeline.map((status) => {
-            const items = creatives.filter((item) => item.status === status);
+            // Coluna 'approved' agora absorve itens com status legado 'ready' (fundido visualmente).
+            const items = creatives.filter((item) =>
+              status === 'approved'
+                ? item.status === 'approved' || item.status === 'ready'
+                : item.status === status,
+            );
             const isDropTarget = dragOverStatus === status;
             return (
               <div
