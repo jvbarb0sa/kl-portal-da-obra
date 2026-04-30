@@ -565,6 +565,72 @@ function CreativePreview({ creative, compact = false }: { creative: SocialCreati
   );
 }
 
+/**
+ * Preview visual-first inspirado em grids de Figma/Dribbble.
+ * - `compact`: thumb pequena (96x80) usada na biblioteca / lista.
+ * - `variant="kanban"`: aspect 4/5 (estilo Instagram) para dominar o card visualmente.
+ * - default: 16/10, usado em diálogos.
+ */
+function CreativePreview({
+  creative,
+  compact = false,
+  variant = 'default',
+}: {
+  creative: SocialCreative;
+  compact?: boolean;
+  variant?: 'default' | 'kanban';
+}) {
+  const Icon = channelIcon(creative.channel);
+  const hasCover = !!creative.coverUrl?.trim();
+  const aspect = compact ? 'h-20 w-24 shrink-0' : variant === 'kanban' ? 'aspect-[4/5] w-full' : 'aspect-[16/10] w-full';
+  return (
+    <div className={cn('group/preview relative overflow-hidden rounded-[6px] border border-border bg-muted', aspect)}>
+      {hasCover ? (
+        <>
+          <img
+            src={creative.coverUrl}
+            alt={`Prévia: ${creative.title}`}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/preview:scale-[1.03]"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
+        </>
+      ) : (
+        <>
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(var(--card))_0%,hsl(var(--muted))_50%,hsl(var(--background))_100%)]" />
+          {/* Glifo discreto para preview vazio — evita "vazio chapado" */}
+          <Icon className="absolute right-3 bottom-3 h-10 w-10 text-muted-foreground/25" />
+        </>
+      )}
+      {/* Régua neutra: hierarquia preservada, status fica no badge dedicado */}
+      <div className="absolute inset-x-0 top-0 h-[3px] bg-border/70" />
+      <div className="absolute inset-0 flex flex-col justify-between p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className={cn(
+            'rounded-[6px] border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide backdrop-blur-sm',
+            hasCover ? 'border-white/30 bg-black/40 text-white' : 'border-border bg-card text-foreground',
+          )}>
+            {creative.format}
+          </span>
+          <span className={cn(
+            'inline-flex h-6 w-6 items-center justify-center rounded-full backdrop-blur-sm',
+            hasCover ? 'bg-black/45' : 'bg-card/80 border border-border',
+          )}>
+            <Icon className={cn('h-3.5 w-3.5', hasCover ? 'text-white' : 'text-primary')} />
+          </span>
+        </div>
+        {!compact && variant !== 'kanban' && (
+          <div>
+            <p className={cn('line-clamp-2 text-[13px] font-bold leading-tight', hasCover ? 'text-white drop-shadow' : 'text-foreground')}>{creative.title}</p>
+            <p className={cn('mt-1 text-[11px] font-medium', hasCover ? 'text-white/80 drop-shadow' : 'text-muted-foreground')}>{creative.campaign}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function KpiCard({
   title,
   value,
