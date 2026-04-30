@@ -733,6 +733,8 @@ export default function InternalSocialHub() {
   const [savingCreative, setSavingCreative] = useState(false);
   const [comments, setComments] = useState<SocialComment[]>([]);
   const [assets, setAssets] = useState<SocialAsset[]>([]);
+  const [versions, setVersions] = useState<SocialCreativeVersion[]>([]);
+  const [assetQuery, setAssetQuery] = useState('');
   const [commentDraft, setCommentDraft] = useState('');
   const [referenceUrl, setReferenceUrl] = useState('');
   const [referenceName, setReferenceName] = useState('');
@@ -769,7 +771,7 @@ export default function InternalSocialHub() {
       setLoadingCreatives(true);
       const { data, error } = await supabase
         .from('social_creatives')
-        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at')
+        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at,custom_checklist')
         .order('planned_date', { ascending: true });
 
       if (!active) return;
@@ -828,6 +830,28 @@ export default function InternalSocialHub() {
     loadCreatives();
     loadComments();
     loadAssets();
+    void (async () => {
+      const { data, error } = await (supabase as any)
+        .from('social_creative_versions')
+        .select('id,creative_id,caption,cover_url,approval_note,change_reason,requested_by,created_at')
+        .order('created_at', { ascending: false });
+      if (!active) return;
+      if (error) {
+        // Tabela ainda pode n�o existir em ambientes antigos — fail-soft
+        console.warn('[social-hub] versions load failed:', error.message);
+        return;
+      }
+      setVersions(((data ?? []) as SocialCreativeVersionRow[]).map((row) => ({
+        id: row.id,
+        creativeId: row.creative_id,
+        caption: row.caption,
+        coverUrl: row.cover_url ?? undefined,
+        approvalNote: row.approval_note,
+        changeReason: row.change_reason,
+        requestedBy: row.requested_by ?? undefined,
+        createdAt: row.created_at,
+      })));
+    })();
 
     return () => {
       active = false;
