@@ -48,6 +48,8 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { canAccessSocialHub, normalizeEmail, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
+import { Sparkline } from '@/components/dashboard/Sparkline';
+import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon } from 'lucide-react';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
@@ -190,6 +192,59 @@ function normalizeText(value?: string | null) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 }
+
+type CreativeTemplate = {
+  id: string;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  form: Partial<CreativeForm>;
+};
+
+const CREATIVE_TEMPLATES: CreativeTemplate[] = [
+  {
+    id: 'institucional',
+    label: 'Post institucional',
+    description: 'Comunicação de marca, valores e autoridade técnica.',
+    icon: Building2,
+    form: {
+      title: 'Post institucional KL',
+      campaign: 'Autoridade técnica',
+      channel: 'both',
+      format: 'Post',
+      caption: 'KL Engenharia Elétrica: soluções técnicas com segurança, prazo e excelência.',
+      notes: 'Reforçar tom institucional. Usar paleta da marca e foto profissional.',
+    },
+  },
+  {
+    id: 'case-obra',
+    label: 'Case de obra',
+    description: 'Antes/depois ou destaque técnico de uma obra entregue.',
+    icon: Rocket,
+    form: {
+      title: 'Case: [nome da obra]',
+      campaign: 'Cases de obra',
+      channel: 'instagram',
+      format: 'Carrossel',
+      caption: 'Mais uma obra entregue pela KL. Contexto, desafio técnico e resultado em 3 cards.',
+      notes: 'Levantar fotos de antes/depois e dados técnicos com o time de obra.',
+    },
+  },
+  {
+    id: 'bastidores',
+    label: 'Bastidores',
+    description: 'Equipe em campo, rotina técnica e cultura KL.',
+    icon: ImageIcon,
+    form: {
+      title: 'Bastidores da equipe',
+      campaign: 'Cultura KL',
+      channel: 'instagram',
+      format: 'Reels',
+      caption: 'Quem faz a KL acontecer todos os dias. Bastidores reais do time em obra.',
+      notes: 'Capturar curtos clipes verticais. Áudio em alta, sem trilhas com direitos autorais.',
+    },
+  },
+];
 
 type SocialCreativeRow = {
   id: string;
@@ -398,7 +453,35 @@ function CreativePreview({ creative, compact = false }: { creative: SocialCreati
   );
 }
 
-function KpiCard({ title, value, description, context, icon: Icon, tone }: { title: string; value: number; description: string; context: string; icon: LucideIcon; tone: string }) {
+function KpiCard({
+  title,
+  value,
+  description,
+  context,
+  icon: Icon,
+  tone,
+  delta,
+  sparkData,
+  sparkColor,
+}: {
+  title: string;
+  value: number;
+  description: string;
+  context: string;
+  icon: LucideIcon;
+  tone: string;
+  delta?: { value: number; label: string };
+  sparkData?: number[];
+  sparkColor?: string;
+}) {
+  const direction: 'up' | 'down' | 'flat' = !delta || delta.value === 0 ? 'flat' : delta.value > 0 ? 'up' : 'down';
+  const DeltaIcon = direction === 'up' ? TrendingUp : direction === 'down' ? TrendingDown : Minus;
+  const deltaTone =
+    direction === 'up'
+      ? 'text-[hsl(var(--status-success))]'
+      : direction === 'down'
+        ? 'text-destructive'
+        : 'text-muted-foreground';
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -406,15 +489,28 @@ function KpiCard({ title, value, description, context, icon: Icon, tone }: { tit
       className="rounded-[6px] border border-border bg-card p-4"
     >
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{title}</p>
-          <p className="mt-2 font-mono text-3xl font-bold leading-none text-foreground">{value}</p>
+          <div className="mt-2 flex items-baseline gap-2">
+            <p className="font-mono text-3xl font-bold leading-none text-foreground">{value}</p>
+            {delta && (
+              <span className={cn('inline-flex items-center gap-0.5 text-[11px] font-bold', deltaTone)}>
+                <DeltaIcon className="h-3 w-3" />
+                {delta.value > 0 ? '+' : ''}{delta.value} {delta.label}
+              </span>
+            )}
+          </div>
         </div>
         <div className={cn('flex h-10 w-10 items-center justify-center rounded-[6px] border', tone)}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
-      <p className="mt-4 text-[12px] font-medium leading-relaxed text-muted-foreground">{description}</p>
+      {sparkData && sparkData.length >= 2 && (
+        <div className="mt-3">
+          <Sparkline data={sparkData} width={140} height={28} color={sparkColor ?? 'hsl(var(--primary))'} />
+        </div>
+      )}
+      <p className="mt-3 text-[12px] font-medium leading-relaxed text-muted-foreground">{description}</p>
       <p className="mt-3 rounded-[6px] border border-border bg-background px-2 py-1.5 text-[11px] font-semibold text-muted-foreground">{context}</p>
     </motion.div>
   );
@@ -629,6 +725,46 @@ export default function InternalSocialHub() {
     waiting: creatives.filter((item) => item.status === 'waiting_approval').length,
   }), [creatives]);
 
+  const weeklyTrends = useMemo(() => {
+    const today = new Date();
+    const todayKey = today.toISOString().slice(0, 10);
+    const sevenAgo = new Date(today); sevenAgo.setDate(today.getDate() - 6);
+    const fourteenAgo = new Date(today); fourteenAgo.setDate(today.getDate() - 13);
+    const sevenAgoKey = sevenAgo.toISOString().slice(0, 10);
+    const fourteenAgoKey = fourteenAgo.toISOString().slice(0, 10);
+
+    // Postados: usa posted_date
+    const postedThisWeek = creatives.filter((c) => c.status === 'posted' && c.postedDate && c.postedDate >= sevenAgoKey && c.postedDate <= todayKey).length;
+    const postedPrevWeek = creatives.filter((c) => c.status === 'posted' && c.postedDate && c.postedDate >= fourteenAgoKey && c.postedDate < sevenAgoKey).length;
+
+    // Aprovados: usa approvedAt
+    const approvedThisWeek = creatives.filter((c) => c.approvedAt && c.approvedAt.slice(0, 10) >= sevenAgoKey && c.approvedAt.slice(0, 10) <= todayKey).length;
+    const approvedPrevWeek = creatives.filter((c) => c.approvedAt && c.approvedAt.slice(0, 10) >= fourteenAgoKey && c.approvedAt.slice(0, 10) < sevenAgoKey).length;
+
+    // Sparklines: últimos 7 dias
+    const buildSpark = (predicate: (c: SocialCreative, dayKey: string) => boolean) => {
+      return Array.from({ length: 7 }, (_, idx) => {
+        const d = new Date(today); d.setDate(today.getDate() - (6 - idx));
+        const key = d.toISOString().slice(0, 10);
+        return creatives.filter((c) => predicate(c, key)).length;
+      });
+    };
+    const postedSpark = buildSpark((c, key) => c.status === 'posted' && c.postedDate === key);
+    const approvedSpark = buildSpark((c, key) => !!c.approvedAt && c.approvedAt.slice(0, 10) === key);
+    // Para "prontos" e "em aprovação" usamos planned_date como proxy de carga ao longo da semana
+    const readySpark = buildSpark((c, key) => c.status === 'ready' && c.plannedDate === key);
+    const waitingSpark = buildSpark((c, key) => c.status === 'waiting_approval' && c.plannedDate === key);
+
+    return {
+      postedDelta: postedThisWeek - postedPrevWeek,
+      approvedDelta: approvedThisWeek - approvedPrevWeek,
+      postedSpark,
+      approvedSpark,
+      readySpark,
+      waitingSpark,
+    };
+  }, [creatives]);
+
   const channelSplit = useMemo(() => ({
     instagram: creatives.filter((item) => item.channel === 'instagram' || item.channel === 'both').length,
     linkedin: creatives.filter((item) => item.channel === 'linkedin' || item.channel === 'both').length,
@@ -836,11 +972,48 @@ export default function InternalSocialHub() {
     setIsOnboardingOpen(true);
   };
 
-  const openCreateDialog = (status: SocialStatus = 'briefing') => {
+  const openCreateDialog = (status: SocialStatus = 'briefing', preset?: Partial<CreativeForm>) => {
     setEditingId(null);
-    setForm({ ...emptyCreativeForm, status, plannedDate: new Date().toISOString().slice(0, 10) });
+    setForm({
+      ...emptyCreativeForm,
+      status,
+      plannedDate: new Date().toISOString().slice(0, 10),
+      ...(preset ?? {}),
+    });
     setFormError('');
     setIsCreateOpen(true);
+  };
+
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverStatus, setDragOverStatus] = useState<SocialStatus | null>(null);
+
+  const handleDropOnColumn = async (targetStatus: SocialStatus) => {
+    setDragOverStatus(null);
+    const id = draggingId;
+    setDraggingId(null);
+    if (!id) return;
+    const creative = creatives.find((c) => c.id === id);
+    if (!creative || creative.status === targetStatus) return;
+    const postedDate = targetStatus === 'posted' ? new Date().toISOString().slice(0, 10) : creative.postedDate;
+    const updated: SocialCreative = {
+      ...creative,
+      status: targetStatus,
+      checklist: createChecklist(targetStatus),
+      postedDate,
+      previewTone: previewToneFromStatus(targetStatus),
+    };
+    setCreatives((current) => current.map((item) => (item.id === id ? updated : item)));
+    if (selected?.id === id) setSelected(updated);
+    const { error } = await supabase
+      .from('social_creatives')
+      .update({ status: targetStatus, posted_date: postedDate ?? null, updated_by: user?.id ?? null })
+      .eq('id', id);
+    if (error) {
+      toast({ title: 'Erro ao mover criativo', description: error.message, variant: 'destructive' });
+      // rollback
+      setCreatives((current) => current.map((item) => (item.id === id ? creative : item)));
+      if (selected?.id === id) setSelected(creative);
+    }
   };
 
   const openEditDialog = (creative: SocialCreative) => {
@@ -1003,10 +1176,48 @@ export default function InternalSocialHub() {
       )}
 
       <section className="grid gap-3 md:grid-cols-4">
-        <KpiCard title="Postados" value={metrics.posted} description="Criativos já publicados nos canais oficiais." context="Sem comparação anterior ainda" icon={Send} tone="border-border bg-foreground text-background" />
-        <KpiCard title="Prontos" value={metrics.ready} description="Peças finalizadas aguardando janela de postagem." context={`${metrics.ready} de ${creatives.length} no fluxo`} icon={CheckCircle2} tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]" />
-        <KpiCard title="Aprovados" value={metrics.approved} description="Conteúdos liberados para finalização ou agenda." context={`${metrics.approved} de ${creatives.length} no fluxo`} icon={BadgeCheck} tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]" />
-        <KpiCard title="Em aprovação" value={metrics.waiting} description="Itens que precisam de decisão antes de avançar." context={metrics.waiting ? 'Requer decisão agora' : 'Sem pendências agora'} icon={AlertCircle} tone="border-[hsl(var(--status-info)/0.35)] bg-[hsl(var(--status-info)/0.12)] text-[hsl(var(--status-info))]" />
+        <KpiCard
+          title="Postados"
+          value={metrics.posted}
+          description="Criativos já publicados nos canais oficiais."
+          context={`${weeklyTrends.postedDelta >= 0 ? '+' : ''}${weeklyTrends.postedDelta} vs semana passada`}
+          icon={Send}
+          tone="border-border bg-foreground text-background"
+          delta={{ value: weeklyTrends.postedDelta, label: 'vs semana passada' }}
+          sparkData={weeklyTrends.postedSpark}
+          sparkColor="hsl(var(--foreground))"
+        />
+        <KpiCard
+          title="Prontos"
+          value={metrics.ready}
+          description="Peças finalizadas aguardando janela de postagem."
+          context={`${metrics.ready} de ${creatives.length} no fluxo`}
+          icon={CheckCircle2}
+          tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]"
+          sparkData={weeklyTrends.readySpark}
+          sparkColor="hsl(var(--chart-2))"
+        />
+        <KpiCard
+          title="Aprovados"
+          value={metrics.approved}
+          description="Conteúdos liberados para finalização ou agenda."
+          context={`${weeklyTrends.approvedDelta >= 0 ? '+' : ''}${weeklyTrends.approvedDelta} aprovados nesta semana`}
+          icon={BadgeCheck}
+          tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]"
+          delta={{ value: weeklyTrends.approvedDelta, label: 'vs semana passada' }}
+          sparkData={weeklyTrends.approvedSpark}
+          sparkColor="hsl(var(--status-success))"
+        />
+        <KpiCard
+          title="Em aprovação"
+          value={metrics.waiting}
+          description="Itens que precisam de decisão antes de avançar."
+          context={metrics.waiting ? 'Requer decisão agora' : 'Sem pendências agora'}
+          icon={AlertCircle}
+          tone="border-[hsl(var(--status-info)/0.35)] bg-[hsl(var(--status-info)/0.12)] text-[hsl(var(--status-info))]"
+          sparkData={weeklyTrends.waitingSpark}
+          sparkColor="hsl(var(--status-info))"
+        />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
@@ -1156,12 +1367,62 @@ export default function InternalSocialHub() {
           </div>
         </div>
 
+        {creatives.length === 0 ? (
+          <div className="mt-6 rounded-[6px] border border-dashed border-primary/35 bg-primary/5 p-6 md:p-10">
+            <div className="mx-auto max-w-2xl text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[6px] border border-primary/40 bg-primary/10">
+                <Sparkles className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="mt-4 font-display text-2xl font-bold text-foreground">Vamos criar o primeiro criativo do Social Hub</h3>
+              <p className="mx-auto mt-2 max-w-xl text-[13px] font-medium leading-relaxed text-muted-foreground">
+                Comece do zero ou use um dos templates abaixo para acelerar o briefing. O criativo já entra com canal, formato e copy preenchidos — você só ajusta.
+              </p>
+              <Button className="mt-5 gap-2" size="lg" onClick={() => openCreateDialog('briefing')}>
+                <Plus className="h-4 w-4" />
+                Criar primeiro criativo
+              </Button>
+            </div>
+
+            <div className="mt-8 grid gap-3 md:grid-cols-3">
+              {CREATIVE_TEMPLATES.map((template) => {
+                const Icon = template.icon;
+                return (
+                  <button
+                    key={template.id}
+                    type="button"
+                    onClick={() => openCreateDialog('briefing', template.form)}
+                    className="group rounded-[6px] border border-border bg-background p-4 text-left transition-colors hover:border-primary/45 hover:bg-card"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-border bg-card group-hover:border-primary/35">
+                      <Icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <p className="mt-3 text-[14px] font-bold text-foreground">{template.label}</p>
+                    <p className="mt-1 text-[12px] font-medium leading-relaxed text-muted-foreground">{template.description}</p>
+                    <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-primary">
+                      Usar template <ArrowUpRight className="h-3 w-3" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
         <div className="mt-5 overflow-x-auto pb-2">
           <div className="flex min-w-max gap-3">
           {pipeline.map((status) => {
             const items = creatives.filter((item) => item.status === status);
+            const isDropTarget = dragOverStatus === status;
             return (
-              <div key={status} className="min-h-[260px] w-[240px] shrink-0 rounded-[6px] border border-border bg-background p-3">
+              <div
+                key={status}
+                onDragOver={(e) => { e.preventDefault(); if (dragOverStatus !== status) setDragOverStatus(status); }}
+                onDragLeave={() => { if (dragOverStatus === status) setDragOverStatus(null); }}
+                onDrop={(e) => { e.preventDefault(); void handleDropOnColumn(status); }}
+                className={cn(
+                  'min-h-[260px] w-[240px] shrink-0 rounded-[6px] border bg-background p-3 transition-colors',
+                  isDropTarget ? 'border-primary bg-primary/10 ring-2 ring-primary/30' : 'border-border',
+                )}
+              >
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={cn('h-2.5 w-2.5 rounded-full', statusMeta[status].dot)} />
@@ -1178,12 +1439,23 @@ export default function InternalSocialHub() {
                       </button>
                     ) : (
                       <div className="rounded-[6px] border border-dashed border-border bg-card p-3 text-[11px] font-medium text-muted-foreground">
-                        Aguardando avanço do fluxo
+                        {isDropTarget ? 'Solte aqui para mover' : 'Arraste cards para esta coluna'}
                       </div>
                     )
                   )}
                   {items.map((item) => (
-                    <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40">
+                    <button
+                      key={item.id}
+                      draggable
+                      onDragStart={(e) => { setDraggingId(item.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); }}
+                      onDragEnd={() => { setDraggingId(null); setDragOverStatus(null); }}
+                      onClick={() => setSelected(item)}
+                      className={cn(
+                        'w-full cursor-grab rounded-[6px] border border-border bg-card p-2 text-left hover:border-primary/40 active:cursor-grabbing',
+                        draggingId === item.id && 'opacity-40',
+                      )}
+                      title="Arraste para outra coluna ou clique para abrir"
+                    >
                       <CreativePreview creative={item} />
                       <p className="mt-2 line-clamp-2 text-[12px] font-semibold leading-snug text-foreground">{item.title}</p>
                       <div className="mt-2 flex items-center justify-between gap-2 text-[11px] font-medium text-muted-foreground">
@@ -1198,6 +1470,7 @@ export default function InternalSocialHub() {
           })}
           </div>
         </div>
+        )}
       </section>
 
       <section className="rounded-[6px] border border-border bg-card p-5">
