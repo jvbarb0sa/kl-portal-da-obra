@@ -931,7 +931,12 @@ export default function InternalSocialHub() {
     const normalizedQuery = normalizeText(query);
     return creatives
       .filter((item) => !showOnlyOverdue || getSmartState(item).label === 'Atrasado')
-      .filter((item) => statusFilter === 'all' || item.status === statusFilter)
+      .filter((item) => {
+        if (statusFilter === 'all') return true;
+        // 'approved' agora abrange também o status legado 'ready' (visualmente fundidos).
+        if (statusFilter === 'approved') return item.status === 'approved' || item.status === 'ready';
+        return item.status === statusFilter;
+      })
       .filter((item) => channelFilter === 'all' || item.channel === channelFilter || item.channel === 'both')
       .filter((item) => {
         if (!normalizedQuery) return true;
