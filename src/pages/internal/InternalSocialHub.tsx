@@ -347,6 +347,7 @@ function creativeFromRow(row: SocialCreativeRow): SocialCreative {
     caption: row.caption || 'Copy ainda não definida.',
     notes: row.notes || 'Sem observações internas.',
     postUrl: row.post_url ?? undefined,
+    coverUrl: row.cover_url ?? undefined,
     approvalStatus: row.approval_status ?? 'pending',
     approvalNote: row.approval_note ?? '',
     approvedAt: row.approved_at ?? undefined,
