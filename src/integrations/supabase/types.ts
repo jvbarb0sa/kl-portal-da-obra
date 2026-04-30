@@ -1112,6 +1112,33 @@ export type Database = {
         }
         Relationships: []
       }
+      social_hub_access_attempts: {
+        Row: {
+          attempted_email: string
+          created_at: string
+          id: string
+          path: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          attempted_email?: string
+          created_at?: string
+          id?: string
+          path?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          attempted_email?: string
+          created_at?: string
+          id?: string
+          path?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       stages: {
         Row: {
           end_date: string
