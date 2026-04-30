@@ -1407,7 +1407,7 @@ export default function InternalSocialHub() {
         </section>
       )}
 
-      <section className="grid gap-3 md:grid-cols-4">
+      <section className="grid gap-3 md:grid-cols-3">
         <KpiCard
           title="Postados"
           value={metrics.posted}
@@ -1420,19 +1420,9 @@ export default function InternalSocialHub() {
           sparkColor="hsl(var(--foreground))"
         />
         <KpiCard
-          title="Prontos"
-          value={metrics.ready}
-          description="Peças finalizadas aguardando janela de postagem."
-          context={`${metrics.ready} de ${creatives.length} no fluxo`}
-          icon={CheckCircle2}
-          tone="border-[hsl(var(--chart-2)/0.35)] bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))]"
-          sparkData={weeklyTrends.readySpark}
-          sparkColor="hsl(var(--chart-2))"
-        />
-        <KpiCard
-          title="Aprovados"
-          value={metrics.approved}
-          description="Conteúdos liberados para finalização ou agenda."
+          title="Aprovados · prontos"
+          value={metrics.approved + metrics.ready}
+          description="Conteúdos liberados, prontos para publicar."
           context={`${weeklyTrends.approvedDelta >= 0 ? '+' : ''}${weeklyTrends.approvedDelta} aprovados nesta semana`}
           icon={BadgeCheck}
           tone="border-[hsl(var(--status-success)/0.35)] bg-[hsl(var(--status-success)/0.12)] text-[hsl(var(--status-success))]"
