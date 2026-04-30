@@ -1357,13 +1357,53 @@ export default function InternalSocialHub() {
               {visibleCalendarDays.map(({ day, key, items }) => {
                 const inMonth = day.getMonth() === new Date().getMonth();
                 const marker = getCalendarMarker(items, key);
+                const loadLevel = items.length === 0 ? 0 : items.length === 1 ? 1 : items.length === 2 ? 2 : 3;
+                const loadCellBg = inMonth
+                  ? loadLevel === 3
+                    ? 'bg-primary/15'
+                    : loadLevel === 2
+                      ? 'bg-primary/10'
+                      : loadLevel === 1
+                        ? 'bg-primary/5'
+                        : ''
+                  : '';
                 return (
-                  <div key={key} className={cn(calendarView === 'month' ? 'min-h-[118px]' : 'min-h-[260px]', 'border-r border-t border-border p-2 transition-colors last:border-r-0', inMonth ? 'bg-background' : 'bg-muted/45', items.length > 0 && inMonth && 'bg-primary/5', marker?.cell)}>
+                  <div
+                    key={key}
+                    title={items.length > 0 ? `${items.length} ${items.length === 1 ? 'criativo planejado' : 'criativos planejados'} para este dia` : undefined}
+                    className={cn(
+                      calendarView === 'month' ? 'min-h-[118px]' : 'min-h-[260px]',
+                      'border-r border-t border-border p-2 transition-colors last:border-r-0',
+                      inMonth ? 'bg-background' : 'bg-muted/45',
+                      loadCellBg,
+                      marker?.cell,
+                    )}
+                  >
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <span className={cn('flex h-6 w-6 items-center justify-center rounded-[6px] font-mono text-[12px] font-bold', inMonth ? 'bg-card text-foreground' : 'bg-background/70 text-muted-foreground')}>{day.getDate()}</span>
                       <div className="flex items-center gap-1">
                         {marker && <span className={cn('rounded-[6px] border px-1.5 py-0.5 text-[9px] font-bold', marker.tone)}>{marker.label}</span>}
-                        {items.length > 0 && <span className="rounded-[6px] border border-primary/35 bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-foreground">{items.length}</span>}
+                        {items.length > 0 && (
+                          <span
+                            aria-label={`${items.length} ${items.length === 1 ? 'criativo' : 'criativos'} neste dia`}
+                            className={cn(
+                              'inline-flex items-center gap-1 rounded-[6px] border px-1.5 py-0.5 text-[10px] font-bold text-foreground',
+                              loadLevel === 3
+                                ? 'border-primary bg-primary/20'
+                                : loadLevel === 2
+                                  ? 'border-primary/55 bg-primary/15'
+                                  : 'border-primary/35 bg-primary/10',
+                            )}
+                          >
+                            <span className="flex items-center gap-[2px]">
+                              {Array.from({ length: Math.min(items.length, 4) }).map((_, i) => (
+                                <span key={i} className="block h-1 w-1 rounded-full bg-primary" />
+                              ))}
+                              {items.length > 4 && <span className="ml-0.5 text-[9px] font-bold text-primary">+</span>}
+                            </span>
+                            {items.length}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="space-y-1.5">
