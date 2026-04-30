@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import * as fs from 'fs';
-import * as path from 'path';
 import { canAccessSocialHub } from '@/lib/socialHubAccess';
-
-const projectRoot = path.resolve(process.cwd());
-const readSrc = (rel: string) => fs.readFileSync(path.join(projectRoot, rel), 'utf-8');
+// @ts-expect-error - Vite raw import
+import layoutSource from '../layouts/InternalLayout.tsx?raw';
+// @ts-expect-error - Vite raw import
+import pageSource from '../pages/internal/InternalSocialHub.tsx?raw';
 
 describe('canAccessSocialHub - whitelist', () => {
   it('allows the two authorized emails', () => {
@@ -36,8 +35,6 @@ describe('canAccessSocialHub - whitelist', () => {
 });
 
 describe('Social HUB menu visibility (InternalLayout)', () => {
-  const layoutSource = readSrc('src/layouts/InternalLayout.tsx');
-
   it('declares Social HUB inside the gestao menu items', () => {
     // Item is statically declared so it is rendered for every internal user
     expect(layoutSource).toMatch(/gestaoItems\s*=\s*\[[\s\S]*?title:\s*'Social HUB'[\s\S]*?\]/);
@@ -56,8 +53,6 @@ describe('Social HUB menu visibility (InternalLayout)', () => {
 });
 
 describe('Social HUB route gating (InternalSocialHub)', () => {
-  const pageSource = readSrc('src/pages/internal/InternalSocialHub.tsx');
-
   it('imports and uses canAccessSocialHub to gate the page', () => {
     expect(pageSource).toMatch(
       /import\s*\{\s*canAccessSocialHub\s*\}\s*from\s*'@\/lib\/socialHubAccess'/,
