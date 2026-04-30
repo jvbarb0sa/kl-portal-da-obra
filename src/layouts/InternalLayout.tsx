@@ -17,7 +17,9 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { canAccessSocialHub } from '@/lib/socialHubAccess';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
@@ -63,10 +65,13 @@ function MenuBadge({ count }: { count: number }) {
 
 function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: NavItem; collapsed: boolean; badgeCount?: number; badgeAccent?: boolean }) {
   const location = useLocation();
+  const { user } = useAuth();
   const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
-  const showSocialHubNewTag = item.title === 'Social HUB' && shouldShowSocialHubNewTag();
+  const isSocialHub = item.title === 'Social HUB';
+  const socialHubRestricted = isSocialHub && !canAccessSocialHub(user?.email);
+  const showSocialHubNewTag = isSocialHub && !socialHubRestricted && shouldShowSocialHubNewTag();
 
-  return (
+  const navContent = (
     <SidebarMenuItem className="mx-2">
       <SidebarMenuButton asChild>
         <NavLink
@@ -92,6 +97,9 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
           )}
           <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.85, transition: 'opacity 180ms ease' }} />
           {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
+          {!collapsed && socialHubRestricted && (
+            <Lock className="h-3 w-3 shrink-0" style={{ color: 'rgba(255,255,255,0.45)' }} aria-label="Acesso restrito" />
+          )}
           {!collapsed && showSocialHubNewTag && (
             <span className="rounded-[6px] border border-primary/70 bg-primary/25 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none text-primary">
               new
@@ -102,6 +110,21 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
       </SidebarMenuButton>
     </SidebarMenuItem>
   );
+
+  if (socialHubRestricted) {
+    return (
+      <TooltipProvider delayDuration={200}>
+        <Tooltip>
+          <TooltipTrigger asChild>{navContent}</TooltipTrigger>
+          <TooltipContent side="right" className="text-xs max-w-[220px]">
+            Acesso restrito. Disponível apenas para usuários autorizados.
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
+
+  return navContent;
 }
 
 function NavSection({ label, items, collapsed, badgeCounts }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }> }) {
