@@ -914,6 +914,50 @@ export default function InternalSocialHub() {
     toast({ title: approvalStatus === 'approved' ? 'Criativo aprovado' : 'Ajustes registrados', description: 'A decisão foi sincronizada no Social Hub.' });
   };
 
+  // Aprovação inline (1 clique) — sem abrir o dialog. Sem nota.
+  const quickApprove = async (creative: SocialCreative, decision: ApprovalStatus) => {
+    setQuickApprovingId(creative.id);
+    const nextStatus: SocialStatus = decision === 'approved' ? 'approved' : 'waiting_approval';
+    const approvedAt = decision === 'approved' ? new Date().toISOString() : undefined;
+    const updated: SocialCreative = {
+      ...creative,
+      status: nextStatus,
+      approvalStatus: decision,
+      approvalNote: '',
+      approvedAt,
+      checklist: createChecklist(nextStatus),
+      previewTone: previewToneFromStatus(nextStatus),
+    };
+    // Otimista
+    setCreatives((current) => current.map((item) => (item.id === creative.id ? updated : item)));
+    if (selected?.id === creative.id) setSelected(updated);
+
+    const { error } = await supabase
+      .from('social_creatives')
+      .update({
+        status: nextStatus,
+        approval_status: decision,
+        approval_note: '',
+        approved_at: approvedAt ?? null,
+        approved_by: decision === 'approved' ? user?.id ?? null : null,
+        updated_by: user?.id ?? null,
+      } as any)
+      .eq('id', creative.id);
+
+    setQuickApprovingId(null);
+    if (error) {
+      // Rollback
+      setCreatives((current) => current.map((item) => (item.id === creative.id ? creative : item)));
+      if (selected?.id === creative.id) setSelected(creative);
+      toast({ title: 'Erro ao registrar decisão', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({
+      title: decision === 'approved' ? 'Criativo aprovado' : 'Ajustes solicitados',
+      description: decision === 'approved' ? 'Movido para Aprovado.' : 'Mantido em Em aprovação para revisão.',
+    });
+  };
+
   const addComment = async () => {
     if (!selected || !commentDraft.trim() || !user?.id) return;
     setSavingComment(true);
