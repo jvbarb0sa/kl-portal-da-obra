@@ -1842,6 +1842,18 @@ export default function InternalSocialHub() {
                       <Textarea id="creative-caption" value={form.caption} onChange={(event) => setForm({ ...form, caption: event.target.value })} placeholder="Legenda, ideia central ou texto base do post..." className="min-h-28 bg-card text-[14px]" />
                     </div>
                     <div className="space-y-2">
+                      <Label htmlFor="creative-cover" className="text-[12px] font-bold text-foreground">Imagem de capa (URL)</Label>
+                      <Input
+                        id="creative-cover"
+                        type="url"
+                        value={form.coverUrl}
+                        onChange={(event) => setForm({ ...form, coverUrl: event.target.value })}
+                        placeholder="https://... (cole o link da imagem do criativo)"
+                        className="h-11 bg-card text-[14px]"
+                      />
+                      <p className="text-[11px] font-medium text-muted-foreground">Cole a URL pública da imagem ou capa do post. Aparece no kanban, biblioteca e calendário.</p>
+                    </div>
+                    <div className="space-y-2">
                       <Label htmlFor="creative-notes" className="text-[12px] font-bold text-foreground">Observações internas</Label>
                       <Textarea id="creative-notes" value={form.notes} onChange={(event) => setForm({ ...form, notes: event.target.value })} placeholder="Referências, pendências, pontos de aprovação..." className="min-h-24 bg-card text-[14px]" />
                     </div>
