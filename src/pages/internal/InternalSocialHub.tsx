@@ -271,6 +271,7 @@ type SocialCreativeRow = {
   approval_status?: ApprovalStatus;
   approval_note?: string;
   approved_at?: string | null;
+  custom_checklist?: unknown;
 };
 
 type SocialCommentRow = {
@@ -328,6 +329,69 @@ function createChecklist(status: SocialStatus) {
   ];
 }
 
+// Templates de checklist por formato (item 10)
+// Cada formato tem etapas próprias. Reels exige roteiro/captura/edição;
+// Carrossel exige cards e ordenação; Story é mais leve; Post é o default.
+function defaultChecklistForFormat(format: string, status: SocialStatus): { label: string; done: boolean }[] {
+  const f = (format || '').toLowerCase();
+  const produced = ['production', 'waiting_approval', 'approved', 'ready', 'posted'].includes(status);
+  const approved = ['approved', 'ready', 'posted'].includes(status);
+  const posted = status === 'posted';
+
+  if (f.includes('reel')) {
+    return [
+      { label: 'Roteiro definido', done: true },
+      { label: 'Captura de vídeo concluída', done: produced },
+      { label: 'Edição e legendas no vídeo', done: produced },
+      { label: 'Trilha sem direitos autorais', done: produced },
+      { label: 'Aprovação concluída', done: approved },
+      { label: 'Publicado', done: posted },
+    ];
+  }
+  if (f.includes('carrossel') || f.includes('carousel')) {
+    return [
+      { label: 'Estrutura de cards definida', done: true },
+      { label: 'Capa do carrossel produzida', done: produced },
+      { label: 'Demais cards finalizados', done: produced },
+      { label: 'Ordem dos cards revisada', done: produced },
+      { label: 'Aprovação concluída', done: approved },
+      { label: 'Publicado', done: posted },
+    ];
+  }
+  if (f.includes('story') || f.includes('stories')) {
+    return [
+      { label: 'Ideia/quadro definido', done: true },
+      { label: 'Arte ou clipe produzido', done: produced },
+      { label: 'Stickers e CTA revisados', done: produced },
+      { label: 'Aprovação concluída', done: approved },
+      { label: 'Publicado', done: posted },
+    ];
+  }
+  // Post (default)
+  return createChecklist(status);
+}
+
+function buildChecklist(status: SocialStatus, format: string, custom?: { label: string; done: boolean }[] | null) {
+  if (custom && Array.isArray(custom) && custom.length > 0) {
+    // Re-aplica regra de "done" das etapas terminais conforme status atual
+    return custom.map((item) => {
+      const lower = (item.label || '').toLowerCase();
+      if (lower.includes('publicad') || lower.includes('postad')) return { ...item, done: status === 'posted' };
+      if (lower.includes('aprovaç') || lower.includes('aprovac')) return { ...item, done: ['approved', 'ready', 'posted'].includes(status) };
+      return item;
+    });
+  }
+  return defaultChecklistForFormat(format, status);
+}
+
+function parseCustomChecklist(raw: unknown): { label: string; done: boolean }[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const items = raw
+    .filter((x: any) => x && typeof x.label === 'string' && x.label.trim())
+    .map((x: any) => ({ label: String(x.label).trim(), done: Boolean(x.done) }));
+  return items.length > 0 ? items : undefined;
+}
+
 function previewToneFromStatus(status: SocialStatus): SocialCreative['previewTone'] {
   if (status === 'approved' || status === 'posted') return 'success';
   if (status === 'ready') return 'primary';
@@ -337,6 +401,7 @@ function previewToneFromStatus(status: SocialStatus): SocialCreative['previewTon
 }
 
 function creativeFromRow(row: SocialCreativeRow): SocialCreative {
+  const custom = parseCustomChecklist(row.custom_checklist);
   return {
     id: row.id,
     title: row.title,
@@ -355,7 +420,8 @@ function creativeFromRow(row: SocialCreativeRow): SocialCreative {
     approvalStatus: row.approval_status ?? 'pending',
     approvalNote: row.approval_note ?? '',
     approvedAt: row.approved_at ?? undefined,
-    checklist: createChecklist(row.status),
+    customChecklist: custom,
+    checklist: buildChecklist(row.status, row.format, custom),
     previewTone: previewToneFromStatus(row.status),
   };
 }
@@ -403,6 +469,7 @@ function formFromCreative(creative: SocialCreative): CreativeForm {
     caption: creative.caption,
     notes: creative.notes,
     coverUrl: creative.coverUrl ?? '',
+    customChecklist: creative.customChecklist ?? null,
   };
 }
 
