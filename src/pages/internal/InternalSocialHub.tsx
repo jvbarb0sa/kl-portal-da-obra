@@ -141,16 +141,16 @@ const statusMeta: Record<SocialStatus, { label: string; icon: LucideIcon; tone: 
     dot: 'bg-[hsl(var(--status-info))]',
   },
   approved: {
-    label: 'Aprovado',
+    label: 'Aprovado · pronto',
     icon: BadgeCheck,
     tone: 'bg-[hsl(var(--status-success)/0.12)] text-foreground border-[hsl(var(--status-success)/0.35)]',
     dot: 'bg-[hsl(var(--status-success))]',
   },
   ready: {
-    label: 'Pronto',
-    icon: CheckCircle2,
-    tone: 'bg-[hsl(var(--chart-2)/0.12)] text-foreground border-[hsl(var(--chart-2)/0.35)]',
-    dot: 'bg-[hsl(var(--chart-2))]',
+    label: 'Aprovado · pronto',
+    icon: BadgeCheck,
+    tone: 'bg-[hsl(var(--status-success)/0.12)] text-foreground border-[hsl(var(--status-success)/0.35)]',
+    dot: 'bg-[hsl(var(--status-success))]',
   },
   posted: {
     label: 'Postado',
@@ -160,7 +160,9 @@ const statusMeta: Record<SocialStatus, { label: string; icon: LucideIcon; tone: 
   },
 };
 
-const pipeline: SocialStatus[] = ['briefing', 'production', 'waiting_approval', 'approved', 'ready', 'posted'];
+// Pipeline visual fundido: 'approved' e 'ready' viram uma única coluna "Aprovado · pronto".
+// Itens com status 'ready' continuam suportados no schema mas são exibidos junto de 'approved'.
+const pipeline: SocialStatus[] = ['briefing', 'production', 'waiting_approval', 'approved', 'posted'];
 
 const initialCreatives: SocialCreative[] = [];
 
