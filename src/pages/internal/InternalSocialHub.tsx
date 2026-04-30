@@ -49,14 +49,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { canAccessSocialHub, normalizeEmail, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
 import { Sparkline } from '@/components/dashboard/Sparkline';
-import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon, FolderOpen, History, ListChecks, Trash2 } from 'lucide-react';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
 type CreativePriority = 'high' | 'medium' | 'low';
 type ApprovalStatus = 'pending' | 'approved' | 'rejected';
 type CalendarView = 'month' | 'week';
-type SocialHubTab = 'pipeline' | 'calendar' | 'library';
+type SocialHubTab = 'pipeline' | 'calendar' | 'library' | 'assets';
 
 type SocialCreative = {
   id: string;
@@ -77,6 +77,7 @@ type SocialCreative = {
   approvalNote: string;
   approvedAt?: string;
   checklist: { label: string; done: boolean }[];
+  customChecklist?: { label: string; done: boolean }[];
   previewTone: 'primary' | 'info' | 'success' | 'warning' | 'neutral';
 };
 
@@ -112,6 +113,7 @@ type CreativeForm = {
   caption: string;
   notes: string;
   coverUrl: string;
+  customChecklist: { label: string; done: boolean }[] | null;
 };
 
 const SOCIAL_LINKS = {
@@ -174,6 +176,7 @@ const emptyCreativeForm: CreativeForm = {
   caption: '',
   notes: '',
   coverUrl: '',
+  customChecklist: null,
 };
 
 const channelOptions: { value: SocialChannel; label: string; description: string; icon: LucideIcon }[] = [
@@ -268,6 +271,7 @@ type SocialCreativeRow = {
   approval_status?: ApprovalStatus;
   approval_note?: string;
   approved_at?: string | null;
+  custom_checklist?: unknown;
 };
 
 type SocialCommentRow = {
@@ -286,6 +290,28 @@ type SocialAssetRow = {
   file_path: string | null;
   external_url: string | null;
   description: string;
+  created_at: string;
+};
+
+type SocialCreativeVersion = {
+  id: string;
+  creativeId: string;
+  caption: string;
+  coverUrl?: string;
+  approvalNote: string;
+  changeReason: string;
+  requestedBy?: string;
+  createdAt: string;
+};
+
+type SocialCreativeVersionRow = {
+  id: string;
+  creative_id: string;
+  caption: string;
+  cover_url: string | null;
+  approval_note: string;
+  change_reason: string;
+  requested_by: string | null;
   created_at: string;
 };
 
@@ -325,6 +351,69 @@ function createChecklist(status: SocialStatus) {
   ];
 }
 
+// Templates de checklist por formato (item 10)
+// Cada formato tem etapas próprias. Reels exige roteiro/captura/edição;
+// Carrossel exige cards e ordenação; Story é mais leve; Post é o default.
+function defaultChecklistForFormat(format: string, status: SocialStatus): { label: string; done: boolean }[] {
+  const f = (format || '').toLowerCase();
+  const produced = ['production', 'waiting_approval', 'approved', 'ready', 'posted'].includes(status);
+  const approved = ['approved', 'ready', 'posted'].includes(status);
+  const posted = status === 'posted';
+
+  if (f.includes('reel')) {
+    return [
+      { label: 'Roteiro definido', done: true },
+      { label: 'Captura de vídeo concluída', done: produced },
+      { label: 'Edição e legendas no vídeo', done: produced },
+      { label: 'Trilha sem direitos autorais', done: produced },
+      { label: 'Aprovação concluída', done: approved },
+      { label: 'Publicado', done: posted },
+    ];
+  }
+  if (f.includes('carrossel') || f.includes('carousel')) {
+    return [
+      { label: 'Estrutura de cards definida', done: true },
+      { label: 'Capa do carrossel produzida', done: produced },
+      { label: 'Demais cards finalizados', done: produced },
+      { label: 'Ordem dos cards revisada', done: produced },
+      { label: 'Aprovação concluída', done: approved },
+      { label: 'Publicado', done: posted },
+    ];
+  }
+  if (f.includes('story') || f.includes('stories')) {
+    return [
+      { label: 'Ideia/quadro definido', done: true },
+      { label: 'Arte ou clipe produzido', done: produced },
+      { label: 'Stickers e CTA revisados', done: produced },
+      { label: 'Aprovação concluída', done: approved },
+      { label: 'Publicado', done: posted },
+    ];
+  }
+  // Post (default)
+  return createChecklist(status);
+}
+
+function buildChecklist(status: SocialStatus, format: string, custom?: { label: string; done: boolean }[] | null) {
+  if (custom && Array.isArray(custom) && custom.length > 0) {
+    // Re-aplica regra de "done" das etapas terminais conforme status atual
+    return custom.map((item) => {
+      const lower = (item.label || '').toLowerCase();
+      if (lower.includes('publicad') || lower.includes('postad')) return { ...item, done: status === 'posted' };
+      if (lower.includes('aprovaç') || lower.includes('aprovac')) return { ...item, done: ['approved', 'ready', 'posted'].includes(status) };
+      return item;
+    });
+  }
+  return defaultChecklistForFormat(format, status);
+}
+
+function parseCustomChecklist(raw: unknown): { label: string; done: boolean }[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const items = raw
+    .filter((x: any) => x && typeof x.label === 'string' && x.label.trim())
+    .map((x: any) => ({ label: String(x.label).trim(), done: Boolean(x.done) }));
+  return items.length > 0 ? items : undefined;
+}
+
 function previewToneFromStatus(status: SocialStatus): SocialCreative['previewTone'] {
   if (status === 'approved' || status === 'posted') return 'success';
   if (status === 'ready') return 'primary';
@@ -334,6 +423,7 @@ function previewToneFromStatus(status: SocialStatus): SocialCreative['previewTon
 }
 
 function creativeFromRow(row: SocialCreativeRow): SocialCreative {
+  const custom = parseCustomChecklist(row.custom_checklist);
   return {
     id: row.id,
     title: row.title,
@@ -352,7 +442,8 @@ function creativeFromRow(row: SocialCreativeRow): SocialCreative {
     approvalStatus: row.approval_status ?? 'pending',
     approvalNote: row.approval_note ?? '',
     approvedAt: row.approved_at ?? undefined,
-    checklist: createChecklist(row.status),
+    customChecklist: custom,
+    checklist: buildChecklist(row.status, row.format, custom),
     previewTone: previewToneFromStatus(row.status),
   };
 }
@@ -400,6 +491,7 @@ function formFromCreative(creative: SocialCreative): CreativeForm {
     caption: creative.caption,
     notes: creative.notes,
     coverUrl: creative.coverUrl ?? '',
+    customChecklist: creative.customChecklist ?? null,
   };
 }
 
@@ -641,6 +733,8 @@ export default function InternalSocialHub() {
   const [savingCreative, setSavingCreative] = useState(false);
   const [comments, setComments] = useState<SocialComment[]>([]);
   const [assets, setAssets] = useState<SocialAsset[]>([]);
+  const [versions, setVersions] = useState<SocialCreativeVersion[]>([]);
+  const [assetQuery, setAssetQuery] = useState('');
   const [commentDraft, setCommentDraft] = useState('');
   const [referenceUrl, setReferenceUrl] = useState('');
   const [referenceName, setReferenceName] = useState('');
@@ -677,7 +771,7 @@ export default function InternalSocialHub() {
       setLoadingCreatives(true);
       const { data, error } = await supabase
         .from('social_creatives')
-        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at')
+        .select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at,custom_checklist')
         .order('planned_date', { ascending: true });
 
       if (!active) return;
@@ -736,6 +830,28 @@ export default function InternalSocialHub() {
     loadCreatives();
     loadComments();
     loadAssets();
+    void (async () => {
+      const { data, error } = await (supabase as any)
+        .from('social_creative_versions')
+        .select('id,creative_id,caption,cover_url,approval_note,change_reason,requested_by,created_at')
+        .order('created_at', { ascending: false });
+      if (!active) return;
+      if (error) {
+        // Tabela ainda pode n�o existir em ambientes antigos — fail-soft
+        console.warn('[social-hub] versions load failed:', error.message);
+        return;
+      }
+      setVersions(((data ?? []) as SocialCreativeVersionRow[]).map((row) => ({
+        id: row.id,
+        creativeId: row.creative_id,
+        caption: row.caption,
+        coverUrl: row.cover_url ?? undefined,
+        approvalNote: row.approval_note,
+        changeReason: row.change_reason,
+        requestedBy: row.requested_by ?? undefined,
+        createdAt: row.created_at,
+      })));
+    })();
 
     return () => {
       active = false;
@@ -863,7 +979,7 @@ export default function InternalSocialHub() {
   const moveSelectedTo = async (status: SocialStatus) => {
     if (!selected) return;
     const postedDate = status === 'posted' ? new Date().toISOString().slice(0, 10) : selected.postedDate;
-    const updated = { ...selected, status, checklist: createChecklist(status), postedDate, previewTone: previewToneFromStatus(status) };
+    const updated = { ...selected, status, checklist: buildChecklist(status, selected.format, selected.customChecklist), postedDate, previewTone: previewToneFromStatus(status) };
     setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
     setSelected(updated);
     const { error } = await supabase
@@ -874,6 +990,39 @@ export default function InternalSocialHub() {
     if (error) {
       toast({ title: 'Erro ao atualizar status', description: error.message, variant: 'destructive' });
     }
+  };
+
+  // Helper: registra um snapshot leve da vers�o atual quando algu�m pede ajustes (item 12)
+  const recordVersionSnapshot = async (creative: SocialCreative, note: string) => {
+    if (!user?.id) return;
+    const payload = {
+      creative_id: creative.id,
+      caption: creative.caption,
+      cover_url: creative.coverUrl ?? null,
+      approval_note: note,
+      change_reason: 'adjustments_requested',
+      requested_by: user.id,
+    };
+    const { data, error } = await (supabase as any)
+      .from('social_creative_versions')
+      .insert(payload)
+      .select('id,creative_id,caption,cover_url,approval_note,change_reason,requested_by,created_at')
+      .single();
+    if (error) {
+      console.warn('[social-hub] failed to record version snapshot:', error.message);
+      return;
+    }
+    const row = data as SocialCreativeVersionRow;
+    setVersions((current) => [{
+      id: row.id,
+      creativeId: row.creative_id,
+      caption: row.caption,
+      coverUrl: row.cover_url ?? undefined,
+      approvalNote: row.approval_note,
+      changeReason: row.change_reason,
+      requestedBy: row.requested_by ?? undefined,
+      createdAt: row.created_at,
+    }, ...current]);
   };
 
   const submitApproval = async (approvalStatus: ApprovalStatus) => {
@@ -887,7 +1036,7 @@ export default function InternalSocialHub() {
       approvalStatus,
       approvalNote: approvalNote.trim(),
       approvedAt,
-      checklist: createChecklist(nextStatus),
+      checklist: buildChecklist(nextStatus, selected.format, selected.customChecklist),
       previewTone: previewToneFromStatus(nextStatus),
     };
 
@@ -910,6 +1059,10 @@ export default function InternalSocialHub() {
     }
     setCreatives((current) => current.map((item) => (item.id === selected.id ? updated : item)));
     setSelected(updated);
+    // Item 12: registra snapshot da vers�o anterior quando ajustes s�o pedidos
+    if (approvalStatus === 'rejected') {
+      await recordVersionSnapshot(selected, approvalNote.trim());
+    }
     setApprovalNote('');
     toast({ title: approvalStatus === 'approved' ? 'Criativo aprovado' : 'Ajustes registrados', description: 'A decisão foi sincronizada no Social Hub.' });
   };
@@ -925,7 +1078,7 @@ export default function InternalSocialHub() {
       approvalStatus: decision,
       approvalNote: '',
       approvedAt,
-      checklist: createChecklist(nextStatus),
+      checklist: buildChecklist(nextStatus, creative.format, creative.customChecklist),
       previewTone: previewToneFromStatus(nextStatus),
     };
     // Otimista
@@ -951,6 +1104,9 @@ export default function InternalSocialHub() {
       if (selected?.id === creative.id) setSelected(creative);
       toast({ title: 'Erro ao registrar decisão', description: error.message, variant: 'destructive' });
       return;
+    }
+    if (decision === 'rejected') {
+      await recordVersionSnapshot(creative, '');
     }
     toast({
       title: decision === 'approved' ? 'Criativo aprovado' : 'Ajustes solicitados',
@@ -1072,7 +1228,7 @@ export default function InternalSocialHub() {
     const updated: SocialCreative = {
       ...creative,
       status: targetStatus,
-      checklist: createChecklist(targetStatus),
+      checklist: buildChecklist(targetStatus, creative.format, creative.customChecklist),
       postedDate,
       previewTone: previewToneFromStatus(targetStatus),
     };
@@ -1120,12 +1276,13 @@ export default function InternalSocialHub() {
       posted_date: form.status === 'posted' ? new Date().toISOString().slice(0, 10) : null,
       post_url: form.status === 'posted' ? (form.channel === 'linkedin' ? SOCIAL_LINKS.linkedin : SOCIAL_LINKS.instagram) : null,
       cover_url: form.coverUrl.trim() || null,
+      custom_checklist: form.customChecklist && form.customChecklist.length > 0 ? form.customChecklist : null,
       updated_by: user?.id ?? null,
-    };
+    } as any;
 
     const query = editingId
-      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at').single()
-      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at').single();
+      ? supabase.from('social_creatives').update(payload).eq('id', editingId).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at,custom_checklist').single()
+      : supabase.from('social_creatives').insert({ ...payload, created_by: user?.id ?? null }).select('id,title,campaign,channel,format,owner,status,priority,planned_date,posted_date,caption,notes,post_url,cover_url,approval_status,approval_note,approved_at,custom_checklist').single();
 
     const { data, error } = await query;
     setSavingCreative(false);
@@ -1304,6 +1461,7 @@ export default function InternalSocialHub() {
           { id: 'pipeline', label: 'Pipeline', icon: Timer, hint: 'Executar: status e fluxo' },
           { id: 'calendar', label: 'Calendário', icon: CalendarCheck, hint: 'Planejar: mês e semana' },
           { id: 'library', label: 'Biblioteca', icon: Search, hint: 'Buscar e filtrar' },
+          { id: 'assets', label: 'Assets', icon: FolderOpen, hint: 'Reaproveitar arquivos e refer�ncias' },
         ] as const).map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -1748,6 +1906,118 @@ export default function InternalSocialHub() {
       </section>
       )}
 
+      {activeTab === 'assets' && (
+      <section className="rounded-[6px] border border-border bg-card p-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-foreground">Biblioteca de assets</h2>
+            <p className="mt-1 text-[12px] font-medium text-muted-foreground">
+              Todos os arquivos e refer�ncias enviados, agrupados para reaproveitar entre criativos.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 md:flex-row">
+            <div className="relative md:w-72">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={assetQuery}
+                onChange={(event) => setAssetQuery(event.target.value)}
+                placeholder="Buscar por nome, criativo, campanha..."
+                className="bg-background pl-9 placeholder:text-muted-foreground"
+              />
+            </div>
+            <span className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-background px-3 text-[12px] font-bold text-foreground">
+              <FolderOpen className="h-3.5 w-3.5 text-primary" />
+              {assets.length} {assets.length === 1 ? 'asset' : 'assets'}
+            </span>
+          </div>
+        </div>
+
+        {(() => {
+          const normalizedAssetQuery = normalizeText(assetQuery);
+          const enriched = assets
+            .map((asset) => {
+              const owner = creatives.find((c) => c.id === asset.creativeId);
+              return { asset, owner };
+            })
+            .filter(({ asset, owner }) => {
+              if (!normalizedAssetQuery) return true;
+              const haystack = `${asset.name} ${asset.description} ${owner?.title ?? ''} ${owner?.campaign ?? ''}`;
+              return normalizeText(haystack).includes(normalizedAssetQuery);
+            });
+
+          if (assets.length === 0) {
+            return (
+              <div className="mt-5 rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
+                <FolderOpen className="mx-auto h-8 w-8 text-muted-foreground" />
+                <p className="mt-3 font-display text-lg font-semibold text-foreground">
+                  Nenhum asset enviado ainda
+                </p>
+                <p className="mx-auto mt-2 max-w-md text-[13px] font-medium text-muted-foreground">
+                  Anexe arquivos ou cole refer�ncias dentro de qualquer criativo. Eles aparecem aqui
+                  agrupados para voc� reaproveitar entre posts.
+                </p>
+              </div>
+            );
+          }
+
+          if (enriched.length === 0) {
+            return (
+              <div className="mt-5 rounded-[6px] border border-dashed border-border bg-background p-5 text-center text-[13px] font-medium text-muted-foreground">
+                Nenhum asset bate com a busca.
+              </div>
+            );
+          }
+
+          return (
+            <div className="mt-5 grid gap-2">
+              {enriched.map(({ asset, owner }) => (
+                <div
+                  key={asset.id}
+                  className="grid gap-3 rounded-[6px] border border-border bg-background p-3 md:grid-cols-[1fr_auto_auto] md:items-center"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openAsset(asset)}
+                    className="flex min-w-0 items-center gap-3 text-left hover:text-foreground"
+                  >
+                    <span className={cn(
+                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card',
+                      asset.type === 'file' ? 'text-primary' : 'text-foreground',
+                    )}>
+                      {asset.type === 'file' ? <FileText className="h-4 w-4" /> : <Link className="h-4 w-4" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-bold text-foreground">{asset.name}</span>
+                      <span className="mt-0.5 block truncate text-[11px] font-semibold text-muted-foreground">
+                        {asset.type === 'file' ? 'Arquivo privado' : 'Refer�ncia externa'} � {formatDate(asset.createdAt.slice(0, 10))}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => owner && setSelected(owner)}
+                    disabled={!owner}
+                    className="rounded-[6px] border border-border bg-card px-2 py-1 text-[11px] font-bold text-foreground hover:border-primary/40 disabled:opacity-50"
+                    title={owner ? `Abrir criativo: ${owner.title}` : 'Criativo n�o encontrado'}
+                  >
+                    {owner ? owner.title : 'Sem criativo'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAsset(asset)}
+                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-border bg-card px-3 text-[11px] font-bold text-foreground hover:border-primary/40"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Abrir
+                  </button>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+      </section>
+      )}
+
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto p-0">
           {selected && (
@@ -1868,6 +2138,51 @@ export default function InternalSocialHub() {
                       </Button>
                     </div>
                   </div>
+
+                  {(() => {
+                    const creativeVersions = versions.filter((v) => v.creativeId === selected.id);
+                    if (creativeVersions.length === 0) return null;
+                    return (
+                      <div className="rounded-[6px] border border-border bg-background p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
+                            <History className="h-4 w-4 text-primary" />
+                            Hist�rico de vers�es
+                          </div>
+                          <span className="rounded-[6px] border border-border bg-card px-2 py-1 text-[11px] font-bold text-foreground">
+                            {creativeVersions.length} {creativeVersions.length === 1 ? 'snapshot' : 'snapshots'}
+                          </span>
+                        </div>
+                        <div className="mt-3 space-y-2">
+                          {creativeVersions.map((version) => (
+                            <div key={version.id} className="rounded-[6px] border border-border bg-card p-3">
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-muted-foreground">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <XCircle className="h-3.5 w-3.5 text-[hsl(var(--status-warning))]" />
+                                  Ajustes pedidos
+                                </span>
+                                <span>{formatDateTime(version.createdAt)}</span>
+                              </div>
+                              {version.approvalNote && (
+                                <p className="mt-2 text-[12px] font-semibold text-foreground">
+                                  �{version.approvalNote}�
+                                </p>
+                              )}
+                              <p className="mt-2 line-clamp-3 text-[12px] font-medium leading-relaxed text-muted-foreground">
+                                <span className="font-bold text-foreground">Copy anterior:</span> {version.caption || 'sem copy'}
+                              </p>
+                              {version.coverUrl && (
+                                <a href={version.coverUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline">
+                                  <ExternalLink className="h-3 w-3" />
+                                  Ver capa anterior
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   <div className="rounded-[6px] border border-border bg-background p-4">
                     <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
@@ -2054,7 +2369,7 @@ export default function InternalSocialHub() {
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Prévia do criativo</p>
                     <div className="mt-3 rounded-[6px] border border-border bg-card p-3">
-                      <CreativePreview creative={{ id: 'preview', title: form.title.trim() || 'Título do criativo', campaign: form.campaign.trim() || 'Campanha Social HUB', channel: form.channel, format: form.format.trim() || 'Post', owner: form.owner, status: form.status, priority: form.priority, plannedDate: form.plannedDate, caption: form.caption, notes: form.notes, coverUrl: form.coverUrl.trim() || undefined, approvalStatus: 'pending', approvalNote: '', checklist: createChecklist(form.status), previewTone: previewToneFromStatus(form.status) }} />
+                      <CreativePreview creative={{ id: 'preview', title: form.title.trim() || 'Título do criativo', campaign: form.campaign.trim() || 'Campanha Social HUB', channel: form.channel, format: form.format.trim() || 'Post', owner: form.owner, status: form.status, priority: form.priority, plannedDate: form.plannedDate, caption: form.caption, notes: form.notes, coverUrl: form.coverUrl.trim() || undefined, approvalStatus: 'pending', approvalNote: '', checklist: buildChecklist(form.status, form.format, form.customChecklist), previewTone: previewToneFromStatus(form.status) }} />
                     </div>
                   </div>
                   <div className="rounded-[6px] border border-border bg-card p-4">
