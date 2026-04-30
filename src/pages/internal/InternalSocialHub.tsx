@@ -20,6 +20,8 @@ import {
   Megaphone,
   MessageCircle,
   MessageSquareText,
+  Mail,
+  RefreshCw,
   Plus,
   PlaySquare,
   Pencil,
