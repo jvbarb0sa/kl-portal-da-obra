@@ -725,6 +725,46 @@ export default function InternalSocialHub() {
     waiting: creatives.filter((item) => item.status === 'waiting_approval').length,
   }), [creatives]);
 
+  const weeklyTrends = useMemo(() => {
+    const today = new Date();
+    const todayKey = today.toISOString().slice(0, 10);
+    const sevenAgo = new Date(today); sevenAgo.setDate(today.getDate() - 6);
+    const fourteenAgo = new Date(today); fourteenAgo.setDate(today.getDate() - 13);
+    const sevenAgoKey = sevenAgo.toISOString().slice(0, 10);
+    const fourteenAgoKey = fourteenAgo.toISOString().slice(0, 10);
+
+    // Postados: usa posted_date
+    const postedThisWeek = creatives.filter((c) => c.status === 'posted' && c.postedDate && c.postedDate >= sevenAgoKey && c.postedDate <= todayKey).length;
+    const postedPrevWeek = creatives.filter((c) => c.status === 'posted' && c.postedDate && c.postedDate >= fourteenAgoKey && c.postedDate < sevenAgoKey).length;
+
+    // Aprovados: usa approvedAt
+    const approvedThisWeek = creatives.filter((c) => c.approvedAt && c.approvedAt.slice(0, 10) >= sevenAgoKey && c.approvedAt.slice(0, 10) <= todayKey).length;
+    const approvedPrevWeek = creatives.filter((c) => c.approvedAt && c.approvedAt.slice(0, 10) >= fourteenAgoKey && c.approvedAt.slice(0, 10) < sevenAgoKey).length;
+
+    // Sparklines: últimos 7 dias
+    const buildSpark = (predicate: (c: SocialCreative, dayKey: string) => boolean) => {
+      return Array.from({ length: 7 }, (_, idx) => {
+        const d = new Date(today); d.setDate(today.getDate() - (6 - idx));
+        const key = d.toISOString().slice(0, 10);
+        return creatives.filter((c) => predicate(c, key)).length;
+      });
+    };
+    const postedSpark = buildSpark((c, key) => c.status === 'posted' && c.postedDate === key);
+    const approvedSpark = buildSpark((c, key) => !!c.approvedAt && c.approvedAt.slice(0, 10) === key);
+    // Para "prontos" e "em aprovação" usamos planned_date como proxy de carga ao longo da semana
+    const readySpark = buildSpark((c, key) => c.status === 'ready' && c.plannedDate === key);
+    const waitingSpark = buildSpark((c, key) => c.status === 'waiting_approval' && c.plannedDate === key);
+
+    return {
+      postedDelta: postedThisWeek - postedPrevWeek,
+      approvedDelta: approvedThisWeek - approvedPrevWeek,
+      postedSpark,
+      approvedSpark,
+      readySpark,
+      waitingSpark,
+    };
+  }, [creatives]);
+
   const channelSplit = useMemo(() => ({
     instagram: creatives.filter((item) => item.channel === 'instagram' || item.channel === 'both').length,
     linkedin: creatives.filter((item) => item.channel === 'linkedin' || item.channel === 'both').length,
