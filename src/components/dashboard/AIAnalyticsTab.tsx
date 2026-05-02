@@ -529,7 +529,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.15 + i * 0.06 }}
-                      className="panel p-5 hover:-translate-y-[1px] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-all duration-200 space-y-4 relative overflow-hidden group"
+ className="panel p-5 hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out space-y-4 relative overflow-hidden group"
                     >
                       {/* Risk dot accent */}
                       <div className={`absolute top-0 left-0 w-1 h-full ${risk.dot} opacity-60`} />
@@ -651,7 +651,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                         {/* Dot on timeline */}
                         <div className="absolute -left-4 top-4 h-3 w-3 rounded-full bg-destructive ring-[3px] ring-card z-10" />
 
-                        <div className="panel p-4 ml-2 hover:-translate-y-[1px] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] transition-all duration-200">
+ <div className="panel p-4 ml-2 hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out">
                           <div className="flex items-start gap-3">
                             <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
                             <div className="flex-1 min-w-0">
@@ -695,7 +695,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4 + i * 0.06 }}
-                        className={`group relative rounded-xl border border-border bg-card overflow-hidden hover:-translate-y-[2px] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300`}
+ className={`group relative rounded-xl border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out`}
                       >
                         {/* Top accent gradient bar */}
                         <div className={`h-[3px] w-full ${

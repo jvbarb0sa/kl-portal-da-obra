@@ -174,7 +174,7 @@ const ClientCalls = () => {
                       const project = clientProjects.find(p => p.id === call.projectId);
                       return (
                         <motion.div key={call.id} variants={fadeUp}>
-                          <Card className="group hover:border-foreground/15 hover:-translate-y-[1px] hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] transition-all duration-200 active:scale-[0.985]">
+ <Card className="group hover:border-foreground/15 hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out active:scale-[0.985]">
                             <CardContent className="flex items-center gap-4 p-4 md:p-5">
                               <div className="h-10 w-10 rounded-[6px] bg-primary/8 flex items-center justify-center shrink-0">
                                 <Phone className="h-4 w-4 text-primary/70" />

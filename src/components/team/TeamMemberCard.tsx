@@ -53,7 +53,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
       onClick={() => onSpotlight(member)}
       className={cn(
         "group bg-card border border-border rounded-[6px] p-5 cursor-pointer transition-all duration-200",
-        "hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] active:scale-[0.985]",
+ "hover:border-border/80 hover:bg-muted/40 active:scale-[0.985]",
         isOverloaded && "border-amber-500/40"
       )}
     >

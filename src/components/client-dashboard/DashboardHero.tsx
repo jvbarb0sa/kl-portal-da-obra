@@ -198,7 +198,7 @@ export function DashboardHero({
             <motion.div custom={3} initial="hidden" animate="visible" variants={childVariants}>
               <Link
                 to={approvalsHref}
-                className="inline-flex items-center gap-2 transition-all duration-150 hover:-translate-y-px active:scale-[0.985] bg-primary text-primary-foreground"
+                className="inline-flex items-center gap-2 transition-[background-color,transform] duration-[120ms] ease-out hover:bg-primary/90 active:translate-y-[1px] bg-primary text-primary-foreground"
                 style={{
                   marginTop: 18,
                   borderRadius: 6,
