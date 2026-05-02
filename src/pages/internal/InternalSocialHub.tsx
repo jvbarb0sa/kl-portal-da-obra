@@ -1330,6 +1330,21 @@ export default function InternalSocialHub() {
     toast({ title: editingId ? 'Criativo atualizado' : 'Criativo criado', description: 'O Social Hub foi sincronizado.' });
   };
 
+  // GSAP: hero intro + scroll-reveal nas seções abaixo do fold.
+  useGsapContext(() => {
+    const hero = pageRef.current?.querySelector<HTMLElement>('[data-gsap="hub-hero"]');
+    if (hero) {
+      gsap.from(hero, { opacity: 0, y: 16, duration: 0.55, clearProps: 'opacity,transform' });
+    }
+  }, pageRef, [hasAccess]);
+
+  useScrollReveal(pageRef, {
+    selector: '[data-gsap-reveal]',
+    y: 24,
+    stagger: 0.1,
+    duration: 0.55,
+  }, [hasAccess]);
+
   if (!hasAccess) return <RestrictedSocialHub currentEmail={user?.email} />;
 
   return (
