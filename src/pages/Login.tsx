@@ -10,6 +10,8 @@ import logoDark from '@/assets/logo-dark.svg';
 import logoWhite from '@/assets/logo-white.svg';
 import { useTheme } from 'next-themes';
 import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } from 'lucide-react';
+import { useGsapContext } from '@/hooks/useGsap';
+import { gsap } from '@/lib/gsapSetup';
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
@@ -105,6 +107,7 @@ const Login = () => {
   const { theme, setTheme } = useTheme();
   const { user, portalRoles, loading } = useAuth();
   const previousTheme = useRef(theme);
+  const formScopeRef = useRef<HTMLDivElement>(null);
 
   const [selectedPortal, setSelectedPortal] = useState<PortalTab>('client');
   const [email, setEmail] = useState('');
@@ -116,6 +119,16 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const busy = loginState !== 'idle';
+
+  // Splash timeline: brand → heading → portal switch → form fields.
+  useGsapContext(() => {
+    const tl = gsap.timeline();
+    tl.from('[data-gsap="login-brand"]', { opacity: 0, y: -8, duration: 0.45 })
+      .from('[data-gsap="login-heading"]', { opacity: 0, y: 12, duration: 0.4 }, '-=0.2')
+      .from('[data-gsap="login-portal"]', { opacity: 0, y: 10, duration: 0.35 }, '-=0.2')
+      .from('[data-gsap="login-field"]', { opacity: 0, y: 8, duration: 0.3, stagger: 0.08 }, '-=0.15')
+      .from('[data-gsap="login-cta"]', { opacity: 0, scale: 0.97, duration: 0.35 }, '-=0.1');
+  }, formScopeRef, []);
 
   // Redirect when auth context provides user + roles
   useEffect(() => {
@@ -244,8 +257,8 @@ const Login = () => {
 
       {/* Right: form */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
-        <div className="w-full max-w-[400px]">
-          <div className="lg:hidden mb-8">
+        <div ref={formScopeRef} className="w-full max-w-[400px]">
+          <div data-gsap="login-brand" className="lg:hidden mb-8">
             <div className="flex items-center gap-2.5">
               <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
               <img src={logoWhite} alt="Logo" className="h-8 hidden dark:block" />
@@ -254,7 +267,7 @@ const Login = () => {
             </div>
           </div>
 
-          <div className="mb-10">
+          <div data-gsap="login-heading" className="mb-10">
             <h2 className="font-display text-[22px] font-semibold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
@@ -263,7 +276,7 @@ const Login = () => {
             </p>
           </div>
 
-          <div className="mb-8">
+          <div data-gsap="login-portal" className="mb-8">
             <div className="relative flex rounded-[6px] bg-muted/50 p-1 gap-0.5">
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
@@ -300,7 +313,7 @@ const Login = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-1.5">
+            <div data-gsap="login-field" className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
                 id="email"
@@ -316,7 +329,7 @@ const Login = () => {
                 } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
             </div>
-            <div className="space-y-1.5">
+            <div data-gsap="login-field" className="space-y-1.5">
               <Label htmlFor="password" className="text-xs font-medium text-foreground/80">Senha</Label>
               <div className="relative">
                 <Input
@@ -366,7 +379,7 @@ const Login = () => {
               </div>
             )}
 
-            <div className="pt-2">
+            <div data-gsap="login-cta" className="pt-2">
               <Button
                 type="submit"
                 className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-[6px] shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
