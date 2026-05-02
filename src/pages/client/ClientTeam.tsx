@@ -167,7 +167,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
   const activeProject = activeStage ? projects.find((p: any) => p.id === activeStage.projectId) : null;
 
   return (
-    <div className="bg-card border border-border transition-all duration-200 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] active:scale-[0.985] group relative flex flex-col rounded-[6px] p-5 pb-4">
+ <div className="bg-card border border-border transition-[border-color,background-color] duration-[120ms] ease-out hover:border-border/80 hover:bg-muted/40 active:scale-[0.985] group relative flex flex-col rounded-[6px] p-5 pb-4">
       <div className="flex items-start gap-3.5 mb-3">
         <div className="relative shrink-0">
           <div

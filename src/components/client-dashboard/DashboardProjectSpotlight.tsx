@@ -138,7 +138,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
           </div>
           <Link
             to={`/client/projects/${project.id}`}
-            className="flex items-center justify-center transition-all duration-150 bg-secondary border border-border hover:bg-accent hover:-translate-y-px"
+ className="flex items-center justify-center transition-[border-color,background-color] duration-[120ms] ease-out bg-secondary border border-border hover:bg-accent hover:border-border/80 hover:bg-muted/40"
             style={{ width: 36, height: 36, borderRadius: 6 }}
           >
             <ChevronRight className="text-muted-foreground" style={{ width: 16, height: 16 }} />
@@ -188,7 +188,7 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
     >
       <Link
         to={`/client/projects/${project.id}`}
-        className="group block bg-card border border-border transition-all duration-200 hover:shadow-md hover:border-border/80 hover:-translate-y-px active:scale-[0.985]"
+ className="group block bg-card border border-border transition-[border-color,background-color] duration-[120ms] ease-out hover:shadow-md hover:border-border/80 hover:border-border/80 hover:bg-muted/40 active:scale-[0.985]"
         style={{ borderRadius: 6, padding: '16px 20px' }}
       >
         <div className="flex items-center justify-between mb-3">

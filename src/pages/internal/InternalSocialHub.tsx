@@ -1793,7 +1793,7 @@ export default function InternalSocialHub() {
                       onClick={() => setSelected(item)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(item); } }}
                       className={cn(
-                        'group/card w-full cursor-grab overflow-hidden rounded-[6px] border border-border bg-card text-left transition-all hover:border-primary/50 hover:-translate-y-0.5 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+ 'group/card w-full cursor-grab overflow-hidden rounded-[6px] border border-border bg-card text-left transition-all hover:border-primary/50 hover:border-border/80 hover:bg-muted/40 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         draggingId === item.id && 'opacity-40',
                       )}
                       title="Arraste para outra coluna ou clique para abrir"

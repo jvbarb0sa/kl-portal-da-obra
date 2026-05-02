@@ -186,7 +186,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05, duration: 0.25, ease: 'easeOut' }}
-            className="panel px-4 py-3.5 group/metric hover:-translate-y-[1px] transition-all duration-200"
+ className="panel px-4 py-3.5 group/metric hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55">{m.label}</span>
@@ -213,7 +213,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.25, ease: 'easeOut' }}
-          className="panel px-4 py-3.5 relative overflow-hidden group/risk hover:-translate-y-[1px] transition-all duration-200"
+ className="panel px-4 py-3.5 relative overflow-hidden group/risk hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
         >
           <div className={`absolute top-0 left-0 right-0 h-[2px] ${riskScore <= 30 ? 'bg-[hsl(var(--status-success))]' : riskScore <= 60 ? 'bg-[hsl(var(--status-warning))]' : 'bg-destructive'}`} />
           <div className="flex items-center justify-between mb-2">

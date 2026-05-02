@@ -560,7 +560,7 @@ const InternalDashboard = () => {
       >
         {/* ── DEADLINE HEATMAP ── */}
         <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
           variants={fadeUp}
         >
           <SectionHeader
@@ -587,7 +587,7 @@ const InternalDashboard = () => {
 
         {/* ── AI DIAGNOSTIC ── */}
         <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
           variants={fadeUp}
         >
           <SectionHeader
@@ -613,7 +613,7 @@ const InternalDashboard = () => {
 
         {/* ── PENDING DECISIONS ── */}
         <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
           variants={fadeUp}
         >
           <SectionHeader
@@ -672,7 +672,7 @@ const InternalDashboard = () => {
 
         {/* ── WEEKLY PROGRESS CHART ── */}
         <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
           variants={fadeUp}
         >
           <SectionHeader
@@ -703,7 +703,7 @@ const InternalDashboard = () => {
 
       {/* ═══════════ MINI-GANTT ═══════════ */}
       <motion.div
-        className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
         variants={fadeUp}
         initial="hidden"
         animate="visible"
@@ -767,7 +767,7 @@ const InternalDashboard = () => {
       >
         {/* ── FINANCIAL COMMAND ── */}
         <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
           variants={fadeUp}
         >
           <SectionHeader
@@ -829,7 +829,7 @@ const InternalDashboard = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Agenda */}
           <motion.div
-            className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
             variants={fadeUp}
           >
             <SectionHeader icon={Calendar} title="Agenda" />
@@ -878,7 +878,7 @@ const InternalDashboard = () => {
 
           {/* Recent Activity */}
           <motion.div
-            className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
             variants={fadeUp}
           >
             <SectionHeader
@@ -935,7 +935,7 @@ const InternalDashboard = () => {
       >
         {/* ── OPERATIONS HEALTH ── */}
         <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
           variants={fadeUp}
         >
           <SectionHeader icon={TrendingUp} title="Saúde Operacional" />
@@ -954,7 +954,7 @@ const InternalDashboard = () => {
 
         {/* ── TEAM & LOAD ── */}
         <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-[1px] transition-all duration-200"
+ className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
           variants={fadeUp}
         >
           <SectionHeader
