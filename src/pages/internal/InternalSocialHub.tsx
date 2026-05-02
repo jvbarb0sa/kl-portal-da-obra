@@ -746,6 +746,8 @@ export default function InternalSocialHub() {
   const { profile, user } = useAuth();
   const { toast } = useToast();
   const hasAccess = canAccessSocialHub(normalizeEmail(user?.email));
+  const pageRef = useRef<HTMLDivElement>(null);
+  const kpiGridRef = useRef<HTMLElement>(null);
   const [creatives, setCreatives] = useState<SocialCreative[]>(initialCreatives);
   const [selected, setSelected] = useState<SocialCreative | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
