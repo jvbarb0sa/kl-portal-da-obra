@@ -1,31 +1,93 @@
-Vou corrigir o controle de acesso do Social HUB para ficar exatamente como você pediu: aparecer sempre para estes dois e-mails e para ninguém além deles.
+## Adicionar GSAP (core gratuito) ao projeto
 
-Plano:
+Instalar GSAP como dependência npm padrão e integrar em três pontos: **Login (splash)**, **Social Hub (intro/hero)** e **Internal Dashboard (ScrollTrigger)**. Framer Motion permanece intacto onde já é usado (PageTransition, SuccessAnimation, Tour).
 
-1. Trocar a regra atual baseada em nome
-   - Hoje o menu usa uma verificação frágil: procura “joao” ou “lucas” no nome/e-mail.
-   - Vou substituir por uma lista explícita de e-mails autorizados:
-     - `lucaslessa@klengeletrica.com.br`
-     - `joao@klengenharia.com.br`
+---
 
-2. Aplicar a mesma regra nos dois pontos críticos
-   - Menu lateral interno: para o item “Social HUB” aparecer só para esses e-mails.
-   - Página `/internal/social-hub`: para bloquear acesso direto caso alguém tente digitar a rota manualmente.
+### 1. Dependência
 
-3. Normalizar o e-mail antes de comparar
-   - Converter para minúsculas.
-   - Remover espaços antes/depois.
-   - Assim `Joao@...`, ` joao@... ` etc. continuam funcionando.
+- `bun add gsap` — pacote único, ~70KB gzipped, inclui plugins core gratuitos: **ScrollTrigger**, **Flip**, **Observer**, **ScrollToPlugin**, **TextPlugin**.
+- Sem `.npmrc`, sem token, sem build step extra.
 
-4. Evitar divergência futura
-   - Criar uma função/constante única de acesso ao Social HUB e reutilizar no menu e na página.
-   - Isso evita acontecer de novo: menu escondendo mas rota liberando, ou rota bloqueando mas menu aparecendo.
+### 2. Hook utilitário compartilhado
 
-5. Manter segurança no backend
-   - As tabelas do Social HUB já têm RLS para usuários internos.
-   - Essa alteração será uma restrição adicional na interface para os dois e-mails autorizados, sem abrir acesso para outros usuários.
+Criar `src/hooks/useGsap.ts` com dois helpers:
 
-Resultado esperado:
-- João (`joao@klengenharia.com.br`) sempre verá “Social HUB”.
-- Lucas (`lucaslessa@klengeletrica.com.br`) sempre verá “Social HUB”.
-- Qualquer outro usuário interno não verá o item e verá bloqueio se tentar acessar a rota direta.
+- `useGsapContext(setupFn, deps)` — wrapper sobre `gsap.context()` com cleanup automático no unmount (padrão recomendado pela GSAP para React).
+- `useScrollReveal(ref, options)` — atalho declarativo para revelar elementos com ScrollTrigger ao entrar na viewport (fade + translateY 20px, duração 0.6s, ease `power2.out`).
+
+Registro de plugins centralizado em `src/lib/gsapSetup.ts`:
+```ts
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+```
+Importado uma vez em `main.tsx`.
+
+### 3. Login — Splash animado
+
+Em `src/pages/Login.tsx`:
+- Timeline GSAP no mount: logo KL aparece com `scale 0.9 → 1` + fade (0.5s), depois título desliza de baixo (0.4s, stagger 0.08s nas linhas), por fim o card de form com fade + Y10.
+- Sem ScrollTrigger aqui — só timeline única.
+- Respeita `prefers-reduced-motion` via `gsap.matchMedia()`.
+
+### 4. Social Hub — Intro/Hero
+
+Em `src/pages/internal/InternalSocialHub.tsx`:
+- Timeline de entrada: header (título + descrição) com clip-reveal de baixo para cima, seguido por stagger nos cards de criativos (0.08s entre cada, fade + Y16).
+- Quando o usuário rola, ScrollTrigger revela seções subsequentes com fade-in suave (mesmo padrão `useScrollReveal`).
+- Tela de "Acesso restrito" (Joao/Lucas) **não** recebe animação — entra direto.
+
+### 5. Internal Dashboard — ScrollTrigger
+
+Em `src/pages/internal/InternalDashboard.tsx`:
+- Aplicar `useScrollReveal` nos blocos principais conforme entram na viewport: `SmartKpiCard` (stagger no grid), `AnalyticsInsightsPanel`, `InternalActivityFeed`, `MiniGantt`, `PendingDecisions`.
+- `ScrollTrigger.batch()` para performance — anima em lotes de 4 conforme entram, não um a um.
+- Trigger fires once (`once: true`) para não repetir ao rolar de volta.
+
+### 6. Coexistência com Framer Motion
+
+- **Não tocar** em: `PageTransition.tsx`, `SuccessAnimation.tsx`, `ClientTour.tsx`, animações de Dialog/Sheet do Radix.
+- Regra: GSAP para timelines/scroll, Framer Motion para transições de rota e micro-interações já existentes.
+- Documentar no `DESIGN_SYSTEM.md` a divisão de responsabilidades.
+
+### 7. Acessibilidade & performance
+
+- Todas as timelines envolvidas em `gsap.matchMedia({ "(prefers-reduced-motion: no-preference)": ... })` — usuários com motion reduzido veem tudo estático.
+- `will-change` aplicado via GSAP automaticamente; removido no fim da animação para liberar GPU.
+- Cleanup garantido com `gsap.context()` para evitar memory leaks em rota dinâmica.
+
+### 8. Memória do projeto
+
+Adicionar `mem://documentation/animation-system` documentando:
+- GSAP (core) para timelines complexas, ScrollTrigger, splash/intros.
+- Framer Motion para PageTransition, dialogs animados, Tour.
+- Tailwind transitions para hover/active de cards e botões (regra recém-padronizada).
+
+### 9. Validação
+
+- Testar no preview: `/login`, `/internal/social-hub`, `/internal/dashboard`.
+- Verificar console: nenhum warning de plugin não registrado.
+- Verificar bundle: rodar build e confirmar que GSAP entra em chunk próprio (manualChunks pode receber regra para `node_modules/gsap` se ficar pesado).
+
+---
+
+### Detalhes técnicos
+
+**Arquivos novos:**
+- `src/lib/gsapSetup.ts`
+- `src/hooks/useGsap.ts`
+
+**Arquivos editados:**
+- `src/main.tsx` (import do setup)
+- `src/pages/Login.tsx`
+- `src/pages/internal/InternalSocialHub.tsx`
+- `src/pages/internal/InternalDashboard.tsx`
+- `vite.config.ts` (manualChunk opcional para `gsap`)
+- `DESIGN_SYSTEM.md`
+- `package.json` (via `bun add gsap`)
+
+**Não vou:**
+- Instalar plugins premium (Club GreenSock).
+- Remover Framer Motion.
+- Animar tabelas de dados, formulários ou componentes financeiros (risco de distrair em telas operacionais).

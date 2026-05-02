@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -50,6 +50,8 @@ import { cn } from '@/lib/utils';
 import { canAccessSocialHub, normalizeEmail, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
 import { Sparkline } from '@/components/dashboard/Sparkline';
 import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon, FolderOpen, History, ListChecks, Trash2 } from 'lucide-react';
+import { useGsapContext, useScrollReveal } from '@/hooks/useGsap';
+import { gsap } from '@/lib/gsapSetup';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
@@ -744,6 +746,8 @@ export default function InternalSocialHub() {
   const { profile, user } = useAuth();
   const { toast } = useToast();
   const hasAccess = canAccessSocialHub(normalizeEmail(user?.email));
+  const pageRef = useRef<HTMLDivElement>(null);
+  const kpiGridRef = useRef<HTMLElement>(null);
   const [creatives, setCreatives] = useState<SocialCreative[]>(initialCreatives);
   const [selected, setSelected] = useState<SocialCreative | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -1326,11 +1330,26 @@ export default function InternalSocialHub() {
     toast({ title: editingId ? 'Criativo atualizado' : 'Criativo criado', description: 'O Social Hub foi sincronizado.' });
   };
 
+  // GSAP: hero intro + scroll-reveal nas seções abaixo do fold.
+  useGsapContext(() => {
+    const hero = pageRef.current?.querySelector<HTMLElement>('[data-gsap="hub-hero"]');
+    if (hero) {
+      gsap.from(hero, { opacity: 0, y: 16, duration: 0.55, clearProps: 'opacity,transform' });
+    }
+  }, pageRef, [hasAccess]);
+
+  useScrollReveal(pageRef, {
+    selector: '[data-gsap-reveal]',
+    y: 24,
+    stagger: 0.1,
+    duration: 0.55,
+  }, [hasAccess]);
+
   if (!hasAccess) return <RestrictedSocialHub currentEmail={user?.email} />;
 
   return (
-    <div className="space-y-6 p-5 md:p-7">
-      <section className="overflow-hidden rounded-[6px] border border-border bg-card">
+    <div ref={pageRef} className="space-y-6 p-5 md:p-7">
+      <section data-gsap="hub-hero" className="overflow-hidden rounded-[6px] border border-border bg-card">
         <div className="grid gap-6 p-5 md:grid-cols-[1.35fr_0.65fr] md:p-7">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -1411,7 +1430,7 @@ export default function InternalSocialHub() {
       )}
 
       {urgentStates.length > 0 && (
-        <section className="rounded-[6px] border border-border bg-card p-5">
+        <section data-gsap-reveal className="rounded-[6px] border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-semibold text-foreground">Estados inteligentes</h2>
@@ -1431,7 +1450,7 @@ export default function InternalSocialHub() {
         </section>
       )}
 
-      <section className="grid gap-3 md:grid-cols-3">
+      <section ref={kpiGridRef} data-gsap-reveal className="grid gap-3 md:grid-cols-3">
         <KpiCard
           title="Postados"
           value={metrics.posted}

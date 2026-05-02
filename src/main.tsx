@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import "./lib/gsapSetup";
 
 // PWA: Prevent service worker interference in Lovable preview/iframe
 const isInIframe = (() => {
