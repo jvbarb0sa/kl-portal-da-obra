@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { formatCurrency } from '@/lib/utils';
@@ -282,8 +282,8 @@ export function CostsFlatTable({
               ? groupedRows.map(({ project, projectId, items, total }) => {
                   const collapsed = collapsedProjects.has(projectId);
                   return (
-                    <>
-                      <tr key={`group-${projectId}`} className="bg-muted/30 border-b border-border">
+                    <React.Fragment key={projectId}>
+                      <tr className="bg-muted/30 border-b border-border">
                         <td colSpan={7} className="px-3 py-2">
                           <button
                             onClick={() => toggleProject(projectId)}
@@ -298,7 +298,7 @@ export function CostsFlatTable({
                         <td className="bg-muted/30" />
                       </tr>
                       {!collapsed && items.map(renderRow)}
-                    </>
+                    </React.Fragment>
                   );
                 })
               : sortedCosts.map(renderRow)}
