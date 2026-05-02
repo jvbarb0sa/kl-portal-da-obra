@@ -1333,8 +1333,8 @@ export default function InternalSocialHub() {
   if (!hasAccess) return <RestrictedSocialHub currentEmail={user?.email} />;
 
   return (
-    <div className="space-y-6 p-5 md:p-7">
-      <section className="overflow-hidden rounded-[6px] border border-border bg-card">
+    <div ref={pageRef} className="space-y-6 p-5 md:p-7">
+      <section data-gsap="hub-hero" className="overflow-hidden rounded-[6px] border border-border bg-card">
         <div className="grid gap-6 p-5 md:grid-cols-[1.35fr_0.65fr] md:p-7">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -1415,7 +1415,7 @@ export default function InternalSocialHub() {
       )}
 
       {urgentStates.length > 0 && (
-        <section className="rounded-[6px] border border-border bg-card p-5">
+        <section data-gsap-reveal className="rounded-[6px] border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-semibold text-foreground">Estados inteligentes</h2>
@@ -1435,7 +1435,7 @@ export default function InternalSocialHub() {
         </section>
       )}
 
-      <section className="grid gap-3 md:grid-cols-3">
+      <section ref={kpiGridRef} data-gsap-reveal className="grid gap-3 md:grid-cols-3">
         <KpiCard
           title="Postados"
           value={metrics.posted}
