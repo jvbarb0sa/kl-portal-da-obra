@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { formatCurrency } from '@/lib/utils';
 import { CostStatusSelect } from '@/components/CostStatusSelect';
