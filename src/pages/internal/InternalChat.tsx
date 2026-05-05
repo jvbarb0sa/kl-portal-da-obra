@@ -197,7 +197,7 @@ export default function InternalChat() {
         <>
            <div className="flex flex-col h-full min-h-0 overflow-hidden">
             <div className="flex items-center gap-3 px-3 py-2 shrink-0 bg-background" style={{ borderBottom: '1px solid hsl(var(--border))' }}>
-              <button onClick={() => { setMobileView('list'); navigate('/internal/chat'); }} className="h-8 w-8 rounded-lg flex items-center justify-center text-foreground">
+              <button onClick={() => { setMobileView('list'); navigate('/internal/chat'); }} className="h-8 w-8 rounded-[6px] flex items-center justify-center text-foreground">
                 <ArrowLeft className="h-5 w-5" />
               </button>
               {activeConversation.type === 'channel' ? (
@@ -216,7 +216,7 @@ export default function InternalChat() {
                   {activeConversation.name}
                 </h3>
               </div>
-              <button onClick={() => setMobileView('info')} className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground">
+              <button onClick={() => setMobileView('info')} className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground">
                 <Users className="h-4 w-4" />
               </button>
             </div>
@@ -242,7 +242,7 @@ export default function InternalChat() {
         <>
           <div className="flex flex-col h-full min-h-0 overflow-hidden">
             <div className="flex items-center gap-2 px-3 py-2 shrink-0 bg-background" style={{ borderBottom: '1px solid hsl(var(--border))' }}>
-              <button onClick={() => setMobileView('chat')} className="h-8 w-8 rounded-lg flex items-center justify-center text-foreground">
+              <button onClick={() => setMobileView('chat')} className="h-8 w-8 rounded-[6px] flex items-center justify-center text-foreground">
                 <ArrowLeft className="h-5 w-5" />
               </button>
               <h3 className="text-[14px] font-semibold text-foreground">Detalhes</h3>
