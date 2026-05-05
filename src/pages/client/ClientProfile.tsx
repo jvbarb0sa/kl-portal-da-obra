@@ -49,25 +49,24 @@ export default function ClientProfile() {
   return (
     <>
       <motion.div className="min-h-full bg-background" initial="initial" animate="animate">
-        <div className="w-full max-w-full p-7 md:px-8 box-border">
-          <motion.h1 className="text-foreground text-2xl font-bold mb-6" variants={fadeUp} initial="initial" animate="animate">
-            Minha conta
-          </motion.h1>
-
-          <motion.div className="border-b border-border mb-7" variants={fadeUp} initial="initial" animate="animate">
-           <div className="flex gap-1">
+        <div className="w-full max-w-full p-5 md:p-8 box-border space-y-4">
+          <motion.div className="flex items-end justify-between border-b border-border pb-3" variants={fadeUp} initial="initial" animate="animate">
+            <div>
+              <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Minha conta</h1>
+              <p className="text-[12px] text-muted-foreground mt-0.5">{profileEmail || 'perfil pessoal'}</p>
+            </div>
+            <div className="flex">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-2.5 px-5 py-3 text-sm -mb-px border-b-[2.5px]
-                    transition-all duration-200 cursor-pointer active:scale-[0.985] ${
+                  className={`flex items-center gap-1.5 h-8 px-3 text-[12px] -mb-px border-b transition-colors ${
                     activeTab === tab.key
-                      ? 'font-semibold text-primary border-b-primary'
-                      : 'font-medium text-muted-foreground border-b-transparent hover:text-foreground'
+                      ? 'font-medium text-foreground border-b-foreground'
+                      : 'text-muted-foreground border-b-transparent hover:text-foreground'
                   }`}
                 >
-                  <tab.icon className={`h-4 w-4 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <tab.icon className="h-3.5 w-3.5" />
                   {tab.label}
                 </button>
               ))}
