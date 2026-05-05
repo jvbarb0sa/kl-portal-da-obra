@@ -6,7 +6,6 @@ import { useAddTeamMember, useUpdateTeamMember, useDeleteTeamMember } from '@/ho
 import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { EmptyState } from '@/components/EmptyState';
-import { TeamSummaryStrip } from '@/components/team/TeamSummaryStrip';
 import { TeamMemberCard } from '@/components/team/TeamMemberCard';
 import { TeamSpotlightDrawer } from '@/components/team/TeamSpotlightDrawer';
 import { TeamWorkloadChart } from '@/components/team/TeamWorkloadChart';
