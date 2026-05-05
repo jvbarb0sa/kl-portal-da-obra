@@ -361,19 +361,21 @@ function StatusSection() {
       description="Status em PT humano com tokens semânticos. Empty state factual com ícone lucide."
     >
       <Row label="Badges">
-        {[
-          { label: "Em andamento", token: "status-active" },
-          { label: "Esfriando", token: "status-cooling" },
-          { label: "Em risco", token: "status-risk" },
-          { label: "Pausado", token: "muted-foreground" },
-          { label: "Concluído", token: "status-success" },
-          { label: "Atrasado", token: "status-error" },
-        ].map((s) => (
+        {(
+          [
+            { label: "Em andamento", text: "text-status-active", dot: "bg-status-active" },
+            { label: "Esfriando", text: "text-status-cooling", dot: "bg-status-cooling" },
+            { label: "Em risco", text: "text-status-risk", dot: "bg-status-risk" },
+            { label: "Pausado", text: "text-muted-foreground", dot: "bg-muted-foreground" },
+            { label: "Concluído", text: "text-status-success", dot: "bg-status-success" },
+            { label: "Atrasado", text: "text-destructive", dot: "bg-destructive" },
+          ] as const
+        ).map((s) => (
           <span
             key={s.label}
-            className={`inline-flex items-center gap-1.5 px-2 h-6 rounded-[6px] text-[11px] font-medium border border-border bg-card text-${s.token}`}
+            className={`inline-flex items-center gap-1.5 px-2 h-6 rounded-[6px] text-[11px] font-medium border border-border bg-card ${s.text}`}
           >
-            <span className={`size-1.5 rounded-[6px] bg-${s.token}`} />
+            <span className={`size-1.5 rounded-[6px] ${s.dot}`} />
             {s.label}
           </span>
         ))}
