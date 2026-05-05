@@ -569,7 +569,7 @@ function CreativePreview({
             {creative.format}
           </span>
           <span className={cn(
-            'inline-flex h-6 w-6 items-center justify-center rounded-full backdrop-blur-sm',
+            'inline-flex h-6 w-6 items-center justify-center rounded-[6px] backdrop-blur-sm',
             hasCover ? 'bg-black/45' : 'bg-card/80 border border-border',
           )}>
             <Icon className={cn('h-3.5 w-3.5', hasCover ? 'text-white' : 'text-primary')} />
@@ -1748,7 +1748,7 @@ export default function InternalSocialHub() {
                     <span className={cn('h-2 w-2 shrink-0 rounded-full', statusMeta[status].dot)} />
                     <p className="truncate text-[11px] font-bold uppercase tracking-wide text-foreground">{statusMeta[status].label}</p>
                   </div>
-                  <span className="inline-flex h-5 min-w-[22px] items-center justify-center rounded-full bg-muted px-1.5 font-mono-data text-[10px] font-bold text-muted-foreground">
+                  <span className="inline-flex h-5 min-w-[22px] items-center justify-center rounded-[6px] bg-muted px-1.5 font-mono-data text-[10px] font-bold text-muted-foreground">
                     {items.length}
                   </span>
                 </div>
@@ -1790,7 +1790,7 @@ export default function InternalSocialHub() {
                         </p>
                         <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold text-muted-foreground">
                           <span className="inline-flex items-center gap-1 truncate">
-                            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-bold text-foreground uppercase">
+                            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[6px] bg-muted text-[9px] font-bold text-foreground uppercase">
                               {item.owner.charAt(0)}
                             </span>
                             <span className="truncate">{item.owner.split(' ')[0]}</span>
