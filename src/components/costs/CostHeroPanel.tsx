@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
 import { formatCurrency } from '@/lib/utils';
-import { useCountUp } from '@/hooks/useCountUp';
-import { Sparkline } from '@/components/dashboard/Sparkline';
 import {
   PieChart, Pie, Cell, ResponsiveContainer,
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
@@ -33,39 +31,29 @@ const statusDot: Record<string, string> = {
   paid: 'bg-[hsl(var(--status-success))]',
 };
 
-/* ── Animated KPI chip ── */
-function KpiChip({ label, value, dot, sparkData, delta }: {
+/* ── KPI chip (denso, sem animação) ── */
+function KpiChip({ label, value, dot, delta }: {
   label: string;
   value: number;
   dot?: string;
-  sparkData?: number[];
   delta?: number | null;
 }) {
-  const animated = useCountUp(Math.round(value), 900);
   return (
-    <div className="flex items-center justify-between gap-2">
-      <div>
-        <div className="flex items-center gap-1.5 mb-0.5">
-          {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
-          {delta != null && delta !== 0 && (
-            <span className={`inline-flex items-center gap-0.5 text-[9px] font-semibold rounded-full px-1.5 py-0.5 ${
-              delta > 0
-                ? 'text-[hsl(var(--status-error))] bg-[hsl(var(--status-error)/0.08)]'
-                : 'text-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.08)]'
-            }`}>
-              {delta > 0 ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
-              {delta > 0 ? '+' : ''}{delta}%
-            </span>
-          )}
-        </div>
-        <p className="font-mono-data text-lg font-semibold text-foreground">
-          {formatCurrency(animated)}
-        </p>
+    <div>
+      <div className="flex items-center gap-1.5 mb-1">
+        {dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />}
+        <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
+        {delta != null && delta !== 0 && (
+          <span className={`text-[10px] font-mono-data tabular-nums ${
+            delta > 0 ? 'text-[hsl(var(--status-risk))]' : 'text-[hsl(var(--status-success))]'
+          }`}>
+            {delta > 0 ? '+' : ''}{delta}%
+          </span>
+        )}
       </div>
-      {sparkData && sparkData.length >= 2 && (
-        <Sparkline data={sparkData} width={56} height={22} />
-      )}
+      <p className="font-mono-data text-lg font-semibold text-foreground tabular-nums">
+        {formatCurrency(value)}
+      </p>
     </div>
   );
 }
