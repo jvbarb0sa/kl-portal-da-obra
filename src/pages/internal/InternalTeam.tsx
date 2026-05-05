@@ -6,8 +6,6 @@ import { useAddTeamMember, useUpdateTeamMember, useDeleteTeamMember } from '@/ho
 import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { EmptyState } from '@/components/EmptyState';
-import { PageHero } from '@/components/PageHero';
-import { TeamSummaryStrip } from '@/components/team/TeamSummaryStrip';
 import { TeamMemberCard } from '@/components/team/TeamMemberCard';
 import { TeamSpotlightDrawer } from '@/components/team/TeamSpotlightDrawer';
 import { TeamWorkloadChart } from '@/components/team/TeamWorkloadChart';
@@ -123,25 +121,39 @@ const InternalTeam = () => {
 
   return (
     <div className="p-5 md:p-7 space-y-6">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }}>
-        <PageHero title="Equipe" subtitle={`${teamMembers.length} profissiona${teamMembers.length !== 1 ? 'is' : 'l'} na equipe`}>
-          <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5">
-            <Plus className="h-4 w-4" />
-            Novo Membro
-          </Button>
-        </PageHero>
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28 }}
+        className="flex items-end justify-between border-b border-border pb-3"
+      >
+        <div>
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Equipe</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
+            <span className="tabular-nums text-foreground">{teamMembers.length}</span> total
+            <span className="text-muted-foreground/60"> · </span>
+            <span className="tabular-nums text-foreground">{activeCount}</span> ativos
+            {overloadedCount > 0 && (
+              <>
+                <span className="text-muted-foreground/60"> · </span>
+                <span className="tabular-nums text-status-warning">{overloadedCount}</span> sobrecarga
+              </>
+            )}
+            {idleCount > 0 && (
+              <>
+                <span className="text-muted-foreground/60"> · </span>
+                <span className="tabular-nums text-muted-foreground">{idleCount}</span> ociosos
+              </>
+            )}
+          </p>
+        </div>
+        <Button size="sm" onClick={() => setOpen(true)} className="h-8 gap-1.5">
+          <Plus className="h-3.5 w-3.5" /> Novo membro
+        </Button>
       </motion.div>
 
       {teamMembers.length > 0 && (
         <>
-          {/* Summary Strip */}
-          <TeamSummaryStrip
-            totalMembers={teamMembers.length}
-            activeMembers={activeCount}
-            overloadedCount={overloadedCount}
-            idleCount={idleCount}
-          />
-
           {/* Workload Distribution Chart */}
           <TeamWorkloadChart members={teamMembers} stages={stages} overloadThreshold={OVERLOAD_THRESHOLD} />
 
@@ -158,7 +170,7 @@ const InternalTeam = () => {
                 placeholder="Buscar por nome, cargo ou e-mail…"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="pl-9 h-9 text-[13px]"
+                className="pl-9 h-8 text-[13px]"
               />
             </div>
             {uniqueRoles.length > 1 && (
@@ -166,8 +178,8 @@ const InternalTeam = () => {
                 <button
                   onClick={() => setRoleFilter(null)}
                   className={cn(
-                    "px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors border",
-                    !roleFilter ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground border-border hover:bg-muted"
+                    "h-7 px-2.5 rounded-[6px] text-[11px] font-medium transition-colors border",
+                    !roleFilter ? "bg-foreground text-background border-foreground" : "bg-card text-muted-foreground border-border hover:bg-accent"
                   )}
                 >
                   Todos
@@ -177,8 +189,8 @@ const InternalTeam = () => {
                     key={r}
                     onClick={() => setRoleFilter(roleFilter === r ? null : r)}
                     className={cn(
-                      "px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors border truncate max-w-[140px]",
-                      roleFilter === r ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground border-border hover:bg-muted"
+                      "h-7 px-2.5 rounded-[6px] text-[11px] font-medium transition-colors border truncate max-w-[140px]",
+                      roleFilter === r ? "bg-foreground text-background border-foreground" : "bg-card text-muted-foreground border-border hover:bg-accent"
                     )}
                   >
                     {r}
@@ -194,11 +206,10 @@ const InternalTeam = () => {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, delay: 0.16 }}
-              className="flex items-center gap-3 px-4 py-3 rounded-[6px] bg-amber-500/8 border border-amber-500/20"
+              className="flex items-center gap-2 px-3 py-2 rounded-[6px] border border-status-warning/30 bg-status-warning/5"
             >
-              <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
-              <p className="text-[13px] text-amber-700 dark:text-amber-400 font-medium">
-                <span className="font-bold">{overloadedCount} membro{overloadedCount > 1 ? 's' : ''}</span> com carga elevada (≥{OVERLOAD_THRESHOLD} etapas ativas simultâneas). Considere redistribuir tarefas.
+              <p className="text-[12px] text-status-warning font-mono-data">
+                <span className="tabular-nums">{overloadedCount}</span> membro{overloadedCount > 1 ? 's' : ''} com carga ≥{OVERLOAD_THRESHOLD} etapas ativas — redistribuir tarefas.
               </p>
             </motion.div>
           )}
