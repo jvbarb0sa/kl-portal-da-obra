@@ -18,7 +18,6 @@ import { DeadlineHeatmap } from '@/components/dashboard/DeadlineHeatmap';
 import { AIDiagnosticBlock } from '@/components/dashboard/AIDiagnosticBlock';
 import { PendingDecisions, type DecisionItem } from '@/components/dashboard/PendingDecisions';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
-import { WeeklyProgressChart } from '@/components/dashboard/WeeklyProgressChart';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
@@ -32,8 +31,8 @@ import { Progress } from '@/components/ui/progress';
 import {
   ArrowRight, AlertTriangle, Calendar, ChevronRight, LayoutGrid,
   Activity, Users, DollarSign, TrendingUp, Target, Zap, CheckCircle2,
-  Briefcase, Sun, Moon, Sunset, Shield, Clock, Wallet, BarChart3,
-  ArrowUpRight, FileCheck, Brain, GanttChart, TrendingDown, MapPin,
+  Briefcase, Shield, Clock, Wallet, BarChart3,
+  FileCheck, Brain, GanttChart, MapPin,
 } from 'lucide-react';
 import { ProjectMap } from '@/components/ProjectMap';
 
@@ -46,14 +45,6 @@ const fadeUp = {
   hidden: { opacity: 0, y: 12 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] } },
 };
-
-/* ── Helpers ── */
-function getGreeting(): { text: string; icon: React.ElementType } {
-  const h = new Date().getHours();
-  if (h < 12) return { text: 'Bom dia', icon: Sun };
-  if (h < 18) return { text: 'Boa tarde', icon: Sunset };
-  return { text: 'Boa noite', icon: Moon };
-}
 
 type Priority = 'risk' | 'attention' | 'normal';
 
@@ -123,8 +114,6 @@ const InternalDashboard = () => {
 
   const today = new Date();
   const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
-  const greeting = getGreeting();
-  const GreetingIcon = greeting.icon;
 
   if (projects.length === 0) {
     return (
@@ -230,80 +219,38 @@ const InternalDashboard = () => {
     ? 'Monitorar de perto'
     : 'Consumo sob controle';
 
-  /* ── Sparkline data (trend based on real values) ── */
-  const sparkActive = (() => {
-    const base = Math.max(1, activeProjects.length - 2);
-    return [base, base + 1, base, base + 1, activeProjects.length, activeProjects.length, activeProjects.length];
-  })();
-
-  const sparkRisk = (() => {
-    const base = Math.max(0, riskProjects.length);
-    return [base + 1, base + 2, base + 1, base, base, base, base];
-  })();
-
-  const sparkProgress = (() => {
-    const p = Math.round(avgProgress);
-    return [Math.max(0, p - 15), Math.max(0, p - 10), Math.max(0, p - 8), Math.max(0, p - 4), Math.max(0, p - 2), p, p];
-  })();
-
-  const sparkBudget = (() => {
-    const b = budgetPercent;
-    return [Math.max(0, b - 12), Math.max(0, b - 9), Math.max(0, b - 6), Math.max(0, b - 3), Math.max(0, b - 1), b, b];
-  })();
-
   return (
     <div className="p-5 md:p-7 space-y-5">
 
-      {/* ═══════════ 1. HERO ═══════════ */}
+      {/* ═══════════ 1. CONTEXT STRIP ═══════════ */}
       <motion.div
-        className="bg-card border border-border rounded-[6px]"
-        initial={{ opacity: 0, y: 12 }}
+        className="flex items-center justify-between gap-4 pb-1"
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        transition={{ duration: 0.25 }}
       >
-        <div className="px-5 py-4 md:px-6 md:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="shrink-0 h-9 w-9 rounded-[6px] bg-secondary border border-border flex items-center justify-center">
-              <GreetingIcon className="h-4 w-4 text-muted-foreground" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-[16px] font-semibold text-foreground tracking-tight leading-tight truncate">
-                {greeting.text}, {firstName}
-              </h1>
-              <p className="text-[12px] text-muted-foreground mt-0.5">
-                {needsAttention.length > 0
-                  ? `${needsAttention.length} obra${needsAttention.length > 1 ? 's exigem' : ' exige'} atenção · ${activeProjects.length} ativa${activeProjects.length > 1 ? 's' : ''}`
-                  : `${activeProjects.length} obra${activeProjects.length > 1 ? 's' : ''} ativa${activeProjects.length > 1 ? 's' : ''} com ${Math.round(avgProgress)}% de progresso médio`
-                }
-              </p>
-            </div>
-          </div>
-
-          <div className="hidden md:flex items-center gap-2">
-            {onlineUsers.size > 0 && (
-              <div className="flex items-center gap-2 bg-secondary/60 border border-border rounded-[6px] px-2.5 py-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
-                <span className="text-[11px] text-muted-foreground font-mono-data">
-                  <strong className="font-semibold text-foreground">{onlineUsers.size}</strong> online
-                </span>
-              </div>
-            )}
-            {todayCalls.length > 0 && (
-              <div className="flex items-center gap-2 bg-secondary/60 border border-border rounded-[6px] px-2.5 py-1.5">
-                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[11px] text-muted-foreground">
-                  <strong className="font-semibold text-foreground">{todayCalls.length}</strong> compromisso{todayCalls.length !== 1 ? 's' : ''}
-                </span>
-              </div>
-            )}
-            <Link
-              to="/internal/projects"
-              className="flex items-center gap-1.5 bg-foreground text-background rounded-[6px] px-3 py-1.5 text-[11px] font-medium hover:opacity-90 active:scale-[0.98] transition-all"
-            >
-              Ver projetos
-              <ArrowUpRight className="h-3 w-3" />
-            </Link>
-          </div>
+        <div className="min-w-0">
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
+            Painel operacional
+          </h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5 truncate">
+            {firstName} · {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · {activeProjects.length} obra{activeProjects.length !== 1 ? 's' : ''} ativa{activeProjects.length !== 1 ? 's' : ''}
+            {needsAttention.length > 0 && ` · ${needsAttention.length} exige${needsAttention.length > 1 ? 'm' : ''} atenção`}
+          </p>
+        </div>
+        <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data shrink-0">
+          {onlineUsers.size > 0 && (
+            <span className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
+              <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
+            </span>
+          )}
+          {todayCalls.length > 0 && (
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-3 w-3" />
+              <span className="text-foreground font-semibold">{todayCalls.length}</span> hoje
+            </span>
+          )}
         </div>
       </motion.div>
 
@@ -323,8 +270,6 @@ const InternalDashboard = () => {
             interpretationTone={onTimeCount === activeProjects.length ? 'positive' : 'neutral'}
             href="/internal/projects"
             icon={<Briefcase />}
-            sparkData={sparkActive}
-            delta={{ value: 'estável', direction: 'flat' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -336,8 +281,6 @@ const InternalDashboard = () => {
             interpretationTone={riskProjects.length === 0 ? 'positive' : 'warning'}
             alert={riskProjects.length > 0}
             icon={<Shield />}
-            sparkData={sparkRisk}
-            delta={riskProjects.length === 0 ? { value: '0', direction: 'flat' } : { value: `${riskProjects.length}`, direction: 'up' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -349,8 +292,6 @@ const InternalDashboard = () => {
             interpretation={progressInterpretation}
             interpretationTone={avgProgress >= 50 ? 'positive' : avgProgress > 0 ? 'neutral' : 'warning'}
             icon={<BarChart3 />}
-            sparkData={sparkProgress}
-            delta={{ value: `+${Math.min(15, Math.round(avgProgress * 0.1))}%`, direction: 'up' }}
           />
         </motion.div>
         <motion.div variants={fadeUp}>
@@ -363,8 +304,6 @@ const InternalDashboard = () => {
             interpretationTone={budgetPercent > 90 ? 'warning' : 'positive'}
             href="/internal/costs"
             icon={<Wallet />}
-            sparkData={sparkBudget}
-            delta={{ value: `+${Math.min(5, Math.round(budgetPercent * 0.05))}%`, direction: budgetPercent > 80 ? 'up' : 'flat' }}
           />
         </motion.div>
       </motion.div>
@@ -403,17 +342,12 @@ const InternalDashboard = () => {
             </div>
           </div>
         ) : (
-          <motion.div
-            className="flex items-center gap-3 px-4 py-3 rounded-[var(--radius)] text-white"
-            style={{ background: '#204749' }}
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3, delay: 0.3 }}
-          >
-            <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: '#9EEA6C' }} />
-            <p className="text-[13px] font-medium flex-1">Operação sob controle</p>
-            <span className="text-[11px] text-white/50">Verificado agora</span>
-          </motion.div>
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-[6px] border border-border bg-card">
+            <CheckCircle2 className="h-3.5 w-3.5 text-status-success shrink-0" />
+            <p className="text-[12px] text-muted-foreground flex-1">
+              Sem pendências críticas no momento.
+            </p>
+          </div>
         )}
       </motion.div>
 
@@ -503,31 +437,7 @@ const InternalDashboard = () => {
         </motion.div>
       </motion.div>
 
-      {/* ═══════════ 5. APROVAÇÕES PENDENTES ═══════════ */}
-      {pendingApprovalsCount > 0 && (
-        <motion.div variants={fadeUp} initial="hidden" animate="visible">
-          <Link
-            to="/internal/projects"
-            className="group flex items-center gap-4 px-5 py-4 rounded-[6px] border border-primary/20 bg-primary/[0.03] hover:bg-primary/[0.06] active:scale-[0.998] transition-all"
-          >
-            <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <FileCheck className="h-4 w-4 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-semibold text-foreground">
-                {pendingApprovalsCount} aprovação{pendingApprovalsCount !== 1 ? 'ões' : ''} pendente{pendingApprovalsCount !== 1 ? 's' : ''}
-              </p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Clientes aguardando resposta</p>
-            </div>
-            <Badge className="text-[10px] font-bold bg-primary/10 text-primary border-primary/20 hover:bg-primary/15">
-              Revisar
-            </Badge>
-            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
-          </Link>
-        </motion.div>
-      )}
-
-      {/* ═══════════ 5B. NEW SECTIONS GRID ═══════════ */}
+      {/* ═══════════ 5. DECISÃO + DIAGNÓSTICO + PRAZOS ═══════════ */}
       <motion.div
         className="grid grid-cols-1 lg:grid-cols-2 gap-4"
         variants={stagger}
@@ -536,7 +446,7 @@ const InternalDashboard = () => {
       >
         {/* ── DEADLINE HEATMAP ── */}
         <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+          className="rounded-[6px] border border-border bg-card overflow-hidden"
           variants={fadeUp}
         >
           <SectionHeader
@@ -563,7 +473,7 @@ const InternalDashboard = () => {
 
         {/* ── AI DIAGNOSTIC ── */}
         <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+          className="rounded-[6px] border border-border bg-card overflow-hidden"
           variants={fadeUp}
         >
           <SectionHeader
@@ -589,7 +499,7 @@ const InternalDashboard = () => {
 
         {/* ── PENDING DECISIONS ── */}
         <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+          className="rounded-[6px] border border-border bg-card overflow-hidden lg:col-span-2"
           variants={fadeUp}
         >
           <SectionHeader
@@ -645,41 +555,11 @@ const InternalDashboard = () => {
             )}
           </div>
         </motion.div>
-
-        {/* ── WEEKLY PROGRESS CHART ── */}
-        <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
-          variants={fadeUp}
-        >
-          <SectionHeader
-            icon={BarChart3}
-            title="Progresso Semanal"
-            action={
-              <Link to="/internal/analytics" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
-                Análises <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            }
-          />
-          <Separator />
-          <div className="px-4 py-3">
-            <WeeklyProgressChart
-              data={(() => {
-                const p = Math.round(avgProgress);
-                return [
-                  { week: 'Sem -3', progress: Math.max(0, p - 12) },
-                  { week: 'Sem -2', progress: Math.max(0, p - 7) },
-                  { week: 'Sem -1', progress: Math.max(0, p - 3) },
-                  { week: 'Atual', progress: p },
-                ];
-              })()}
-            />
-          </div>
-        </motion.div>
       </motion.div>
 
       {/* ═══════════ MINI-GANTT ═══════════ */}
       <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+        className="rounded-[6px] border border-border bg-card overflow-hidden"
         variants={fadeUp}
         initial="hidden"
         animate="visible"
@@ -743,7 +623,7 @@ const InternalDashboard = () => {
       >
         {/* ── FINANCIAL COMMAND ── */}
         <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+          className="rounded-[6px] border border-border bg-card overflow-hidden"
           variants={fadeUp}
         >
           <SectionHeader
@@ -805,7 +685,7 @@ const InternalDashboard = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Agenda */}
           <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+            className="rounded-[6px] border border-border bg-card overflow-hidden"
             variants={fadeUp}
           >
             <SectionHeader icon={Calendar} title="Agenda" />
@@ -854,7 +734,7 @@ const InternalDashboard = () => {
 
           {/* Recent Activity */}
           <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+            className="rounded-[6px] border border-border bg-card overflow-hidden"
             variants={fadeUp}
           >
             <SectionHeader
@@ -911,7 +791,7 @@ const InternalDashboard = () => {
       >
         {/* ── OPERATIONS HEALTH ── */}
         <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+          className="rounded-[6px] border border-border bg-card overflow-hidden"
           variants={fadeUp}
         >
           <SectionHeader icon={TrendingUp} title="Saúde Operacional" />
@@ -930,7 +810,7 @@ const InternalDashboard = () => {
 
         {/* ── TEAM & LOAD ── */}
         <motion.div
- className="rounded-[6px] border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out"
+          className="rounded-[6px] border border-border bg-card overflow-hidden"
           variants={fadeUp}
         >
           <SectionHeader
