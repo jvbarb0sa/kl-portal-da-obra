@@ -163,20 +163,20 @@ const InternalCosts = () => {
 
       {/* Filters */}
       {costs.length > 0 && (
-        <div className="space-y-3">
+        <div className="rounded-[6px] border border-border bg-card shadow-card p-3 space-y-3">
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[220px] max-w-[400px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
               <Input
                 type="text"
                 placeholder="Buscar custo ou fornecedor..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-10 h-10 text-sm border-border/80 bg-background"
+                className="pl-10 h-10 text-sm bg-secondary/60 border-border hover:bg-secondary focus:bg-card"
               />
             </div>
             <Select value={projectFilter || '__all__'} onValueChange={(v) => setProjectFilter(v === '__all__' ? null : v)}>
-              <SelectTrigger className="w-[220px] h-10 text-sm">
+              <SelectTrigger className="w-[220px] h-10 text-sm bg-secondary/60 border-border hover:bg-secondary">
                 <SelectValue placeholder="Todos os projetos" />
               </SelectTrigger>
               <SelectContent>
@@ -187,31 +187,31 @@ const InternalCosts = () => {
               </SelectContent>
             </Select>
             {hasFilters && (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground ml-auto font-mono-data">
                 {totalFilteredCosts} {totalFilteredCosts === 1 ? 'custo' : 'custos'} em {totalProjectsWithCosts} {totalProjectsWithCosts === 1 ? 'projeto' : 'projetos'}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mr-1">Status:</span>
+          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border/60">
+            <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-[0.08em] mr-1.5">Status</span>
             {statusOptions.map((opt) => (
               <Badge
                 key={opt.value}
                 variant={statusFilter === opt.value ? 'default' : 'outline'}
-                className="cursor-pointer select-none transition-colors text-[11px] px-2.5 py-0.5"
+                className="cursor-pointer select-none transition-all text-[11px] px-2.5 py-1 hover:border-foreground/30 hover:bg-accent"
                 onClick={() => setStatusFilter((prev) => (prev === opt.value ? null : opt.value))}
               >
                 {opt.label}
               </Badge>
             ))}
-            <span className="text-border mx-1">|</span>
-            <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mr-1">Categoria:</span>
+            <span className="w-px h-4 bg-border mx-2" aria-hidden />
+            <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-[0.08em] mr-1.5">Categoria</span>
             {categoryOptions.map((opt) => (
               <Badge
                 key={opt.value}
                 variant={categoryFilter === opt.value ? 'default' : 'outline'}
-                className="cursor-pointer select-none transition-colors text-[11px] px-2.5 py-0.5"
+                className="cursor-pointer select-none transition-all text-[11px] px-2.5 py-1 hover:border-foreground/30 hover:bg-accent"
                 onClick={() => setCategoryFilter((prev) => (prev === opt.value ? null : opt.value))}
               >
                 {opt.label}
@@ -219,8 +219,8 @@ const InternalCosts = () => {
             ))}
             {vendorFilter !== null && (
               <>
-                <span className="text-border mx-1">|</span>
-                <Badge variant="default" className="text-[11px] px-2.5 py-0.5 gap-1">
+                <span className="w-px h-4 bg-border mx-2" aria-hidden />
+                <Badge variant="default" className="text-[11px] px-2.5 py-1 gap-1">
                   Fornecedor: {vendorFilter || 'Sem fornecedor'}
                   <button onClick={() => setVendorFilter(null)} className="ml-0.5 hover:opacity-70"><X className="h-2.5 w-2.5" /></button>
                 </Badge>
