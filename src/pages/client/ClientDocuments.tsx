@@ -77,37 +77,42 @@ const ClientDocuments = () => {
       </motion.header>
 
       <motion.div variants={container} initial="initial" animate="animate" className="flex flex-col gap-4">
-        {/* Toolbar: search + tab filters */}
-        <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-border">
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+        {/* Toolbar: search + segmented filter */}
+        <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="relative w-full sm:max-w-sm">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/70" />
             <Input
               placeholder="Buscar documento…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-8 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/70 rounded-[6px] mb-3 sm:mb-0"
+              className="pl-8 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/60 rounded-[6px]"
             />
           </div>
-          <div className="flex items-center gap-5 overflow-x-auto -mb-px">
-            {visibleTypes.map((t) => (
-              <button
-                key={t}
-                onClick={() => setFilter(t)}
-                className={`relative pb-2.5 text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
-                  filter === t
-                    ? 'text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {typeLabels[t]}
-                <span className="ml-1.5 font-mono-data tabular-nums text-[10px] text-muted-foreground/70 normal-case font-medium">
-                  {typeCounts[t]}
-                </span>
-                {filter === t && (
-                  <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-foreground" />
-                )}
-              </button>
-            ))}
+          <div
+            role="tablist"
+            className="inline-flex items-center h-8 p-0.5 bg-secondary/60 border border-border rounded-[6px] self-start sm:self-auto overflow-x-auto"
+          >
+            {visibleTypes.map((t) => {
+              const active = filter === t;
+              return (
+                <button
+                  key={t}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter(t)}
+                  className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] text-[12px] font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-card text-foreground border border-border'
+                      : 'text-muted-foreground hover:text-foreground border border-transparent'
+                  }`}
+                >
+                  {typeLabels[t]}
+                  <span className={`font-mono-data tabular-nums text-[10px] ${active ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
+                    {typeCounts[t]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </motion.div>
 
