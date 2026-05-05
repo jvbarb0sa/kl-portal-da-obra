@@ -440,7 +440,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               className="relative px-3 py-2"
               style={isMine
                 ? { background: 'hsl(var(--navy))', borderRadius: getBorderRadius(), color: '#ffffff' }
-                : { background: 'hsl(var(--muted))', borderRadius: getBorderRadius(), color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }
+                : { background: 'hsl(var(--primary))', borderRadius: getBorderRadius(), color: 'hsl(var(--primary-foreground))' }
               }
               >
                 {/* ArrowBendUpLeft */}
