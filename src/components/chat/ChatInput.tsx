@@ -218,7 +218,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
       />
 
       {/* Card container */}
-      <div className="rounded-xl border border-border/50 bg-card/80 shadow-[0_-1px_12px_hsl(var(--foreground)/0.04)] overflow-hidden backdrop-blur-sm">
+      <div className="rounded-[6px] border border-border bg-card overflow-hidden">
         {/* Reply preview */}
         {replyingTo && (
           <div className="px-4 pt-3">
@@ -233,13 +233,13 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
               {pendingFiles.map((pf, idx) => (
                 <div key={idx} className="flex items-center gap-2 p-2 rounded-lg flex-shrink-0 min-w-[140px] max-w-[200px] bg-muted/50">
                   {pf.preview ? (
-                    <img src={pf.preview} alt="" className="h-10 w-10 rounded-lg object-cover flex-shrink-0" />
+                    <img src={pf.preview} alt="" className="h-10 w-10 rounded-[6px] object-cover flex-shrink-0" />
                   ) : pf.file.type === 'application/pdf' ? (
-                    <div className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-destructive/10">
+                    <div className="h-10 w-10 rounded-[6px] flex items-center justify-center flex-shrink-0 bg-destructive/10">
                       <FileText className="h-5 w-5 text-destructive" />
                     </div>
                   ) : (
-                    <div className="h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-accent/50">
+                    <div className="h-10 w-10 rounded-[6px] flex items-center justify-center flex-shrink-0 bg-accent/50">
                       <FileText className="h-5 w-5 text-muted-foreground" />
                     </div>
                   )}
@@ -311,26 +311,26 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
           <div className="flex items-center gap-1.5">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="inline-flex items-center gap-1.5 rounded-full border border-border/80 px-3 py-1.5 text-[13px] text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors">
+                <button className="inline-flex items-center gap-1.5 rounded-[6px] border border-border px-2.5 py-1 text-[12.5px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
                   <Paperclip className="h-3.5 w-3.5" />
                   Anexar
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56 rounded-[6px] p-1.5 shadow-lg">
-                <DropdownMenuItem onClick={() => triggerFileInput('image')} className="rounded-lg py-2 px-3">
-                  <Camera className="h-4 w-4 mr-3 text-purple-500" /> Imagem ou foto
+              <DropdownMenuContent align="start" className="w-60 rounded-[6px] p-1">
+                <DropdownMenuItem onClick={() => triggerFileInput('image')} className="rounded-[4px] py-2 px-2.5 text-[13px]">
+                  <Camera className="h-4 w-4 mr-2.5 text-muted-foreground" /> Foto da obra
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => triggerFileInput('doc')} className="rounded-lg py-2 px-3">
-                  <FileText className="h-4 w-4 mr-3 text-destructive" /> PDF / Documento
+                <DropdownMenuItem onClick={() => triggerFileInput('doc')} className="rounded-[4px] py-2 px-2.5 text-[13px]">
+                  <FileText className="h-4 w-4 mr-2.5 text-muted-foreground" /> Documento técnico
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => triggerFileInput('doc')} className="rounded-lg py-2 px-3">
-                  <Archive className="h-4 w-4 mr-3 text-amber-500" /> Arquivo compactado
+                <DropdownMenuItem onClick={() => triggerFileInput('doc')} className="rounded-[4px] py-2 px-2.5 text-[13px]">
+                  <Archive className="h-4 w-4 mr-2.5 text-muted-foreground" /> Planilha ou arquivo
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
             <EmojiPicker onSelect={insertEmoji}>
-              <button className="h-8 w-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
+              <button className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
                 <Smile className="h-[18px] w-[18px]" />
               </button>
             </EmojiPicker>
@@ -341,7 +341,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             {/* Microphone */}
             <button
               onClick={() => setRecording(true)}
-              className={`h-9 w-9 rounded-full flex items-center justify-center transition-all duration-300 ease-out ${
+              className={`h-9 w-9 rounded-[6px] flex items-center justify-center transition-all duration-300 ease-out ${
                 isActive
                   ? 'opacity-0 scale-75 pointer-events-none absolute'
                   : 'opacity-100 scale-100 text-muted-foreground hover:text-foreground hover:bg-muted/60'
@@ -360,8 +360,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                   : 'opacity-0 scale-75 pointer-events-none absolute'
               }`}
               style={{
-                background: isActive ? 'linear-gradient(135deg, hsl(var(--navy)), hsl(var(--navy-light)))' : undefined,
-                boxShadow: isActive ? '0 2px 10px hsl(var(--navy) / 0.3)' : undefined,
+                background: isActive ? 'hsl(var(--navy))' : undefined,
               }}
             >
               <ArrowUp className="h-[18px] w-[18px]" />
