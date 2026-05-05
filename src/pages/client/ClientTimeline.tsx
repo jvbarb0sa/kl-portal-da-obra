@@ -2,10 +2,8 @@ import { useState, useEffect } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { GanttChart } from '@/components/GanttChart';
 import { MobileTimelineFeed } from '@/components/MobileTimelineFeed';
-import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { CalendarRange } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const fadeUp = {
@@ -44,13 +42,15 @@ const ClientTimeline = () => {
   }
 
   return (
-    <motion.div className="p-5 md:p-8 space-y-6" initial="initial" animate="animate" variants={stagger}>
-      <motion.div variants={fadeUp}>
-        <PageHero title="Cronograma" subtitle="Timeline de execução das suas obras" icon={<CalendarRange />}>
-          {clientProjects.length > 0 && (
-            <HeroStatChip label="Obras" value={clientProjects.length} />
-          )}
-        </PageHero>
+    <motion.div className="p-5 md:p-8 space-y-4" initial="initial" animate="animate" variants={stagger}>
+      <motion.div variants={fadeUp} className="flex items-end justify-between border-b border-border pb-3">
+        <div>
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Cronograma</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5">Timeline de execução das suas obras</p>
+        </div>
+        <div className="font-mono-data text-[12px] text-muted-foreground">
+          <span className="tabular-nums text-foreground">{clientProjects.length}</span> obras
+        </div>
       </motion.div>
       <motion.div variants={fadeUp}>
         <GanttChart
