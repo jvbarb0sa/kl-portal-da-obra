@@ -7,7 +7,7 @@ import {
 import type { Cost } from '@/types';
 import { subMonths, format, parseISO, startOfMonth } from 'date-fns';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { TrendingUp, TrendingDown, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 const CATEGORY_LABELS: Record<string, string> = {
   material: 'Material',
@@ -377,7 +377,7 @@ export function CostHeroPanel({ costs, projectCount, onVendorDrillDown }: CostHe
       <div className="p-4 md:p-5">
         {/* KPIs row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-4">
-          <KpiChip label="Total Geral" value={globalTotal} sparkData={monthlyData} delta={monthDelta} />
+          <KpiChip label="Total Geral" value={globalTotal} delta={monthDelta} />
           <KpiChip label="Pendente" value={globalPending} dot={statusDot.pending} />
           <KpiChip label="Aprovado" value={globalApproved} dot={statusDot.approved} />
           <KpiChip label="Pago" value={globalPaid} dot={statusDot.paid} />
