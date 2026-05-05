@@ -69,3 +69,13 @@ Só depois, gerar a versão refinada.
 
 ## Veto final
 Se a solução final parecer genérica, decorativa, leve demais, "AI-ish", template, conceito, ou polida demais com pouca lógica — **descarte e refaça** mais séria, estrutural, funcional e madura.
+
+## Avaliação obrigatória em 6 dimensões (antes de finalizar qualquer tela)
+1. **Percepção de valor** — parece produto caro?
+2. **Clareza operacional** — dá pra agir em segundos?
+3. **Confiança** — passa solidez e previsibilidade?
+4. **Ritmo visual** — hierarquia e respiro corretos?
+5. **Densidade útil** — informação suficiente sem inflar?
+6. **Autenticidade de produto** — não cheira a template/IA/concept?
+
+Se qualquer dimensão estiver fraca, corrija antes de entregar.
