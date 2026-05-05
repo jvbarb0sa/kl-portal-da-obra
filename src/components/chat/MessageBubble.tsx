@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Reply, Check, CheckCheck, MoreHorizontal, Download, FileText, MessageSquare, Pause, Pencil, Play, Pin, Smile, Loader2, Trash2 } from 'lucide-react';
+import { Reply, Check, CheckCheck, MoreHorizontal, Download, FileText, MessageSquare, Pause, Pencil, Play, Pin, Smile, Loader2, Trash2, Copy, Forward, Link2 } from 'lucide-react';
 
 export interface MessageReaction {
   emoji: string;
@@ -341,6 +341,7 @@ function ReadReceiptIndicator({ readBy, currentUserId, profiles, totalRecipients
 export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread, readByProfiles, totalRecipients }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState('');
   const [quickReaction, setQuickReaction] = useState(false);
@@ -600,7 +601,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             />
 
             {/* Hover toolbar */}
-            {hovered && (
+            {(hovered || menuOpen) && (
               <motion.div
                 variants={toolbarVariants}
                 initial="hidden"
@@ -625,27 +626,50 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   style={{ color: isPinned ? '#ff9f0a' : 'hsl(var(--muted-foreground))' }}>
                   <Pin className="h-3.5 w-3.5" />
                 </button>
-                {(canEdit || canDelete) && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
-                        <MoreHorizontal className="h-3.5 w-3.5" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align={isMine ? 'start' : 'end'} className="min-w-[140px]">
-                      {canEdit && (
-                        <DropdownMenuItem onClick={startEdit} className="gap-2 text-[13px]">
-                          <Pencil className="h-3.5 w-3.5" /> Editar
-                        </DropdownMenuItem>
-                      )}
-                      {canDelete && (
-                        <DropdownMenuItem onClick={() => onDelete?.(message.id)} className="gap-2 text-[13px] text-destructive focus:text-destructive">
-                          <Trash2 className="h-3.5 w-3.5" /> Apagar
-                        </DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
+                <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+                  <DropdownMenuTrigger asChild>
+                    <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Mais ações">
+                      <MoreHorizontal className="h-3.5 w-3.5" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align={isMine ? 'start' : 'end'} className="min-w-[180px] rounded-[6px] p-1">
+                    <DropdownMenuItem
+                      onClick={() => { if (message.content) navigator.clipboard?.writeText(message.content); }}
+                      className="gap-2 text-[13px] rounded-[4px]"
+                    >
+                      <Copy className="h-3.5 w-3.5" /> Copiar texto
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onReply?.(message)} className="gap-2 text-[13px] rounded-[4px]">
+                      <Reply className="h-3.5 w-3.5" /> Responder
+                    </DropdownMenuItem>
+                    {onOpenThread && (
+                      <DropdownMenuItem onClick={() => onOpenThread(message)} className="gap-2 text-[13px] rounded-[4px]">
+                        <MessageSquare className="h-3.5 w-3.5" /> Abrir thread
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem onClick={() => onPin?.(message.id)} className="gap-2 text-[13px] rounded-[4px]">
+                      <Pin className="h-3.5 w-3.5" /> {isPinned ? 'Desafixar' : 'Fixar como decisão'}
+                    </DropdownMenuItem>
+                    {message.fileUrl && (
+                      <DropdownMenuItem
+                        onClick={() => message.fileUrl && navigator.clipboard?.writeText(message.fileUrl)}
+                        className="gap-2 text-[13px] rounded-[4px]"
+                      >
+                        <Link2 className="h-3.5 w-3.5" /> Copiar link do arquivo
+                      </DropdownMenuItem>
+                    )}
+                    {canEdit && (
+                      <DropdownMenuItem onClick={startEdit} className="gap-2 text-[13px] rounded-[4px]">
+                        <Pencil className="h-3.5 w-3.5" /> Editar
+                      </DropdownMenuItem>
+                    )}
+                    {canDelete && (
+                      <DropdownMenuItem onClick={() => onDelete?.(message.id)} className="gap-2 text-[13px] rounded-[4px] text-destructive focus:text-destructive">
+                        <Trash2 className="h-3.5 w-3.5" /> Apagar
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </motion.div>
             )}
           </div>
