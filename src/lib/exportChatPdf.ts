@@ -84,8 +84,7 @@ export function exportChatToPdf(opts: {
 
     // Body
     let body = '';
-    if (m.deletedAt) body = '[mensagem apagada]';
-    else if (m.type === 'image') body = `[Imagem] ${m.fileName || ''} ${m.fileUrl || ''}`.trim();
+    if (m.type === 'image') body = `[Imagem] ${m.fileName || ''} ${m.fileUrl || ''}`.trim();
     else if (m.type === 'file') body = `[Arquivo] ${m.fileName || ''} ${m.fileUrl || ''}`.trim();
     else if (m.type === 'audio') body = `[Áudio] ${m.fileUrl || ''}`.trim();
     else body = sanitize(m.content || '');
