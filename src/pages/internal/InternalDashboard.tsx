@@ -20,7 +20,6 @@ import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
-import { useCountUp } from '@/hooks/useCountUp';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { relativeTime } from '@/lib/relativeTime';
 import type { Project, Stage } from '@/types';
