@@ -38,6 +38,7 @@ interface MessageBubbleProps {
   threadInfo?: ThreadInfo | null;
   onOpenThread?: (message: ChatMessage) => void;
   readByProfiles?: Record<string, { name: string; avatar: string | null }>;
+  totalRecipients?: number;
 }
 
 function getFileIcon(fileName: string | null) {
@@ -253,47 +254,83 @@ const toolbarVariants = {
 };
 
 /* ── Read Receipt Indicator with Popover ── */
-function ReadReceiptIndicator({ readBy, currentUserId, isReadByAll, isRead, profiles, checkColor, unreadColor }: {
+function ReadReceiptIndicator({ readBy, currentUserId, profiles, totalRecipients, onBubble }: {
   readBy: string[];
   currentUserId: string;
-  isReadByAll: boolean;
-  isRead: boolean;
   profiles?: Record<string, { name: string; avatar: string | null }>;
-  checkColor: string;
-  unreadColor: string;
+  totalRecipients?: number;
+  onBubble?: boolean;
 }) {
-  const readers = readBy.filter(id => id !== currentUserId);
-  const hasReaders = readers.length > 0;
+  const readers = readBy.filter((id) => id !== currentUserId);
+  const readCount = readers.length;
+  const allRead = totalRecipients !== undefined && totalRecipients > 0 && readCount >= totalRecipients;
 
-  if (!isRead && !isReadByAll) {
-    return <Check className="h-3.5 w-3.5" style={{ color: unreadColor }} />;
-  }
+  // Status tokens: muted = sent, info = delivered/partial, success = read by all
+  const status: 'sent' | 'partial' | 'all' =
+    readCount === 0 ? 'sent' : allRead ? 'all' : 'partial';
+
+  // On colored bubbles we override muted (which would vanish) with a translucent foreground
+  const tokenClass =
+    status === 'all'
+      ? 'text-status-success'
+      : status === 'partial'
+      ? 'text-status-info'
+      : onBubble
+      ? 'text-primary-foreground/70'
+      : 'text-muted-foreground';
+
+  const label =
+    status === 'sent'
+      ? 'Enviada'
+      : status === 'all'
+      ? `Lida por todos (${readCount})`
+      : `Lida por ${readCount}`;
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button className="inline-flex items-center cursor-pointer hover:scale-110 transition-transform" type="button">
-          <CheckCheck className="h-3.5 w-3.5" style={{ color: isReadByAll ? checkColor : unreadColor }} />
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          className={`inline-flex items-center cursor-pointer hover:opacity-80 transition-opacity ${tokenClass}`}
+        >
+          {status === 'sent' ? (
+            <Check className="h-3.5 w-3.5" />
+          ) : (
+            <CheckCheck className="h-3.5 w-3.5" />
+          )}
         </button>
       </PopoverTrigger>
-      <PopoverContent side="top" align="end" className="w-auto min-w-[160px] max-w-[240px] p-3" sideOffset={4}>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-          Lido por {readers.length}
-        </p>
-        {hasReaders ? (
-          <div className="space-y-2">
-            {readers.map(id => {
+      <PopoverContent side="top" align="end" className="w-auto min-w-[180px] max-w-[260px] p-3 rounded-[6px]" sideOffset={4}>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Status de leitura
+          </p>
+          <span className={`text-[10px] font-semibold uppercase tracking-wider ${tokenClass}`}>
+            {status === 'sent' ? 'enviada' : status === 'all' ? 'lida' : 'parcial'}
+          </span>
+        </div>
+        {readCount > 0 ? (
+          <div className="space-y-1.5">
+            {readers.map((id) => {
               const prof = profiles?.[id];
               return (
                 <div key={id} className="flex items-center gap-2">
                   <UserAvatar avatarUrl={prof?.avatar} name={prof?.name || 'Usuário'} className="h-6 w-6 rounded-full" initialsClassName="text-[8px]" />
-                  <span className="text-[13px] font-medium text-foreground truncate">{prof?.name || 'Usuário'}</span>
+                  <span className="text-[13px] font-medium text-foreground truncate flex-1">{prof?.name || 'Usuário'}</span>
+                  <CheckCheck className="h-3 w-3 text-status-success flex-shrink-0" />
                 </div>
               );
             })}
+            {totalRecipients !== undefined && readCount < totalRecipients && (
+              <p className="text-[11px] text-muted-foreground pt-1.5 border-t border-border mt-1.5">
+                <span className="font-mono-data">{totalRecipients - readCount}</span> ainda não leram
+              </p>
+            )}
           </div>
         ) : (
-          <p className="text-[12px] text-muted-foreground">Nenhum leitor identificado</p>
+          <p className="text-[12px] text-muted-foreground">Aguardando leitura</p>
         )}
       </PopoverContent>
     </Popover>
@@ -301,7 +338,7 @@ function ReadReceiptIndicator({ readBy, currentUserId, isReadByAll, isRead, prof
 }
 
 
-export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread, readByProfiles }: MessageBubbleProps) {
+export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread, readByProfiles, totalRecipients }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -312,8 +349,6 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   const isMine = message.senderId === currentUserId;
   const time = formatMessageTime(message.createdAt);
   const isEdited = !!message.updatedAt;
-  const isRead = message.readBy.length > 1;
-  const isReadByAll = message.readBy.length >= 2;
   const isPinned = (message as any).isPinned;
   const linkUrls = message.type === 'text' ? extractUrls(message.content) : [];
 
@@ -393,11 +428,8 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     <ReadReceiptIndicator
                       readBy={message.readBy}
                       currentUserId={currentUserId}
-                      isReadByAll={isReadByAll}
-                      isRead={isRead}
                       profiles={readByProfiles}
-                      checkColor="#007aff"
-                      unreadColor="hsl(var(--muted-foreground))"
+                      totalRecipients={totalRecipients}
                     />
                   )}
                 </div>
@@ -490,11 +522,9 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     <ReadReceiptIndicator
                       readBy={message.readBy}
                       currentUserId={currentUserId}
-                      isReadByAll={isReadByAll}
-                      isRead={isRead}
                       profiles={readByProfiles}
-                      checkColor="#64b5f6"
-                      unreadColor="rgba(255,255,255,0.7)"
+                      totalRecipients={totalRecipients}
+                      onBubble
                     />
                   )}
                 </div>
