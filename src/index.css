@@ -13,94 +13,119 @@
     --font-display: 'Inter', system-ui, sans-serif;
     --font-mono: 'Inter', ui-monospace, monospace;
 
-    /* Black Haze — Brand grey scale */
-    --black-haze-50: 220 14% 97%;
-    --black-haze-100: 224 14% 94%;
-    --black-haze-200: 218 16% 86%;
-    --black-haze-300: 216 17% 74%;
-    --black-haze-400: 214 16% 60%;
-    --black-haze-500: 215 18% 48%;
-    --black-haze-600: 216 20% 39%;
-    --black-haze-700: 218 20% 32%;
-    --black-haze-800: 218 18% 27%;
-    --black-haze-900: 218 16% 24%;
-    --black-haze-950: 222 14% 16%;
+    /* === Base neutrals — Black Haze (refined for flagship light) === */
+    --black-haze-50: 210 24% 99%;
+    --black-haze-100: 210 18% 98%;
+    --black-haze-200: 214 14% 94%;
+    --black-haze-300: 216 11% 88%;
+    --black-haze-400: 218 10% 74%;
+    --black-haze-500: 220 9% 54%;
+    --black-haze-600: 221 10% 40%;
+    --black-haze-700: 222 12% 28%;
+    --black-haze-800: 222 14% 21%;
+    --black-haze-900: 222 18% 16%;
+    --black-haze-950: 222 22% 12%;
 
-    /* Layer 0 — App background */
-    --background: var(--black-haze-100);
-    --foreground: var(--black-haze-950);
+    /* === Surfaces (shell → content → elevated → inset) === */
+    --background: 210 18% 98%;
+    --surface-1: 0 0% 100%;
+    --surface-2: 210 20% 99%;
+    --surface-3: 210 16% 96%;
+    --surface-raised: 210 22% 99.4%;
+    --surface-inset: 214 14% 94%;
 
-    /* Layer 1 — Card: crisp white */
     --card: 0 0% 100%;
-    --card-foreground: var(--black-haze-950);
+    --card-foreground: 222 22% 12%;
+    --popover: 210 20% 99%;
+    --popover-foreground: 222 22% 12%;
+    --secondary: 210 14% 96%;
+    --secondary-foreground: 222 14% 21%;
+    --muted: 210 14% 95%;
+    --muted-foreground: 220 8% 42%;
+    --accent: 210 16% 96%;
+    --accent-foreground: 222 14% 21%;
 
-    /* Layer 2 — Popover */
-    --popover: 0 0% 100%;
-    --popover-foreground: var(--black-haze-950);
+    /* === Text === */
+    --foreground: 222 22% 12%;
+    --text-primary: 222 22% 12%;
+    --text-secondary: 220 11% 30%;
+    --text-tertiary: 220 8% 42%;
+    --text-disabled: 220 7% 46%;
 
-    /* Functional */
-    --primary: 8 81% 53%;
+    /* === Brand / Interactive === */
+    --primary: 14 84% 45%;
     --primary-foreground: 0 0% 100%;
+    --primary-hover: 14 84% 41%;
+    --primary-active: 14 84% 38%;
+    --primary-muted: 14 92% 95%;
+    --primary-muted-foreground: 18 72% 28%;
+    --ring: 14 84% 45%;
+    --ring-offset: 210 18% 98%;
 
-    --secondary: var(--black-haze-50);
-    --secondary-foreground: var(--black-haze-800);
+    /* === Borders === */
+    --border-subtle: 214 12% 92%;
+    --border: 214 11% 88%;
+    --border-default: 214 11% 88%;
+    --border-strong: 14 84% 45%;
+    --input: 214 11% 84%;
+    --hairline: 214 10% 90%;
 
-    --muted: var(--black-haze-200);
-    --muted-foreground: var(--black-haze-500);
-
-    --accent: var(--black-haze-50);
-    --accent-foreground: var(--black-haze-800);
-
-    --destructive: 0 72% 51%;
+    --destructive: 2 72% 48%;
     --destructive-foreground: 0 0% 100%;
-
-    --border: var(--black-haze-200);
-    --input: var(--black-haze-200);
-    --ring: 8 81% 53%;
 
     --radius: 6px;
 
-    /* Navy sidebar palette */
+    /* Navy sidebar palette (legacy support) */
     --navy: 220 45% 15%;
     --navy-hover: 220 40% 20%;
     --navy-active: 220 38% 24%;
     --navy-light: 220 36% 28%;
 
-    /* Status — functional (OK / ATENÇÃO / RISCO / INFO) */
-    --status-success: 142 71% 45%;
-    --status-warning: 38 92% 50%;
-    --status-error: 0 84% 60%;
-    --status-info: 217 91% 60%;
+    /* === Semantic status === */
+    --status-active: 158 48% 28%;
+    --status-cooling: 36 58% 38%;
+    --status-risk: 18 80% 44%;
+    --status-lost: 2 68% 44%;
+    --status-success: 158 48% 28%;
+    --status-warning: 30 78% 34%;
+    --status-error: 2 72% 48%;
+    --status-info: 212 80% 42%;
 
-    /* Status mappings — project */
-    --status-active: 142 71% 45%;
-    --status-cooling: 38 65% 40%;
-    --status-risk: 0 84% 55%;
-    --status-lost: 0 72% 45%;
+    /* === Charts === */
+    --chart-1: 14 84% 45%;
+    --chart-2: 212 80% 42%;
+    --chart-3: 222 24% 32%;
+    --chart-4: 198 42% 42%;
+    --chart-5: 158 38% 32%;
+    --chart-axis: 220 9% 50%;
+    --chart-grid: 214 12% 91%;
 
-    /* Charts */
-    --chart-1: 8 81% 53%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 220 45% 15%;
-    --chart-4: 217 72% 56%;
-    --chart-5: 38 92% 50%;
-    --chart-axis: 220 10% 32%;
-    --chart-grid: 220 12% 86%;
+    /* === Supporting surfaces === */
+    --overlay: 222 22% 12%;
+    --code-background: 220 18% 97%;
+    --code-border: 214 12% 90%;
+    --table-header: 210 20% 99%;
+    --table-row-hover: 210 16% 96%;
+    --selection: 14 84% 45%;
 
-    /* Shadows */
-    --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    /* === Elevation === */
+    --shadow-card: 0 0 0 1px hsla(214, 11%, 88%, 0.88), 0 1px 2px hsla(222, 22%, 12%, 0.025);
+    --shadow-card-hover: 0 0 0 1px hsla(214, 11%, 84%, 0.96), 0 6px 18px hsla(222, 22%, 12%, 0.05);
+    --shadow-popover: 0 0 0 1px hsla(214, 11%, 88%, 0.92), 0 10px 28px hsla(222, 22%, 12%, 0.08);
+    --shadow-dialog: 0 0 0 1px hsla(214, 11%, 88%, 0.94), 0 18px 52px hsla(222, 22%, 12%, 0.12);
 
-    /* Sidebar — Navy */
-    --sidebar-background: 220 45% 15%;
-    --sidebar-foreground: 0 0% 90%;
-    --sidebar-primary: 8 81% 53%;
+    /* === Sidebar (flagship light) === */
+    --sidebar-background: 210 18% 96%;
+    --sidebar-foreground: 222 16% 20%;
+    --sidebar-primary: 14 84% 45%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 38% 24%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 220 40% 26%;
-    --sidebar-ring: 8 81% 53%;
-    --navy-bubble-border: transparent;
+    --sidebar-accent: 14 92% 95%;
+    --sidebar-accent-foreground: 18 72% 28%;
+    --sidebar-border: 214 12% 91%;
+    --sidebar-hover: 210 16% 93%;
+    --sidebar-active: 14 92% 95%;
+    --sidebar-ring: 14 84% 45%;
+    --navy-bubble-border: 214 11% 87%;
   }
 
   .dark {
@@ -238,10 +263,31 @@
   .panel {
     @apply bg-card border border-border;
     border-radius: 6px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.03);
+    box-shadow: var(--shadow-card);
   }
   .panel:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* Light: Panel inputs with refined presence */
+  .panel input:not([type="checkbox"]):not([type="radio"]),
+  .panel textarea,
+  .panel select {
+    background: hsl(var(--surface-3));
+    border-color: hsl(var(--input));
+    box-shadow: inset 0 1px 0 hsla(0, 0%, 100%, 0.65);
+  }
+  .panel input:hover,
+  .panel textarea:hover,
+  .panel select:hover {
+    border-color: hsl(var(--border-default));
+    background: hsl(var(--surface-2));
+  }
+  .panel input:focus,
+  .panel textarea:focus,
+  .panel select:focus {
+    background: hsl(var(--surface-1));
+    border-color: hsl(var(--primary));
   }
 
   /* Surface: Hero — strong identity block at top of page */
@@ -323,10 +369,47 @@
 
   /* Shadow utilities */
   .shadow-card {
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.03);
+    box-shadow: var(--shadow-card);
   }
   .shadow-card-hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* === Light Mode Flagship — utilities === */
+  .elevated-1 {
+    border: 1px solid hsl(var(--border-default));
+    background: hsl(var(--surface-1));
+    box-shadow: var(--shadow-card);
+  }
+  .elevated-2 {
+    border: 1px solid hsl(var(--border-default));
+    background: hsl(var(--surface-raised));
+    box-shadow: var(--shadow-popover);
+  }
+  .elevated-3 {
+    border: 1px solid hsl(var(--border-default));
+    background: hsl(var(--surface-2));
+    box-shadow: var(--shadow-dialog);
+  }
+
+  /* Sidebar item active/hover (light) */
+  .sidebar-item[data-active="true"],
+  [data-sidebar-item][data-active="true"] {
+    background: hsl(var(--sidebar-active));
+    border-color: hsl(var(--primary) / 0.18);
+    box-shadow: inset 2px 0 0 hsl(var(--sidebar-primary));
+  }
+  .sidebar-item:hover,
+  [data-sidebar-item]:hover {
+    background: hsl(var(--sidebar-hover));
+  }
+
+  /* Code blocks */
+  pre,
+  code[data-block="true"],
+  .code-viewer {
+    background: hsl(var(--code-background));
+    border: 1px solid hsl(var(--code-border));
   }
 
   /* Table styling — refined */
