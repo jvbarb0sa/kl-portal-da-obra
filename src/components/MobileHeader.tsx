@@ -13,7 +13,7 @@ export function MobileHeader({ children, className }: MobileHeaderProps) {
   return (
     <header
       className={cn(
-        'md:hidden sticky top-0 z-40 bg-card/95 backdrop-blur-lg border-b border-border transition-transform duration-300 ease-out',
+        'md:hidden sticky top-0 z-nav bg-card/95 backdrop-blur-lg border-b border-border transition-transform duration-300 ease-out',
         hidden ? '-translate-y-full' : 'translate-y-0',
         className
       )}

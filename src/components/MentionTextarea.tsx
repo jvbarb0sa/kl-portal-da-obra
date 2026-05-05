@@ -99,7 +99,7 @@ export function MentionTextarea({ value, onChange, members, placeholder, rows = 
       />
 
       {showDropdown && filtered.length > 0 && (
-        <div className="absolute left-0 right-0 top-full mt-1 z-50 rounded-md border border-border bg-popover shadow-md overflow-hidden">
+        <div className="absolute left-0 right-0 top-full mt-1 z-dropdown rounded-md border border-border bg-popover shadow-md overflow-hidden">
           {filtered.map((member, i) => (
             <button
               key={member.id}

@@ -114,6 +114,34 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      /**
+       * Z-index scale (single source of truth).
+       * Use estes tokens — nunca z-50 / z-[100] arbitrarios.
+       *
+       *   base                0   conteudo padrao
+       *   map                 0   Leaflet/maps confinados em stacking context
+       *   sticky             20   headers sticky de secao
+       *   nav                30   MobileHeader / MobileBottomNav
+       *   dropdown           40   tooltip, popover, select, dropdown,
+       *                           hover-card, menubar, context-menu, mention
+       *   overlay            50   backdrop de Dialog/AlertDialog/Sheet/Drawer
+       *   modal              60   conteudo de Dialog/AlertDialog/Sheet/Drawer
+       *   popover-in-modal   70   popover/select/tooltip dentro de um modal
+       *   toast              80   toasts/notificacoes
+       *   tour               90   onboarding/tour, sempre acima de tudo
+       */
+      zIndex: {
+        base: "0",
+        map: "0",
+        sticky: "20",
+        nav: "30",
+        dropdown: "40",
+        overlay: "50",
+        modal: "60",
+        "popover-in-modal": "70",
+        toast: "80",
+        tour: "90",
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0", opacity: "0" },
