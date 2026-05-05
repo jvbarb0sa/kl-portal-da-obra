@@ -1,7 +1,8 @@
 # PRD — KL Control System
 
 **Owner:** KL Engenharia Elétrica LTDA
-**Status:** Living document — fonte de verdade absoluta de roteamento e arquitetura
+**Status:** Living document — fonte de verdade de roteamento, arquitetura e domínio
+**Mandato de refino:** `KL_CONTROL_LOVABLE_SYSTEM_ULTRA.md` (raiz) é a regra suprema para qualquer refinamento de UI/UX. Hierarquia: Ultra > PRD > memórias > código.
 **Última atualização:** 2026-05-05
 
 ---
