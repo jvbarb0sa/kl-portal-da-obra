@@ -20,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { AtSign, ChevronDown, ChevronRight, ChevronUp, HardHat, Search, Pin, Loader2, Users, X } from 'lucide-react';
+import { AtSign, ChevronDown, ChevronRight, ChevronUp, HardHat, Search, Pin, Loader2, Users, X, Upload } from 'lucide-react';
 
 interface ChatAreaProps {
   conversation: ChatConversation;
@@ -48,6 +48,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [threadMessage, setThreadMessage] = useState<ChatMessage | null>(null);
   const [readByProfiles, setReadByProfiles] = useState<Record<string, { name: string; avatar: string | null }>>({});
+  const [dragActive, setDragActive] = useState(false);
   const messageIdsRef = useRef<string[]>([]);
 
   // Filter: only show top-level messages (no reply_to_id) in the main view
@@ -199,8 +200,38 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
     }
   }, [topLevelMessages, currentUserName]);
 
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    if (e.dataTransfer?.types?.includes('Files')) {
+      e.preventDefault();
+      setDragActive(true);
+    }
+  }, []);
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    if (e.currentTarget === e.target) setDragActive(false);
+  }, []);
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragActive(false);
+    const files = Array.from(e.dataTransfer?.files || []);
+    for (const file of files) onSendFile(file);
+  }, [onSendFile]);
+
   return (
-    <div className="flex-1 flex min-w-0 h-full">
+    <div
+      className="flex-1 flex min-w-0 h-full relative"
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {dragActive && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/85 border-2 border-dashed border-primary pointer-events-none">
+          <div className="flex flex-col items-center gap-2 text-primary">
+            <Upload className="h-8 w-8" strokeWidth={1.5} />
+            <p className="text-[14px] font-semibold">Solte para enviar</p>
+            <p className="text-[11px] text-muted-foreground">Imagens, PDFs e documentos</p>
+          </div>
+        </div>
+      )}
       {/* Main chat column */}
       <div className={`flex-1 flex flex-col min-w-0 h-full ${threadMessage ? 'max-w-[calc(100%-340px)]' : ''}`}>
       {/* Header */}
