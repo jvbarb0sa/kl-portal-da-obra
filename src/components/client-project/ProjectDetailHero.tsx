@@ -7,6 +7,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, FileDown, Loader2 } from 'lucide-react';
+import { getClient } from '@/stores/clientStore';
 import type { Project, Stage } from '@/types';
 
 interface ProjectDetailHeroProps {
@@ -89,7 +90,7 @@ export function ProjectDetailHero({
           </div>
           <div>
             <span className="text-muted-foreground/60">Cliente</span>
-            <p className="text-foreground mt-0.5 truncate">{project.client || '—'}</p>
+            <p className="text-foreground mt-0.5 truncate">{getClient(project.clientId)?.name || '—'}</p>
           </div>
         </div>
       </div>
