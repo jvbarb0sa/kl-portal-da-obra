@@ -448,7 +448,6 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
             onClose={() => setThreadMessage(null)}
             onSendFile={onSendFile}
             onSendAudio={onSendAudio}
-            onCommand={onCommand}
           />
         </div>
       )}
