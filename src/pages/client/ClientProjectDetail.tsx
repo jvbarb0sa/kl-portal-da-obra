@@ -169,21 +169,19 @@ const ClientProjectDetail = () => {
       {/* Checklist read-only */}
       {stages.some(s => s.checklist && s.checklist.length > 0) && (
         <motion.div variants={fadeUp}>
-          <Collapsible className="rounded-xl border border-border/60 bg-card overflow-hidden">
-            <CollapsibleTrigger className="flex items-center justify-between w-full px-4 md:px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
-              <div className="flex items-center gap-2.5">
-                <div className="p-1 rounded-[6px] bg-primary/10">
-                  <ClipboardList className="h-4 w-4 text-primary" />
-                </div>
-                <span className="text-sm font-medium text-foreground">Checklist das Etapas</span>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+          <Collapsible className="rounded-[6px] border border-border bg-card overflow-hidden">
+            <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2.5 cursor-pointer hover:bg-accent/40 transition-colors group">
+              <div className="flex items-center gap-2">
+                <ClipboardList className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="text-[13px] font-medium text-foreground">Checklist das etapas</span>
+                <span className="font-mono-data text-[11px] text-muted-foreground tabular-nums">
                   {stages.filter(s => s.checklist && s.checklist.length > 0).length}
                 </span>
               </div>
-              <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <div className="border-t border-border/40 px-4 md:px-5 py-4 md:py-5">
+              <div className="border-t border-border px-4 py-4">
                 <ClientStageChecklist stages={stages} />
               </div>
             </CollapsibleContent>
@@ -193,21 +191,19 @@ const ClientProjectDetail = () => {
 
       {/* Timeline - collapsible */}
       <motion.div variants={fadeUp}>
-        <Collapsible className="rounded-xl border border-border/60 bg-card overflow-hidden">
-          <CollapsibleTrigger className="flex items-center justify-between w-full px-4 md:px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
-            <div className="flex items-center gap-2.5">
-              <div className="p-1 rounded-[6px] bg-blue-500/10">
-                <MessageSquare className="h-4 w-4 text-blue-500" />
-              </div>
-              <span className="text-sm font-medium text-foreground">Atualizações</span>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+        <Collapsible className="rounded-[6px] border border-border bg-card overflow-hidden">
+          <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2.5 cursor-pointer hover:bg-accent/40 transition-colors group">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="h-3.5 w-3.5 text-muted-foreground" />
+              <span className="text-[13px] font-medium text-foreground">Atualizações</span>
+              <span className="font-mono-data text-[11px] text-muted-foreground tabular-nums">
                 {timeline.length}
               </span>
             </div>
-            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <div className="border-t border-border/40 px-4 md:px-5 py-4 md:py-5">
+            <div className="border-t border-border px-4 py-4">
               <UpdateTimeline entries={timeline} />
               <div className="mt-4 md:mt-6 pt-4 border-t border-border">
                 <p className="text-sm font-medium text-foreground mb-2">Comentário</p>
