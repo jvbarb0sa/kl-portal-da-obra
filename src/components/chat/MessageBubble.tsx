@@ -377,8 +377,8 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
   const emojiOnly = message.type === 'text' && isEmojiOnly(message.content);
 
   const getBorderRadius = () => {
-    if (isMine) return isConsecutive ? '18px 4px 4px 18px' : '18px 18px 4px 18px';
-    return isConsecutive ? '4px 18px 18px 4px' : '18px 18px 18px 4px';
+    if (isMine) return isConsecutive ? '6px 2px 2px 6px' : '6px 6px 2px 6px';
+    return isConsecutive ? '2px 6px 6px 2px' : '6px 6px 6px 2px';
   };
 
   return (
@@ -437,11 +437,11 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             ) : (
               /* Regular Bubble, brand colors preserved */
               <div
-                className="relative px-3.5 py-2.5"
-                style={isMine
-                  ? { background: '#122044', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(18,32,68,0.25)', color: '#ffffff', border: '1px solid var(--navy-bubble-border, transparent)' }
-                  : { background: '#e8472a', borderRadius: getBorderRadius(), boxShadow: '0 2px 8px rgba(232,71,42,0.2)', color: '#ffffff' }
-                }
+              className="relative px-3 py-2"
+              style={isMine
+                ? { background: 'hsl(var(--navy))', borderRadius: getBorderRadius(), color: '#ffffff' }
+                : { background: 'hsl(var(--muted))', borderRadius: getBorderRadius(), color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }
+              }
               >
                 {/* ArrowBendUpLeft */}
                 {replyMessage && (
