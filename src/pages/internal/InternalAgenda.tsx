@@ -540,7 +540,7 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
 
   return (
     <div className={cn(
-      'inline-flex items-center gap-0.5 p-1 h-8',
+      'inline-flex items-center gap-1 p-1 h-9',
       'bg-muted',
       'rounded-[6px] border border-border',
     )}>
@@ -553,15 +553,15 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'flex items-center gap-1.5 h-6 px-2.5 rounded-[6px]',
-              'text-[12px] font-medium transition-colors duration-150',
+              'flex items-center gap-2 h-7 px-3.5 rounded-[6px]',
+              'text-[13px] font-medium transition-colors duration-150',
               active
                 ? 'bg-foreground text-background'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             aria-pressed={active}
           >
-            <Icon className="h-3.5 w-3.5" />
+            <Icon className="h-4 w-4" />
             <span className="hidden sm:inline">{opt.label}</span>
           </button>
         );
