@@ -203,8 +203,12 @@ const InternalCosts = () => {
             {statusOptions.map((opt) => (
               <Badge
                 key={opt.value}
-                variant={statusFilter === opt.value ? 'default' : 'outline'}
-                className="cursor-pointer select-none transition-all text-[11px] px-2.5 py-1 hover:border-foreground/30 hover:bg-accent"
+                variant="outline"
+                className={`cursor-pointer select-none transition-colors text-[11px] px-2.5 py-1 ${
+                  statusFilter === opt.value
+                    ? 'bg-foreground text-background border-foreground hover:bg-foreground'
+                    : 'hover:border-foreground/30 hover:bg-accent'
+                }`}
                 onClick={() => setStatusFilter((prev) => (prev === opt.value ? null : opt.value))}
               >
                 {opt.label}
@@ -215,8 +219,12 @@ const InternalCosts = () => {
             {categoryOptions.map((opt) => (
               <Badge
                 key={opt.value}
-                variant={categoryFilter === opt.value ? 'default' : 'outline'}
-                className="cursor-pointer select-none transition-all text-[11px] px-2.5 py-1 hover:border-foreground/30 hover:bg-accent"
+                variant="outline"
+                className={`cursor-pointer select-none transition-colors text-[11px] px-2.5 py-1 ${
+                  categoryFilter === opt.value
+                    ? 'bg-foreground text-background border-foreground hover:bg-foreground'
+                    : 'hover:border-foreground/30 hover:bg-accent'
+                }`}
                 onClick={() => setCategoryFilter((prev) => (prev === opt.value ? null : opt.value))}
               >
                 {opt.label}
