@@ -95,6 +95,10 @@ export default {
           error: "hsl(var(--status-error))",
           info: "hsl(var(--status-info))",
         },
+        success: {
+          DEFAULT: "hsl(var(--status-success))",
+          foreground: "hsl(var(--status-success))",
+        },
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",
