@@ -23,16 +23,16 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
       <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-background relative overflow-hidden">
         <motion.div variants={containerVariants} initial="hidden" animate="visible" className="relative z-10 max-w-[320px]">
           {/* Clean icon */}
-          <motion.div variants={itemVariants} className="relative mx-auto mb-8">
-            <div className="h-[72px] w-[72px] rounded-[18px] bg-secondary/60 border border-border/40 flex items-center justify-center mx-auto">
-              <MessageSquare className="h-8 w-8 text-muted-foreground/30" />
+          <motion.div variants={itemVariants} className="relative mx-auto mb-6">
+            <div className="h-[52px] w-[52px] rounded-[6px] bg-muted border border-border flex items-center justify-center mx-auto">
+              <MessageSquare className="h-5 w-5 text-muted-foreground" />
             </div>
           </motion.div>
 
-          <motion.h3 variants={itemVariants} className="text-[16px] font-semibold text-foreground mb-1.5 tracking-tight">
+          <motion.h3 variants={itemVariants} className="text-[15px] font-semibold text-foreground mb-2 tracking-tight">
             Comunicação da equipe
           </motion.h3>
-          <motion.p variants={itemVariants} className="text-[13px] text-muted-foreground leading-relaxed mb-8">
+          <motion.p variants={itemVariants} className="text-[13px] text-muted-foreground leading-relaxed mb-6">
             Selecione uma conversa ao lado ou inicie uma nova.
           </motion.p>
 
@@ -42,9 +42,9 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               onClick={onNewConversation}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] text-[13px] font-semibold transition-all text-primary-foreground bg-primary hover:bg-primary/90 shadow-sm"
+              className="inline-flex items-center gap-2 h-8 px-3 rounded-[6px] text-[13px] font-semibold transition-colors text-primary-foreground bg-primary hover:bg-primary/90"
             >
-              <Plus className="h-4 w-4" /> Nova conversa
+              <Plus className="h-3.5 w-3.5" /> Nova conversa
             </motion.button>
           )}
         </motion.div>
@@ -56,10 +56,10 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-center p-6">
         <motion.div variants={containerVariants} initial="hidden" animate="visible" className="max-w-[280px]">
-          <motion.div variants={itemVariants} className="h-14 w-14 rounded-[14px] bg-secondary/60 border border-border/40 flex items-center justify-center mx-auto mb-5">
-            <Users className="h-6 w-6 text-muted-foreground/30" />
+          <motion.div variants={itemVariants} className="h-[52px] w-[52px] rounded-[6px] bg-muted border border-border flex items-center justify-center mx-auto mb-5">
+            <Users className="h-5 w-5 text-muted-foreground" />
           </motion.div>
-          <motion.p variants={itemVariants} className="text-[15px] font-semibold mb-1 text-foreground">
+          <motion.p variants={itemVariants} className="text-[15px] font-semibold mb-2 text-foreground">
             Nenhuma conversa
           </motion.p>
           <motion.p variants={itemVariants} className="text-[13px] text-muted-foreground leading-relaxed mb-6">
@@ -71,7 +71,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               onClick={onNewConversation}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] text-[13px] font-semibold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 h-8 px-3 rounded-[6px] text-[13px] font-semibold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors"
             >
               <Plus className="h-3.5 w-3.5" /> Iniciar conversa
             </motion.button>
@@ -85,10 +85,10 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
         <motion.div variants={containerVariants} initial="hidden" animate="visible" className="max-w-[260px]">
-          <motion.div variants={itemVariants} className="h-14 w-14 rounded-[14px] bg-secondary/60 border border-border/40 flex items-center justify-center mx-auto mb-5">
-            <Send className="h-5 w-5 text-muted-foreground/30 -rotate-12" />
+          <motion.div variants={itemVariants} className="h-[52px] w-[52px] rounded-[6px] bg-muted border border-border flex items-center justify-center mx-auto mb-5">
+            <Send className="h-5 w-5 text-muted-foreground -rotate-12" />
           </motion.div>
-          <motion.p variants={itemVariants} className="text-[15px] font-semibold text-foreground mb-1">
+          <motion.p variants={itemVariants} className="text-[15px] font-semibold text-foreground mb-2">
             {conversationName ? `Converse com ${conversationName}` : 'Inicie a conversa'}
           </motion.p>
           <motion.p variants={itemVariants} className="text-[13px] text-muted-foreground">
@@ -102,8 +102,8 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
   return (
     <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-[260px]">
-        <div className="h-12 w-12 rounded-[12px] bg-secondary/60 border border-border/40 flex items-center justify-center mx-auto mb-4">
-          <MessageSquare className="h-5 w-5 text-muted-foreground/30" />
+        <div className="h-[44px] w-[44px] rounded-[6px] bg-muted border border-border flex items-center justify-center mx-auto mb-4">
+          <MessageSquare className="h-5 w-5 text-muted-foreground" />
         </div>
         <p className="text-[13px] text-muted-foreground">
           Nenhum resultado para "<span className="font-medium text-foreground">{searchTerm}</span>"
