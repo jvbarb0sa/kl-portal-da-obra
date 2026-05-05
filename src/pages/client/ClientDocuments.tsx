@@ -43,7 +43,6 @@ const ClientDocuments = () => {
     other: clientDocuments.filter(d => d.type === 'other').length,
   };
 
-  // Only show tabs that have documents (plus "all")
   const visibleTypes = types.filter(t => t === 'all' || typeCounts[t] > 0);
 
   const filtered = useMemo(() => {
@@ -58,45 +57,55 @@ const ClientDocuments = () => {
   if (!ready) return <PageSkeleton variant="table" />;
 
   return (
-    <div className="p-5 md:p-8 space-y-6">
-      <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Documentos</h1>
-          <p className="text-xs text-muted-foreground font-mono-data mt-1">
+    <div className="p-5 md:p-7 flex flex-col gap-5">
+      <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
+        <div className="min-w-0">
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Documentos</h1>
+          <p className="text-[11px] text-muted-foreground font-mono-data mt-1">
             {clientDocuments.length} {clientDocuments.length === 1 ? 'arquivo' : 'arquivos'} · {clientProjects.length} {clientProjects.length === 1 ? 'projeto' : 'projetos'}
           </p>
         </div>
-        <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5 h-8 text-xs">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setOpen(true)}
+          className="gap-1.5 h-8 text-[11px] font-semibold uppercase tracking-wider rounded-[6px]"
+        >
           <Upload className="h-3.5 w-3.5" />
           Enviar
         </Button>
-      </motion.div>
+      </motion.header>
 
-      <motion.div variants={container} initial="initial" animate="animate" className="space-y-4">
-        {/* Search + Filter row */}
-        <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
+      <motion.div variants={container} initial="initial" animate="animate" className="flex flex-col gap-4">
+        {/* Toolbar: search + tab filters */}
+        <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-border">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               placeholder="Buscar documento…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 h-9 text-[13px] bg-card border-border placeholder:text-muted-foreground"
+              className="pl-8 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/70 rounded-[6px] mb-3 sm:mb-0"
             />
           </div>
-          <div className="flex gap-1 p-1 bg-muted border border-border rounded-[6px] w-max overflow-x-auto">
+          <div className="flex items-center gap-5 overflow-x-auto -mb-px">
             {visibleTypes.map((t) => (
               <button
                 key={t}
                 onClick={() => setFilter(t)}
-                className={`px-3.5 py-1.5 text-[12px] rounded-[6px] font-medium transition-all whitespace-nowrap active:scale-[0.97] ${
+                className={`relative pb-2.5 text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                   filter === t
-                    ? 'bg-card text-foreground border border-border'
+                    ? 'text-foreground'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {typeLabels[t]}
-                <span className="ml-1 tabular-nums text-[10px] text-muted-foreground">{typeCounts[t]}</span>
+                <span className="ml-1.5 font-mono-data tabular-nums text-[10px] text-muted-foreground/70 normal-case font-medium">
+                  {typeCounts[t]}
+                </span>
+                {filter === t && (
+                  <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-foreground" />
+                )}
               </button>
             ))}
           </div>
@@ -105,19 +114,19 @@ const ClientDocuments = () => {
         {/* Document list or empty state */}
         <motion.div variants={fadeUp}>
           {filtered.length === 0 ? (
-            <div className="border border-dashed border-border rounded-[6px] py-16 text-center">
-              <FileText className="h-6 w-6 text-muted-foreground/40 mx-auto mb-3" />
-              <p className="text-sm font-medium text-foreground mb-1">
+            <div className="border border-dashed border-border rounded-[6px] py-12 text-center">
+              <FileText className="h-5 w-5 text-muted-foreground/40 mx-auto mb-2" />
+              <p className="text-[13px] font-semibold text-foreground mb-1">
                 {search || filter !== 'all' ? 'Nenhum documento encontrado' : 'Nenhum documento disponível'}
               </p>
-              <p className="text-xs text-muted-foreground max-w-[360px] mx-auto">
+              <p className="text-[11px] text-muted-foreground max-w-[360px] mx-auto">
                 {search || filter !== 'all'
                   ? 'Ajuste os filtros ou a busca.'
                   : 'Os documentos do seu projeto aparecerão aqui quando forem enviados pela equipe.'}
               </p>
             </div>
           ) : (
-            <div className="surface-primary overflow-hidden">
+            <div className="bg-card border border-border rounded-[6px] overflow-hidden">
               <DocumentList documents={filtered} canDelete={false} />
             </div>
           )}

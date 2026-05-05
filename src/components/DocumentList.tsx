@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { ProjectDocument } from '@/types';
-import { StatusBadge } from '@/components/StatusBadge';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
@@ -22,24 +21,23 @@ function isImageUrl(url: string) {
   return url.startsWith('blob:') || /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url);
 }
 
+const typeLabel: Record<string, string> = {
+  contract: 'Contrato',
+  technical: 'Técnico',
+  report: 'Relatório',
+  photo: 'Foto',
+  other: 'Outro',
+};
+
 function getDocumentVisual(doc: ProjectDocument) {
   const name = doc.name.toLowerCase();
   const isPlan = /planta|projeto|layout|as built|diagrama|unifilar|dwg|cad/.test(name);
   const isPdf = /\.pdf($|\?)/i.test(doc.url) || name.endsWith('.pdf');
 
-  if (isImageUrl(doc.url) && doc.url !== '#') {
-    return { icon: FileImage, label: 'Imagem', tone: 'bg-primary/10 text-primary' };
-  }
-
-  if (isPlan || doc.type === 'technical') {
-    return { icon: isPlan ? Ruler : Map, label: 'Planta', tone: 'bg-accent/70 text-accent-foreground' };
-  }
-
-  if (isPdf || doc.type === 'contract' || doc.type === 'report') {
-    return { icon: FileType2, label: isPdf ? 'PDF' : 'Documento', tone: 'bg-secondary text-secondary-foreground' };
-  }
-
-  return { icon: FileText, label: 'Arquivo', tone: 'bg-muted text-muted-foreground' };
+  if (isImageUrl(doc.url) && doc.url !== '#') return { icon: FileImage };
+  if (isPlan || doc.type === 'technical') return { icon: isPlan ? Ruler : Map };
+  if (isPdf || doc.type === 'contract' || doc.type === 'report') return { icon: FileType2 };
+  return { icon: FileText };
 }
 
 export function DocumentList({ documents, className, canDelete = true }: DocumentListProps) {
@@ -49,103 +47,91 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
 
   if (!documents.length) {
     return (
-      <div className={cn('text-center py-12 text-muted-foreground text-sm', className)}>
+      <div className={cn('text-center py-10 text-muted-foreground text-[13px]', className)}>
         Nenhum documento disponível.
       </div>
     );
   }
 
   return (
-    <TooltipProvider>
-      <div className={cn('divide-y divide-border', className)}>
-        {documents.map((doc) => (
-          <div
-            key={doc.id}
-            className="flex flex-col gap-3 px-4 py-4 hover:bg-muted/40 transition-colors duration-150 sm:flex-row sm:items-center sm:px-5"
-          >
-            <div className="relative h-24 w-full overflow-hidden rounded-[6px] border border-border bg-muted sm:h-16 sm:w-24 sm:shrink-0">
-              {isImageUrl(doc.url) && doc.url !== '#' ? (
-                <img src={doc.url} alt={doc.name} className="h-full w-full object-cover" loading="lazy" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-card">
-                  {(() => {
-                    const visual = getDocumentVisual(doc);
-                    const Icon = visual.icon;
-                    return <Icon className="h-7 w-7 text-muted-foreground" />;
-                  })()}
-                </div>
-              )}
-              {(() => {
-                const visual = getDocumentVisual(doc);
-                const Icon = visual.icon;
-                return (
-                  <div className={cn('absolute left-2 top-2 flex items-center gap-1 rounded-[6px] px-2 py-1 text-[10px] font-semibold', visual.tone)}>
-                    <Icon className="h-3 w-3" />
-                    {visual.label}
-                  </div>
-                );
-              })()}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">{doc.name}</p>
-              <div className="flex items-center gap-2 mt-0.5">
-                <StatusBadge status={doc.type} />
-                {doc.size && <span className="text-xs text-muted-foreground font-mono-data">{doc.size}</span>}
-                <span className="text-xs text-muted-foreground">·</span>
-                <span className="text-xs text-muted-foreground font-mono-data">
-                  {format(new Date(doc.uploadedAt), 'dd/MM/yyyy')}
-                </span>
+    <TooltipProvider delayDuration={200}>
+      <ul className={cn('divide-y divide-border', className)}>
+        {documents.map((doc) => {
+          const Icon = getDocumentVisual(doc).icon;
+          return (
+            <li
+              key={doc.id}
+              className="group flex items-center gap-3 px-4 py-2.5 hover:bg-accent/40 transition-colors duration-150"
+            >
+              <div className="h-8 w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center">
+                <Icon className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />
               </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => setPreviewDoc(doc)}
-                    className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                  >
-                    <Eye className="h-4 w-4" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Visualizar</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <a
-                    href={doc.url}
-                    download={doc.name}
-                    className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                  >
-                    <Download className="h-4 w-4" />
-                  </a>
-                </TooltipTrigger>
-                <TooltipContent>Baixar</TooltipContent>
-              </Tooltip>
-              {canDelete && (
+
+              <div className="flex-1 min-w-0">
+                <p className="text-[13px] font-medium text-foreground truncate">{doc.name}</p>
+                <div className="flex items-center gap-2 mt-0.5 text-[10px] text-muted-foreground font-mono-data tabular-nums">
+                  <span className="uppercase tracking-wider font-semibold text-muted-foreground/80">
+                    {typeLabel[doc.type] || doc.type}
+                  </span>
+                  {doc.size && <><span className="text-muted-foreground/40">·</span><span>{doc.size}</span></>}
+                  <span className="text-muted-foreground/40">·</span>
+                  <span>{format(new Date(doc.uploadedAt), 'dd/MM/yyyy')}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-0.5 opacity-60 group-hover:opacity-100 transition-opacity">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
-                      onClick={() => setDeleteDoc(doc)}
-                      className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                      onClick={() => setPreviewDoc(doc)}
+                      className="h-7 w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                      aria-label="Visualizar"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Eye className="h-3.5 w-3.5" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Excluir</TooltipContent>
+                  <TooltipContent>Visualizar</TooltipContent>
                 </Tooltip>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <a
+                      href={doc.url}
+                      download={doc.name}
+                      className="h-7 w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                      aria-label="Baixar"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                    </a>
+                  </TooltipTrigger>
+                  <TooltipContent>Baixar</TooltipContent>
+                </Tooltip>
+                {canDelete && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => setDeleteDoc(doc)}
+                        className="h-7 w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                        aria-label="Excluir"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>Excluir</TooltipContent>
+                  </Tooltip>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
 
       {/* Preview Dialog */}
       <Dialog open={!!previewDoc} onOpenChange={(open) => { if (!open) setPreviewDoc(null); }}>
-        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col">
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col rounded-[6px]">
           <DialogHeader>
-            <DialogTitle className="truncate">{previewDoc?.name}</DialogTitle>
+            <DialogTitle className="truncate text-[15px] font-semibold">{previewDoc?.name}</DialogTitle>
           </DialogHeader>
-          <div className="flex-1 min-h-0 overflow-auto rounded-md bg-muted/30">
+          <div className="flex-1 min-h-0 overflow-auto rounded-[6px] bg-muted/30">
             {previewDoc && isImageUrl(previewDoc.url) ? (
               <img
                 src={previewDoc.url}
@@ -156,7 +142,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
               <iframe
                 src={previewDoc.url}
                 title={previewDoc.name}
-                className="w-full h-[70vh] border-0 rounded-md"
+                className="w-full h-[70vh] border-0 rounded-[6px]"
               />
             ) : null}
           </div>
@@ -165,7 +151,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
 
       {/* Delete confirmation */}
       <AlertDialog open={!!deleteDoc} onOpenChange={(open) => { if (!open) setDeleteDoc(null); }}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-[6px]">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir documento</AlertDialogTitle>
             <AlertDialogDescription>
@@ -174,24 +160,24 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>Cancelar</AlertDialogCancel>
-              <AlertDialogAction
-                disabled={deleteMutation.isPending}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (!deleteDoc) return;
-                  deleteMutation.mutate(
-                    { 
-                      id: deleteDoc.id, 
-                      url: deleteDoc.url,
-                      name: deleteDoc.name,
-                      type: deleteDoc.type,
-                      projectId: deleteDoc.projectId,
-                    },
-                    { onSuccess: () => setDeleteDoc(null) }
-                  );
-                }}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              >
+            <AlertDialogAction
+              disabled={deleteMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (!deleteDoc) return;
+                deleteMutation.mutate(
+                  {
+                    id: deleteDoc.id,
+                    url: deleteDoc.url,
+                    name: deleteDoc.name,
+                    type: deleteDoc.type,
+                    projectId: deleteDoc.projectId,
+                  },
+                  { onSuccess: () => setDeleteDoc(null) }
+                );
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               {deleteMutation.isPending ? 'Excluindo...' : 'Excluir'}
             </AlertDialogAction>
           </AlertDialogFooter>
