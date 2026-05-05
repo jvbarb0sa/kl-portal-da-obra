@@ -25,13 +25,14 @@ interface ChatInputProps {
   currentUserId?: string;
   currentUserName?: string;
   members?: MentionableMember[];
+  onCommand?: (command: 'resumo', signal: { setBusy: (v: boolean) => void }) => void | Promise<void>;
 }
 
 const MAX_CHARS = 1000;
 const ACCEPTED_IMAGE = 'image/jpeg,image/png,image/webp';
 const ACCEPTED_DOC = '.pdf,.dwg,.dxf,.xlsx,.xls,.docx,.pptx,.png,.jpg,.zip,.rar,.7z,.md,.txt,.csv,.json,.xml,.html,.svg';
 
-export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName, members = [] }: ChatInputProps) {
+export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingTo, onCancelReply, conversationId, currentUserId, currentUserName, members = [], onCommand }: ChatInputProps) {
   const [text, setText] = useState('');
   const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string | null }[]>([]);
   const [recording, setRecording] = useState(false);
@@ -192,6 +193,11 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     if (key === 'arquivo') {
       setText('');
       triggerFileInput('doc');
+      return;
+    }
+    if (key === 'resumo' && onCommand) {
+      setText('');
+      onCommand('resumo', { setBusy: () => {} });
       return;
     }
     setText(cmd.template);
