@@ -15,11 +15,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { PageHero } from '@/components/PageHero';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3, Activity } from 'lucide-react';
+import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3 } from 'lucide-react';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
-import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
 import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
 import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
 import { ClientHealthBadge } from '@/components/clients/ClientHealthBadge';
@@ -376,26 +374,33 @@ export default function InternalClients() {
 
   return (
     <div className="p-5 md:p-7 space-y-6">
-      <motion.div {...fadeUp}>
-        <PageHero title="Gestão de Empresas" subtitle={`${clients.length} empresa${clients.length !== 1 ? 's' : ''} cadastrada${clients.length !== 1 ? 's' : ''}`}>
-          <Button onClick={() => setCreateOpen(true)} className="gap-2" size={isMobile ? 'sm' : 'default'}>
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Nova Empresa</span>
-            <span className="sm:hidden">Nova</span>
-          </Button>
-        </PageHero>
+      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
+        <div>
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Empresas</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
+            <span className="tabular-nums text-foreground">{clients.length}</span> empresas
+            <span className="text-muted-foreground/60"> · </span>
+            <span className="tabular-nums text-foreground">{totalProjects}</span> obras
+            {riskClients > 0 && (
+              <>
+                <span className="text-muted-foreground/60"> · </span>
+                <span className="tabular-nums text-status-risk">{riskClients}</span> com risco
+              </>
+            )}
+            {clientsWithoutProject > 0 && (
+              <>
+                <span className="text-muted-foreground/60"> · </span>
+                <span className="tabular-nums text-muted-foreground">{clientsWithoutProject}</span> sem obra
+              </>
+            )}
+          </p>
+        </div>
+        <Button onClick={() => setCreateOpen(true)} size="sm" className="h-8 gap-1.5">
+          <Plus className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Nova empresa</span>
+          <span className="sm:hidden">Nova</span>
+        </Button>
       </motion.div>
-
-      {/* Summary Strip */}
-      <ClientSummaryStrip
-        totalClients={clients.length}
-        totalProjects={totalProjects}
-        clientsWithoutProject={clientsWithoutProject}
-        totalBudget={totalBudget}
-        avgTicket={avgTicket}
-        riskClients={riskClients}
-        topRevenueClient={topRevenueClient ? { company: topRevenueClient.company, received: topRevenueClient.received } : undefined}
-      />
 
       {/* Revenue Chart */}
       <ClientRevenueChart clients={clients} projects={projects} />
@@ -409,7 +414,7 @@ export default function InternalClients() {
       >
         <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar empresa, contato ou email..." className="pl-9 h-9 text-[13px]" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar empresa, contato ou email..." className="pl-9 h-8 text-[13px]" />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {filterChips.map(chip => (
@@ -417,15 +422,15 @@ export default function InternalClients() {
               key={chip.key}
               onClick={() => setStatusFilter(statusFilter === chip.key ? 'all' : chip.key)}
               className={cn(
-                "px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors border",
+                "h-7 px-2.5 rounded-[6px] text-[11px] font-medium transition-colors border",
                 statusFilter === chip.key
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card text-muted-foreground border-border hover:bg-muted"
+                  ? "bg-foreground text-background border-foreground"
+                  : "bg-card text-muted-foreground border-border hover:bg-accent"
               )}
             >
               {chip.label}
               {chip.count !== undefined && chip.count > 0 && (
-                <span className="ml-1 opacity-70">{chip.count}</span>
+                <span className="ml-1 font-mono-data tabular-nums opacity-70">{chip.count}</span>
               )}
             </button>
           ))}
