@@ -79,3 +79,13 @@ Se a solução final parecer genérica, decorativa, leve demais, "AI-ish", templ
 6. **Autenticidade de produto** — não cheira a template/IA/concept?
 
 Se qualquer dimensão estiver fraca, corrija antes de entregar.
+
+## Princípio de preservação seletiva
+Não trate tudo como problema. Detecte ativamente o que já tem qualidade e **não toque**. Melhorar tudo ao mesmo tempo costuma piorar o produto.
+
+Antes de refinar uma área, classifique honestamente:
+- **Maduro** → não tocar, mesmo que dê pra "melhorar" cosmeticamente
+- **Bom mas inconsistente com o resto** → ajustar só o necessário pra alinhar
+- **Fraco** → refinar de fato
+
+Mudança sem ganho claro de uso, leitura ou confiança = **regressão disfarçada**. Não faça.
