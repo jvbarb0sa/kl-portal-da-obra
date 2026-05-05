@@ -1,6 +1,6 @@
 import { ChatConversation, formatMessageTime } from '@/hooks/useChatData';
 import { UserAvatar } from '@/components/UserAvatar';
-import { HardHat, Hash, Pin } from 'lucide-react';
+import { AtSign, HardHat, Hash, Pin } from 'lucide-react';
 
 interface ConversationItemProps {
   conversation: ChatConversation;
@@ -65,6 +65,8 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   }
 
   const hasUnread = conversation.unreadCount > 0;
+  const mentionCount = conversation.mentionCount || 0;
+  const hasMention = mentionCount > 0;
 
   return (
     <button
@@ -104,17 +106,30 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
             <p className={`text-[12.5px] truncate flex-1 ${hasUnread ? 'text-foreground/70 font-medium' : 'text-muted-foreground/55'}`}>
               {preview}
             </p>
-            {hasUnread && (
+            {hasMention && (
               <div
-                className="flex-shrink-0 flex items-center justify-center rounded-full shadow-sm"
-                style={{
-                  minWidth: '20px',
-                  height: '20px',
-                  padding: '0 5px',
-                  background: '#e8472a',
-                }}
+                className="flex-shrink-0 flex items-center justify-center gap-0.5 rounded-[6px] bg-status-warning text-background"
+                style={{ minWidth: '24px', height: '20px', padding: '0 5px' }}
+                title={`${mentionCount} menção${mentionCount > 1 ? 'es' : ''} para você`}
               >
-                <span className="text-[10px] font-bold text-white">{conversation.unreadCount}</span>
+                <AtSign className="h-2.5 w-2.5" strokeWidth={3} />
+                <span className="font-mono-data text-[10px] font-bold">{mentionCount}</span>
+              </div>
+            )}
+            {hasUnread && !hasMention && (
+              <div
+                className="flex-shrink-0 flex items-center justify-center rounded-[6px] bg-destructive"
+                style={{ minWidth: '20px', height: '20px', padding: '0 5px' }}
+              >
+                <span className="font-mono-data text-[10px] font-bold text-destructive-foreground">{conversation.unreadCount}</span>
+              </div>
+            )}
+            {hasUnread && hasMention && conversation.unreadCount > mentionCount && (
+              <div
+                className="flex-shrink-0 flex items-center justify-center rounded-[6px] bg-muted text-muted-foreground border border-border"
+                style={{ minWidth: '20px', height: '20px', padding: '0 5px' }}
+              >
+                <span className="font-mono-data text-[10px] font-bold">{conversation.unreadCount}</span>
               </div>
             )}
           </div>
