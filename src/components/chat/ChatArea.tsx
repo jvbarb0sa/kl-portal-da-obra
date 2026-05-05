@@ -202,7 +202,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
           ) : (
             <div className="relative">
               <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-9 w-9 rounded-full" initialsClassName="text-[11px]" />
-              <div className="absolute -bottom-0.5 -right-0.5 h-[9px] w-[9px] rounded-full ring-2 ring-background bg-status-success" />
+              <div className="absolute -bottom-0.5 -right-0.5 h-[9px] w-[9px] rounded-full ring-2 ring-background bg-success" />
             </div>
           )}
           <div className="min-w-0">
@@ -211,8 +211,8 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
               <p className="text-[11px] text-muted-foreground font-medium">{subtitle}</p>
             ) : (
               <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
-                <p className="text-[11px] font-medium text-status-success">Online</p>
+                <span className="h-1.5 w-1.5 rounded-full bg-success" />
+                <p className="text-[11px] font-medium text-success">Online</p>
               </div>
             )}
           </div>
