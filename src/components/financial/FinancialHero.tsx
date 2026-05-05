@@ -92,10 +92,10 @@ function computeRisk(installments: Installment[], payments: Payment[], projectPr
   return { score: Math.min(score, 100), level, factors };
 }
 
-const riskConfig: Record<RiskLevel, { label: string; color: string; bg: string; border: string; icon: React.ReactNode }> = {
-  low: { label: 'Baixo', color: 'text-emerald-700 dark:text-emerald-400', bg: 'bg-emerald-100/60 dark:bg-emerald-900/30', border: 'border-emerald-300 dark:border-emerald-700', icon: <Shield className="h-3.5 w-3.5" /> },
-  medium: { label: 'Médio', color: 'text-amber-700 dark:text-amber-400', bg: 'bg-amber-100/60 dark:bg-amber-900/30', border: 'border-amber-300 dark:border-amber-700', icon: <AlertTriangle className="h-3.5 w-3.5" /> },
-  high: { label: 'Alto', color: 'text-red-700 dark:text-red-400', bg: 'bg-red-100/60 dark:bg-red-900/30', border: 'border-red-300 dark:border-red-700', icon: <ShieldAlert className="h-3.5 w-3.5" /> },
+const riskConfig: Record<RiskLevel, { label: string; color: string; icon: React.ReactNode }> = {
+  low: { label: 'Baixo', color: 'text-[hsl(var(--status-success))]', icon: <Shield className="h-3.5 w-3.5" /> },
+  medium: { label: 'Médio', color: 'text-[hsl(var(--status-warning))]', icon: <AlertTriangle className="h-3.5 w-3.5" /> },
+  high: { label: 'Alto', color: 'text-[hsl(var(--status-risk))]', icon: <ShieldAlert className="h-3.5 w-3.5" /> },
 };
 
 export function FinancialHero({ installments, payments, budget, projectProgress, onAddClick, onImportClick }: Props) {
@@ -141,80 +141,61 @@ export function FinancialHero({ installments, payments, budget, projectProgress,
           {/* Left: Title + primary metric */}
           <div className="flex-1 min-w-0 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-[6px] bg-primary/10 flex items-center justify-center shrink-0">
-                <Wallet className="h-5 w-5 text-primary" />
-              </div>
+              <Wallet className="h-4 w-4 text-muted-foreground shrink-0" />
               <div>
-                <h2 className="text-[16px] font-bold text-foreground leading-tight">Financeiro da Obra</h2>
+                <h2 className="text-sm font-semibold text-foreground leading-tight">Financeiro da obra</h2>
                 <p className="text-[11px] text-muted-foreground">
                   {hasInstallments ? `${installments.length} parcelas · ${paidCount} pagas` : 'Nenhuma parcela cadastrada'}
                 </p>
               </div>
               {/* Risk badge */}
               {risk && riskCfg && (
-                <Badge
-                  variant="outline"
-                  className={`ml-auto md:ml-2 text-[10px] gap-1 cursor-pointer transition-colors ${riskCfg.color} ${riskCfg.bg} ${riskCfg.border}`}
+                <button
+                  className={`ml-auto md:ml-2 inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-[6px] border border-border hover:bg-secondary transition-colors ${riskCfg.color}`}
                   onClick={() => setRiskOpen(!riskOpen)}
                 >
                   {riskCfg.icon} Risco {riskCfg.label}
                   <ChevronDown className={`h-3 w-3 transition-transform ${riskOpen ? 'rotate-180' : ''}`} />
-                </Badge>
+                </button>
               )}
             </div>
 
             {/* Primary metric: received vs contract */}
             {hasInstallments && (
               <div className="space-y-2">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl md:text-3xl font-bold tabular-nums text-foreground tracking-tight">
+                <div className="flex items-baseline gap-2 font-mono-data">
+                  <span className="text-2xl font-semibold tabular-nums text-foreground tracking-tight">
                     {formatCurrency(totalReceived)}
                   </span>
                   <span className="text-[13px] text-muted-foreground">
-                    / {formatCurrency(totalContract)}
-                  </span>
-                  <span className="text-[12px] font-semibold text-primary ml-1">
-                    {receivedPct}%
+                    / {formatCurrency(totalContract)} · {receivedPct}%
                   </span>
                 </div>
-                <Progress value={receivedPct} className="h-2.5 bg-muted/60" />
+                <Progress value={receivedPct} className="h-1.5 bg-muted/60" />
               </div>
             )}
 
             {/* Metric chips */}
             {hasInstallments && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-mono-data text-muted-foreground">
                 {overdueCount > 0 && (
-                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200/60 dark:border-red-800/40">
-                    <AlertTriangle className="h-3 w-3 text-red-600 dark:text-red-400" />
-                    <span className="text-[11px] font-semibold text-red-700 dark:text-red-400">
-                      {overdueCount} vencida{overdueCount > 1 ? 's' : ''}
-                    </span>
-                  </div>
-                )}
-
-                {nextDue && (
-                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-muted/50 border border-border/60">
-                    <CalendarClock className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                      Próx.: {format(parseISO(nextDue.due_date), "dd MMM", { locale: ptBR })} · {formatCurrency(Number(nextDue.amount))}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-muted/50 border border-border/60">
-                  <PieChart className="h-3 w-3 text-muted-foreground" />
-                  <span className="text-[11px] font-medium text-muted-foreground">
-                    Orçamento: {budgetPct}% coberto
+                  <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]">
+                    <AlertTriangle className="h-3 w-3" />
+                    {overdueCount} vencida{overdueCount > 1 ? 's' : ''}
                   </span>
-                </div>
-
+                )}
+                {nextDue && (
+                  <span className="inline-flex items-center gap-1">
+                    <CalendarClock className="h-3 w-3" />
+                    Próx. {format(parseISO(nextDue.due_date), "dd MMM", { locale: ptBR })} · {formatCurrency(Number(nextDue.amount))}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1">
+                  <PieChart className="h-3 w-3" />
+                  Orçamento {budgetPct}% coberto
+                </span>
                 {pendingInstallments.length > 0 && (
-                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-muted/50 border border-border/60">
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                      {pendingInstallments.length} pendente{pendingInstallments.length > 1 ? 's' : ''}
-                    </span>
-                  </div>
+                  <span>{pendingInstallments.length} pendente{pendingInstallments.length > 1 ? 's' : ''}</span>
                 )}
               </div>
             )}
@@ -234,22 +215,16 @@ export function FinancialHero({ installments, payments, budget, projectProgress,
 
       {/* Operational blocking alerts */}
       {(blocksProduction || blocksDelivery) && (
-        <div className="px-5 md:px-6 pb-4 flex flex-wrap gap-2">
+        <div className="px-5 md:px-6 pb-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-medium border-t border-border pt-3">
           {blocksProduction && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
-              <Ban className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
-                Produção bloqueada - parcela pendente com regra ativa
-              </span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 text-[hsl(var(--status-warning))]">
+              <Ban className="h-3 w-3" /> Produção bloqueada — parcela pendente com regra ativa
+            </span>
           )}
           {blocksDelivery && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/50">
-              <Ban className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
-              <span className="text-[11px] font-semibold text-red-700 dark:text-red-400">
-                Entrega bloqueada - parcela final pendente
-              </span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 text-[hsl(var(--status-risk))]">
+              <Ban className="h-3 w-3" /> Entrega bloqueada — parcela final pendente
+            </span>
           )}
         </div>
       )}
