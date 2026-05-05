@@ -556,7 +556,7 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
               'flex items-center gap-1.5 h-6 px-2.5 rounded-[6px]',
               'text-[12px] font-medium transition-colors duration-150',
               active
-                ? 'bg-card text-foreground border border-border'
+                ? 'bg-foreground text-background'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             aria-pressed={active}
