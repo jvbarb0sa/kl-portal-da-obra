@@ -445,10 +445,13 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
               >
                 {/* ArrowBendUpLeft */}
                 {replyMessage && (
-                  <div className="mb-2 px-2.5 py-1.5 rounded-lg cursor-pointer"
-                    style={{ background: 'rgba(255,255,255,0.15)', borderLeft: '3px solid rgba(255,255,255,0.4)' }}>
-                    <p className="text-[11px] font-semibold truncate" style={{ color: 'rgba(255,255,255,0.85)' }}>{replyMessage.senderName}</p>
-                    <p className="text-[12px] truncate" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                  <div className="mb-2 px-2.5 py-1.5 rounded-[4px] cursor-pointer"
+                    style={isMine
+                      ? { background: 'rgba(255,255,255,0.12)', borderLeft: '2px solid rgba(255,255,255,0.4)' }
+                      : { background: 'hsl(var(--background))', borderLeft: '2px solid hsl(var(--primary))' }
+                    }>
+                    <p className="text-[11px] font-semibold truncate" style={{ color: isMine ? 'rgba(255,255,255,0.85)' : 'hsl(var(--foreground))' }}>{replyMessage.senderName}</p>
+                    <p className="text-[12px] truncate" style={{ color: isMine ? 'rgba(255,255,255,0.75)' : 'hsl(var(--muted-foreground))' }}>
                       {replyMessage.type !== 'text' ? (replyMessage.type === 'image' ? '📷 Imagem' : replyMessage.type === 'audio' ? '🎤 Áudio' : '📎 ' + (replyMessage.fileName || 'Arquivo')) : replyMessage.content}
                     </p>
                   </div>
@@ -486,18 +489,18 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                         <div className="absolute inset-0 bg-foreground/0 group-hover/pdf:bg-foreground/10 transition-colors" />
                       </div>
                     )}
-                    <div className="flex items-center gap-3 p-3 rounded-[6px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                    <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.15)' }}>
-                      <fileInfo.icon className="h-[18px] w-[18px]" style={{ color: '#ffffff' }} />
+                    <div className="flex items-center gap-3 p-2.5 rounded-[6px]" style={{ background: isMine ? 'rgba(255,255,255,0.10)' : 'hsl(var(--background))', border: isMine ? 'none' : '1px solid hsl(var(--border))' }}>
+                    <div className="h-9 w-9 rounded-[6px] flex items-center justify-center flex-shrink-0" style={{ background: isMine ? 'rgba(255,255,255,0.12)' : `color-mix(in srgb, ${fileInfo.color} 12%, transparent)` }}>
+                      <fileInfo.icon className="h-[18px] w-[18px]" style={{ color: isMine ? '#ffffff' : fileInfo.color }} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[14px] font-semibold truncate" style={{ color: '#ffffff' }}>{message.fileName}</p>
-                      <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.7)' }}>{message.fileSize}</p>
+                      <p className="text-[13px] font-semibold truncate" style={{ color: isMine ? '#ffffff' : 'hsl(var(--foreground))' }}>{message.fileName}</p>
+                      <p className="text-[11px]" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : 'hsl(var(--muted-foreground))' }}>{message.fileSize}</p>
                     </div>
                     {message.fileUrl && (
                       <a href={message.fileUrl} target="_blank" rel="noopener noreferrer"
-                        className="h-7 w-7 rounded-full flex items-center justify-center transition-colors"
-                        style={{ background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}>
+                        className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors"
+                        style={isMine ? { background: 'rgba(255,255,255,0.15)', color: '#ffffff' } : { background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>
                         <Download className="h-[14px] w-[14px]" />
                       </a>
                     )}
@@ -510,16 +513,16 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   <div className="space-y-2">
                     <textarea ref={editRef} value={editText} onChange={(e) => setEditText(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(); } if (e.key === 'Escape') cancelEdit(); }}
-                      className="w-full bg-transparent border rounded-lg px-2 py-1.5 text-[15px] outline-none resize-none"
-                      style={{ borderColor: 'rgba(255,255,255,0.3)', color: '#ffffff' }}
+                      className="w-full bg-transparent border rounded-[6px] px-2 py-1.5 text-[14px] outline-none resize-none"
+                      style={{ borderColor: isMine ? 'rgba(255,255,255,0.3)' : 'hsl(var(--border))', color: isMine ? '#ffffff' : 'hsl(var(--foreground))' }}
                       rows={2} />
                     <div className="flex items-center gap-1.5 justify-end">
-                      <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-md" style={{ color: 'rgba(255,255,255,0.6)' }}>Cancelar</button>
-                      <button onClick={saveEdit} className="text-[11px] font-semibold px-2.5 py-1 rounded-md" style={{ background: '#007aff', color: '#ffffff' }}>Salvar</button>
+                      <button onClick={cancelEdit} className="text-[11px] font-medium px-2 py-1 rounded-[6px]" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : 'hsl(var(--muted-foreground))' }}>Cancelar</button>
+                      <button onClick={saveEdit} className="text-[11px] font-semibold px-2.5 py-1 rounded-[6px]" style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>Salvar</button>
                     </div>
                   </div>
                 ) : message.content && message.type !== 'audio' ? (
-                  <p className="text-[15px] whitespace-pre-wrap break-words" style={{ lineHeight: '1.5' }}>
+                  <p className="text-[13.5px] whitespace-pre-wrap break-words" style={{ lineHeight: '1.5' }}>
                     <HighlightedText text={message.content} query={highlightQuery} />
                   </p>
                 ) : null}
@@ -532,9 +535,9 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 {/* Footer */}
                 <div className="flex items-center justify-end gap-[3px] mt-1">
                   {isEdited && (
-                   <span className="text-[10px] italic" style={{ color: 'rgba(255,255,255,0.7)' }}>editado</span>
+                   <span className="text-[10px] italic" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : 'hsl(var(--muted-foreground))' }}>editado</span>
                   )}
-                  <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.75)' }}>{time}</span>
+                  <span className="text-[10.5px] font-mono-data tabular-nums" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : 'hsl(var(--muted-foreground))' }}>{time}</span>
                   {isMine && (
                     <ReadReceiptIndicator
                       readBy={message.readBy}
