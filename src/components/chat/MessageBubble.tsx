@@ -39,6 +39,8 @@ interface MessageBubbleProps {
   onOpenThread?: (message: ChatMessage) => void;
   readByProfiles?: Record<string, { name: string; avatar: string | null }>;
   totalRecipients?: number;
+  isSearchMatch?: boolean;
+  isActiveSearchMatch?: boolean;
 }
 
 function getFileIcon(fileName: string | null) {
@@ -338,7 +340,7 @@ function ReadReceiptIndicator({ readBy, currentUserId, profiles, totalRecipients
 }
 
 
-export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread, readByProfiles, totalRecipients }: MessageBubbleProps) {
+export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread, readByProfiles, totalRecipients, isSearchMatch, isActiveSearchMatch }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [editing, setEditing] = useState(false);
