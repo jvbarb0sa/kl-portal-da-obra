@@ -20,7 +20,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { AtSign, ChevronDown, ChevronRight, ChevronUp, HardHat, Search, Pin, Loader2, Users, X, Upload } from 'lucide-react';
+import { AtSign, ChevronDown, ChevronRight, ChevronUp, HardHat, Search, Pin, Loader2, Users, X, Upload, Download } from 'lucide-react';
+import { exportChatToPdf } from '@/lib/exportChatPdf';
 
 interface ChatAreaProps {
   conversation: ChatConversation;
@@ -274,6 +275,23 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
               searchOpen ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}>
             <Search className="h-4 w-4" />
+          </button>
+          <button
+            onClick={() => {
+              if (messages.length === 0) {
+                toast({ title: 'Nada para exportar', description: 'Esta conversa ainda não possui mensagens.' });
+                return;
+              }
+              try {
+                exportChatToPdf({ conversationName: conversation.name, messages, currentUserName });
+                toast({ title: 'Conversa exportada', description: 'O PDF foi baixado para o seu dispositivo.' });
+              } catch (err: any) {
+                toast({ title: 'Erro ao exportar', description: err?.message ?? 'Falha desconhecida', variant: 'destructive' });
+              }
+            }}
+            title="Exportar conversa em PDF"
+            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
+            <Download className="h-4 w-4" />
           </button>
           <button onClick={onToggleInfo}
             className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
