@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -95,11 +95,11 @@ export default function ProfileEditDrawer({ open, onOpenChange, storageBucket = 
   const initials = editName.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '??';
 
   return (
-    <Sheet open={open} onOpenChange={handleOpen}>
-      <SheetContent className="sm:max-w-md overflow-y-auto">
-        <SheetHeader className="pb-6">
-          <SheetTitle className="text-lg font-semibold">Editar perfil</SheetTitle>
-        </SheetHeader>
+    <Dialog open={open} onOpenChange={handleOpen}>
+      <DialogContent className="sm:max-w-md overflow-y-auto rounded-[6px]">
+        <DialogHeader className="pb-4">
+          <DialogTitle className="text-[15px] font-semibold">Editar perfil</DialogTitle>
+        </DialogHeader>
 
         <form onSubmit={handleSave} className="space-y-6">
           {/* Avatar */}
@@ -154,7 +154,7 @@ export default function ProfileEditDrawer({ open, onOpenChange, storageBucket = 
             </Button>
           </div>
         </form>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

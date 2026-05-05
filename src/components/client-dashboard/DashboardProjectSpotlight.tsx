@@ -103,66 +103,61 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
   const completedCount = stages.filter(s => s.status === 'completed' || getStageProgressWithChecklist(s) === 100).length;
 
   return (
-    <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 6 }}>
+    <div className="bg-card border border-border overflow-hidden w-full rounded-[6px]">
       {/* Header - project name + status + progress */}
-      <div
-        className="flex items-center justify-between"
-        style={{ padding: '24px 28px 20px' }}
-      >
+      <div className="flex items-center justify-between px-5 pt-4 pb-4">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-3 mb-1">
-            <h3 className="truncate text-foreground" style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.3px' }}>
-              {project.name}
-            </h3>
-          </div>
+          <h3 className="truncate text-[15px] font-semibold text-foreground tracking-tight">
+            {project.name}
+          </h3>
           {currentStage && (
-            <div className="flex items-center gap-1.5">
-              <div className="rounded-full" style={{ width: 6, height: 6, background: 'hsl(var(--primary))' }} />
-              <span className="text-muted-foreground" style={{ fontSize: 12, fontWeight: 500 }}>
-                {currentStage.name}
-              </span>
+            <div className="flex items-center gap-1.5 mt-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+              <span className="text-[11px] text-muted-foreground">{currentStage.name}</span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-4 shrink-0">
           {/* Progress number */}
           <div className="text-right">
-            <span className="text-foreground tabular-nums" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.5px', lineHeight: 1 }}>
+            <span className="text-foreground font-mono-data tabular-nums text-[20px] font-semibold leading-none">
               {progress}
             </span>
-            <span className="text-muted-foreground" style={{ fontSize: 13, fontWeight: 600 }}>%</span>
-            <p className="text-muted-foreground" style={{ fontSize: 10, marginTop: 2 }}>
+            <span className="text-muted-foreground text-[12px] font-semibold">%</span>
+            <p className="text-[10px] text-muted-foreground/70 mt-1 font-mono-data tabular-nums">
               {completedCount}/{stages.length} etapas
             </p>
           </div>
           <Link
             to={`/client/projects/${project.id}`}
- className="flex items-center justify-center transition-[border-color,background-color] duration-[120ms] ease-out bg-secondary border border-border hover:bg-accent hover:border-border/80 hover:bg-muted/40"
-            style={{ width: 36, height: 36, borderRadius: 6 }}
+            className="flex items-center justify-center bg-secondary border border-border rounded-[6px] hover:bg-accent transition-colors duration-150 h-8 w-8"
+            aria-label="Abrir obra"
           >
-            <ChevronRight className="text-muted-foreground" style={{ width: 16, height: 16 }} />
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </Link>
         </div>
       </div>
 
       {/* Stage segments - primary visualization */}
-      <div style={{ padding: '0 28px 20px' }}>
+      <div className="px-5 pb-4">
         <StageSegments stages={stages} />
       </div>
 
       {/* Footer - insight + deadline */}
-      <div
-        className="flex items-center justify-between bg-secondary/50 border-t border-border/50"
-        style={{ padding: '14px 28px' }}
-      >
+      <div className="flex items-center justify-between bg-secondary/40 border-t border-border/60 px-5 py-3">
         <InsightLine stages={stages} progress={progress} project={project} />
         <div className="flex items-center gap-1.5 shrink-0">
-          <Clock style={{ width: 12, height: 12, color: 'hsl(var(--muted-foreground) / 0.5)' }} />
-          <span className="tabular-nums" style={{
-            fontSize: 12, fontWeight: 600,
-            color: daysLeft < 0 ? 'hsl(var(--destructive))' : daysLeft < 30 ? 'hsl(var(--status-warning))' : 'hsl(var(--muted-foreground))',
-          }}>
+          <Clock className="h-3 w-3 text-muted-foreground/60" />
+          <span
+            className={`font-mono-data tabular-nums text-[11px] font-semibold ${
+              daysLeft < 0
+                ? 'text-destructive'
+                : daysLeft < 30
+                  ? 'text-[hsl(var(--status-warning))]'
+                  : 'text-muted-foreground'
+            }`}
+          >
             {daysLeft < 0 ? `${Math.abs(daysLeft)}d atrasado` : `${daysLeft}d restantes`}
           </span>
         </div>
@@ -188,25 +183,22 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
     >
       <Link
         to={`/client/projects/${project.id}`}
- className="group block bg-card border border-border transition-[border-color,background-color] duration-[120ms] ease-out hover:shadow-md hover:border-border/80 hover:border-border/80 hover:bg-muted/40 active:scale-[0.985]"
-        style={{ borderRadius: 6, padding: '16px 20px' }}
+        className="group block bg-card border border-border rounded-[6px] px-4 py-3 transition-colors duration-150 hover:bg-accent/40"
       >
-        <div className="flex items-center justify-between mb-3">
-          <h4 className="truncate text-foreground" style={{ fontSize: 14, fontWeight: 600 }}>{project.name}</h4>
+        <div className="flex items-center justify-between mb-2.5">
+          <h4 className="truncate text-[13px] font-semibold text-foreground">{project.name}</h4>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-foreground tabular-nums" style={{ fontSize: 14, fontWeight: 700 }}>
+            <span className="text-foreground font-mono-data tabular-nums text-[13px] font-semibold">
               {progress}%
             </span>
             <span
-              className="tabular-nums shrink-0"
-              style={{
-                fontSize: 11, fontWeight: 600,
-                ...(daysLeft < 0
-                  ? { background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', padding: '2px 8px', borderRadius: 6 }
+              className={`font-mono-data tabular-nums text-[10px] font-semibold ${
+                daysLeft < 0
+                  ? 'text-destructive'
                   : daysLeft < 30
-                    ? { color: 'hsl(var(--status-warning))' }
-                    : { color: 'hsl(var(--muted-foreground) / 0.6)' }),
-              }}
+                    ? 'text-[hsl(var(--status-warning))]'
+                    : 'text-muted-foreground/70'
+              }`}
             >
               {daysLeft < 0 ? `${Math.abs(daysLeft)}d` : `${daysLeft}d`}
             </span>
@@ -217,23 +209,27 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
           {stages.map(stage => {
             const p = getStageProgressWithChecklist(stage);
             const eff = p === 100 ? 'completed' : stage.status;
+            const fill =
+              eff === 'completed' ? '100%' : eff === 'in_progress' ? `${p}%` : '0%';
+            const bgClass =
+              eff === 'completed'
+                ? 'bg-foreground'
+                : eff === 'in_progress'
+                  ? 'bg-primary'
+                  : 'bg-transparent';
             return (
-              <div key={stage.id} className="flex-1 overflow-hidden" style={{ height: 3, borderRadius: 2, background: 'hsl(var(--border))' }}>
-                <div className="h-full" style={{
-                  width: eff === 'completed' ? '100%' : eff === 'in_progress' ? `${p}%` : '0%',
-                  background: eff === 'completed' ? 'hsl(var(--foreground))' : eff === 'in_progress' ? 'hsl(var(--primary))' : 'transparent',
-                  borderRadius: 2,
-                  transition: 'width 500ms ease',
-                }} />
+              <div key={stage.id} className="flex-1 h-[3px] rounded-[2px] bg-border overflow-hidden">
+                <div className={`h-full transition-[width] duration-500 ${bgClass}`} style={{ width: fill }} />
               </div>
             );
           })}
         </div>
         {stageLabel && (
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <div className="rounded-full" style={{ width: 4, height: 4, background: currentStage ? 'hsl(var(--primary))' : 'hsl(var(--border))' }} />
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+            <span className={`h-1 w-1 rounded-full ${currentStage ? 'bg-primary' : 'bg-border'}`} aria-hidden />
             <span className="truncate">
-              {currentStage ? 'Em andamento' : 'Próxima'}: <span className="text-foreground/80 font-medium">{stageLabel}</span>
+              {currentStage ? 'Em andamento' : 'Próxima'}:{' '}
+              <span className="text-foreground/80 font-medium">{stageLabel}</span>
             </span>
           </div>
         )}
@@ -245,18 +241,17 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
 /* ── Export ── */
 export function DashboardProjectSpotlight({ project, otherProjects, now }: DashboardProjectSpotlightProps) {
   return (
-    <div className="space-y-3 w-full">
+    <section className="space-y-2 w-full">
       <div className="flex items-center justify-between w-full">
-        <h2 className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
           {otherProjects.length > 0 ? 'Obra em destaque' : 'Sua obra'}
         </h2>
         {otherProjects.length > 0 && (
           <Link
             to="/client/projects"
-            className="flex items-center gap-1 transition-colors duration-150 text-primary hover:text-primary/80"
-            style={{ fontSize: 12, fontWeight: 600 }}
+            className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
           >
-            Ver todas <ArrowRight style={{ width: 12, height: 12 }} />
+            Ver todas <ArrowRight className="h-3 w-3" />
           </Link>
         )}
       </div>
@@ -264,12 +259,12 @@ export function DashboardProjectSpotlight({ project, otherProjects, now }: Dashb
       <SpotlightCard project={project} now={now} />
 
       {otherProjects.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 w-full pt-1">
           {otherProjects.map((p, i) => (
             <CompactProjectCard key={p.id} project={p} now={now} index={i} />
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

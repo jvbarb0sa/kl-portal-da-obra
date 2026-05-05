@@ -17,14 +17,13 @@ interface DashboardActivityFeedProps {
 }
 
 const typeConfig: Record<string, {
-  bg: string;
   Icon: typeof Layers;
-  color: string;
+  iconClass: string;
   label: string;
 }> = {
-  update: { bg: 'hsl(var(--secondary))', Icon: Layers, color: 'hsl(var(--muted-foreground))', label: 'Atualização' },
-  stage:  { bg: 'hsl(var(--status-success) / 0.08)', Icon: CheckCircle2, color: 'hsl(var(--status-success))', label: 'Etapa concluída' },
-  call:   { bg: 'hsl(var(--status-info) / 0.08)', Icon: Phone, color: 'hsl(var(--status-info))', label: 'Chamada' },
+  update: { Icon: Layers, iconClass: 'text-muted-foreground', label: 'Atualização' },
+  stage:  { Icon: CheckCircle2, iconClass: 'text-[hsl(var(--status-success))]', label: 'Etapa concluída' },
+  call:   { Icon: Phone, iconClass: 'text-[hsl(var(--status-info))]', label: 'Chamada' },
 };
 
 const itemVariants = {
@@ -37,76 +36,57 @@ const itemVariants = {
 
 export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
   return (
-    <div className="flex flex-col gap-2 min-h-0">
-      <h2 className="text-muted-foreground/60" style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', paddingLeft: 2 }}>
+    <section className="flex flex-col gap-2 min-h-0">
+      <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60 pl-0.5">
         Atividade recente
       </h2>
-      <div className="bg-card border border-border overflow-hidden w-full" style={{ borderRadius: 6, minHeight: 200 }}>
-        {/* Header */}
-        <div
-          className="flex items-center justify-between border-b border-border/50"
-          style={{ padding: '16px 22px 13px' }}
-        >
-          <p className="text-foreground" style={{ fontSize: 14, fontWeight: 600 }}>Feed</p>
+      <div className="bg-card border border-border overflow-hidden w-full rounded-[6px]">
+        <div className="flex items-center justify-between border-b border-border/60 px-5 py-3">
+          <p className="text-[13px] font-semibold text-foreground">Feed</p>
           <Link
             to="/client/timeline"
-            className="group flex items-center gap-1 transition-colors duration-150 text-primary hover:text-primary/80"
-            style={{ fontSize: 12, fontWeight: 600 }}
+            className="group flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
           >
-            Ver tudo <ArrowUpRight className="transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" style={{ width: 12, height: 12 }} />
+            Ver tudo <ArrowUpRight className="h-3 w-3 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </div>
 
         {items.length === 0 ? (
-          <div style={{ padding: '48px 22px', textAlign: 'center' }}>
-            <div
-              className="flex items-center justify-center mx-auto"
-              style={{ width: 48, height: 48, borderRadius: 6, background: 'hsl(var(--secondary))', marginBottom: 14 }}
-            >
-              <CheckCircle2 style={{ width: 24, height: 24, color: 'hsl(var(--muted-foreground) / 0.4)' }} />
-            </div>
-            <p className="text-foreground/80" style={{ fontSize: 14, fontWeight: 600 }}>Nenhuma novidade</p>
-            <p className="text-muted-foreground/60" style={{ fontSize: 12, marginTop: 4 }}>Tudo conforme o planejado</p>
+          <div className="px-5 py-10 text-center">
+            <CheckCircle2 className="h-5 w-5 mx-auto text-muted-foreground/40 mb-2" />
+            <p className="text-[13px] font-semibold text-foreground/80">Nenhuma novidade</p>
+            <p className="text-[11px] text-muted-foreground/70 mt-1">Tudo conforme o planejado</p>
           </div>
         ) : (
-          <div>
+          <ul>
             {items.map((item, i) => {
-              const cfg = typeConfig[item.type] || { bg: 'hsl(var(--secondary))', Icon: Activity, color: 'hsl(var(--muted-foreground))', label: '' };
+              const cfg = typeConfig[item.type] || { Icon: Activity, iconClass: 'text-muted-foreground', label: '' };
               return (
-                <motion.div
+                <motion.li
                   key={item.id}
                   custom={i}
                   initial="hidden"
                   animate="visible"
                   variants={itemVariants}
-                  className="flex items-start gap-3 transition-colors duration-150 cursor-pointer group hover:bg-accent/40"
-                  style={{ padding: '14px 22px', borderBottom: '1px solid hsl(var(--border) / 0.3)' }}
+                  className="flex items-start gap-3 px-5 py-3 border-b border-border/40 last:border-b-0 hover:bg-accent/40 transition-colors duration-150 cursor-pointer"
                 >
-                  <div
-                    className="flex items-center justify-center shrink-0 mt-0.5"
-                    style={{ width: 34, height: 34, borderRadius: 6, background: cfg.bg }}
-                  >
-                    <cfg.Icon style={{ width: 15, height: 15, color: cfg.color }} />
-                  </div>
+                  <cfg.Icon className={`h-4 w-4 shrink-0 mt-[2px] ${cfg.iconClass}`} strokeWidth={1.8} />
                   <div className="flex-1 min-w-0">
-                    {/* Type label */}
-                    <span className="text-muted-foreground/50" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
                       {cfg.label}
                     </span>
-                    <p className="truncate text-foreground" style={{ fontSize: 13, fontWeight: 600, marginTop: 1 }}>
-                      {item.title}
-                    </p>
-                    <p className="text-muted-foreground/60" style={{ fontSize: 11, marginTop: 1 }}>{item.subtitle}</p>
+                    <p className="truncate text-[13px] font-medium text-foreground mt-0.5">{item.title}</p>
+                    <p className="text-[11px] text-muted-foreground/70 mt-0.5">{item.subtitle}</p>
                   </div>
-                  <span className="shrink-0 text-muted-foreground/50 mt-1" style={{ fontSize: 10, whiteSpace: 'nowrap' }}>
+                  <span className="shrink-0 text-[10px] text-muted-foreground/60 mt-1 whitespace-nowrap font-mono-data">
                     {relativeTime(item.date)}
                   </span>
-                </motion.div>
+                </motion.li>
               );
             })}
-          </div>
+          </ul>
         )}
       </div>
-    </div>
+    </section>
   );
 }

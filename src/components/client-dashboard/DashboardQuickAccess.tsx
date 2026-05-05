@@ -34,54 +34,36 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
     <motion.div custom={index} initial="hidden" animate="visible" variants={chipVariants} className="min-w-0">
       <Link
         to={href}
-        className={`group relative flex flex-col gap-2.5 h-full bg-card transition-colors duration-200 active:bg-secondary/40 hover:bg-secondary/30 overflow-hidden ${
+        className={`group relative flex items-center justify-between gap-3 h-full bg-card hover:bg-accent/40 transition-colors duration-150 px-4 py-3 min-w-0 ${
           urgent ? 'bg-primary/[0.03]' : ''
         }`}
-        style={{ padding: '18px 20px', minWidth: 0 }}
       >
         {urgent && (
-          <div className="absolute left-0 top-0 bottom-0" style={{ width: 2, background: 'hsl(var(--primary))' }} />
+          <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-primary" aria-hidden />
         )}
 
-        <div className="flex items-center justify-between gap-2">
-          <div
-            className={`flex items-center justify-center shrink-0 ${urgent ? 'bg-primary/10' : 'bg-white dark:bg-secondary'}`}
-            style={{ width: 32, height: 32, borderRadius: 6 }}
-          >
-            <Icon
-              className={urgent ? 'text-primary' : 'text-foreground/70'}
-              style={{ width: 16, height: 16, strokeWidth: 1.8 }}
-            />
+        <div className="flex items-center gap-3 min-w-0">
+          <Icon
+            className={`h-4 w-4 shrink-0 ${urgent ? 'text-primary' : 'text-muted-foreground'}`}
+            strokeWidth={1.8}
+          />
+          <div className="flex flex-col min-w-0">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/70 leading-none">
+              {label}
+            </span>
+            <span className={`font-mono-data tabular-nums text-[18px] font-semibold leading-tight mt-1 ${urgent ? 'text-primary' : 'text-foreground'}`}>
+              {animatedValue}
+            </span>
           </div>
-          {actionLabel ? (
-            <div
-              className="shrink-0 bg-primary text-primary-foreground transition-transform duration-150 group-hover:scale-[1.03]"
-              style={{ borderRadius: 6, padding: '4px 10px', fontSize: 10, fontWeight: 600 }}
-            >
-              {actionLabel}
-            </div>
-          ) : (
-            <ArrowRight
-              className="text-muted-foreground/30 transition-transform duration-150 group-hover:translate-x-0.5"
-              style={{ width: 12, height: 12 }}
-            />
-          )}
         </div>
 
-        <div className="flex flex-col gap-0.5">
-          <span
-            className="text-muted-foreground/60 uppercase tracking-wide"
-            style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', lineHeight: 1 }}
-          >
-            {label}
+        {actionLabel ? (
+          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+            {actionLabel}
           </span>
-          <span
-            className={`font-mono-data tabular-nums ${urgent ? 'text-primary' : 'text-foreground'}`}
-            style={{ fontSize: 24, fontWeight: 600, lineHeight: 1.1 }}
-          >
-            {animatedValue}
-          </span>
-        </div>
+        ) : (
+          <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground/30 transition-transform duration-150 group-hover:translate-x-0.5" />
+        )}
       </Link>
     </motion.div>
   );
@@ -117,16 +99,13 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
   }
 
   return (
-    <div className="w-full flex flex-col gap-2">
-      <h2
-        className="text-muted-foreground/60"
-        style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', paddingLeft: 2 }}
-      >
+    <section className="w-full flex flex-col gap-2">
+      <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60 pl-0.5">
         Acesso rápido
       </h2>
       <div
-        className="grid grid-cols-2 sm:grid-cols-3 lg:[grid-template-columns:repeat(var(--qa-cols),minmax(0,1fr))] bg-card border border-border overflow-hidden divide-x divide-y sm:divide-y-0 divide-border"
-        style={{ ['--qa-cols' as any]: chips.length, borderRadius: 6 }}
+        className="grid grid-cols-2 sm:grid-cols-3 lg:[grid-template-columns:repeat(var(--qa-cols),minmax(0,1fr))] bg-card border border-border rounded-[6px] overflow-hidden divide-x divide-y sm:divide-y-0 divide-border"
+        style={{ ['--qa-cols' as any]: chips.length }}
       >
         {chips.map((chip, i) => (
           <KpiChip
@@ -141,6 +120,6 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }
