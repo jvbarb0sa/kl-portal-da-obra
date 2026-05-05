@@ -26,7 +26,7 @@ export function ProjectStatusTabs({ projects, value, onChange }: Props) {
   };
 
   return (
-    <div className="flex items-center gap-1 overflow-x-auto scrollbar-none -mx-1 px-1">
+    <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none">
       {tabs.map(t => {
         const isActive = value === t.key;
         const count = counts[t.key];
@@ -35,15 +35,15 @@ export function ProjectStatusTabs({ projects, value, onChange }: Props) {
           <button
             key={t.key}
             onClick={() => onChange(t.key)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-[12px] font-medium whitespace-nowrap transition-all ${
+            className={`flex items-center gap-1.5 px-2.5 h-[28px] rounded-[6px] text-[12px] whitespace-nowrap transition-colors ${
               isActive
-                ? 'bg-foreground text-background shadow-sm'
-                : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                ? 'bg-secondary text-foreground font-medium'
+                : 'text-muted-foreground hover:text-foreground font-normal'
             }`}
           >
             {t.label}
-            <span className={`tabular-nums text-[10px] ${
-              isActive ? 'opacity-70' : 'opacity-50'
+            <span className={`tabular-nums text-[10.5px] font-mono-data ${
+              isActive ? 'text-muted-foreground' : 'text-muted-foreground/60'
             }`}>
               {count}
             </span>

@@ -1,13 +1,10 @@
 import { useState, useMemo } from 'react';
-import { useProjectStore, getProjectSpent } from '@/stores/projectStore';
+import { useProjectStore } from '@/stores/projectStore';
 import { useClientStore } from '@/stores/clientStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { PageHero } from '@/components/PageHero';
 import { CreateProjectWizard } from '@/components/CreateProjectWizard';
-import { ProjectsSummaryStrip } from '@/components/projects/ProjectsSummaryStrip';
 import { ProjectStatusTabs, type StatusFilter } from '@/components/projects/ProjectStatusTabs';
 import { ProjectTableRow } from '@/components/projects/ProjectTableRow';
 import { ProjectMobileCard } from '@/components/projects/ProjectMobileCard';
@@ -23,7 +20,6 @@ const InternalProjects = () => {
   useChecklistStore();
   const { projects } = useProjectStore();
   const { clients } = useClientStore();
-  const isMobile = useIsMobile();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -33,20 +29,17 @@ const InternalProjects = () => {
   const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortAsc, setSortAsc] = useState(true);
 
-  // Filter by status
   const statusFiltered = statusFilter === 'all'
     ? projects
     : statusFilter === 'active'
       ? projects.filter(p => p.status === 'active' || p.status === 'cooling')
       : projects.filter(p => p.status === statusFilter);
 
-  // Filter by search
   const filtered = statusFiltered.filter(p =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||
     getClient(p.clientId)?.company.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Sort
   const sorted = useMemo(() => {
     return [...filtered].sort((a, b) => {
       let va: string | number;
@@ -74,55 +67,64 @@ const InternalProjects = () => {
 
   const SortableHead = ({ label, field, className = '' }: { label: string; field: SortKey; className?: string }) => (
     <th
-      className={`text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors ${className}`}
+      className={`text-left px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/80 cursor-pointer select-none hover:text-foreground transition-colors ${className}`}
       onClick={() => handleSort(field)}
     >
-      <span className="flex items-center gap-1">
+      <span className="inline-flex items-center gap-1">
         {label}
-        <ArrowUpDown className={`h-3 w-3 transition-opacity ${sortKey === field ? 'opacity-80' : 'opacity-30'}`} />
+        <ArrowUpDown className={`h-3 w-3 ${sortKey === field ? 'opacity-80' : 'opacity-25'}`} />
       </span>
     </th>
   );
 
+  const activeOrCooling = projects.filter(p => p.status === 'active' || p.status === 'cooling').length;
+  const riskCount = projects.filter(p => p.status === 'risk').length;
+
   return (
-    <div className="p-5 md:p-7 space-y-5">
-      <PageHero title="Projetos" subtitle={`${projects.length} projetos cadastrados`}>
-        <Button className="gap-2" size={isMobile ? 'sm' : 'default'} onClick={() => setWizardOpen(true)}>
+    <div className="p-5 md:p-7 space-y-4">
+      {/* Header denso single-row */}
+      <div className="flex items-end justify-between gap-4 pb-1">
+        <div className="min-w-0">
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Projetos</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5">
+            <span className="font-mono-data text-foreground font-semibold">{projects.length}</span> obras
+            {activeOrCooling > 0 && <> · <span className="font-mono-data text-foreground font-semibold">{activeOrCooling}</span> em andamento</>}
+            {riskCount > 0 && <> · <span className="font-mono-data text-status-warning font-semibold">{riskCount}</span> exige{riskCount > 1 ? 'm' : ''} atenção</>}
+          </p>
+        </div>
+        <Button className="gap-1.5 h-[32px]" size="sm" onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">Novo Projeto</span>
-          <span className="sm:hidden">Novo</span>
+          <span className="hidden sm:inline">Nova obra</span>
+          <span className="sm:hidden">Nova</span>
         </Button>
-      </PageHero>
+      </div>
 
       {projects.length === 0 ? (
-        <div className="py-12">
-          <p className="text-[15px] text-muted-foreground mb-4">Nenhum projeto cadastrado ainda.</p>
-          <Button onClick={() => setWizardOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" /> Criar primeiro projeto
+        <div className="rounded-[6px] border border-border bg-card px-6 py-10 text-center">
+          <p className="text-[13px] text-muted-foreground mb-4">Nenhuma obra cadastrada.</p>
+          <Button size="sm" onClick={() => setWizardOpen(true)}>
+            <Plus className="h-4 w-4 mr-1.5" /> Criar primeira obra
           </Button>
         </div>
       ) : (
         <>
-          {/* Summary Strip */}
-          <ProjectsSummaryStrip projects={projects} />
-
-          {/* Filters row */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          {/* Toolbar única — tabs + busca */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-[6px] border border-border bg-card px-2 py-1.5">
             <ProjectStatusTabs projects={projects} value={statusFilter} onChange={setStatusFilter} />
-            <div className="relative sm:ml-auto w-full sm:w-auto sm:min-w-[240px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <div className="relative sm:ml-auto w-full sm:w-[260px]">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
               <Input
-                placeholder="Buscar projeto ou cliente..."
+                placeholder="Buscar obra ou cliente"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="pl-9 h-[34px] text-[13px]"
+                className="pl-8 h-[28px] text-[12.5px] border-transparent bg-secondary/40 focus-visible:bg-card focus-visible:border-border"
               />
             </div>
           </div>
 
           {filtered.length === 0 ? (
-            <div className="py-10 text-center">
-              <p className="text-[14px] text-muted-foreground">Nenhum projeto encontrado com esses filtros.</p>
+            <div className="rounded-[6px] border border-border bg-card px-6 py-10 text-center">
+              <p className="text-[13px] text-muted-foreground">Nenhuma obra corresponde aos filtros.</p>
             </div>
           ) : (
             <>
@@ -140,19 +142,19 @@ const InternalProjects = () => {
               </div>
 
               {/* Desktop table */}
-              <div className="hidden md:block rounded-[8px] border border-border bg-card overflow-hidden">
+              <div className="hidden md:block rounded-[6px] border border-border bg-card overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead>
+                    <thead className="bg-secondary/30">
                       <tr className="border-b border-border">
                         <SortableHead label="Projeto" field="name" />
                         <SortableHead label="Cliente" field="client" />
                         <SortableHead label="Status" field="status" />
-                        <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Etapa Atual</th>
+                        <th className="text-left px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/80">Etapa</th>
                         <SortableHead label="Progresso" field="progress" />
                         <SortableHead label="Orçamento" field="budget" className="text-right hidden lg:table-cell" />
                         <SortableHead label="Prazo" field="deadline" className="text-right hidden lg:table-cell" />
-                        <th className="w-10 px-3 py-2.5"></th>
+                        <th className="w-10 px-3 py-2"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/50">

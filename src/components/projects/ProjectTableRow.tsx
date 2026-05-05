@@ -46,11 +46,7 @@ export function ProjectTableRow({ project, onEdit, onDelete }: Props) {
               className="h-full rounded-full transition-all duration-700"
               style={{
                 width: `${progress}%`,
-                background: progress >= 70
-                  ? 'hsl(var(--chart-2))'
-                  : progress < 30
-                    ? 'hsl(var(--destructive))'
-                    : 'hsl(var(--primary))',
+                background: 'hsl(var(--foreground))',
               }}
             />
           </div>
