@@ -90,21 +90,54 @@ const InternalProjectDetail = () => {
   return (
     <div className="p-8">
       {/* Header */}
-      <div className="mb-6">
-        <Link to="/internal/projects" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mb-4">
-          <ArrowLeft className="h-4 w-4" /> Projetos
-        </Link>
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{project.name}</h1>
-            <StatusBadge status={project.status} />
+      {(() => {
+        const daysToDeadline = differenceInDays(new Date(project.deadline), new Date());
+        const overdue = daysToDeadline < 0;
+        const alerts: string[] = [];
+        if (overdueCount > 0) alerts.push(`${overdueCount} parcela${overdueCount > 1 ? 's' : ''} em atraso`);
+        if (blocksProduction) alerts.push('bloqueia produção');
+        if (blocksDelivery) alerts.push('bloqueia entrega');
+        return (
+          <div className="mb-6">
+            <Link to="/internal/projects" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-3">
+              <ArrowLeft className="h-3.5 w-3.5" /> Projetos
+            </Link>
+            <div className="flex items-start justify-between gap-6 flex-wrap">
+              <div className="min-w-0">
+                <div className="flex items-center gap-3 mb-1">
+                  <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{project.name}</h1>
+                  <StatusBadge status={project.status} />
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {client?.company || '—'}
+                  {project.address ? <> · {project.address}</> : null}
+                </p>
+              </div>
+              <div className="flex items-center gap-5 text-xs font-mono-data text-muted-foreground">
+                <span><span className="text-foreground font-medium">{progress}%</span> concluído</span>
+                <span>Etapa <span className="text-foreground">{currentStage?.name || '—'}</span></span>
+                <span className={overdue ? 'text-status-risk' : ''}>
+                  Prazo {format(new Date(project.deadline), "dd MMM yy", { locale: ptBR })}
+                  {overdue ? ` · ${Math.abs(daysToDeadline)}d atraso` : daysToDeadline <= 14 ? ` · ${daysToDeadline}d` : ''}
+                </span>
+                {alerts.length > 0 && (
+                  <span className="text-status-risk">{alerts.join(' · ')}</span>
+                )}
+              </div>
+            </div>
+            {project.description && (
+              <p className="text-xs text-muted-foreground mt-2 max-w-3xl">{project.description}</p>
+            )}
           </div>
-          <p className="text-sm text-muted-foreground">{project.description}</p>
-        </div>
+        );
+      })()}
+
+      {/* Meta cards (essenciais) */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
+        <MetaCard icon={User} label="Cliente" value={client?.company || '-'} subtitle={client?.cnpj} />
+        <MetaCard icon={MapPin} label="Local" value={project.address || '-'} />
+        <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
       </div>
-
-
-
 
       {/* Financial gateway module */}
       <FinancialGateway
@@ -116,15 +149,6 @@ const InternalProjectDetail = () => {
         blocksProduction={blocksProduction}
         blocksDelivery={blocksDelivery}
       />
-
-      {/* Meta cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-        <MetaCard icon={User} label="Cliente" value={client?.company || '-'} subtitle={client?.cnpj} />
-        <MetaCard icon={MapPin} label="Local" value={project.address || '-'} />
-        <MetaCard icon={Target} label="Etapa Atual" value={currentStage?.name || '-'} />
-        <MetaCard icon={Calendar} label="Prazo" value={format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })} mono />
-        <BudgetCard spent={getProjectSpent(project.id)} budget={project.budget} />
-      </div>
 
       {/* Project location map */}
       {project.latitude && project.longitude && (
@@ -150,7 +174,7 @@ const InternalProjectDetail = () => {
       </div>
 
       {/* Timeline - collapsible accordion */}
-      <Collapsible className="mb-8 rounded-xl border border-border/60 bg-card overflow-hidden">
+      <Collapsible className="mb-8 rounded-[6px] border border-border bg-card overflow-hidden">
         <CollapsibleTrigger className="flex items-center justify-between w-full px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
           <div className="flex items-center gap-2.5">
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
