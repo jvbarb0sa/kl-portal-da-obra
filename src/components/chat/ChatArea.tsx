@@ -307,6 +307,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
                         threadInfo={threadInfoMap[msg.id] || null}
                         onOpenThread={setThreadMessage}
                         readByProfiles={readByProfiles}
+                        totalRecipients={Math.max(0, conversation.members.length - 1)}
                       />
                     );
                   })}
