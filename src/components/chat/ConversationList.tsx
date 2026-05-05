@@ -44,46 +44,58 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   return (
     <div className="w-full flex flex-col h-full bg-black-haze-200 dark:bg-black-haze-900" style={{ borderRight: '1px solid hsl(var(--border))' }}>
       {/* Header */}
-      <div className="px-4 pt-4 pb-1">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Mensagens</h2>
-            {totalUnread > 0 && (
-              <span className="font-mono-data text-[10px] font-semibold text-destructive-foreground bg-destructive rounded-[6px] min-w-[18px] h-[18px] flex items-center justify-center px-1">
-                {totalUnread > 99 ? '99+' : totalUnread}
-              </span>
-            )}
-          </div>
+      <div className="px-3 pt-3.5 pb-2">
+        <div className="flex items-center justify-between mb-2.5 px-1">
+          <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Mensagens</h2>
           <button
             onClick={onNewConversation}
-            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="h-6 w-6 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa"
           >
-            <PenLine className="h-4 w-4" />
+            <PenLine className="h-3.5 w-3.5" />
           </button>
         </div>
 
+        {/* Search */}
+        <div className="relative mb-2">
+          <Search className="absolute h-3.5 w-3.5 text-muted-foreground/70 pointer-events-none" style={{ left: '9px', top: '50%', transform: 'translateY(-50%)' }} />
+          <input
+            type="text"
+            placeholder="Buscar conversa"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full h-8 outline-none focus:border-foreground/30 text-[12.5px] bg-background text-foreground placeholder:text-muted-foreground/70 transition-colors rounded-[6px] border border-border"
+            style={{ padding: '0 28px 0 28px' }}
+          />
+          {search && (
+            <button
+              onClick={() => setSearch('')}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+
         {/* Filter segmented */}
-        <div className="flex items-center gap-0.5 mb-2.5 p-0.5 rounded-[6px] bg-muted/50 border border-border">
+        <div className="flex items-center gap-px rounded-[6px] border border-border overflow-hidden">
           {filters.map((f) => {
             const active = filter === f.key;
             return (
               <button
                 key={f.key}
                 onClick={() => setFilter(f.key)}
-                className={`flex-1 h-6 px-2 rounded-[5px] text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${
+                className={`flex-1 h-7 px-1.5 text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${
                   active
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-foreground text-background'
+                    : 'bg-background text-muted-foreground hover:text-foreground hover:bg-muted/60'
                 }`}
               >
                 <span className="truncate">{f.label}</span>
                 {f.count && f.count > 0 ? (
                   <span
-                    className={`font-mono-data tabular-nums text-[10px] font-semibold leading-none ${
-                      active
-                        ? f.tone === 'warning' ? 'text-status-warning' : 'text-destructive'
-                        : 'text-muted-foreground/70'
+                    className={`font-mono-data tabular-nums text-[10.5px] font-semibold leading-none ${
+                      active ? 'text-background/70' : 'text-muted-foreground/60'
                     }`}
                   >
                     {f.count > 99 ? '99+' : f.count}
@@ -92,27 +104,6 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
               </button>
             );
           })}
-        </div>
-
-        {/* Search */}
-        <div className="relative mb-1">
-          <Search className="absolute h-3.5 w-3.5 text-muted-foreground" style={{ left: '11px', top: '50%', transform: 'translateY(-50%)' }} />
-          <input
-            type="text"
-            placeholder="Buscar conversa..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full outline-none text-[13px] bg-white dark:bg-black-haze-900 text-foreground placeholder:text-muted-foreground transition-colors rounded-[6px] border border-border"
-            style={{ padding: '7px 32px 7px 30px' }}
-          />
-          {search && (
-            <button
-              onClick={() => setSearch('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          )}
         </div>
       </div>
 

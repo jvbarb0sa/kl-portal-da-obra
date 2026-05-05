@@ -13,21 +13,15 @@ interface ConversationItemProps {
 function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conversation: ChatConversation; currentUserId: string; onlineUsers?: Set<string> }) {
   if (conversation.type === 'channel') {
     return (
-      <div
-        className="h-[44px] w-[44px] rounded-xl flex items-center justify-center flex-shrink-0"
-        style={{ background: 'linear-gradient(135deg, #e8472a, #d03d22)' }}
-      >
-        <Hash className="h-[18px] w-[18px] text-white" />
+      <div className="h-9 w-9 rounded-[6px] flex items-center justify-center flex-shrink-0 bg-primary/10 text-primary">
+        <Hash className="h-4 w-4" />
       </div>
     );
   }
   if (conversation.type === 'group') {
     return (
-      <div
-        className="h-[44px] w-[44px] rounded-xl flex items-center justify-center flex-shrink-0"
-        style={{ background: 'linear-gradient(135deg, hsl(var(--navy)), hsl(var(--navy-light)))' }}
-      >
-        <HardHat className="h-[18px] w-[18px] text-white/90" />
+      <div className="h-9 w-9 rounded-[6px] flex items-center justify-center flex-shrink-0 bg-muted text-muted-foreground">
+        <HardHat className="h-4 w-4" />
       </div>
     );
   }
@@ -35,11 +29,13 @@ function ConversationIcon({ conversation, currentUserId, onlineUsers }: { conver
   const isOnline = other ? onlineUsers?.has(other.userId) : false;
   return (
     <div className="relative">
-      <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-[44px] w-[44px] rounded-xl" initialsClassName="text-xs" />
-      <div
-        className="absolute -bottom-0.5 -right-0.5 h-[11px] w-[11px] rounded-full ring-[2.5px] ring-background"
-        style={{ background: isOnline ? '#34c759' : 'hsl(var(--muted-foreground) / 0.25)' }}
-      />
+      <UserAvatar avatarUrl={other?.avatarUrl} name={other?.profileName} className="h-9 w-9 rounded-[6px]" initialsClassName="text-[11px]" />
+      {isOnline && (
+        <div
+          className="absolute -bottom-0.5 -right-0.5 h-[9px] w-[9px] rounded-full ring-2 ring-background"
+          style={{ background: '#34c759' }}
+        />
+      )}
     </div>
   );
 }
@@ -71,66 +67,58 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-3 text-left transition-all duration-150 mx-1.5 rounded-xl relative group ${
+      className={`flex items-center gap-2.5 text-left transition-colors duration-100 mx-1.5 rounded-[6px] relative group ${
         isActive
-          ? 'bg-primary/[0.07] shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.12)]'
-          : 'hover:bg-muted/60'
+          ? 'bg-muted'
+          : 'hover:bg-muted/50'
       }`}
-      style={{ padding: '10px 12px', width: 'calc(100% - 12px)' }}
+      style={{ padding: '7px 9px', width: 'calc(100% - 12px)' }}
     >
-      {/* Active indicator bar */}
       {isActive && (
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-7 rounded-r-full bg-primary" />
+        <div className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r-sm bg-primary" />
       )}
 
       <ConversationIcon conversation={conversation} currentUserId={currentUserId} onlineUsers={onlineUsers} />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1 min-w-0">
             <span
-              className={`text-[13.5px] truncate ${hasUnread ? 'font-semibold text-foreground' : 'font-medium text-foreground/90'}`}
+              className={`text-[13px] truncate ${hasUnread ? 'font-semibold text-foreground' : 'font-medium text-foreground/85'}`}
             >
               {conversation.name}
             </span>
             {conversation.isPinned && (
-              <Pin className="h-2.5 w-2.5 text-muted-foreground/30 shrink-0 rotate-45" />
+              <Pin className="h-2.5 w-2.5 text-muted-foreground/40 shrink-0 rotate-45" />
             )}
           </div>
-          <span className={`text-[11px] flex-shrink-0 tabular-nums ${hasUnread ? 'text-primary font-semibold' : 'text-muted-foreground/50'}`}>
+          <span className={`font-mono-data text-[10.5px] flex-shrink-0 tabular-nums ${hasUnread ? 'text-foreground font-medium' : 'text-muted-foreground/60'}`}>
             {lastTime}
           </span>
         </div>
         {lastMsg && (
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <p className={`text-[12.5px] truncate flex-1 ${hasUnread ? 'text-foreground/70 font-medium' : 'text-muted-foreground/55'}`}>
+          <div className="flex items-center gap-1.5 mt-px">
+            <p className={`text-[12px] truncate flex-1 leading-snug ${hasUnread ? 'text-foreground/80' : 'text-muted-foreground/65'}`}>
               {preview}
             </p>
             {hasMention && (
-              <div
-                className="flex-shrink-0 flex items-center justify-center gap-0.5 rounded-[6px] bg-status-warning text-background"
-                style={{ minWidth: '24px', height: '20px', padding: '0 5px' }}
+              <span
+                className="flex-shrink-0 inline-flex items-center gap-0.5 rounded-[4px] px-1 h-[15px] text-status-warning bg-status-warning/12 border border-status-warning/30"
                 title={`${mentionCount} menção${mentionCount > 1 ? 'es' : ''} para você`}
               >
-                <AtSign className="h-2.5 w-2.5" strokeWidth={3} />
-                <span className="font-mono-data text-[10px] font-bold">{mentionCount}</span>
-              </div>
+                <AtSign className="h-2.5 w-2.5" strokeWidth={2.75} />
+                <span className="font-mono-data text-[10px] font-semibold leading-none">{mentionCount}</span>
+              </span>
             )}
             {hasUnread && !hasMention && (
-              <div
-                className="flex-shrink-0 flex items-center justify-center rounded-[6px] bg-destructive"
-                style={{ minWidth: '20px', height: '20px', padding: '0 5px' }}
-              >
-                <span className="font-mono-data text-[10px] font-bold text-destructive-foreground">{conversation.unreadCount}</span>
-              </div>
+              <span className="flex-shrink-0 inline-flex items-center justify-center rounded-[4px] px-1 min-w-[15px] h-[15px] bg-destructive text-destructive-foreground">
+                <span className="font-mono-data text-[10px] font-semibold leading-none">{conversation.unreadCount}</span>
+              </span>
             )}
             {hasUnread && hasMention && conversation.unreadCount > mentionCount && (
-              <div
-                className="flex-shrink-0 flex items-center justify-center rounded-[6px] bg-muted text-muted-foreground border border-border"
-                style={{ minWidth: '20px', height: '20px', padding: '0 5px' }}
-              >
-                <span className="font-mono-data text-[10px] font-bold">{conversation.unreadCount}</span>
-              </div>
+              <span className="flex-shrink-0 inline-flex items-center justify-center rounded-[4px] px-1 min-w-[15px] h-[15px] bg-muted text-muted-foreground border border-border">
+                <span className="font-mono-data text-[10px] font-semibold leading-none">{conversation.unreadCount}</span>
+              </span>
             )}
           </div>
         )}
