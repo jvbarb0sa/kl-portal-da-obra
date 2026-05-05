@@ -4,8 +4,6 @@ import { ptBR } from 'date-fns/locale';
 import { formatCurrency } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   Wallet, Plus, Upload, Shield, ShieldAlert, AlertTriangle,
   TrendingDown, ChevronDown, CalendarClock, Ban, PieChart
