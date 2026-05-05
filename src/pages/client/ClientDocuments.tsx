@@ -1,13 +1,12 @@
 import { motion } from 'framer-motion';
 import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
-import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { FileDown, FolderOpen, Upload, Search, FileText } from 'lucide-react';
+import { Upload, Search, FileText } from 'lucide-react';
 
 const container = {
   animate: { transition: { staggerChildren: 0.06 } },
@@ -60,16 +59,17 @@ const ClientDocuments = () => {
 
   return (
     <div className="p-5 md:p-8 space-y-6">
-      <motion.div {...fadeUp}>
-        <PageHero title="Documentos" subtitle="Biblioteca operacional dos seus projetos" icon={<FolderOpen />}>
-          <div className="flex items-center gap-3">
-            <HeroStatChip label="Docs" value={clientDocuments.length} icon={<FileDown />} />
-            <Button size="sm" onClick={() => setOpen(true)} className="gap-2">
-              <Upload className="h-4 w-4" />
-              Enviar
-            </Button>
-          </div>
-        </PageHero>
+      <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Documentos</h1>
+          <p className="text-xs text-muted-foreground font-mono-data mt-1">
+            {clientDocuments.length} {clientDocuments.length === 1 ? 'arquivo' : 'arquivos'} · {clientProjects.length} {clientProjects.length === 1 ? 'projeto' : 'projetos'}
+          </p>
+        </div>
+        <Button size="sm" onClick={() => setOpen(true)} className="gap-1.5 h-8 text-xs">
+          <Upload className="h-3.5 w-3.5" />
+          Enviar
+        </Button>
       </motion.div>
 
       <motion.div variants={container} initial="initial" animate="animate" className="space-y-4">
@@ -105,36 +105,21 @@ const ClientDocuments = () => {
         {/* Document list or empty state */}
         <motion.div variants={fadeUp}>
           {filtered.length === 0 ? (
-            <div className="border border-dashed border-border rounded-[6px] flex flex-col items-center justify-center py-20 text-center">
-              <div className="h-14 w-14 rounded-[6px] bg-primary/5 flex items-center justify-center mb-4">
-                <FileText className="h-7 w-7 text-primary/30" />
-              </div>
-              <h3 className="text-[15px] font-semibold text-foreground mb-1">
+            <div className="border border-dashed border-border rounded-[6px] py-16 text-center">
+              <FileText className="h-6 w-6 text-muted-foreground/40 mx-auto mb-3" />
+              <p className="text-sm font-medium text-foreground mb-1">
                 {search || filter !== 'all' ? 'Nenhum documento encontrado' : 'Nenhum documento disponível'}
-              </h3>
-              <p className="text-[13px] text-muted-foreground/60 max-w-[380px]">
+              </p>
+              <p className="text-xs text-muted-foreground max-w-[360px] mx-auto">
                 {search || filter !== 'all'
-                  ? 'Tente alterar os filtros ou a busca para encontrar o que procura.'
+                  ? 'Ajuste os filtros ou a busca.'
                   : 'Os documentos do seu projeto aparecerão aqui quando forem enviados pela equipe.'}
               </p>
             </div>
           ) : (
-            <>
-              <div className="surface-primary overflow-hidden">
-                <DocumentList documents={filtered} canDelete={false} />
-              </div>
-              {filtered.length > 0 && filtered.length <= 3 && clientDocuments.length <= 3 && (
-                <div className="flex items-center gap-3 bg-card border border-border rounded-[6px] px-5 py-4 mt-4">
-                  <div className="h-9 w-9 rounded-[6px] bg-primary/10 flex items-center justify-center shrink-0">
-                    <Upload className="h-4 w-4 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-foreground">Precisa enviar um documento?</p>
-                    <p className="text-[12px] text-muted-foreground">Clique em "Enviar" para fazer upload de contratos, projetos ou relatórios.</p>
-                  </div>
-                </div>
-              )}
-            </>
+            <div className="surface-primary overflow-hidden">
+              <DocumentList documents={filtered} canDelete={false} />
+            </div>
           )}
         </motion.div>
       </motion.div>
