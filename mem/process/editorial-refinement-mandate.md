@@ -97,3 +97,10 @@ Ordem obrigatória em qualquer refino:
 1. Remover ruído, decoração, redundância
 2. Simplificar o que ficou
 3. Só então considerar adicionar — e só se passar nas 6 dimensões
+
+## Definição de "modernizar" (não confundir com efeito)
+Modernizar neste produto **significa**: mais precisão, mais controle, mais legibilidade, mais hierarquia, mais coerência, mais confiança.
+
+Modernizar **não significa**: mais brilho, mais blur, mais gradiente, mais animação, mais vazio.
+
+Se o "moderno" proposto cair na segunda lista, é regressão estética disfarçada — descarte.
