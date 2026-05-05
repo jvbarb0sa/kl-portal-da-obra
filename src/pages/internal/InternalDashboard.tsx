@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { differenceInDays, format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
@@ -94,12 +93,6 @@ function SectionHeader({ icon: Icon, title, action }: { icon: React.ElementType;
       {action}
     </div>
   );
-}
-
-/* ── Animated Counter Text ── */
-function AnimatedNumber({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
-  const animated = useCountUp(value, 900);
-  return <>{prefix}{animated.toLocaleString('pt-BR')}{suffix}</>;
 }
 
 /* ── Main ── */
