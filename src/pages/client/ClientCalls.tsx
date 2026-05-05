@@ -2,15 +2,12 @@ import { motion } from 'framer-motion';
 import { useProjectStore } from '@/stores/projectStore';
 import { useAddCall } from '@/hooks/useSupabaseMutations';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
-import { PageHero, HeroStatChip } from '@/components/PageHero';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -18,7 +15,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Calendar, Phone, Plus, Loader2, Clock, CheckCircle2, XCircle, Search } from 'lucide-react';
+import { Phone, Plus, Loader2, Clock, CheckCircle2, XCircle, Search } from 'lucide-react';
 
 const statusConfig: Record<string, { label: string; icon: typeof Clock; variant: 'default' | 'secondary' | 'outline' | 'destructive' }> = {
   scheduled: { label: 'Agendada', icon: Clock, variant: 'default' },
@@ -92,37 +89,36 @@ const ClientCalls = () => {
   if (!ready) return <PageSkeleton variant="cards" />;
 
   return (
-    <div className="p-5 md:p-8 space-y-6">
-      <motion.div {...fadeUp}>
-        <PageHero title="Chamadas" subtitle="Agenda de alinhamento e acompanhamento" icon={<Phone />}>
-          <div className="flex items-center gap-3">
-            {clientCalls.length > 0 && (
-              <HeroStatChip label="Agendadas" value={scheduled.length} icon={<Calendar />} />
-            )}
-            <Button size="sm" onClick={() => setDialogOpen(true)} className="gap-1.5">
-              <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Solicitar</span>
-            </Button>
+    <div className="p-5 md:p-8 space-y-4">
+      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
+        <div>
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Chamadas</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5">Agenda de alinhamento e acompanhamento</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="font-mono-data text-[12px] text-muted-foreground">
+            <span className="tabular-nums text-foreground">{scheduled.length}</span> agendadas
+            <span className="text-muted-foreground/60"> · </span>
+            <span className="tabular-nums text-foreground">{past.length}</span> históricas
           </div>
-        </PageHero>
+          <Button size="sm" onClick={() => setDialogOpen(true)} className="h-8 gap-1.5">
+            <Plus className="h-3.5 w-3.5" /> Solicitar
+          </Button>
+        </div>
       </motion.div>
 
       {clientCalls.length === 0 ? (
         <motion.div {...fadeUp} transition={{ delay: 0.1 }}>
-          <Card className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="h-14 w-14 rounded-[6px] bg-primary/5 flex items-center justify-center mb-4">
-                <Phone className="h-7 w-7 text-primary/30" />
-              </div>
-              <h3 className="text-[15px] font-semibold text-foreground mb-1">Nenhuma chamada registrada</h3>
-              <p className="text-[13px] text-muted-foreground max-w-[340px] mb-5">
-                Solicite uma chamada para alinhar com a equipe técnica sobre o andamento da obra.
-              </p>
-              <Button size="sm" onClick={() => setDialogOpen(true)} className="gap-1.5">
-                <Plus className="h-3.5 w-3.5" /> Solicitar chamada
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="rounded-[6px] border border-dashed border-border bg-card py-14 px-6 flex flex-col items-center text-center">
+            <Phone className="h-5 w-5 text-muted-foreground/40 mb-3" />
+            <p className="text-[13px] font-medium text-foreground mb-1">Nenhuma chamada registrada</p>
+            <p className="text-[12px] text-muted-foreground max-w-[340px] mb-4">
+              Solicite uma chamada para alinhar com a equipe técnica.
+            </p>
+            <Button size="sm" variant="outline" onClick={() => setDialogOpen(true)} className="h-8 gap-1.5">
+              <Plus className="h-3.5 w-3.5" /> Solicitar chamada
+            </Button>
+          </div>
         </motion.div>
       ) : (
         <motion.div variants={container} initial="initial" animate="animate" className="space-y-4">
@@ -134,7 +130,7 @@ const ClientCalls = () => {
                 placeholder="Buscar chamada…"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="pl-9 h-9 text-[13px] bg-card border-border placeholder:text-muted-foreground"
+                className="pl-9 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground"
               />
             </div>
           </motion.div>
@@ -146,126 +142,83 @@ const ClientCalls = () => {
                   <Clock className="h-3.5 w-3.5" />
                   Agendadas
                   {scheduled.length > 0 && (
-                    <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">{scheduled.length}</Badge>
+                    <span className="ml-1 font-mono-data text-[11px] text-muted-foreground tabular-nums">{scheduled.length}</span>
                   )}
                 </TabsTrigger>
                 <TabsTrigger value="history" className="gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Histórico
                   {past.length > 0 && (
-                    <Badge variant="outline" className="ml-1 h-5 px-1.5 text-[10px]">{past.length}</Badge>
+                    <span className="ml-1 font-mono-data text-[11px] text-muted-foreground tabular-nums">{past.length}</span>
                   )}
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="scheduled" className="space-y-3">
+              <TabsContent value="scheduled" className="space-y-2">
                 {scheduled.length === 0 ? (
-                  <Card className="border-dashed">
-                    <CardContent className="py-12 flex flex-col items-center text-center">
-                      <Clock className="h-5 w-5 text-muted-foreground/30 mb-2" />
-                      <p className="text-sm text-muted-foreground">
-                        {search ? 'Nenhuma chamada agendada corresponde à busca.' : 'Nenhuma chamada agendada no momento.'}
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <div className="rounded-[6px] border border-dashed border-border bg-card py-10 text-center">
+                    <p className="text-[13px] text-muted-foreground">
+                      {search ? 'Nenhuma chamada agendada corresponde à busca.' : 'Nenhuma chamada agendada no momento.'}
+                    </p>
+                  </div>
                 ) : (
-                  <motion.div variants={container} initial="initial" animate="animate" className="space-y-3">
+                  <motion.div variants={container} initial="initial" animate="animate" className="rounded-[6px] border border-border bg-card divide-y divide-border overflow-hidden">
                     {scheduled.map((call) => {
                       const project = clientProjects.find(p => p.id === call.projectId);
                       return (
-                        <motion.div key={call.id} variants={fadeUp}>
- <Card className="group hover:border-foreground/15 hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out active:scale-[0.985]">
-                            <CardContent className="flex items-center gap-4 p-4 md:p-5">
-                              <div className="h-10 w-10 rounded-[6px] bg-primary/8 flex items-center justify-center shrink-0">
-                                <Phone className="h-4 w-4 text-primary/70" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-0.5">
-                                  <p className="text-[13px] font-semibold text-foreground truncate">{call.title}</p>
-                                  <Badge variant="default" className="text-[10px] h-5 shrink-0">Agendada</Badge>
-                                </div>
-                                <p className="text-[11px] text-muted-foreground">
-                                  {project?.name}{call.notes ? ` · ${call.notes}` : ''}
-                                </p>
-                              </div>
-                              <Separator orientation="vertical" className="h-8 hidden md:block" />
-                              <div className="text-right shrink-0">
-                                <p className="text-[13px] font-semibold text-foreground tabular-nums">
-                                  {format(new Date(call.date), "dd MMM", { locale: ptBR })}
-                                </p>
-                                <p className="text-[11px] text-muted-foreground tabular-nums">
-                                  {format(new Date(call.date), "HH:mm")}
-                                </p>
-                              </div>
-                            </CardContent>
-                          </Card>
+                        <motion.div key={call.id} variants={fadeUp} className="flex items-center gap-4 px-4 py-3 hover:bg-accent/40 transition-colors">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[13px] font-medium text-foreground truncate">{call.title}</p>
+                            <p className="text-[11px] text-muted-foreground truncate">
+                              {project?.name}{call.notes ? ` · ${call.notes}` : ''}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0 font-mono-data">
+                            <p className="text-[13px] text-foreground tabular-nums">
+                              {format(new Date(call.date), "dd MMM", { locale: ptBR })}
+                            </p>
+                            <p className="text-[11px] text-muted-foreground tabular-nums">
+                              {format(new Date(call.date), "HH:mm")}
+                            </p>
+                          </div>
                         </motion.div>
                       );
                     })}
-                    {scheduled.length <= 2 && (
-                      <motion.div variants={fadeUp}>
-                        <div className="flex items-center gap-3 bg-card border border-border rounded-[6px] px-5 py-4">
-                          <div className="h-9 w-9 rounded-[6px] bg-primary/10 flex items-center justify-center shrink-0">
-                            <Plus className="h-4 w-4 text-primary" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[13px] font-semibold text-foreground">Precisa alinhar com a equipe?</p>
-                            <p className="text-[12px] text-muted-foreground">Solicite uma chamada para discutir andamento, dúvidas ou decisões.</p>
-                          </div>
-                          <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)} className="shrink-0">Solicitar</Button>
-                        </div>
-                      </motion.div>
-                    )}
                   </motion.div>
                 )}
               </TabsContent>
 
-              <TabsContent value="history" className="space-y-3">
+              <TabsContent value="history" className="space-y-2">
                 {past.length === 0 ? (
-                  <Card className="border-dashed">
-                    <CardContent className="py-12 flex flex-col items-center text-center">
-                      <CheckCircle2 className="h-5 w-5 text-muted-foreground/30 mb-2" />
-                      <p className="text-sm text-muted-foreground">
-                        {search ? 'Nenhuma chamada no histórico corresponde à busca.' : 'Nenhuma chamada no histórico.'}
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <div className="rounded-[6px] border border-dashed border-border bg-card py-10 text-center">
+                    <p className="text-[13px] text-muted-foreground">
+                      {search ? 'Nenhuma chamada no histórico corresponde à busca.' : 'Nenhuma chamada no histórico.'}
+                    </p>
+                  </div>
                 ) : (
-                  <Card>
-                    <CardContent className="p-0 divide-y divide-border">
-                      {past.map((call, i) => {
-                        const project = clientProjects.find(p => p.id === call.projectId);
-                        const config = statusConfig[call.status] || statusConfig.completed;
-                        const StatusIcon = config.icon;
-                        return (
-                          <motion.div
-                            key={call.id}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.04, duration: 0.22 }}
-                            className="flex items-center gap-4 px-4 md:px-5 py-3.5 hover:bg-muted/30 transition-colors"
-                          >
-                            <div className="flex-1 min-w-0">
-                              <p className="text-[13px] font-medium text-foreground">{call.title}</p>
-                              <p className="text-[11px] text-muted-foreground">{project?.name}</p>
-                            </div>
-                            <Badge variant={config.variant} className="gap-1 text-[10px] h-5 shrink-0">
-                              <StatusIcon className="h-3 w-3" />
-                              {config.label}
-                            </Badge>
-                            <div className="text-right shrink-0">
-                              <p className="text-[12px] text-muted-foreground tabular-nums">
-                                {format(new Date(call.date), "dd/MM/yy")}
-                              </p>
-                              {call.duration && (
-                                <p className="text-[10px] text-muted-foreground/60 tabular-nums">{call.duration}min</p>
-                              )}
-                            </div>
-                          </motion.div>
-                        );
-                      })}
-                    </CardContent>
-                  </Card>
+                  <div className="rounded-[6px] border border-border bg-card divide-y divide-border overflow-hidden">
+                    {past.map((call) => {
+                      const project = clientProjects.find(p => p.id === call.projectId);
+                      const config = statusConfig[call.status] || statusConfig.completed;
+                      return (
+                        <div key={call.id} className="flex items-center gap-4 px-4 py-3 hover:bg-accent/40 transition-colors">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[13px] font-medium text-foreground truncate">{call.title}</p>
+                            <p className="text-[11px] text-muted-foreground truncate">{project?.name}</p>
+                          </div>
+                          <Badge variant={config.variant} className="text-[10px] h-5 shrink-0">{config.label}</Badge>
+                          <div className="text-right shrink-0 font-mono-data">
+                            <p className="text-[12px] text-muted-foreground tabular-nums">
+                              {format(new Date(call.date), "dd/MM/yy")}
+                            </p>
+                            {call.duration && (
+                              <p className="text-[10px] text-muted-foreground/60 tabular-nums">{call.duration}min</p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </TabsContent>
             </Tabs>
