@@ -17,7 +17,6 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { PageHero } from '@/components/PageHero';
 import { UserAvatar } from '@/components/UserAvatar';
 import { motion } from 'framer-motion';
 import {
@@ -42,9 +41,9 @@ const portalRoleLabels: Record<string, string> = {
 
 function StatusBadgeUser({ status }: { status: ManagedUserStatus }) {
   const config = {
-    active: { label: 'Ativo', className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' },
-    invited: { label: 'Convidado', className: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' },
-    banned: { label: 'Suspenso', className: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20' },
+    active: { label: 'Ativo', className: 'bg-status-success/10 text-status-success border-status-success/20' },
+    invited: { label: 'Convidado', className: 'bg-status-warning/10 text-status-warning border-status-warning/20' },
+    banned: { label: 'Suspenso', className: 'bg-destructive/10 text-destructive border-destructive/20' },
   }[status];
 
   return (
@@ -178,63 +177,64 @@ export default function InternalUsers() {
   const bannedCount = users.filter(u => u.status === 'banned').length;
 
   return (
-    <div className="p-5 md:p-7 space-y-6">
-      <PageHero title="Gestão de Usuários" subtitle={`${totalUsers} usuários cadastrados`}>
-        <Button onClick={() => setWizardOpen(true)} className="gap-2" size={isMobile ? 'sm' : 'default'}>
-          <UserPlus className="h-4 w-4" />
-          <span className="hidden sm:inline">Convidar Usuário</span>
-          <span className="sm:hidden">Convidar</span>
+    <div className="p-5 md:p-8 space-y-5">
+      {/* Dense single-line header */}
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
+        <div className="flex items-baseline gap-4 flex-wrap">
+          <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
+            Usuários
+          </h1>
+          <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
+            <span><span className="font-mono-data text-foreground">{isLoading ? '–' : totalUsers}</span> total</span>
+            <span className="text-border">·</span>
+            <span><span className="font-mono-data text-foreground">{isLoading ? '–' : activeCount}</span> ativos</span>
+            <span className="text-border">·</span>
+            <span><span className="font-mono-data text-foreground">{isLoading ? '–' : invitedCount}</span> convidados</span>
+            {bannedCount > 0 && (
+              <>
+                <span className="text-border">·</span>
+                <span><span className="font-mono-data text-destructive">{bannedCount}</span> suspensos</span>
+              </>
+            )}
+          </div>
+        </div>
+        <Button onClick={() => setWizardOpen(true)} size="sm" className="h-8 gap-1.5 rounded-[6px] self-start md:self-auto">
+          <UserPlus className="h-3.5 w-3.5" />
+          Convidar usuário
         </Button>
-      </PageHero>
-
-      {/* Summary Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {[
-          { label: 'Total', value: totalUsers, icon: Users, color: 'text-foreground' },
-          { label: 'Ativos', value: activeCount, icon: CheckCircle2, color: 'text-emerald-600 dark:text-emerald-400' },
-          { label: 'Convidados', value: invitedCount, icon: Clock, color: 'text-amber-600 dark:text-amber-400' },
-          { label: 'Suspensos', value: bannedCount, icon: Ban, color: 'text-red-600 dark:text-red-400' },
-        ].map((item, i) => (
-          <motion.div
-            key={item.label}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, delay: i * 0.05 }}
-            className="panel px-4 py-3 flex items-center gap-3"
-          >
-            <div className="w-8 h-8 rounded-md bg-secondary flex items-center justify-center shrink-0">
-              <item.icon className={`h-4 w-4 ${item.color}`} />
-            </div>
-            <div>
-              <p className="text-[22px] font-bold font-mono-data leading-none">{isLoading ? '-' : item.value}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">{item.label}</p>
-            </div>
-          </motion.div>
-        ))}
       </div>
 
-      {/* Tabs */}
-      <Tabs value={tab} onValueChange={setTab}>
-        <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
-          <TabsList className="w-max">
-            {statusTabs.map((t) => (
-              <TabsTrigger key={t.value} value={t.value} className="text-xs md:text-sm gap-1.5">
-                <t.icon className="h-3.5 w-3.5" />
-                {t.label} ({counts(t.value)})
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-      </Tabs>
+      {/* Status filter chips */}
+      <div className="flex items-center gap-1 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
+        {statusTabs.map((t) => {
+          const active = tab === t.value;
+          return (
+            <button
+              key={t.value}
+              onClick={() => setTab(t.value)}
+              className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium inline-flex items-center gap-1.5 border transition-colors shrink-0 ${
+                active
+                  ? 'bg-foreground text-background border-foreground'
+                  : 'bg-transparent text-muted-foreground border-border hover:text-foreground hover:border-foreground/30'
+              }`}
+            >
+              {t.label}
+              <span className={`font-mono-data text-[11px] ${active ? 'opacity-70' : 'opacity-60'}`}>
+                {counts(t.value)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* Filters row */}
-      <div className="flex flex-col md:flex-row gap-3">
+      <div className="flex flex-col md:flex-row gap-2">
         <div className="relative md:max-w-xs flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nome, email ou empresa..." className="pl-9" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar nome, email ou empresa" className="pl-8 h-8 text-[13px] rounded-[6px]" />
         </div>
         <Select value={companyFilter} onValueChange={setCompanyFilter}>
-          <SelectTrigger className="w-full md:w-[200px]">
+          <SelectTrigger className="w-full md:w-[200px] h-8 text-[13px] rounded-[6px]">
             <Building2 className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
             <SelectValue placeholder="Empresa" />
           </SelectTrigger>
@@ -246,7 +246,7 @@ export default function InternalUsers() {
           </SelectContent>
         </Select>
         <Select value={roleFilter} onValueChange={setRoleFilter}>
-          <SelectTrigger className="w-full md:w-[160px]">
+          <SelectTrigger className="w-full md:w-[160px] h-8 text-[13px] rounded-[6px]">
             <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
             <SelectValue placeholder="Tipo" />
           </SelectTrigger>
