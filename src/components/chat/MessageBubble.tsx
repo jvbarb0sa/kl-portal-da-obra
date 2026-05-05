@@ -537,7 +537,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                   {isEdited && (
                    <span className="text-[10px] italic" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : 'hsl(var(--muted-foreground))' }}>editado</span>
                   )}
-                  <span className="text-[10.5px] font-mono-data tabular-nums" style={{ color: isMine ? 'rgba(255,255,255,0.65)' : 'hsl(var(--muted-foreground))' }}>{time}</span>
+                  <span className="text-[10.5px] font-mono-data tabular-nums" style={{ color: isMine ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.85)' }}>{time}</span>
                   {isMine && (
                     <ReadReceiptIndicator
                       readBy={message.readBy}
