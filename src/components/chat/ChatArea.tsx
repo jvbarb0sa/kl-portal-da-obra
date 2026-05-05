@@ -20,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { ChevronDown, ChevronRight, ChevronUp, HardHat, Search, Pin, Loader2, Users, X } from 'lucide-react';
+import { AtSign, ChevronDown, ChevronRight, ChevronUp, HardHat, Search, Pin, Loader2, Users, X } from 'lucide-react';
 
 interface ChatAreaProps {
   conversation: ChatConversation;
@@ -187,6 +187,17 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
   const isGroup = conversation.type !== 'direct';
   const otherMember = !isGroup ? conversation.members.find((m) => m.userId !== currentUserId) : null;
   const subtitle = isGroup ? `${conversation.members.length} membros` : undefined;
+  const mentionCount = conversation.mentionCount || 0;
+
+  const scrollToFirstMention = useCallback(() => {
+    if (!currentUserName) return;
+    const target = topLevelMessages.find((m) =>
+      m.type === 'text' && m.content.toLowerCase().includes(`@${currentUserName.toLowerCase()}`)
+    );
+    if (target) {
+      document.querySelector(`[data-message-id="${target.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [topLevelMessages, currentUserName]);
 
   return (
     <div className="flex-1 flex min-w-0 h-full">
@@ -278,6 +289,24 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
             </div>
           ))}
         </div>
+      )}
+
+      {/* Mention alert banner */}
+      {mentionCount > 0 && (
+        <button
+          type="button"
+          onClick={scrollToFirstMention}
+          className="flex items-center justify-between gap-3 px-4 py-2 border-b border-status-warning/20 bg-status-warning/5 hover:bg-status-warning/10 transition-colors text-left"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AtSign className="h-3.5 w-3.5 text-status-warning flex-shrink-0" strokeWidth={2.5} />
+            <span className="text-[12px] font-semibold text-status-warning">
+              <span className="font-mono-data">{mentionCount}</span> {mentionCount === 1 ? 'menção a você' : 'menções a você'}
+            </span>
+            <span className="text-[11px] text-muted-foreground truncate">— toque para ver</span>
+          </div>
+          <ChevronRight className="h-3.5 w-3.5 text-status-warning flex-shrink-0" />
+        </button>
       )}
 
       {/* Messages area */}

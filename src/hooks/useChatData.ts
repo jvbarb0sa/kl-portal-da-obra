@@ -21,6 +21,7 @@ export interface ChatConversation {
     type: string;
   };
   unreadCount: number;
+  mentionCount: number;
 }
 
 export interface ChatMember {
@@ -75,6 +76,8 @@ export function useChatData() {
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalUnread, setTotalUnread] = useState(0);
+  const [totalMentions, setTotalMentions] = useState(0);
+  const currentUserNameRef = useRef<string>('');
 
   // Profile cache to avoid repeated lookups
   const profileCache = useRef<Record<string, { name: string; title: string; avatar: string | null }>>({});
@@ -102,6 +105,13 @@ export function useChatData() {
     }
 
     try {
+      // Cache current user's full name for mention matching
+      if (!currentUserNameRef.current) {
+        const me = await fetchProfile(userId);
+        currentUserNameRef.current = me.name || '';
+      }
+      const myName = currentUserNameRef.current;
+
       // Get all conversation_members for this user
       const { data: memberRows, error: memberErr } = await supabase
         .from('conversation_members')
@@ -172,23 +182,38 @@ export function useChatData() {
 
       const unreadPromises = convIds.map(async (convId) => {
         const lastReadAt = membershipMap[convId];
-        if (!lastReadAt || !lastMessageMap[convId]) return { convId, count: 0 };
-        const { count } = await supabase
+        if (!lastReadAt || !lastMessageMap[convId]) return { convId, count: 0, mentions: 0 };
+        const baseQuery = supabase
           .from('messages')
           .select('id', { count: 'exact', head: true })
           .eq('conversation_id', convId)
           .is('deleted_at', null)
           .gt('created_at', lastReadAt)
           .neq('sender_id', userId);
-        return { convId, count: count || 0 };
+        const mentionQuery = myName
+          ? supabase
+              .from('messages')
+              .select('id', { count: 'exact', head: true })
+              .eq('conversation_id', convId)
+              .is('deleted_at', null)
+              .gt('created_at', lastReadAt)
+              .neq('sender_id', userId)
+              .ilike('content', `%@${myName}%`)
+          : Promise.resolve({ count: 0 } as { count: number | null });
+        const [{ count }, mentionRes] = await Promise.all([baseQuery, mentionQuery]);
+        return { convId, count: count || 0, mentions: mentionRes?.count || 0 };
       });
 
       const unreadResults = await Promise.all(unreadPromises);
       const unreadMap: Record<string, number> = {};
+      const mentionMap: Record<string, number> = {};
       let unreadTotal = 0;
-      for (const { convId, count } of unreadResults) {
+      let mentionTotal = 0;
+      for (const { convId, count, mentions } of unreadResults) {
         unreadMap[convId] = count;
+        mentionMap[convId] = mentions;
         unreadTotal += count;
+        mentionTotal += mentions;
       }
 
       // Build conversation list
@@ -234,6 +259,7 @@ export function useChatData() {
           members: memberProfiles,
           lastMessage,
           unreadCount: unreadMap[conv.id] || 0,
+          mentionCount: mentionMap[conv.id] || 0,
         };
       });
 
@@ -248,6 +274,7 @@ export function useChatData() {
 
       setConversations(convList);
       setTotalUnread(unreadTotal);
+      setTotalMentions(mentionTotal);
       setLoading(false);
     } catch (err) {
       console.error('Error fetching conversations:', err);
@@ -287,7 +314,7 @@ export function useChatData() {
     };
   }, [userId, fetchConversations]);
 
-  return { conversations, loading, totalUnread, refetch: fetchConversations };
+  return { conversations, loading, totalUnread, totalMentions, refetch: fetchConversations };
 }
 
 /* ────────── Messages Hook ────────── */

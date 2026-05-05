@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ConversationItem } from './ConversationItem';
 import { ChatConversation } from '@/hooks/useChatData';
-import { Search, PenLine, Loader2, MessageSquare, X } from 'lucide-react';
+import { Search, PenLine, Loader2, MessageSquare, X, AtSign } from 'lucide-react';
 
-type Filter = 'all' | 'unread' | 'groups';
+type Filter = 'all' | 'unread' | 'mentions' | 'groups';
 
 interface ConversationListProps {
   conversations: ChatConversation[];
@@ -23,6 +23,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   const filtered = conversations.filter((c) => {
     if (search && !(c.name || '').toLowerCase().includes(search.toLowerCase())) return false;
     if (filter === 'unread') return c.unreadCount > 0;
+    if (filter === 'mentions') return (c.mentionCount || 0) > 0;
     if (filter === 'groups') return c.type === 'group' || c.type === 'channel';
     return true;
   });
@@ -31,10 +32,12 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   const unpinned = filtered.filter((c) => !c.isPinned);
 
   const totalUnread = conversations.reduce((s, c) => s + c.unreadCount, 0);
+  const totalMentions = conversations.reduce((s, c) => s + (c.mentionCount || 0), 0);
 
-  const filters: { key: Filter; label: string; count?: number }[] = [
+  const filters: { key: Filter; label: string; count?: number; tone?: 'destructive' | 'warning' }[] = [
     { key: 'all', label: 'Todas' },
-    { key: 'unread', label: 'Não lidas', count: totalUnread || undefined },
+    { key: 'unread', label: 'Não lidas', count: totalUnread || undefined, tone: 'destructive' },
+    { key: 'mentions', label: '@você', count: totalMentions || undefined, tone: 'warning' },
     { key: 'groups', label: 'Grupos' },
   ];
 
@@ -72,10 +75,15 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
                   : 'border border-border bg-transparent text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
             >
+              {f.key === 'mentions' && <AtSign className="h-3 w-3" />}
               {f.label}
               {f.count && f.count > 0 && (
                 <span className={`font-mono-data text-[10px] font-semibold rounded-[6px] min-w-[16px] h-[14px] flex items-center justify-center px-1 ${
-                  filter === f.key ? 'bg-background/20 text-background' : 'bg-destructive text-destructive-foreground'
+                  filter === f.key
+                    ? 'bg-background/20 text-background'
+                    : f.tone === 'warning'
+                    ? 'bg-status-warning text-background'
+                    : 'bg-destructive text-destructive-foreground'
                 }`}>
                   {f.count}
                 </span>
