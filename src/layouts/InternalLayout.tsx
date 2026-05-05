@@ -21,31 +21,28 @@ import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, L
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
-const visaoGeralItems = [
+const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
-];
-
-const operacaoItems = [
   { title: 'Projetos', url: '/internal/projects', icon: HardHat, badgeKey: 'projects' as const },
-  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
-  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
-  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
-];
-
-const financeiroItems = [
   { title: 'Custos', url: '/internal/costs', icon: Calculator },
 ];
 
 const gestaoItems = [
   { title: 'Equipe', url: '/internal/team', icon: Users },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
+  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
+  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
+  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
+  { title: 'Social HUB', url: '/internal/social-hub', icon: Megaphone },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
-const inteligenciaItems = [
-  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
-  { title: 'Social Hub', url: '/internal/social-hub', icon: Megaphone },
-];
+const socialHubNewTagExpiresAt = new Date('2026-05-13T23:59:59-03:00').getTime();
+
+function shouldShowSocialHubNewTag() {
+  return Date.now() <= socialHubNewTagExpiresAt;
+}
 
 type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
 
@@ -53,12 +50,12 @@ function MenuBadge({ count }: { count: number }) {
   if (!count) return null;
   return (
     <span
-      className="ml-auto flex items-center justify-center font-mono-data text-[10px] font-semibold leading-none tabular-nums"
+      className="ml-auto flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums"
       style={{
-        height: 18, minWidth: 20, borderRadius: 6, padding: '0 6px',
-        backgroundColor: 'rgba(232,71,42,0.14)',
-        color: '#ff9a78',
-        border: '1px solid rgba(232,71,42,0.24)',
+        height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
+        backgroundColor: 'rgba(232,71,42,0.85)',
+        color: '#fff',
+        border: '1px solid rgba(232,71,42,0.4)',
       }}
     >
       {count > 99 ? '99+' : count}
@@ -70,35 +67,44 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
   const location = useLocation();
   const { user } = useAuth();
   const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
-  const isSocialHub = item.title === 'Social Hub';
+  const isSocialHub = item.title === 'Social HUB';
   const normalizedEmail = normalizeEmail(user?.email);
   const socialHubRestricted = isSocialHub && !canAccessSocialHub(normalizedEmail);
+  const showSocialHubNewTag = isSocialHub && !socialHubRestricted && shouldShowSocialHubNewTag();
 
   const navContent = (
     <SidebarMenuItem className="mx-2">
       <SidebarMenuButton asChild>
         <NavLink
           to={item.url}
-          className="relative flex items-center gap-[10px] px-3.5 h-[34px] rounded-[6px] text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.045)] hover:!text-white overflow-hidden focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[rgba(232,71,42,0.45)]"
+          className="relative flex items-center gap-[10px] px-3 py-[7px] rounded-md text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white overflow-hidden"
           activeClassName=""
           style={{
-            color: isActive ? 'rgba(255,255,255,0.94)' : 'rgba(226,232,240,0.66)',
-            background: isActive ? 'rgba(255,255,255,0.06)' : 'transparent',
+            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.65)',
+            background: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
             fontWeight: isActive ? 600 : 500,
-            transition: 'background-color 140ms ease, color 140ms ease',
+            transition: 'all 180ms ease',
           }}
         >
           {isActive && (
             <span
-              aria-hidden
-              className="absolute left-0 top-[7px] bottom-[7px] rounded-full"
-              style={{ width: '2px', backgroundColor: '#e8472a' }}
+              className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-sm"
+              style={{
+                width: '3px',
+                height: '55%',
+                backgroundColor: '#e8472a',
+              }}
             />
           )}
-          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.7, transition: 'opacity 140ms ease' }} />
+          <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.85, transition: 'opacity 180ms ease' }} />
           {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
           {!collapsed && socialHubRestricted && (
             <Lock className="h-3 w-3 shrink-0" style={{ color: 'rgba(255,255,255,0.45)' }} aria-label="Acesso restrito" />
+          )}
+          {!collapsed && showSocialHubNewTag && (
+            <span className="rounded-[6px] border border-primary/70 bg-primary/25 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none text-primary">
+              new
+            </span>
           )}
           {!collapsed && badgeCount !== undefined && <MenuBadge count={badgeCount} />}
         </NavLink>
@@ -125,20 +131,11 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
 function NavSection({ label, items, collapsed, badgeCounts }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }> }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel
-        className="uppercase px-5 pt-5 pb-2.5"
-        style={{
-          fontSize: '10.5px',
-          lineHeight: 1,
-          letterSpacing: '0.085em',
-          fontWeight: 650,
-          color: 'rgba(226,232,240,0.42)',
-        }}
-      >
+      <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
-        <SidebarMenu className="gap-[2px]">
+        <SidebarMenu>
           {items.map((item) => (
             <SidebarNavItem
               key={item.title}
@@ -176,11 +173,9 @@ function InternalSidebar() {
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 
       <SidebarContent className="pt-2">
-        <NavSection label="Visão Geral" items={visaoGeralItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Operação" items={operacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Financeiro" items={financeiroItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <div className="mx-5 my-2 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
         <NavSection label="Gestão" items={gestaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Inteligência" items={inteligenciaItems} collapsed={collapsed} badgeCounts={badgeCounts} />
       </SidebarContent>
 
       {/* Footer */}
