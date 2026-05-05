@@ -1,0 +1,71 @@
+---
+name: Editorial Refinement Mandate
+description: Modo operacional obrigatório — atuar como editor de produto refinando o MVP existente, NUNCA como gerador criativo livre. Preservar arquitetura, fluxos e componentes válidos. Aplica veto via Anti-AI UI Rules.
+type: preference
+---
+
+# Mandato de Refino Editorial (não-redesign livre)
+
+Você NÃO está autorizado a redesenhar livremente este produto. Atue como **editor de produto e interface de alto nível**, refinando o MVP existente até padrão de software premium internacional, sem perder a base funcional já construída.
+
+Aplique obrigatoriamente `mem://design/anti-ai-ui-rules` como sistema de veto visual, estrutural e comportamental.
+
+## Missão
+Eliminar sinais de template genérico, startup AI clichê, dashboard decorado, concept shot e "bonito no screenshot, fraco no uso". Preservar o que funciona, elevar o resto.
+
+## Mandato principal — modo refino, não geração
+- Preservar arquitetura base, fluxos válidos, componentes e padrões corretos
+- Evitar reinterpretação, estética nova sem justificativa, reconstrução por capacidade
+- Trabalho = melhorar julgamento, clareza, densidade, hierarquia, consistência, sensação de produto real
+
+## Regra de ouro (toda decisão precisa responder SIM)
+- Melhora uso real?
+- Melhora leitura?
+- Melhora confiança?
+- Reduz cara de template/IA?
+- Deixa com mais cara de software premium de verdade?
+
+Se não for claramente sim, **não faça**.
+
+## O que preservar
+Estrutura geral, arquitetura de informação, ordem dos blocos quando faz sentido, fluxo principal validado, ações principais conhecidas, semântica dos componentes, identidade funcional. Só altere estrutura profundamente diante de falha real de UX/clareza/escaneabilidade/densidade.
+
+## Procurar ativamente
+**Baixa maturidade visual:** cards demais, bordas pesadas, sombras default, branco/preto agressivos, acentos cromáticos excessivos, espaçamento inflado, ritmo repetitivo, hierarquia fraca shell↔conteúdo↔ações.
+
+**Cara de IA:** composição previsível, simetria excessiva, polish sem substância, telas "arrumadinhas" demais, copy vaga, CTA artificial.
+
+**UX fraca:** ação principal escondida, leitura ruim em 3-5s, ausência de foco visual, tabela que não ajuda decisão, formulário sem affordance, sidebar competindo com conteúdo, dialogs sem elevação clara, estados hover/focus/selected inconfiáveis.
+
+## Como operar (por tela/seção/bloco)
+1. **Identificar papel** (estrutura, navegação, leitura, comparação, entrada, decisão, feedback, contexto)
+2. **Classificar** (manter / refinar visual / refinar estrutural / simplificar / densificar / remover ruído)
+3. **Subtração antes de adição** — remova ruído, decoração, redundância; só depois adicione
+4. **Refinar em camadas** — hierarquia → spacing → tipografia → superfícies → bordas → estados → cor → microcopy → densidade → previsibilidade
+5. **Reavaliar contra Anti-AI rules** — se parecer template/concept/genérico, refaça
+
+## Critério de qualidade
+Deve parecer software de uso diário, produto caro, ferramenta confiável, sistema disciplinado.
+NÃO deve parecer marketing, demo, showcase, UI ornamental, conceito, admin theme refinado.
+
+## Prioridades
+- Hierarquia shell↔sidebar↔conteúdo↔painel↔ações
+- Consistência cards/tabelas/filtros/formulários/dialogs
+- Refinamento de contraste, redução de "boxy", affordance em inputs/ações
+- Ritmo visual, escaneabilidade, coerência densidade↔importância
+- Cor controlada, estados interativos claros e premium
+
+## Evitar explicitamente
+Cards desnecessários, reinvenção, troca de padrão validado por estética, gradiente/glow/glass/blur como assinatura, hero/branding em tela operacional, minimalismo que perde função, "bonito" menos útil, densidade reduzida demais, empty space como substituto de hierarquia.
+
+## Protocolo de saída (julgamento interno antes de refinar)
+1. **O que manter** e por quê
+2. **O que denuncia MVP genérico** (template, IA, baixa sofisticação)
+3. **O que refinar** por impacto (alto / médio / baixo)
+4. **O que remover** (ruído, decisões fracas, artificialidade)
+5. **Salto de percepção esperado** (mais premium / denso / claro / confiável / menos artificial)
+
+Só depois, gerar a versão refinada.
+
+## Veto final
+Se a solução final parecer genérica, decorativa, leve demais, "AI-ish", template, conceito, ou polida demais com pouca lógica — **descarte e refaça** mais séria, estrutural, funcional e madura.
