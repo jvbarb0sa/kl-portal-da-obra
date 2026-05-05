@@ -470,7 +470,23 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
                 {/* File */}
                 {(message.type === 'pdf' || message.type === 'file') && (
-                  <div className="flex items-center gap-3 p-3 rounded-[10px] mb-1.5" style={{ background: 'rgba(255,255,255,0.15)' }}>
+                  <div className="space-y-1.5 mb-1.5">
+                    {message.type === 'pdf' && message.fileUrl && (
+                      <div
+                        className="rounded-[6px] overflow-hidden bg-background/95 cursor-pointer relative group/pdf"
+                        style={{ height: 220, maxWidth: 320 }}
+                        onClick={() => message.fileUrl && window.open(message.fileUrl, '_blank', 'noopener,noreferrer')}
+                        title="Abrir PDF"
+                      >
+                        <iframe
+                          src={`${message.fileUrl}#toolbar=0&navpanes=0&view=FitH`}
+                          className="w-full h-full pointer-events-none"
+                          title={message.fileName || 'PDF'}
+                        />
+                        <div className="absolute inset-0 bg-foreground/0 group-hover/pdf:bg-foreground/10 transition-colors" />
+                      </div>
+                    )}
+                    <div className="flex items-center gap-3 p-3 rounded-[6px]" style={{ background: 'rgba(255,255,255,0.15)' }}>
                     <div className="h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.15)' }}>
                       <fileInfo.icon className="h-[18px] w-[18px]" style={{ color: '#ffffff' }} />
                     </div>
@@ -485,6 +501,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                         <Download className="h-[14px] w-[14px]" />
                       </a>
                     )}
+                    </div>
                   </div>
                 )}
 
