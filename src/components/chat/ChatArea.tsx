@@ -30,12 +30,13 @@ interface ChatAreaProps {
   onSendMessage: (content: string, replyToId?: string) => void;
   onSendFile: (file: File, caption?: string) => void;
   onSendAudio?: (blob: Blob) => void;
+  onCommand?: (command: 'resumo', signal: { setBusy: (v: boolean) => void }) => void | Promise<void>;
   currentUserId: string;
   currentUserName?: string;
   loading?: boolean;
 }
 
-export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, onSendAudio, currentUserId, currentUserName, loading }: ChatAreaProps) {
+export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, onSendFile, onSendAudio, onCommand, currentUserId, currentUserName, loading }: ChatAreaProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -416,7 +417,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         </div>
       )}
 
-      <ChatInput onSend={onSendMessage} onSendFile={onSendFile} onSendAudio={onSendAudio}
+      <ChatInput onSend={onSendMessage} onSendFile={onSendFile} onSendAudio={onSendAudio} onCommand={onCommand}
         replyingTo={replyingTo} onCancelReply={() => setReplyingTo(null)}
         conversationId={conversation.id} currentUserId={currentUserId} currentUserName={currentUserName}
         members={conversation.members.map(m => ({ id: m.userId, name: m.profileName, avatar: m.avatarUrl, title: m.profileTitle }))} />
@@ -447,6 +448,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
             onClose={() => setThreadMessage(null)}
             onSendFile={onSendFile}
             onSendAudio={onSendAudio}
+            onCommand={onCommand}
           />
         </div>
       )}
