@@ -49,3 +49,11 @@ Se a interface parecer template pronto, conceito de Behance, landing page genér
 
 ### Regra final
 Prefira sempre: menos efeito, menos enfeite, menos saturação, menos gimmick — mais estrutura, mais clareza, mais ritmo, mais intenção, mais cara de software real.
+### Checklist de validação (obrigatório antes de finalizar qualquer tela)
+- Isso parece produto real ou template?
+- Isso parece feito para uso diário ou para impressionar em screenshot?
+- Existe excesso de cards, gradientes, glow ou blur?
+- A estética está ajudando o fluxo ou competindo com ele?
+- A interface parece densa, confiável e cara?
+
+Se qualquer resposta for ruim, refaça antes de entregar.
