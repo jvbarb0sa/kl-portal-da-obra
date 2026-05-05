@@ -37,7 +37,7 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
   return (
     <nav
       className={cn(
-        'md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border transition-transform duration-300 ease-out',
+        'md:hidden fixed bottom-0 left-0 right-0 z-nav bg-card/95 backdrop-blur-lg border-t border-border transition-transform duration-300 ease-out',
         hidden ? 'translate-y-full' : 'translate-y-0'
       )}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
