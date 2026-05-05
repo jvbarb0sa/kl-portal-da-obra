@@ -123,8 +123,8 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-[6px] border border-border ${className}`} style={{ height }}>
-      <div ref={mapRef} style={{ width: '100%', height: '100%' }} />
+    <div className={`relative z-0 isolate overflow-hidden rounded-[6px] border border-border ${className}`} style={{ height }}>
+      <div ref={mapRef} className="relative z-0" style={{ width: '100%', height: '100%' }} />
     </div>
   );
 }
