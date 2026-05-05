@@ -102,6 +102,9 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
     document.querySelector(`[data-message-id="${msg.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [searchIndex, searchResults]);
 
+  const matchIds = useMemo(() => new Set(searchResults.map((m) => m.id)), [searchResults]);
+  const activeMatchId = searchResults[Math.min(searchIndex, Math.max(0, searchResults.length - 1))]?.id;
+
   const fetchReactions = useCallback(async (msgIds: string[]) => {
     if (msgIds.length === 0) return;
     const { data } = await supabase.from('message_reactions').select('message_id, emoji, user_id').in('message_id', msgIds);
@@ -308,6 +311,8 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
                         onOpenThread={setThreadMessage}
                         readByProfiles={readByProfiles}
                         totalRecipients={Math.max(0, conversation.members.length - 1)}
+                        isSearchMatch={matchIds.has(msg.id)}
+                        isActiveSearchMatch={activeMatchId === msg.id}
                       />
                     );
                   })}
