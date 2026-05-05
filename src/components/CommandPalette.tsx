@@ -47,13 +47,14 @@ const internalPages = [
 ];
 
 const clientPages = [
-  { title: 'Visão Geral', url: '/client/dashboard', icon: LayoutGrid, keywords: 'início home dashboard' },
-  { title: 'Minhas Obras', url: '/client/projects', icon: HardHat, keywords: 'projetos construção' },
-  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, keywords: 'prazos datas etapas' },
+  { title: 'Resumo', url: '/client/dashboard', icon: LayoutGrid, keywords: 'início home dashboard' },
+  { title: 'Obras', url: '/client/projects', icon: HardHat, keywords: 'projetos construção' },
+  { title: 'Atualizações', url: '/client/timeline', icon: CalendarDays, keywords: 'cronograma prazos etapas timeline' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, keywords: 'arquivos contratos' },
-  { title: 'Equipe Técnica', url: '/client/team', icon: Users, keywords: 'membros responsáveis' },
+  { title: 'Aprovações', url: '/client/approvals', icon: Settings, keywords: 'pendentes decisão aprovar reprovar' },
+  { title: 'Mensagens', url: '/client/chat', icon: MessageCircle, keywords: 'chat conversa' },
   { title: 'Chamadas', url: '/client/calls', icon: Phone, keywords: 'reuniões ligações' },
-  { title: 'Configurações', url: '/client/settings', icon: Settings, keywords: 'preferências conta' },
+  { title: 'Equipe', url: '/client/team', icon: Users, keywords: 'membros responsáveis' },
 ];
 
 const internalActions = [

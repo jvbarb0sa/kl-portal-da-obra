@@ -1,7 +1,7 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useScrollDirection } from '@/hooks/useScrollDirection';
-import { CalendarDays, FileText, Home, LayoutGrid, User, Users } from 'lucide-react';
+import { Home, LayoutGrid, MessageCircle, MoreHorizontal, ShieldCheck, User, Users, CalendarDays, FileText } from 'lucide-react';
 
 interface NavItem {
   label: string;
@@ -18,11 +18,11 @@ const internalItems: NavItem[] = [
 ];
 
 const clientItems: NavItem[] = [
-  { label: 'Início', icon: Home, path: '/client/dashboard' },
+  { label: 'Resumo', icon: Home, path: '/client/dashboard' },
   { label: 'Obras', icon: LayoutGrid, path: '/client/projects' },
-  { label: 'Cronograma', icon: CalendarDays, path: '/client/timeline' },
-  { label: 'Documentos', icon: FileText, path: '/client/documents' },
-  { label: 'Perfil', icon: User, path: '/client/profile' },
+  { label: 'Aprovações', icon: ShieldCheck, path: '/client/approvals' },
+  { label: 'Mensagens', icon: MessageCircle, path: '/client/chat' },
+  { label: 'Mais', icon: MoreHorizontal, path: '/client/profile' },
 ];
 
 interface MobileBottomNavProps {

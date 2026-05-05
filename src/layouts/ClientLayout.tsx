@@ -13,25 +13,34 @@ import { useAuth } from '@/components/AuthProvider';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import { useProjectStore, getStoreProjects } from '@/stores/projectStore';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
+import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
-import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users } from 'lucide-react';
+import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users, ShieldCheck, MessageCircle } from 'lucide-react';
 
-const principalItems = [
-  { title: 'Visão Geral', url: '/client/dashboard', icon: Home, tourId: 'nav-dashboard' },
-  { title: 'Minhas Obras', url: '/client/projects', icon: LayoutGrid, tourId: 'nav-projects', badgeKey: 'projects' as const },
-  { title: 'Cronograma', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
+type BadgeKey = 'approvals' | 'messages';
+
+const geralItems = [
+  { title: 'Resumo', url: '/client/dashboard', icon: Home, tourId: 'nav-dashboard' },
 ];
 
-const operacionalItems = [
-  { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents', badgeKey: 'documents' as const },
-  { title: 'Equipe Técnica', url: '/client/team', icon: Users, tourId: 'nav-team' },
+const acompanharItems = [
+  { title: 'Obras', url: '/client/projects', icon: LayoutGrid, tourId: 'nav-projects' },
+  { title: 'Atualizações', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
+  { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
+];
+
+const decidirItems: Array<{ title: string; url: string; icon: typeof Home; tourId: string; badgeKey?: BadgeKey }> = [
+  { title: 'Aprovações', url: '/client/approvals', icon: ShieldCheck, tourId: 'nav-approvals', badgeKey: 'approvals' },
+];
+
+const falarItems: Array<{ title: string; url: string; icon: typeof Home; tourId: string; badgeKey?: BadgeKey }> = [
+  { title: 'Mensagens', url: '/client/chat', icon: MessageCircle, tourId: 'nav-chat', badgeKey: 'messages' },
   { title: 'Chamadas', url: '/client/calls', icon: Phone, tourId: 'nav-calls' },
+  { title: 'Equipe', url: '/client/team', icon: Users, tourId: 'nav-team' },
 ];
-
-type BadgeKey = 'projects' | 'documents';
 
 function MenuBadge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -115,13 +124,13 @@ function ClientSidebar() {
   const location = useLocation();
 
   useProjectStore();
-  const projects = getStoreProjects();
-  const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
+  getStoreProjects();
   const pendingApprovals = usePendingApprovalsCount();
+  const unreadMessages = useChatUnreadCount();
 
   const badges: Record<BadgeKey, { count: number; accent?: boolean }> = {
-    projects: { count: activeProjects.length },
-    documents: { count: pendingApprovals, accent: pendingApprovals > 0 },
+    approvals: { count: pendingApprovals, accent: pendingApprovals > 0 },
+    messages: { count: unreadMessages, accent: unreadMessages > 0 },
   };
 
   const isActive = (url: string) => location.pathname === url || location.pathname.startsWith(url + '/');
@@ -136,11 +145,37 @@ function ClientSidebar() {
       <SidebarContent className="pt-2">
         <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
-            Principal
+            Geral
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {principalItems.map(item => (
+              {geralItems.map(item => (
+                <SidebarNavItem key={item.title} item={item} isActive={isActive(item.url)} collapsed={collapsed} />
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            Acompanhar
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {acompanharItems.map(item => (
+                <SidebarNavItem key={item.title} item={item} isActive={isActive(item.url)} collapsed={collapsed} />
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            Decidir
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {decidirItems.map(item => (
                 <SidebarNavItem key={item.title} item={item} isActive={isActive(item.url)} collapsed={collapsed} badgeCount={item.badgeKey ? badges[item.badgeKey]?.count : undefined} badgeAccent={item.badgeKey ? badges[item.badgeKey]?.accent : false} />
               ))}
             </SidebarMenu>
@@ -149,11 +184,11 @@ function ClientSidebar() {
 
         <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
-            Operacional
+            Falar com a KL
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {operacionalItems.map(item => (
+              {falarItems.map(item => (
                 <SidebarNavItem key={item.title} item={item} isActive={isActive(item.url)} collapsed={collapsed} badgeCount={item.badgeKey ? badges[item.badgeKey]?.count : undefined} badgeAccent={item.badgeKey ? badges[item.badgeKey]?.accent : false} />
               ))}
             </SidebarMenu>
