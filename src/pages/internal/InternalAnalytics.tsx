@@ -162,7 +162,7 @@ const InternalAnalytics = () => {
           <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Análises</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
             <span className="tabular-nums text-foreground">{projects.length}</span> projetos
-            <span className="text-muted-foreground/60"> · </span>
+            <span className="text-border"> · </span>
             <span className="tabular-nums text-foreground">{filteredCosts.length}</span> custos no período
           </p>
         </div>
@@ -209,7 +209,7 @@ const InternalAnalytics = () => {
                 <Calendar mode="single" selected={dateFrom} onSelect={setDateFrom} initialFocus className="p-3 pointer-events-auto" locale={ptBR} />
               </PopoverContent>
             </Popover>
-            <span className="text-[10px] text-muted-foreground/40">→</span>
+            <span className="text-[10px] text-muted-foreground">→</span>
             <Popover>
               <PopoverTrigger asChild>
                 <Button variant="outline" size="sm" className={cn("h-7 text-[11px] gap-1.5 rounded-[6px]", !dateTo && "text-muted-foreground")}>
@@ -375,8 +375,8 @@ const InternalAnalytics = () => {
               </div>
               {projects.length === 0 && (
                 <div className="panel px-5 py-8 text-center">
-                  <TrendingUp className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
-                  <p className="text-[13px] text-muted-foreground/60">Nenhum projeto disponível</p>
+                  <TrendingUp className="h-5 w-5 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-[13px] text-muted-foreground">Nenhum projeto disponível</p>
                 </div>
               )}
             </>
