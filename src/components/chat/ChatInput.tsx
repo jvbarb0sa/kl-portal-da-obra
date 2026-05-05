@@ -5,7 +5,7 @@ import { AudioRecorder } from './AudioRecorder';
 import { EmojiPicker } from './EmojiPicker';
 import { ChatMessage } from '@/hooks/useChatData';
 import { supabase } from '@/integrations/supabase/client';
-import { Archive, ArrowUp, Camera, FileText, Mic, Paperclip, Smile, X } from 'lucide-react';
+import { Archive, ArrowUp, Camera, CheckSquare, Eye, FileText, Mic, Paperclip, Phone, Pin, Slash, Smile, X } from 'lucide-react';
 
 export interface MentionableMember {
   id: string;
@@ -45,6 +45,22 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
   const [mentionQuery, setMentionQuery] = useState('');
   const [mentionStart, setMentionStart] = useState(-1);
   const [mentionIndex, setMentionIndex] = useState(0);
+
+  // Slash command palette
+  const [slashOpen, setSlashOpen] = useState(false);
+  const [slashQuery, setSlashQuery] = useState('');
+  const [slashIndex, setSlashIndex] = useState(0);
+
+  const SLASH_COMMANDS: { key: string; label: string; hint: string; icon: any; template: string }[] = [
+    { key: 'tarefa',  label: '/tarefa',  hint: 'Criar tarefa a partir da mensagem',     icon: CheckSquare, template: 'Tarefa: ' },
+    { key: 'revisao', label: '/revisao', hint: 'Solicitar revisão técnica',             icon: Eye,         template: 'Revisão solicitada: ' },
+    { key: 'arquivo', label: '/arquivo', hint: 'Anexar evidência (foto/documento)',     icon: Paperclip,   template: '' },
+    { key: 'chamada', label: '/chamada', hint: 'Propor chamada rápida',                 icon: Phone,       template: 'Chamada: ' },
+    { key: 'resumo',  label: '/resumo',  hint: 'Fixar resumo / decisão da conversa',    icon: Pin,         template: 'Decisão: ' },
+  ];
+  const filteredCommands = SLASH_COMMANDS.filter(c =>
+    c.key.startsWith(slashQuery.toLowerCase())
+  );
 
   const filteredMembers = members.filter(m =>
     m.name.toLowerCase().includes(mentionQuery.toLowerCase())
@@ -95,6 +111,12 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
       if (e.key === 'Enter') { e.preventDefault(); insertMention(filteredMembers[mentionIndex]); return; }
       if (e.key === 'Escape') { setMentionOpen(false); return; }
     }
+    if (slashOpen && filteredCommands.length > 0) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setSlashIndex(i => (i + 1) % filteredCommands.length); return; }
+      if (e.key === 'ArrowUp')   { e.preventDefault(); setSlashIndex(i => (i - 1 + filteredCommands.length) % filteredCommands.length); return; }
+      if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); applyCommand(filteredCommands[slashIndex].key); return; }
+      if (e.key === 'Escape') { setSlashOpen(false); return; }
+    }
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -124,6 +146,15 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
         }
       }
       setMentionOpen(false);
+
+      // Detect /command at start of input
+      if (value.startsWith('/') && !/\s/.test(value)) {
+        setSlashQuery(value.slice(1));
+        setSlashOpen(true);
+        setSlashIndex(0);
+      } else {
+        setSlashOpen(false);
+      }
     }
   };
 
@@ -153,6 +184,27 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
       textareaRef.current?.setSelectionRange(pos, pos);
     }, 0);
   }, [text, mentionStart, mentionQuery]);
+
+  const applyCommand = (key: string) => {
+    const cmd = SLASH_COMMANDS.find(c => c.key === key);
+    if (!cmd) return;
+    setSlashOpen(false);
+    if (key === 'arquivo') {
+      setText('');
+      triggerFileInput('doc');
+      return;
+    }
+    setText(cmd.template);
+    setTimeout(() => {
+      const ta = textareaRef.current;
+      if (!ta) return;
+      ta.focus();
+      const pos = cmd.template.length;
+      ta.setSelectionRange(pos, pos);
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 140) + 'px';
+    }, 0);
+  };
 
   const triggerFileInput = (type: 'image' | 'doc') => {
     setFileType(type);
@@ -256,6 +308,34 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
           </div>
         )}
 
+        {/* Slash command palette */}
+        {slashOpen && filteredCommands.length > 0 && (
+          <div className="mx-3 mt-2 rounded-[6px] border border-border bg-popover overflow-hidden max-h-[260px] overflow-y-auto">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-border/60">
+              <Slash className="h-3 w-3 text-muted-foreground" />
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Ações rápidas</span>
+            </div>
+            {filteredCommands.map((cmd, i) => (
+              <button
+                key={cmd.key}
+                type="button"
+                onMouseDown={(e) => { e.preventDefault(); applyCommand(cmd.key); }}
+                className={`w-full flex items-center gap-3 px-3 py-2 text-left transition-colors ${
+                  i === slashIndex ? 'bg-accent text-accent-foreground' : 'text-popover-foreground hover:bg-accent/50'
+                }`}
+              >
+                <div className="h-7 w-7 rounded-[6px] bg-muted flex items-center justify-center flex-shrink-0">
+                  <cmd.icon className="h-3.5 w-3.5 text-foreground" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-mono-data font-semibold">{cmd.label}</p>
+                  <p className="text-[11.5px] text-muted-foreground truncate">{cmd.hint}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Mention autocomplete */}
         {mentionOpen && filteredMembers.length > 0 && (
           <div className="mx-3 mt-2 rounded-[6px] border border-border bg-popover shadow-lg overflow-hidden max-h-[200px] overflow-y-auto">
@@ -292,7 +372,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             onChange={(e) => handleInput(e.target.value)}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            placeholder={pendingFiles.length > 0 ? 'Legenda (opcional)...' : 'Escreva uma mensagem...'}
+            placeholder={pendingFiles.length > 0 ? 'Legenda (opcional)...' : 'Mensagem, @menção ou / para ações…'}
             rows={1}
             disabled={disabled}
             className="w-full resize-none bg-transparent px-1 py-1.5 text-[14px] leading-[22px] outline-none text-foreground placeholder:text-muted-foreground/70"
@@ -334,6 +414,34 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                 <Smile className="h-[18px] w-[18px]" />
               </button>
             </EmojiPicker>
+
+            <div className="h-4 w-px bg-border mx-0.5" />
+
+            {/* Operational quick actions */}
+            <button
+              type="button"
+              onClick={() => applyCommand('tarefa')}
+              title="Criar tarefa (/tarefa)"
+              className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            >
+              <CheckSquare className="h-[16px] w-[16px]" />
+            </button>
+            <button
+              type="button"
+              onClick={() => applyCommand('revisao')}
+              title="Solicitar revisão (/revisao)"
+              className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            >
+              <Eye className="h-[16px] w-[16px]" />
+            </button>
+            <button
+              type="button"
+              onClick={() => applyCommand('resumo')}
+              title="Fixar como decisão (/resumo)"
+              className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+            >
+              <Pin className="h-[16px] w-[16px]" />
+            </button>
           </div>
 
           {/* Right: Microphone + Send */}
