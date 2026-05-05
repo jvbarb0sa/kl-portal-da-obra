@@ -109,3 +109,15 @@ Se o "moderno" proposto cair na segunda lista, é regressão estética disfarça
 A tela deve parecer usada por um time real em contexto real. Precisa suportar **rotina, repetição, análise e decisão**.
 
 Se parecer cena montada para apresentação — dados perfeitos, vazios estilizados, espaçamento de showcase, estados ideais demais — **falhou**. Refaça pensando no operador que abre essa tela 40 vezes por dia.
+
+## Auditoria crítica obrigatória (antes de qualquer refino)
+Antes de tocar em pixels, faça uma leitura crítica explícita do MVP atual e classifique cada parte:
+
+1. **Já parece produto real** — não tocar
+2. **Ainda parece MVP genérico** — refinar
+3. **Tem cara de IA** — descontaminar (aplicar Anti-AI rules)
+4. **Parece template** — quebrar a cara de template (hierarquia, densidade, ritmo)
+5. **Visualmente correta mas UX fraca** — refinar comportamento, não estética
+6. **Boa e intocável** — preservar mesmo se for tentador "melhorar"
+
+Sem essa classificação explícita, qualquer refino vira chute. Auditar primeiro, refinar depois.
