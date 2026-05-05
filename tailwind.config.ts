@@ -135,10 +135,11 @@ export default {
         map: "0",
         sticky: "20",
         nav: "30",
-        dropdown: "40",
         overlay: "50",
         modal: "60",
-        "popover-in-modal": "70",
+        // dropdown fica acima de modal para que Select/Popover/Tooltip
+        // abertos DENTRO de Dialogs (via Radix Portal) renderizem corretamente.
+        dropdown: "70",
         toast: "80",
         tour: "90",
       },
