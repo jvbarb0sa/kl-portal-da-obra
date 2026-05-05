@@ -23,7 +23,6 @@ import { AnalyticsInsightsPanel } from '@/components/dashboard/AnalyticsInsights
 import { ProjectRadarChart } from '@/components/dashboard/ProjectRadarChart';
 import { EmptyState } from '@/components/EmptyState';
 import { cn } from '@/lib/utils';
-import { PageHero } from '@/components/PageHero';
 import {
   Calendar as CalendarIcon, BarChart3, CheckCircle2, Clock, Scale,
   TrendingUp, Wallet, AlertTriangle, X, Activity, Zap, Target, Sparkles,
@@ -158,42 +157,50 @@ const InternalAnalytics = () => {
 
   return (
     <div className="p-5 md:p-7 space-y-6">
-      <PageHero title="Análises Avançadas" subtitle="Performance operacional, diagnóstico físico-financeiro e indicadores preditivos">
+      <div className="flex items-end justify-between border-b border-border pb-3 gap-4 flex-wrap">
+        <div>
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Análises</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
+            <span className="tabular-nums text-foreground">{projects.length}</span> projetos
+            <span className="text-muted-foreground/60"> · </span>
+            <span className="tabular-nums text-foreground">{filteredCosts.length}</span> custos no período
+          </p>
+        </div>
         <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-          <SelectTrigger className="w-[220px] h-9 text-[13px]">
+          <SelectTrigger className="w-[220px] h-8 text-[13px]">
             <SelectValue placeholder="Selecione um projeto" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Todos os Projetos</SelectItem>
+            <SelectItem value="all">Todos os projetos</SelectItem>
             {projects.map(p => (
               <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </PageHero>
+      </div>
 
       {/* Period presets + custom date */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/55 mr-1">Período:</span>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground mr-1">Período</span>
         {PERIOD_PRESETS.map(p => (
-          <Button
+          <button
             key={p.value}
-            variant={periodPreset === p.value ? 'default' : 'outline'}
-            size="sm"
-            className={cn(
-              'h-7 text-[11px] px-3 rounded-full',
-              periodPreset === p.value && 'shadow-sm',
-            )}
             onClick={() => handlePresetChange(p.value)}
+            className={cn(
+              'h-7 px-2.5 rounded-[6px] text-[11px] font-medium transition-colors border',
+              periodPreset === p.value
+                ? 'bg-foreground text-background border-foreground'
+                : 'bg-card text-muted-foreground border-border hover:bg-accent'
+            )}
           >
             {p.label}
-          </Button>
+          </button>
         ))}
         {periodPreset === 'custom' && (
           <div className="flex items-center gap-2 ml-2">
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className={cn("h-7 text-[11px] gap-1.5 rounded-full", !dateFrom && "text-muted-foreground")}>
+                <Button variant="outline" size="sm" className={cn("h-7 text-[11px] gap-1.5 rounded-[6px]", !dateFrom && "text-muted-foreground")}>
                   <CalendarIcon className="h-3 w-3" />
                   {dateFrom ? format(dateFrom, "dd/MM/yy") : "Início"}
                 </Button>
@@ -205,7 +212,7 @@ const InternalAnalytics = () => {
             <span className="text-[10px] text-muted-foreground/40">→</span>
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className={cn("h-7 text-[11px] gap-1.5 rounded-full", !dateTo && "text-muted-foreground")}>
+                <Button variant="outline" size="sm" className={cn("h-7 text-[11px] gap-1.5 rounded-[6px]", !dateTo && "text-muted-foreground")}>
                   <CalendarIcon className="h-3 w-3" />
                   {dateTo ? format(dateTo, "dd/MM/yy") : "Fim"}
                 </Button>
