@@ -39,6 +39,8 @@ interface MessageBubbleProps {
   onOpenThread?: (message: ChatMessage) => void;
   readByProfiles?: Record<string, { name: string; avatar: string | null }>;
   totalRecipients?: number;
+  isSearchMatch?: boolean;
+  isActiveSearchMatch?: boolean;
 }
 
 function getFileIcon(fileName: string | null) {
@@ -338,7 +340,7 @@ function ReadReceiptIndicator({ readBy, currentUserId, profiles, totalRecipients
 }
 
 
-export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread, readByProfiles, totalRecipients }: MessageBubbleProps) {
+export function MessageBubble({ message, showSender, isConsecutive, currentUserId, replyMessage, reactions, highlightQuery, onReply, onPin, onReact, onEdit, onDelete, threadInfo, onOpenThread, readByProfiles, totalRecipients, isSearchMatch, isActiveSearchMatch }: MessageBubbleProps) {
   const [lightbox, setLightbox] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -405,7 +407,15 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             <div className="w-7 flex-shrink-0" />
           ) : null}
 
-          <div className="min-w-[80px] relative">
+          <div
+            className={`min-w-[80px] relative rounded-[6px] transition-all duration-200 ${
+              isActiveSearchMatch
+                ? 'ring-2 ring-status-warning ring-offset-2 ring-offset-background animate-pulse'
+                : isSearchMatch
+                ? 'ring-1 ring-status-warning/40 ring-offset-1 ring-offset-background'
+                : ''
+            }`}
+          >
             {showSender && !isMine && !isConsecutive && (
               <p className="text-[12px] font-semibold mb-1 ml-1 text-muted-foreground">{message.senderName}</p>
             )}
