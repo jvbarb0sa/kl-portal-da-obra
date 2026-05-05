@@ -25,11 +25,10 @@ import { ptBR } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Camera, ChevronDown, ClipboardList, DollarSign, FileText, Image, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
+import { Camera, ChevronDown, ClipboardList, FileText, Image, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ProjectDetailHero } from '@/components/client-project/ProjectDetailHero';
 import { ProjectCallDialog } from '@/components/client-project/ProjectCallDialog';
-import { ClientFinancialTab } from '@/components/client-project/ClientFinancialTab';
 import { ProjectLocationMap } from '@/components/ProjectLocationMap';
 import { motion } from 'framer-motion';
 
@@ -140,7 +139,6 @@ const ClientProjectDetail = () => {
     { value: 'gallery', label: 'Galeria', icon: Camera, badge: newPhotosCount > 0 ? newPhotosCount : undefined, badgeColor: 'bg-primary' },
     { value: 'documents', label: 'Documentos', icon: FileText, count: documents.length },
     { value: 'calls', label: 'Chamadas', icon: Phone, count: projectCalls.length },
-    { value: 'financial', label: 'Financeiro', icon: DollarSign },
     { value: 'approvals', label: 'Aprovações', icon: ShieldCheck, badge: pendingApprovals > 0 ? pendingApprovals : undefined, badgeColor: 'bg-destructive' },
   ];
 
@@ -318,12 +316,6 @@ const ClientProjectDetail = () => {
                   })}
                 </div>
               )}
-            </motion.div>
-          </TabsContent>
-
-          <TabsContent value="financial">
-            <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-              <ClientFinancialTab projectId={project.id} budget={project.budget} />
             </motion.div>
           </TabsContent>
 
