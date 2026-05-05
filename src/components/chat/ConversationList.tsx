@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ConversationItem } from './ConversationItem';
 import { ChatConversation } from '@/hooks/useChatData';
@@ -47,20 +46,18 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
           <div className="flex items-center gap-2.5">
             <h2 className="text-[17px] font-semibold text-foreground tracking-tight">Mensagens</h2>
             {totalUnread > 0 && (
-              <span className="text-[10px] font-bold text-white bg-[#e8472a] rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+              <span className="font-mono-data text-[10px] font-semibold text-destructive-foreground bg-destructive rounded-[6px] min-w-[18px] h-[18px] flex items-center justify-center px-1">
                 {totalUnread > 99 ? '99+' : totalUnread}
               </span>
             )}
           </div>
-          <motion.button
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
+          <button
             onClick={onNewConversation}
-            className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa"
           >
             <PenLine className="h-4 w-4" />
-          </motion.button>
+          </button>
         </div>
 
         {/* Filter pills */}
@@ -69,17 +66,16 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
-              className={`text-[12px] font-semibold transition-all duration-200 flex items-center gap-1.5 ${
+              className={`h-7 px-3 rounded-[6px] text-[12px] font-semibold transition-colors flex items-center gap-1.5 ${
                 filter === f.key
-                  ? 'bg-foreground text-background shadow-sm'
-                  : 'bg-white dark:bg-black-haze-800 text-muted-foreground hover:text-foreground'
+                  ? 'bg-foreground text-background'
+                  : 'border border-border bg-transparent text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
-              style={{ height: '28px', borderRadius: '14px', padding: '0 12px' }}
             >
               {f.label}
               {f.count && f.count > 0 && (
-                <span className={`text-[10px] font-bold rounded-full min-w-[14px] h-[14px] flex items-center justify-center px-0.5 ${
-                  filter === f.key ? 'bg-card/20 text-card' : 'bg-[#e8472a] text-white'
+                <span className={`font-mono-data text-[10px] font-semibold rounded-[6px] min-w-[16px] h-[14px] flex items-center justify-center px-1 ${
+                  filter === f.key ? 'bg-background/20 text-background' : 'bg-destructive text-destructive-foreground'
                 }`}>
                   {f.count}
                 </span>
@@ -90,19 +86,19 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
         {/* Search */}
         <div className="relative mb-1">
-          <Search className="absolute h-3.5 w-3.5 text-muted-foreground/50" style={{ left: '11px', top: '50%', transform: 'translateY(-50%)' }} />
+          <Search className="absolute h-3.5 w-3.5 text-muted-foreground" style={{ left: '11px', top: '50%', transform: 'translateY(-50%)' }} />
           <input
             type="text"
             placeholder="Buscar conversa..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full outline-none text-[13px] bg-white dark:bg-black-haze-900 text-foreground placeholder:text-muted-foreground/50 focus:bg-white dark:focus:bg-black-haze-900 transition-colors"
-            style={{ borderRadius: '10px', padding: '7px 32px 7px 30px', border: 'none' }}
+            className="w-full outline-none text-[13px] bg-white dark:bg-black-haze-900 text-foreground placeholder:text-muted-foreground transition-colors rounded-[6px] border border-border"
+            style={{ padding: '7px 32px 7px 30px' }}
           />
           {search && (
             <button
               onClick={() => setSearch('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full flex items-center justify-center text-muted-foreground/50 hover:text-foreground transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             >
               <X className="h-3 w-3" />
             </button>
@@ -114,19 +110,19 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
       <ScrollArea className="flex-1 overflow-x-hidden">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground/40" />
-            <span className="text-[12px] text-muted-foreground/40">Carregando...</span>
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            <span className="text-[12px] text-muted-foreground">Carregando...</span>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-            <div className="h-12 w-12 rounded-xl bg-muted flex items-center justify-center mb-3">
-              <MessageSquare className="h-5 w-5 text-muted-foreground/30" />
+            <div className="h-[52px] w-[52px] rounded-[6px] bg-muted flex items-center justify-center mb-3">
+              <MessageSquare className="h-5 w-5 text-muted-foreground" />
             </div>
-            <p className="text-[13px] font-medium text-muted-foreground/60 mb-1">
+            <p className="text-[13px] font-medium text-muted-foreground mb-1">
               {search ? 'Nenhum resultado' : 'Nenhuma conversa'}
             </p>
             {search && (
-              <p className="text-[11px] text-muted-foreground/40">Tente buscar por outro termo</p>
+              <p className="text-[11px] text-muted-foreground">Tente buscar por outro termo</p>
             )}
           </div>
         ) : (
@@ -134,7 +130,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
             {pinned.length > 0 && (
               <>
                 <div className="flex items-center gap-1.5 px-5 pt-2 pb-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground/40">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Fixados
                   </span>
                 </div>
@@ -148,7 +144,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
               <>
                 {pinned.length > 0 && (
                   <div className="flex items-center gap-1.5 px-5 pt-3 pb-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground/40">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                       Recentes
                     </span>
                   </div>
