@@ -407,7 +407,15 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
             <div className="w-7 flex-shrink-0" />
           ) : null}
 
-          <div className="min-w-[80px] relative">
+          <div
+            className={`min-w-[80px] relative rounded-[6px] transition-all duration-200 ${
+              isActiveSearchMatch
+                ? 'ring-2 ring-status-warning ring-offset-2 ring-offset-background animate-pulse'
+                : isSearchMatch
+                ? 'ring-1 ring-status-warning/40 ring-offset-1 ring-offset-background'
+                : ''
+            }`}
+          >
             {showSender && !isMine && !isConsecutive && (
               <p className="text-[12px] font-semibold mb-1 ml-1 text-muted-foreground">{message.senderName}</p>
             )}
