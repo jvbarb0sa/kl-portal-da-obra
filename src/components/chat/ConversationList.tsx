@@ -44,12 +44,12 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
   return (
     <div className="w-full flex flex-col h-full bg-black-haze-200 dark:bg-black-haze-900" style={{ borderRight: '1px solid hsl(var(--border))' }}>
       {/* Header */}
-      <div className="px-3 pt-3.5 pb-2">
-        <div className="flex items-center justify-between mb-2.5 px-1">
+      <div className="px-4 pt-5 pb-4 border-b border-border/60">
+        <div className="flex items-center justify-between mb-4 px-0.5">
           <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Mensagens</h2>
           <button
             onClick={onNewConversation}
-            className="h-6 w-6 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa"
           >
             <PenLine className="h-3.5 w-3.5" />
@@ -57,20 +57,20 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
         </div>
 
         {/* Search */}
-        <div className="relative mb-2">
-          <Search className="absolute h-3.5 w-3.5 text-muted-foreground/70 pointer-events-none" style={{ left: '9px', top: '50%', transform: 'translateY(-50%)' }} />
+        <div className="relative mb-3">
+          <Search className="absolute h-3.5 w-3.5 text-muted-foreground/70 pointer-events-none" style={{ left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
           <input
             type="text"
             placeholder="Buscar conversa"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-8 outline-none focus:border-foreground/30 text-[12.5px] bg-background text-foreground placeholder:text-muted-foreground/70 transition-colors rounded-[6px] border border-border"
-            style={{ padding: '0 28px 0 28px' }}
+            className="w-full h-9 outline-none focus:border-foreground/30 text-[12.5px] bg-background text-foreground placeholder:text-muted-foreground/70 transition-colors rounded-[6px] border border-border"
+            style={{ padding: '0 30px 0 30px' }}
           />
           {search && (
             <button
               onClick={() => setSearch('')}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             >
               <X className="h-3 w-3" />
             </button>
@@ -85,7 +85,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
               <button
                 key={f.key}
                 onClick={() => setFilter(f.key)}
-                className={`flex-1 h-7 px-1.5 text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${
+                className={`flex-1 h-8 px-2 text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${
                   active
                     ? 'bg-foreground text-background'
                     : 'bg-background text-muted-foreground hover:text-foreground hover:bg-muted/60'
@@ -127,7 +127,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
             )}
           </div>
         ) : (
-          <div className="pb-3 pt-1">
+          <div className="pb-3 pt-3">
             {pinned.length > 0 && (
               <>
                 <div className="flex items-center gap-1.5 px-5 pt-2 pb-1.5">
