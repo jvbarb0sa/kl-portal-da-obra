@@ -104,3 +104,8 @@ Modernizar neste produto **significa**: mais precisão, mais controle, mais legi
 Modernizar **não significa**: mais brilho, mais blur, mais gradiente, mais animação, mais vazio.
 
 Se o "moderno" proposto cair na segunda lista, é regressão estética disfarçada — descarte.
+
+## Teste do "uso real"
+A tela deve parecer usada por um time real em contexto real. Precisa suportar **rotina, repetição, análise e decisão**.
+
+Se parecer cena montada para apresentação — dados perfeitos, vazios estilizados, espaçamento de showcase, estados ideais demais — **falhou**. Refaça pensando no operador que abre essa tela 40 vezes por dia.
