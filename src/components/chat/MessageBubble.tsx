@@ -172,14 +172,14 @@ function AudioPlayer({ src, isMine, transcription }: { src: string; isMine: bool
   const progress = progressRef.current;
   const currentTime = audioRef.current?.currentTime || 0;
 
-  // Colors: inside bubbles which keep brand colors
-  const filledColor = '#ffffff';
-  const unfilledColor = isMine ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.3)';
-  const btnBg = isMine ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.2)';
-  const btnIcon = '#ffffff';
-  const timerColor = 'rgba(255,255,255,0.7)';
-  const speedBg = isMine ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.15)';
-  const speedColor = 'rgba(255,255,255,0.8)';
+  // isMine bubble = navy (white tints). Received bubble = muted (foreground tints).
+  const filledColor = isMine ? '#ffffff' : 'hsl(var(--foreground))';
+  const unfilledColor = isMine ? 'rgba(255,255,255,0.25)' : 'hsl(var(--muted-foreground) / 0.3)';
+  const btnBg = isMine ? 'rgba(255,255,255,0.15)' : 'hsl(var(--background))';
+  const btnIcon = isMine ? '#ffffff' : 'hsl(var(--foreground))';
+  const timerColor = isMine ? 'rgba(255,255,255,0.7)' : 'hsl(var(--muted-foreground))';
+  const speedBg = isMine ? 'rgba(255,255,255,0.12)' : 'hsl(var(--background))';
+  const speedColor = isMine ? 'rgba(255,255,255,0.8)' : 'hsl(var(--muted-foreground))';
 
   const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06, delayChildren: 0.05 } } };
   const itemVariants = { hidden: { opacity: 0, scale: 0.85, y: 4 }, visible: { opacity: 1, scale: 1, y: 0, transition: { type: 'spring', stiffness: 400, damping: 22 } } };
