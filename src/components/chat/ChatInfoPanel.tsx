@@ -1,17 +1,15 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { UserAvatar } from '@/components/UserAvatar';
-import { ChatConversation, ChatMessage } from '@/hooks/useChatData';
+import { ChatConversation, ChatMessage, formatMessageTime } from '@/hooks/useChatData';
 import { supabase } from '@/integrations/supabase/client';
 import {
-  ChevronRight, CheckSquare, Download, FileText, HardHat, Hash,
-  Image as ImageIcon, Pin, LogOut, Loader2, UserPlus, X, Shield,
-  Bell, BellOff, Search, MoreHorizontal, Sparkles, ListChecks,
-  FolderOpen, Users, MessageCircle, Calendar,
+  CheckSquare, Download, FileText, HardHat, Hash,
+  Image as ImageIcon, Pin, LogOut, UserPlus, X, Shield,
+  BellOff, Search, FolderOpen, Users, Plus, ExternalLink,
 } from 'lucide-react';
 
-type Tab = 'details' | 'files' | 'tasks';
+type Tab = 'summary' | 'pinned' | 'files' | 'tasks';
 
 interface FileMessage {
   id: string;
@@ -30,116 +28,69 @@ interface ChatInfoPanelProps {
   pinnedMessages?: ChatMessage[];
 }
 
-const tabIcons: Record<Tab, React.ReactNode> = {
-  details: <Users className="h-3.5 w-3.5" />,
-  files: <FolderOpen className="h-3.5 w-3.5" />,
-  tasks: <ListChecks className="h-3.5 w-3.5" />,
-};
-
 export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMessages = [] }: ChatInfoPanelProps) {
-  const [activeTab, setActiveTab] = useState<Tab>('details');
+  const [activeTab, setActiveTab] = useState<Tab>('summary');
   const isGroup = conversation.type !== 'direct';
   const otherMember = !isGroup ? conversation.members.find((m) => m.userId !== currentUserId) : null;
 
-  const tabs: { key: Tab; label: string }[] = [
-    { key: 'details', label: 'Detalhes' },
+  const tabs: { key: Tab; label: string; count?: number }[] = [
+    { key: 'summary', label: 'Resumo' },
+    { key: 'pinned', label: 'Fixados', count: pinnedMessages.length || undefined },
     { key: 'files', label: 'Arquivos' },
     { key: 'tasks', label: 'Tarefas' },
   ];
 
   return (
-    <motion.div
-      initial={{ x: 20, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: 20, opacity: 0 }}
-      transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="w-full md:w-[320px] flex flex-col h-full border-l border-border overflow-hidden bg-black-haze-200 dark:bg-black-haze-900"
-    >
-      {/* Header with frosted glass */}
-      <div
-        className="shrink-0 bg-black-haze-200 dark:bg-black-haze-900 border-b border-border"
-      >
-        {/* Title row */}
-        <div className="flex items-center justify-between px-4 pt-3 pb-1">
+    <div className="w-full md:w-[320px] flex flex-col h-full border-l border-border overflow-hidden bg-card">
+      {/* Header */}
+      <div className="shrink-0 border-b border-border">
+        <div className="flex items-center justify-between px-4 h-[60px]">
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-            Informações
+            Contexto da conversa
           </p>
           <button
             onClick={onClose}
-            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-all text-muted-foreground hover:bg-muted hover:text-foreground active:scale-95"
+            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Tab pills */}
-        <div className="flex gap-1 px-4 pb-3 pt-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-[11px] font-semibold transition-all relative"
-              style={{
-                background: activeTab === tab.key ? 'hsl(var(--primary) / 0.1)' : 'transparent',
-                color: activeTab === tab.key ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-              }}
-            >
-              {tabIcons[tab.key]}
-              {tab.label}
-            </button>
-          ))}
+        {/* Tabs — segmented */}
+        <div className="flex items-center gap-px border-t border-border">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`flex-1 h-9 px-2 text-[11.5px] font-semibold transition-colors flex items-center justify-center gap-1 border-b-2 ${
+                  active
+                    ? 'border-foreground text-foreground bg-muted/40'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40'
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.count ? (
+                  <span className="font-mono-data tabular-nums text-[10px] text-muted-foreground/70">{tab.count}</span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <ScrollArea className="flex-1">
-        <AnimatePresence mode="wait">
-          {activeTab === 'details' && (
-            <motion.div
-              key="details"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.15 }}
-              className="p-4 space-y-4"
-            >
-              {isGroup ? (
-                <GroupDetails conversation={conversation} pinnedMessages={pinnedMessages} />
-              ) : (
-                <DirectDetails otherMember={otherMember} />
-              )}
-            </motion.div>
-          )}
-
-          {activeTab === 'files' && (
-            <motion.div
-              key="files"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.15 }}
-            >
-              <FilesTab conversationId={conversation.id} />
-            </motion.div>
-          )}
-
-          {activeTab === 'tasks' && (
-            <motion.div
-              key="tasks"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.15 }}
-            >
-              <EmptyTab
-                icon={<CheckSquare className="h-5 w-5" />}
-                title="Nenhuma tarefa criada"
-                subtitle="Crie tarefas a partir das mensagens"
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {activeTab === 'summary' && (
+          isGroup
+            ? <GroupSummary conversation={conversation} />
+            : <DirectSummary otherMember={otherMember} />
+        )}
+        {activeTab === 'pinned' && <PinnedTab pinnedMessages={pinnedMessages} />}
+        {activeTab === 'files' && <FilesTab conversationId={conversation.id} />}
+        {activeTab === 'tasks' && <TasksTab />}
       </ScrollArea>
-    </motion.div>
+    </div>
   );
 }
 
