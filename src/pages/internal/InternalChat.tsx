@@ -175,6 +175,30 @@ export default function InternalChat() {
     }
   }, [activeId, user?.id, currentUserId, profile, addOptimisticMessage, removeOptimisticMessage]);
 
+  const handleSummarize = useCallback(async () => {
+    if (!activeId) return;
+    toast({ title: 'Gerando resumo…', description: 'A IA está revisando a conversa.' });
+    try {
+      const { data, error } = await supabase.functions.invoke('chat-summary', {
+        body: { conversationId: activeId },
+      });
+      if (error) throw error;
+      const summary = (data as any)?.summary as string | undefined;
+      if (!summary) {
+        toast({ title: 'Resumo vazio', description: 'Nada a destacar.', variant: 'destructive' });
+        return;
+      }
+      const formatted = `**Resumo da conversa**\n\n${summary}\n\n_Gerado por KLia. Edite ou fixe como decisão se for útil._`;
+      await handleSendMessage(formatted);
+    } catch (err: any) {
+      toast({ title: 'Erro ao gerar resumo', description: err?.message || 'Tente novamente.', variant: 'destructive' });
+    }
+  }, [activeId, handleSendMessage]);
+
+  const handleCommand = useCallback(async (command: 'resumo') => {
+    if (command === 'resumo') await handleSummarize();
+  }, [handleSummarize]);
+
   const handleNewConversation = useCallback(() => {
     setNewConvOpen(true);
   }, []);
@@ -227,6 +251,7 @@ export default function InternalChat() {
               onSendMessage={handleSendMessage}
               onSendFile={handleSendFile}
               onSendAudio={handleSendAudio}
+              onCommand={handleCommand}
               currentUserId={currentUserId}
               currentUserName={profile?.full_name}
               loading={msgsLoading}
@@ -295,6 +320,7 @@ export default function InternalChat() {
             onSendMessage={handleSendMessage}
             onSendFile={handleSendFile}
             onSendAudio={handleSendAudio}
+            onCommand={handleCommand}
             currentUserId={currentUserId}
             currentUserName={profile?.full_name}
             loading={msgsLoading}
