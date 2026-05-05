@@ -308,78 +308,36 @@ export default function InternalAgenda() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className={cn(
-          'relative px-6 md:px-8 pt-7 pb-5',
-          'bg-card/40 dark:bg-card/60 backdrop-blur-sm',
-          'border-b border-border/70',
-        )}
+        className="px-5 md:px-8 pt-4 pb-3 border-b border-border bg-background"
       >
-        {/* Row 1: title + CTA */}
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex-1 min-w-0">
-            <div className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground/60 mb-1.5">
-              Operacional
-            </div>
-            <h1 className="text-[26px] font-semibold text-foreground tracking-tight leading-none">
-              Agenda
-            </h1>
-            <p className="mt-2 text-[13px] text-muted-foreground/90 leading-relaxed max-w-xl">
-              Sua visão unificada de reuniões, visitas, prazos e tarefas.
-            </p>
-          </div>
-
-          <Button
-            onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
-            className="gap-1.5 h-9 px-4 shrink-0"
-          >
-            <Plus className="h-4 w-4" />
-            Novo evento
-          </Button>
-        </div>
-
-        {/* Row 2: navigation + view switcher */}
-        <div className="mt-7 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={goToToday}
-              className="h-8 px-3 text-[12px] font-medium"
-            >
-              Hoje
-            </Button>
-
-            <div className="flex items-center gap-0.5 ml-1">
-              <button
-                onClick={goPrevious}
-                className={cn(
-                  'h-8 w-8 flex items-center justify-center rounded-md',
-                  'text-muted-foreground hover:text-foreground',
-                  'hover:bg-muted/70 transition-colors'
-                )}
-                aria-label="Período anterior"
-              >
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-3 min-w-0">
+            <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Agenda</h1>
+            <Button variant="outline" size="sm" onClick={goToToday} className="h-8 px-2.5 text-[12px]">Hoje</Button>
+            <div className="flex items-center">
+              <button onClick={goPrevious} className="h-8 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Anterior">
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <button
-                onClick={goNext}
-                className={cn(
-                  'h-8 w-8 flex items-center justify-center rounded-md',
-                  'text-muted-foreground hover:text-foreground',
-                  'hover:bg-muted/70 transition-colors'
-                )}
-                aria-label="Próximo período"
-              >
+              <button onClick={goNext} className="h-8 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Próximo">
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
-
-            <h2 className="ml-3 text-[17px] font-semibold text-foreground capitalize tracking-tight">
+            <span className="font-mono-data text-[13px] text-foreground capitalize tracking-tight truncate">
               {periodLabel}
-            </h2>
+            </span>
           </div>
 
-          <ViewSwitcher value={viewMode} onChange={setViewMode} />
+          <div className="flex items-center gap-2">
+            <ViewSwitcher value={viewMode} onChange={setViewMode} />
+            <Button
+              size="sm"
+              onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
+              className="h-8 gap-1.5"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Novo evento
+            </Button>
+          </div>
         </div>
       </motion.header>
 
@@ -387,23 +345,18 @@ export default function InternalAgenda() {
       <div className="flex-1 flex min-h-0">
         {/* Sidebar */}
         {!isMobile && (
-          <aside className={cn(
-            'w-[260px] shrink-0 overflow-y-auto',
-            'bg-card/20 dark:bg-card/10',
-            'border-r border-border/60'
-          )}>
-            <div className="p-6 space-y-7">
-              {/* Sidebar header */}
-              <div className="flex items-center gap-2 pb-3 border-b border-border/50">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground/70" />
-                <span className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground/70">
+          <aside className="w-[220px] shrink-0 overflow-y-auto bg-background border-r border-border">
+            <div className="p-4 space-y-5">
+              <div className="flex items-center gap-2 pb-2 border-b border-border">
+                <SlidersHorizontal className="h-3 w-3 text-muted-foreground" />
+                <span className="text-[11px] uppercase tracking-[0.08em] font-medium text-muted-foreground">
                   Filtros
                 </span>
                 {activeFilterCount > 0 && (
                   <button
                     type="button"
                     onClick={() => setHiddenTypes(new Set())}
-                    className="ml-auto text-[11px] text-primary hover:text-primary/80 transition-colors font-medium"
+                    className="ml-auto text-[11px] text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Limpar
                   </button>

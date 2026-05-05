@@ -201,12 +201,12 @@ export default function InternalChat() {
                 <ArrowLeft className="h-5 w-5" />
               </button>
               {activeConversation.type === 'channel' ? (
-                <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #e8472a, #d03d22)' }}>
-                  <Hash className="h-4 w-4 text-white" />
+                <div className="h-8 w-8 rounded-[6px] flex items-center justify-center bg-foreground">
+                  <Hash className="h-4 w-4 text-background" />
                 </div>
               ) : isGroup ? (
-                <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: '#122044' }}>
-                  <HardHat className="h-4 w-4 text-white" />
+                <div className="h-8 w-8 rounded-[6px] flex items-center justify-center bg-muted">
+                  <HardHat className="h-4 w-4 text-foreground" />
                 </div>
               ) : (
                 <UserAvatar avatarUrl={otherMember?.avatarUrl} name={otherMember?.profileName} className="h-8 w-8 rounded-full" initialsClassName="text-[10px]" />
