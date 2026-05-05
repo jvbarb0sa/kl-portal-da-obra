@@ -13,14 +13,13 @@ import { useAuth } from '@/components/AuthProvider';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import { useProjectStore, getStoreProjects } from '@/stores/projectStore';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
-import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from '@/components/ui/sidebar';
-import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users, ShieldCheck, MessageCircle } from 'lucide-react';
+import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users, ShieldCheck } from 'lucide-react';
 
-type BadgeKey = 'approvals' | 'messages';
+type BadgeKey = 'approvals';
 
 const geralItems = [
   { title: 'Resumo', url: '/client/dashboard', icon: Home, tourId: 'nav-dashboard' },
@@ -37,7 +36,6 @@ const decidirItems: Array<{ title: string; url: string; icon: typeof Home; tourI
 ];
 
 const falarItems: Array<{ title: string; url: string; icon: typeof Home; tourId: string; badgeKey?: BadgeKey }> = [
-  { title: 'Mensagens', url: '/client/chat', icon: MessageCircle, tourId: 'nav-chat', badgeKey: 'messages' },
   { title: 'Chamadas', url: '/client/calls', icon: Phone, tourId: 'nav-calls' },
   { title: 'Equipe', url: '/client/team', icon: Users, tourId: 'nav-team' },
 ];
@@ -126,11 +124,9 @@ function ClientSidebar() {
   useProjectStore();
   getStoreProjects();
   const pendingApprovals = usePendingApprovalsCount();
-  const unreadMessages = useChatUnreadCount();
 
   const badges: Record<BadgeKey, { count: number; accent?: boolean }> = {
     approvals: { count: pendingApprovals, accent: pendingApprovals > 0 },
-    messages: { count: unreadMessages, accent: unreadMessages > 0 },
   };
 
   const isActive = (url: string) => location.pathname === url || location.pathname.startsWith(url + '/');
