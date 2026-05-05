@@ -11,9 +11,8 @@ import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQui
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
-import { GanttChart, ArrowRight, MapPin } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ProjectMap } from '@/components/ProjectMap';
+import { GanttChart, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -47,7 +46,6 @@ const ClientDashboard = () => {
   useChecklistStore();
   const { profile, user } = useAuth();
   const onlineUsers = usePresence(user?.id);
-  const navigate = useNavigate();
   const [ready, setReady] = useState(false);
 
   const projects = getStoreProjects();
@@ -141,7 +139,7 @@ const ClientDashboard = () => {
 
   if (!ready) {
     return (
-      <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
+      <div className="bg-background min-h-full w-full">
         <DashboardSkeleton />
       </div>
     );
@@ -149,15 +147,15 @@ const ClientDashboard = () => {
 
 
   return (
-    <div className="bg-background" style={{ minHeight: '100%', width: '100%' }}>
-      <div className="w-full p-5 md:p-8 flex flex-col space-y-5">
+    <div className="bg-background min-h-full w-full">
+      <div className="w-full p-5 md:p-7 flex flex-col gap-5">
         {/* ZONA 1 - Header denso */}
-        <motion.div {...heroMotion} className="flex items-end justify-between gap-6 flex-wrap">
-          <div>
-            <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">
+        <motion.header {...heroMotion} className="flex items-baseline justify-between gap-6 flex-wrap">
+          <div className="min-w-0">
+            <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
               Olá, {firstName}
             </h1>
-            <p className="text-xs text-muted-foreground font-mono-data mt-1">
+            <p className="text-[11px] text-muted-foreground font-mono-data mt-1">
               {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
               {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
               {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (
@@ -168,52 +166,32 @@ const ClientDashboard = () => {
               )}
             </p>
           </div>
-          <div className="text-xs text-muted-foreground font-mono-data">
-            <span className="text-foreground font-medium">{avgProgress}%</span> progresso médio
+          <div className="flex items-center gap-4">
+            <div className="text-[11px] text-muted-foreground font-mono-data">
+              <span className="text-foreground font-semibold tabular-nums">{avgProgress}%</span> progresso médio
+            </div>
+            {totalPendingApprovals > 0 && (
+              <Link
+                to={approvalsHref}
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-[6px] bg-foreground text-background hover:opacity-90 transition-opacity"
+              >
+                Revisar aprovações <ArrowRight className="h-3 w-3" />
+              </Link>
+            )}
           </div>
-          {totalPendingApprovals > 0 && (
-            <Link
-              to={approvalsHref}
-              className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-[6px] bg-foreground text-background hover:opacity-90 transition-opacity"
-            >
-              Revisar aprovações <ArrowRight className="h-3 w-3" />
-            </Link>
-          )}
-        </motion.div>
+        </motion.header>
 
         {/* ZONA 2 - Quick Access Strip */}
-        <motion.div {...zone2Motion} style={{ width: '100%' }}>
+        <motion.div {...zone2Motion} className="w-full">
           <DashboardQuickAccess
             activeProjects={activeProjects}
             totalPendingApprovals={totalPendingApprovals}
           />
         </motion.div>
 
-        {/* ZONA 2.5 - Mapa */}
-        {activeProjects.some(p => p.latitude != null) && (
-          <motion.div {...zone2Motion} style={{ width: '100%' }}>
-            <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
-              <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
-                <div className="flex items-center gap-2.5">
-                  <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
-                    <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Localização das Obras</h3>
-                </div>
-              </div>
-              <Separator />
-              <ProjectMap
-                projects={activeProjects}
-                height={280}
-                onProjectClick={(id) => navigate(`/client/projects/${id}`)}
-              />
-            </div>
-          </motion.div>
-        )}
-
         {/* ZONA 3 - Obra em Destaque */}
         {spotlightProject && (
-          <motion.div {...zone3Motion} style={{ width: '100%' }}>
+          <motion.div {...zone3Motion} className="w-full">
             <DashboardProjectSpotlight
               project={spotlightProject}
               otherProjects={otherProjects}
@@ -231,24 +209,21 @@ const ClientDashboard = () => {
         </motion.div>
         {/* ZONA 5 - Mini-Gantt (cronograma real) */}
         <motion.div {...zone5Motion} className="w-full">
-          <div className="bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
-            <div className="flex items-center justify-between" style={{ padding: '18px 24px 14px' }}>
-              <div className="flex items-center gap-2.5">
-                <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
-                  <GanttChart className="h-3.5 w-3.5 text-muted-foreground" />
-                </div>
-                <h3 className="text-foreground" style={{ fontSize: 13, fontWeight: 600 }}>Timeline das Obras</h3>
+          <div className="bg-card border border-border overflow-hidden rounded-[6px]">
+            <div className="flex items-center justify-between px-5 pt-4 pb-3">
+              <div className="flex items-center gap-2">
+                <GanttChart className="h-3.5 w-3.5 text-muted-foreground" />
+                <h3 className="text-[13px] font-semibold text-foreground">Timeline das obras</h3>
               </div>
               <Link
                 to="/client/timeline"
-                className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
-                style={{ fontSize: 10, fontWeight: 600 }}
+                className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
               >
-                Cronograma <ArrowRight style={{ width: 12, height: 12 }} />
+                Cronograma <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             <Separator />
-            <div style={{ padding: '16px 24px 24px' }}>
+            <div className="px-5 py-5">
               <MiniGantt
                 items={activeProjects.map(p => ({
                   id: p.id,
