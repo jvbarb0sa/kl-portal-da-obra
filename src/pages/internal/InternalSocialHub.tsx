@@ -1348,80 +1348,44 @@ export default function InternalSocialHub() {
   if (!hasAccess) return <RestrictedSocialHub currentEmail={user?.email} />;
 
   return (
-    <div ref={pageRef} className="space-y-6 p-5 md:p-7">
-      <section data-gsap="hub-hero" className="overflow-hidden rounded-[6px] border border-border bg-card">
-        <div className="grid gap-6 p-5 md:grid-cols-[1.35fr_0.65fr] md:p-7">
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-[6px] border border-primary/30 bg-primary/10 px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-foreground">
-                <Megaphone className="h-4 w-4 text-primary" />
-                Social HUB
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-muted px-3 py-1.5 text-[12px] font-semibold text-muted-foreground">
-                <ShieldCheck className="h-4 w-4 text-primary" />
-                Acesso João e Lucas
-              </span>
-            </div>
-            <div>
-              <h1 className="font-display text-3xl font-bold leading-tight text-foreground md:text-4xl">
-                Social Hub
-              </h1>
-              <p className="mt-3 max-w-2xl text-[14px] font-medium leading-relaxed text-muted-foreground">
-                O que precisa de atenção agora nos criativos, aprovações e publicações oficiais da KL.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button className="gap-2" onClick={() => openCreateDialog()}>
-                <Plus className="h-4 w-4" />
-                Novo criativo
-              </Button>
-              <button type="button" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')} className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-background px-3 text-[12px] font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground">
-                <Camera className="h-3.5 w-3.5 text-primary" />
-                Instagram
-              </button>
-              <button type="button" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')} className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-border bg-background px-3 text-[12px] font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground">
-                <BriefcaseBusiness className="h-3.5 w-3.5 text-primary" />
-                LinkedIn
-              </button>
-              <Button type="button" variant="outline" className="gap-2" onClick={restartOnboarding}>
-                <Sparkles className="h-4 w-4" />
-                Tour guiado
-              </Button>
-            </div>
-          </div>
-
-          <div className="rounded-[6px] border border-border bg-background p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Atenção agora</p>
-                <p className="mt-1 text-2xl font-bold text-foreground">{upcoming.length} no radar</p>
-              </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-[6px] border border-border bg-card">
-                <Target className="h-5 w-5 text-primary" />
-              </div>
-            </div>
-            <div className="mt-5 space-y-3">
-              {upcoming.length === 0 && (
-                <div className="rounded-[6px] border border-dashed border-border bg-card p-4 text-[12px] font-medium leading-relaxed text-muted-foreground">
-                  Nenhuma peça exige atenção agora. Comece criando o primeiro briefing.
-                </div>
-              )}
-              {upcoming.slice(0, 3).map((item) => (
-                <button key={item.id} onClick={() => setSelected(item)} className="w-full rounded-[6px] border border-border bg-card p-3 text-left hover:border-primary/40">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="truncate text-[13px] font-semibold text-foreground">{item.title}</p>
-                    <span className="text-[11px] font-bold text-muted-foreground">{formatDate(item.plannedDate)}</span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
-                    <span className={cn('h-2 w-2 rounded-full', statusMeta[item.status].dot)} />
-                    {statusMeta[item.status].label} · {item.format}
-                  </div>
-                </button>
-              ))}
-            </div>
+    <div ref={pageRef} className="space-y-5 p-5 md:p-8">
+      {/* Dense single-line header (edge-to-edge, no hero/badges) */}
+      <header data-gsap="hub-hero" className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
+        <div className="flex items-baseline gap-4 flex-wrap">
+          <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
+            Social Hub
+          </h1>
+          <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
+            <span><span className="font-mono-data text-foreground">{creatives.length}</span> no fluxo</span>
+            <span className="text-border">·</span>
+            <span><span className="font-mono-data text-foreground">{upcoming.length}</span> no radar</span>
+            {overdueCount > 0 && (
+              <>
+                <span className="text-border">·</span>
+                <span><span className="font-mono-data text-destructive">{overdueCount}</span> atrasados</span>
+              </>
+            )}
           </div>
         </div>
-      </section>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
+            <Camera className="h-3.5 w-3.5" />
+            Instagram
+          </button>
+          <button type="button" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
+            <BriefcaseBusiness className="h-3.5 w-3.5" />
+            LinkedIn
+          </button>
+          <button type="button" onClick={restartOnboarding} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
+            <Sparkles className="h-3.5 w-3.5" />
+            Tour
+          </button>
+          <Button onClick={() => openCreateDialog()} size="sm" className="h-8 gap-1.5 rounded-[6px]">
+            <Plus className="h-3.5 w-3.5" />
+            Novo criativo
+          </Button>
+        </div>
+      </header>
 
       {loadingCreatives && (
         <section className="rounded-[6px] border border-border bg-card p-4 text-[13px] font-semibold text-muted-foreground">
@@ -1488,7 +1452,7 @@ export default function InternalSocialHub() {
       {/* Tabs: separar mindsets de planejar (Calendário) e executar (Pipeline) */}
       <nav
         aria-label="Visões do Social Hub"
-        className="flex flex-wrap items-center gap-1 rounded-[6px] border border-border bg-card p-1"
+        className="flex flex-wrap items-center gap-1"
       >
         {([
           { id: 'pipeline', label: 'Pipeline', icon: Timer, hint: 'Executar: status e fluxo' },
@@ -1507,13 +1471,13 @@ export default function InternalSocialHub() {
               onClick={() => setActiveTab(tab.id)}
               title={tab.hint}
               className={cn(
-                'inline-flex items-center gap-2 rounded-[6px] px-4 py-2 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                'inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                  ? 'bg-foreground text-background border-foreground'
+                  : 'bg-transparent border-border text-muted-foreground hover:text-foreground hover:border-foreground/30',
               )}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-3.5 w-3.5" />
               {tab.label}
             </button>
           );
@@ -1601,15 +1565,15 @@ export default function InternalSocialHub() {
             <p className="mt-1 text-[12px] font-medium text-muted-foreground">Visão mensal das datas planejadas para cada criativo.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-[6px] border border-border bg-background p-1">
+            <div className="inline-flex items-center gap-1">
               {(['month', 'week'] as CalendarView[]).map((view) => (
-                <button key={view} type="button" aria-pressed={calendarView === view} onClick={() => setCalendarView(view)} className={cn('rounded-[4px] px-3 py-1.5 text-[12px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background', calendarView === view ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:text-foreground')}>
+                <button key={view} type="button" aria-pressed={calendarView === view} onClick={() => setCalendarView(view)} className={cn('inline-flex h-7 items-center rounded-[6px] border px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary', calendarView === view ? 'bg-foreground text-background border-foreground' : 'bg-transparent border-border text-muted-foreground hover:text-foreground hover:border-foreground/30')}>
                   {view === 'month' ? 'Mês' : 'Semana'}
                 </button>
               ))}
             </div>
-            <div className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-background px-3 py-2 text-[12px] font-bold text-foreground">
-              <CalendarCheck className="h-4 w-4 text-primary" />
+            <div className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-transparent px-2.5 h-7 text-[12px] font-medium text-foreground font-mono-data">
+              <CalendarCheck className="h-3.5 w-3.5 text-muted-foreground" />
               {calendarView === 'month' ? new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date()) : 'Semana atual'}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
