@@ -632,3 +632,22 @@
   box-shadow: none !important;
 }
 
+
+/*
+ * Leaflet z-index containment.
+ * Por padrão, panes/controles do Leaflet usam z-index 400–1000, o que
+ * faz o mapa renderizar por cima de Dialogs (Radix usa z-50). Forçamos
+ * o container a criar um stacking context próprio e zeramos o z-index
+ * dos elementos internos para ficarem confinados ao seu container.
+ */
+.leaflet-container {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom,
+.leaflet-control {
+  z-index: auto !important;
+}
