@@ -256,64 +256,40 @@ const InternalDashboard = () => {
 
       {/* ═══════════ 1. HERO ═══════════ */}
       <motion.div
-        className="relative overflow-hidden bg-card border border-border rounded-[6px]"
+        className="bg-card border border-border rounded-[6px]"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
       >
-        {/* Top gradient accent */}
-        <div className="absolute top-0 left-0 right-0 h-[3px]" style={{
-          background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.4), transparent)',
-        }} />
-
-        <div className="px-6 py-6 md:px-7 md:py-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <motion.div
-              className="shrink-0 flex items-center justify-center rounded-xl"
-              style={{
-                width: 52, height: 52,
-                background: 'linear-gradient(135deg, hsl(var(--primary) / 0.12), hsl(var(--primary) / 0.04))',
-                border: '1px solid hsl(var(--primary) / 0.15)',
-              }}
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            >
-              <GreetingIcon className="h-6 w-6 text-primary" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: 0.15 }}
-            >
-              <h1 className="text-[24px] font-semibold text-foreground tracking-tight leading-none">
+        <div className="px-5 py-4 md:px-6 md:py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="shrink-0 h-9 w-9 rounded-[6px] bg-secondary border border-border flex items-center justify-center">
+              <GreetingIcon className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-[16px] font-semibold text-foreground tracking-tight leading-tight truncate">
                 {greeting.text}, {firstName}
               </h1>
-              <p className="text-[13px] text-muted-foreground mt-1.5">
+              <p className="text-[12px] text-muted-foreground mt-0.5">
                 {needsAttention.length > 0
                   ? `${needsAttention.length} obra${needsAttention.length > 1 ? 's exigem' : ' exige'} atenção · ${activeProjects.length} ativa${activeProjects.length > 1 ? 's' : ''}`
                   : `${activeProjects.length} obra${activeProjects.length > 1 ? 's' : ''} ativa${activeProjects.length > 1 ? 's' : ''} com ${Math.round(avgProgress)}% de progresso médio`
                 }
               </p>
-            </motion.div>
+            </div>
           </div>
 
-          <motion.div
-            className="hidden md:flex items-center gap-3"
-            initial={{ opacity: 0, x: 8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, delay: 0.25 }}
-          >
+          <div className="hidden md:flex items-center gap-2">
             {onlineUsers.size > 0 && (
-              <div className="flex items-center gap-2 bg-secondary border border-border rounded-[6px] px-3.5 py-2">
-                <span className="h-2 w-2 rounded-full bg-status-success animate-pulse" />
-                <span className="text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-2 bg-secondary/60 border border-border rounded-[6px] px-2.5 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
+                <span className="text-[11px] text-muted-foreground font-mono-data">
                   <strong className="font-semibold text-foreground">{onlineUsers.size}</strong> online
                 </span>
               </div>
             )}
             {todayCalls.length > 0 && (
-              <div className="flex items-center gap-2 bg-secondary border border-border rounded-[6px] px-3.5 py-2">
+              <div className="flex items-center gap-2 bg-secondary/60 border border-border rounded-[6px] px-2.5 py-1.5">
                 <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                 <span className="text-[11px] text-muted-foreground">
                   <strong className="font-semibold text-foreground">{todayCalls.length}</strong> compromisso{todayCalls.length !== 1 ? 's' : ''}
@@ -322,12 +298,12 @@ const InternalDashboard = () => {
             )}
             <Link
               to="/internal/projects"
-              className="flex items-center gap-1.5 bg-primary text-primary-foreground rounded-[6px] px-4 py-2 text-[11px] font-semibold hover:opacity-90 active:scale-[0.97] transition-all"
+              className="flex items-center gap-1.5 bg-foreground text-background rounded-[6px] px-3 py-1.5 text-[11px] font-medium hover:opacity-90 active:scale-[0.98] transition-all"
             >
-              Ver Projetos
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              Ver projetos
+              <ArrowUpRight className="h-3 w-3" />
             </Link>
-          </motion.div>
+          </div>
         </div>
       </motion.div>
 
