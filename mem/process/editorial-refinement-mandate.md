@@ -89,3 +89,11 @@ Antes de refinar uma área, classifique honestamente:
 - **Fraco** → refinar de fato
 
 Mudança sem ganho claro de uso, leitura ou confiança = **regressão disfarçada**. Não faça.
+
+## Edição antes de expansão (regra absoluta)
+Antes de adicionar qualquer elemento, **remova ou simplifique o que estiver sobrando**. A primeira ferramenta de refinamento é edição, não expansão.
+
+Ordem obrigatória em qualquer refino:
+1. Remover ruído, decoração, redundância
+2. Simplificar o que ficou
+3. Só então considerar adicionar — e só se passar nas 6 dimensões
