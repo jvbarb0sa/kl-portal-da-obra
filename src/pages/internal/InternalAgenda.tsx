@@ -447,11 +447,11 @@ export default function InternalAgenda() {
           </div>
 
           {/* Footer */}
-          <div className="h-8 bg-muted/30 border-t border-border/50 flex items-center justify-between px-6">
-            <span className="text-[11px] text-muted-foreground/60 tabular-nums">
-              {visibleEvents.length} evento{visibleEvents.length !== 1 ? 's' : ''}
+          <div className="h-8 bg-muted border-t border-border flex items-center justify-between px-6">
+            <span className="text-[11px] text-muted-foreground tabular-nums font-mono-data">
+              <span className="text-foreground">{visibleEvents.length}</span> evento{visibleEvents.length !== 1 ? 's' : ''}
             </span>
-            <span className="text-[11px] text-muted-foreground/40">
+            <span className="text-[11px] text-muted-foreground font-mono-data">
               {Intl.DateTimeFormat().resolvedOptions().timeZone}
             </span>
           </div>
@@ -540,9 +540,9 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
 
   return (
     <div className={cn(
-      'inline-flex items-center gap-0.5 p-1 h-9',
-      'bg-muted/60 dark:bg-muted/40',
-      'rounded-lg border border-border/60',
+      'inline-flex items-center gap-0.5 p-1 h-8',
+      'bg-muted',
+      'rounded-[6px] border border-border',
     )}>
       {options.map((opt) => {
         const Icon = opt.icon;
@@ -553,10 +553,10 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'flex items-center gap-1.5 h-7 px-3.5 rounded-md',
-              'text-[12px] font-medium transition-all duration-150',
+              'flex items-center gap-1.5 h-6 px-2.5 rounded-[6px]',
+              'text-[12px] font-medium transition-colors duration-150',
               active
-                ? 'bg-card text-foreground'
+                ? 'bg-card text-foreground border border-border'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             aria-pressed={active}
@@ -573,7 +573,7 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
 function FilterSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground/60 mb-3">
+      <div className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground mb-3">
         {label}
       </div>
       <div className="space-y-0.5">{children}</div>
@@ -590,21 +590,21 @@ function FilterToggle({ type, checked, onChange }: { type: EventType; checked: b
       type="button"
       onClick={onChange}
       className={cn(
-        'group w-full flex items-center gap-2.5 px-2 py-2 rounded-md',
+        'group w-full flex items-center gap-2.5 px-2 py-2 rounded-[6px]',
         'text-[12.5px] transition-colors duration-150',
-        'hover:bg-muted/60',
-        !checked && 'opacity-45'
+        'hover:bg-muted',
+        !checked && 'opacity-60'
       )}
       aria-pressed={checked}
     >
       {/* Neutral checkbox */}
       <span
         className={cn(
-          'flex items-center justify-center h-[14px] w-[14px] shrink-0 rounded-[3px]',
+          'flex items-center justify-center h-[14px] w-[14px] shrink-0 rounded-[6px]',
           'border transition-all duration-150',
           checked
-            ? 'bg-foreground/85 border-foreground/85 dark:bg-foreground dark:border-foreground'
-            : 'bg-transparent border-border group-hover:border-foreground/40'
+            ? 'bg-foreground border-foreground'
+            : 'bg-transparent border-border group-hover:border-foreground'
         )}
       >
         {checked && (
@@ -629,10 +629,10 @@ function FilterToggle({ type, checked, onChange }: { type: EventType; checked: b
       />
 
       {/* Icon */}
-      <Icon className="h-3 w-3 text-muted-foreground/70 shrink-0" />
+      <Icon className="h-3 w-3 text-muted-foreground shrink-0" />
 
       {/* Label */}
-      <span className="text-foreground/90 truncate">{token.label}</span>
+      <span className="text-foreground truncate">{token.label}</span>
     </button>
   );
 }
