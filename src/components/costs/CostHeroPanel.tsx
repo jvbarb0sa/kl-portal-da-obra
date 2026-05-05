@@ -354,8 +354,8 @@ export function CostHeroPanel({ costs, projectCount, onVendorDrillDown }: CostHe
   const approvedPct = globalTotal > 0 ? (globalApproved / globalTotal) * 100 : 0;
   const pendingPct = globalTotal > 0 ? (globalPending / globalTotal) * 100 : 0;
 
-  // Monthly sparkline + delta
-  const { monthlyData, monthDelta } = useMemo(() => {
+  // Delta mês atual vs anterior
+  const monthDelta = useMemo(() => {
     const now = new Date();
     const months: number[] = [];
     for (let i = 5; i >= 0; i--) {
@@ -368,8 +368,7 @@ export function CostHeroPanel({ costs, projectCount, onVendorDrillDown }: CostHe
     }
     const current = months[months.length - 1];
     const prev = months[months.length - 2];
-    const delta = prev > 0 ? Math.round(((current - prev) / prev) * 100) : null;
-    return { monthlyData: months, monthDelta: delta };
+    return prev > 0 ? Math.round(((current - prev) / prev) * 100) : null;
   }, [costs]);
 
   return (
