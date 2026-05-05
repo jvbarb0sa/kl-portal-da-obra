@@ -152,6 +152,7 @@ export default function ClientChat() {
           currentUserId={currentUserId}
           loading={convsLoading}
           onlineUsers={onlineUsers}
+          onNewConversation={() => {}}
         />
       </div>
     );
@@ -167,12 +168,14 @@ export default function ClientChat() {
           currentUserId={currentUserId}
           loading={convsLoading}
           onlineUsers={onlineUsers}
+          onNewConversation={() => {}}
         />
       </div>
       {activeConversation ? (
         <ChatArea
           conversation={activeConversation}
           messages={messages}
+          onToggleInfo={() => {}}
           onSendMessage={handleSendMessage}
           onSendFile={handleSendFile}
           currentUserId={currentUserId}
@@ -180,7 +183,7 @@ export default function ClientChat() {
           loading={msgsLoading}
         />
       ) : (
-        <ChatEmptyState />
+        <ChatEmptyState type="no-selection" />
       )}
     </div>
   );
