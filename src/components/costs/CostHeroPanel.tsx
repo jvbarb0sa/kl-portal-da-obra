@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
 import { formatCurrency } from '@/lib/utils';
-import { useCountUp } from '@/hooks/useCountUp';
-import { Sparkline } from '@/components/dashboard/Sparkline';
 import {
   PieChart, Pie, Cell, ResponsiveContainer,
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
@@ -9,7 +7,7 @@ import {
 import type { Cost } from '@/types';
 import { subMonths, format, parseISO, startOfMonth } from 'date-fns';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { TrendingUp, TrendingDown, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 const CATEGORY_LABELS: Record<string, string> = {
   material: 'Material',
@@ -33,39 +31,29 @@ const statusDot: Record<string, string> = {
   paid: 'bg-[hsl(var(--status-success))]',
 };
 
-/* ── Animated KPI chip ── */
-function KpiChip({ label, value, dot, sparkData, delta }: {
+/* ── KPI chip (denso, sem animação) ── */
+function KpiChip({ label, value, dot, delta }: {
   label: string;
   value: number;
   dot?: string;
-  sparkData?: number[];
   delta?: number | null;
 }) {
-  const animated = useCountUp(Math.round(value), 900);
   return (
-    <div className="flex items-center justify-between gap-2">
-      <div>
-        <div className="flex items-center gap-1.5 mb-0.5">
-          {dot && <span className={`h-2 w-2 rounded-full ${dot}`} />}
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
-          {delta != null && delta !== 0 && (
-            <span className={`inline-flex items-center gap-0.5 text-[9px] font-semibold rounded-full px-1.5 py-0.5 ${
-              delta > 0
-                ? 'text-[hsl(var(--status-error))] bg-[hsl(var(--status-error)/0.08)]'
-                : 'text-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.08)]'
-            }`}>
-              {delta > 0 ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
-              {delta > 0 ? '+' : ''}{delta}%
-            </span>
-          )}
-        </div>
-        <p className="font-mono-data text-lg font-semibold text-foreground">
-          {formatCurrency(animated)}
-        </p>
+    <div>
+      <div className="flex items-center gap-1.5 mb-1">
+        {dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />}
+        <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
+        {delta != null && delta !== 0 && (
+          <span className={`text-[10px] font-mono-data tabular-nums ${
+            delta > 0 ? 'text-[hsl(var(--status-risk))]' : 'text-[hsl(var(--status-success))]'
+          }`}>
+            {delta > 0 ? '+' : ''}{delta}%
+          </span>
+        )}
       </div>
-      {sparkData && sparkData.length >= 2 && (
-        <Sparkline data={sparkData} width={56} height={22} />
-      )}
+      <p className="font-mono-data text-lg font-semibold text-foreground tabular-nums">
+        {formatCurrency(value)}
+      </p>
     </div>
   );
 }
@@ -366,8 +354,8 @@ export function CostHeroPanel({ costs, projectCount, onVendorDrillDown }: CostHe
   const approvedPct = globalTotal > 0 ? (globalApproved / globalTotal) * 100 : 0;
   const pendingPct = globalTotal > 0 ? (globalPending / globalTotal) * 100 : 0;
 
-  // Monthly sparkline + delta
-  const { monthlyData, monthDelta } = useMemo(() => {
+  // Delta mês atual vs anterior
+  const monthDelta = useMemo(() => {
     const now = new Date();
     const months: number[] = [];
     for (let i = 5; i >= 0; i--) {
@@ -380,8 +368,7 @@ export function CostHeroPanel({ costs, projectCount, onVendorDrillDown }: CostHe
     }
     const current = months[months.length - 1];
     const prev = months[months.length - 2];
-    const delta = prev > 0 ? Math.round(((current - prev) / prev) * 100) : null;
-    return { monthlyData: months, monthDelta: delta };
+    return prev > 0 ? Math.round(((current - prev) / prev) * 100) : null;
   }, [costs]);
 
   return (
@@ -389,7 +376,7 @@ export function CostHeroPanel({ costs, projectCount, onVendorDrillDown }: CostHe
       <div className="p-4 md:p-5">
         {/* KPIs row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-4">
-          <KpiChip label="Total Geral" value={globalTotal} sparkData={monthlyData} delta={monthDelta} />
+          <KpiChip label="Total Geral" value={globalTotal} delta={monthDelta} />
           <KpiChip label="Pendente" value={globalPending} dot={statusDot.pending} />
           <KpiChip label="Aprovado" value={globalApproved} dot={statusDot.approved} />
           <KpiChip label="Pago" value={globalPaid} dot={statusDot.paid} />
