@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/components/AuthProvider';
-import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages } from '@/stores/projectStore';
+import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages, getStoreDocuments } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
@@ -11,7 +11,7 @@ import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQui
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
-import { GanttChart, ArrowRight } from 'lucide-react';
+import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -41,6 +41,27 @@ const zone5Motion = {
   animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.48, ease: 'easeOut' } },
 };
 
+const emptyPanelLinks = [
+  {
+    title: 'Ver obras',
+    subtitle: 'Acompanhe quando novos projetos forem vinculados.',
+    href: '/client/projects',
+    icon: LayoutGrid,
+  },
+  {
+    title: 'Abrir documentos',
+    subtitle: 'Todos os arquivos compartilhados aparecem aqui.',
+    href: '/client/documents',
+    icon: FolderOpen,
+  },
+  {
+    title: 'Revisar aprovações',
+    subtitle: 'Decisões pendentes e histórico de validações.',
+    href: '/client/approvals',
+    icon: ShieldCheck,
+  },
+] as const;
+
 const ClientDashboard = () => {
   useProjectStore();
   useChecklistStore();
@@ -49,10 +70,10 @@ const ClientDashboard = () => {
   const [ready, setReady] = useState(false);
 
   const projects = getStoreProjects();
+  const documents = getStoreDocuments();
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
   const allStages = getStoreStages();
 
-  // Brief delay to let stores hydrate and avoid content flash
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 120);
     return () => clearTimeout(t);
@@ -135,27 +156,25 @@ const ClientDashboard = () => {
 
   const approvalsHref = activeProjects.length === 1
     ? `/client/projects/${activeProjects[0]?.id}?tab=approvals`
-    : '/client/projects';
+    : '/client/approvals';
 
   if (!ready) {
     return (
-      <div className="bg-background min-h-full w-full">
+      <div className="min-h-full w-full bg-background">
         <DashboardSkeleton />
       </div>
     );
   }
 
-
   return (
-    <div className="bg-background min-h-full w-full">
-      <div className="w-full p-5 md:p-7 flex flex-col gap-5">
-        {/* ZONA 1 - Header denso */}
-        <motion.header {...heroMotion} className="flex items-baseline justify-between gap-6 flex-wrap">
+    <div className="min-h-full w-full bg-background">
+      <div className="flex w-full flex-col gap-5 p-5 md:p-7">
+        <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
+            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
               Olá, {firstName}
             </h1>
-            <p className="text-[11px] text-muted-foreground font-mono-data mt-1">
+            <p className="mt-1 font-mono-data text-[11px] text-muted-foreground">
               {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
               {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
               {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (
@@ -167,13 +186,13 @@ const ClientDashboard = () => {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <div className="text-[11px] text-muted-foreground font-mono-data">
-              <span className="text-foreground font-semibold tabular-nums">{avgProgress}%</span> progresso médio
+            <div className="font-mono-data text-[11px] text-muted-foreground">
+              <span className="tabular-nums font-semibold text-foreground">{avgProgress}%</span> progresso médio
             </div>
             {totalPendingApprovals > 0 && (
               <Link
                 to={approvalsHref}
-                className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-[6px] bg-foreground text-background hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background transition-opacity hover:opacity-90"
               >
                 Revisar aprovações <ArrowRight className="h-3 w-3" />
               </Link>
@@ -181,16 +200,16 @@ const ClientDashboard = () => {
           </div>
         </motion.header>
 
-        {/* ZONA 2 - Quick Access Strip */}
         <motion.div {...zone2Motion} className="w-full">
           <DashboardQuickAccess
             activeProjects={activeProjects}
             totalPendingApprovals={totalPendingApprovals}
+            totalDocuments={documents.length}
+            totalCalls={allCalls.length}
           />
         </motion.div>
 
-        {/* ZONA 3 - Obra em Destaque */}
-        {spotlightProject && (
+        {spotlightProject ? (
           <motion.div {...zone3Motion} className="w-full">
             <DashboardProjectSpotlight
               project={spotlightProject}
@@ -198,42 +217,98 @@ const ClientDashboard = () => {
               now={now}
             />
           </motion.div>
+        ) : (
+          <motion.section {...zone3Motion} className="w-full space-y-2">
+            <div className="flex w-full items-center justify-between">
+              <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
+                Sua operação
+              </h2>
+            </div>
+            <div className="overflow-hidden rounded-[6px] border border-border bg-card">
+              <div className="flex items-start justify-between gap-6 border-b border-border/60 px-5 py-4">
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-semibold tracking-tight text-foreground">
+                    Nenhuma obra ativa no momento
+                  </h3>
+                  <p className="mt-1 max-w-[620px] text-[12px] leading-6 text-muted-foreground">
+                    O portal continua centralizando documentos, aprovações e histórico de relacionamento. Assim que uma nova obra for vinculada, ela aparece aqui com o mesmo HUD refinado.
+                  </p>
+                </div>
+                <div className="shrink-0 font-mono-data text-[11px] text-muted-foreground">
+                  {documents.length} docs · {allCalls.length} chamadas
+                </div>
+              </div>
+              <div className="grid gap-px bg-border md:grid-cols-3">
+                {emptyPanelLinks.map(({ title, subtitle, href, icon: Icon }) => (
+                  <Link
+                    key={title}
+                    to={href}
+                    className="group bg-card px-5 py-4 transition-colors hover:bg-accent/40"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-[13px] font-semibold text-foreground">{title}</span>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                    <p className="mt-2 max-w-[32ch] text-[11px] leading-5 text-muted-foreground">
+                      {subtitle}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </motion.section>
         )}
 
-        {/* ZONA 4 - Activity Feed */}
-        <motion.div
-          {...zone4Motion}
-          className="w-full"
-        >
+        <motion.div {...zone4Motion} className="w-full">
           <DashboardActivityFeed items={sortedActivity} />
         </motion.div>
-        {/* ZONA 5 - Mini-Gantt (cronograma real) */}
+
         <motion.div {...zone5Motion} className="w-full">
-          <div className="bg-card border border-border overflow-hidden rounded-[6px]">
-            <div className="flex items-center justify-between px-5 pt-4 pb-3">
+          <div className="overflow-hidden rounded-[6px] border border-border bg-card">
+            <div className="flex items-center justify-between px-5 pb-3 pt-4">
               <div className="flex items-center gap-2">
                 <GanttChart className="h-3.5 w-3.5 text-muted-foreground" />
                 <h3 className="text-[13px] font-semibold text-foreground">Timeline das obras</h3>
               </div>
               <Link
                 to="/client/timeline"
-                className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
               >
                 Cronograma <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             <Separator />
             <div className="px-5 py-5">
-              <MiniGantt
-                items={activeProjects.map(p => ({
-                  id: p.id,
-                  name: p.name,
-                  startDate: p.startDate,
-                  deadline: p.deadline,
-                  progress: getProjectProgressWithChecklist(p.id),
-                  status: p.status,
-                }))}
-              />
+              {activeProjects.length > 0 ? (
+                <MiniGantt
+                  items={activeProjects.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    startDate: p.startDate,
+                    deadline: p.deadline,
+                    progress: getProjectProgressWithChecklist(p.id),
+                    status: p.status,
+                  }))}
+                />
+              ) : (
+                <div className="flex min-h-[96px] items-center justify-between gap-6 rounded-[6px] border border-dashed border-border bg-secondary/20 px-4 py-4">
+                  <div>
+                    <p className="text-[13px] font-semibold text-foreground">Sem cronograma ativo para exibir</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Quando uma nova obra entrar em andamento, o cronograma consolidado volta a aparecer aqui.
+                    </p>
+                  </div>
+                  <Link
+                    to="/client/projects"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border px-3 py-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-accent"
+                  >
+                    Abrir obras <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </motion.div>
