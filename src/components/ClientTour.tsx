@@ -117,16 +117,6 @@ export default function ClientTour() {
   const [cardStyle, setCardStyle] = useState<React.CSSProperties>({});
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Check if tour should show
-  useEffect(() => {
-    if (!user?.id) return;
-    const onboardingDone = localStorage.getItem(onboardingKey);
-    const tourDone = localStorage.getItem(storageKey);
-    if (onboardingDone && !tourDone) {
-      const timer = setTimeout(() => setVisible(true), 600);
-      return () => clearTimeout(timer);
-    }
-  }, [user?.id, storageKey, onboardingKey]);
 
   // Listen for manual re-trigger
   useEffect(() => {
