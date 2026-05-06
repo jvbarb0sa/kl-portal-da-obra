@@ -309,10 +309,7 @@ export default function ClientLayout() {
           <MobileHeader>
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
-                <p className="font-mono-data text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                  Portal do cliente
-                </p>
-                <p className="truncate text-[12px] font-semibold text-foreground">{currentSectionTitle}</p>
+                <p className="truncate text-[13px] font-semibold text-foreground">{currentSectionTitle}</p>
               </div>
               <div className="flex items-center gap-2">
                 <CommandPalette basePath="/client" />
@@ -323,10 +320,7 @@ export default function ClientLayout() {
 
           <header className="hidden h-12 shrink-0 items-center justify-between border-b border-border bg-card px-5 md:flex md:px-7">
             <div className="min-w-0">
-              <p className="font-mono-data text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Portal do cliente
-              </p>
-              <p className="truncate text-[12px] font-semibold text-foreground">{currentSectionTitle}</p>
+              <p className="truncate text-[13px] font-semibold text-foreground">{currentSectionTitle}</p>
             </div>
 
             <div className="flex items-center gap-3">
