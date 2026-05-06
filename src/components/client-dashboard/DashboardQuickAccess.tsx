@@ -7,6 +7,8 @@ import { useCountUp } from '@/hooks/useCountUp';
 interface DashboardQuickAccessProps {
   activeProjects: Project[];
   totalPendingApprovals: number;
+  totalDocuments: number;
+  totalCalls: number;
 }
 
 const chipVariants = {
@@ -34,31 +36,29 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
     <motion.div custom={index} initial="hidden" animate="visible" variants={chipVariants} className="min-w-0">
       <Link
         to={href}
-        className={`group relative flex items-center justify-between gap-3 h-full bg-card hover:bg-accent/40 transition-colors duration-150 px-4 py-3 min-w-0 ${
+        className={`group relative flex h-full min-w-0 items-center justify-between gap-3 bg-card px-4 py-3 transition-colors duration-150 hover:bg-accent/40 ${
           urgent ? 'bg-primary/[0.03]' : ''
         }`}
       >
-        {urgent && (
-          <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-primary" aria-hidden />
-        )}
+        {urgent && <span className="absolute bottom-0 left-0 top-0 w-[2px] bg-primary" aria-hidden />}
 
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex min-w-0 items-center gap-3">
           <Icon
             className={`h-4 w-4 shrink-0 ${urgent ? 'text-primary' : 'text-muted-foreground'}`}
             strokeWidth={1.8}
           />
-          <div className="flex flex-col min-w-0">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/70 leading-none">
+          <div className="flex min-w-0 flex-col">
+            <span className="text-[10px] font-semibold uppercase leading-none tracking-[0.06em] text-muted-foreground/70">
               {label}
             </span>
-            <span className={`font-mono-data tabular-nums text-[18px] font-semibold leading-tight mt-1 ${urgent ? 'text-primary' : 'text-foreground'}`}>
+            <span className={`mt-1 font-mono-data text-[18px] font-semibold leading-tight tabular-nums ${urgent ? 'text-primary' : 'text-foreground'}`}>
               {animatedValue}
             </span>
           </div>
         </div>
 
         {actionLabel ? (
-          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-foreground transition-colors">
+          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors group-hover:text-foreground">
             {actionLabel}
           </span>
         ) : (
@@ -69,12 +69,15 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
   );
 }
 
-export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: DashboardQuickAccessProps) {
-  if (activeProjects.length === 0) return null;
-
+export function DashboardQuickAccess({
+  activeProjects,
+  totalPendingApprovals,
+  totalDocuments,
+  totalCalls,
+}: DashboardQuickAccessProps) {
   const approvalsHref = activeProjects.length === 1
     ? `/client/projects/${activeProjects[0].id}?tab=approvals`
-    : '/client/projects';
+    : '/client/approvals';
 
   const chips: {
     icon: typeof Briefcase;
@@ -85,26 +88,29 @@ export function DashboardQuickAccess({ activeProjects, totalPendingApprovals }: 
     actionLabel?: string;
   }[] = [
     { icon: Briefcase, label: 'Obras', value: activeProjects.length, href: '/client/projects' },
-    { icon: Phone, label: 'Chamadas', value: 0, href: '/client/calls', actionLabel: 'Solicitar' },
-    { icon: Users, label: 'Equipe', value: 0, href: '/client/team' },
-    { icon: FolderOpen, label: 'Documentos', value: 0, href: '/client/documents', actionLabel: 'Enviar' },
-    { icon: Calendar, label: 'Cronograma', value: 0, href: '/client/timeline' },
+    { icon: Phone, label: 'Chamadas', value: totalCalls, href: '/client/calls', actionLabel: 'Agendar' },
+    { icon: Users, label: 'Equipe', value: activeProjects.length > 0 ? 1 : 0, href: '/client/team' },
+    { icon: FolderOpen, label: 'Documentos', value: totalDocuments, href: '/client/documents', actionLabel: 'Abrir' },
+    { icon: Calendar, label: 'Cronograma', value: activeProjects.length, href: '/client/timeline', actionLabel: 'Ver' },
   ];
 
   if (totalPendingApprovals > 0) {
     chips.unshift({
-      icon: CheckSquare, label: 'Aprovações', value: totalPendingApprovals,
-      href: approvalsHref, urgent: true,
+      icon: CheckSquare,
+      label: 'Aprovações',
+      value: totalPendingApprovals,
+      href: approvalsHref,
+      urgent: true,
     });
   }
 
   return (
-    <section className="w-full flex flex-col gap-2">
-      <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60 pl-0.5">
+    <section className="flex w-full flex-col gap-2">
+      <h2 className="pl-0.5 text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
         Acesso rápido
       </h2>
       <div
-        className="grid grid-cols-2 sm:grid-cols-3 lg:[grid-template-columns:repeat(var(--qa-cols),minmax(0,1fr))] bg-card border border-border rounded-[6px] overflow-hidden divide-x divide-y sm:divide-y-0 divide-border"
+        className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-[6px] border border-border bg-card sm:grid-cols-3 sm:divide-y-0 lg:[grid-template-columns:repeat(var(--qa-cols),minmax(0,1fr))]"
         style={{ ['--qa-cols' as any]: chips.length }}
       >
         {chips.map((chip, i) => (
