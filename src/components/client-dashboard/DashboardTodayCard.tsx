@@ -12,6 +12,7 @@ const statusMap: Record<ProjectStatus, { label: string; tone: string; dot: strin
   risk:      { label: 'Em risco',     tone: 'text-[hsl(var(--status-risk))]',    dot: 'bg-[hsl(var(--status-risk))]' },
   completed: { label: 'Concluída',    tone: 'text-muted-foreground',             dot: 'bg-muted-foreground' },
   lost:      { label: 'Encerrada',    tone: 'text-muted-foreground',             dot: 'bg-muted-foreground' },
+  paused:    { label: 'Pausada',      tone: 'text-muted-foreground',             dot: 'bg-muted-foreground' },
 };
 
 interface Props { project: Project }
