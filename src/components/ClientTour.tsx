@@ -34,7 +34,7 @@ const STEPS: TourStep[] = [
   },
   {
     id: 'projects',
-    title: 'Minhas Obras',
+    title: 'Obras',
     description: 'Nesta área você vê o status, progresso e as próximas etapas de cada projeto.',
     anchor: 'nav-projects',
     route: '/client/projects',
@@ -50,7 +50,7 @@ const STEPS: TourStep[] = [
   },
   {
     id: 'timeline',
-    title: 'Cronograma',
+    title: 'Atualizações',
     description: 'Acompanhe os prazos e marcos importantes de cada etapa da sua obra.',
     anchor: 'nav-timeline',
     route: '/client/timeline',
