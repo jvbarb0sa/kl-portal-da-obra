@@ -99,13 +99,13 @@ function SidebarNavItem({
           className={cn(
             'relative flex items-center gap-2.5 overflow-hidden rounded-[6px] px-3 py-2 text-[12px] font-medium transition-colors duration-150',
             isActive
-              ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+              ? 'bg-[rgba(255,255,255,0.08)] !text-white font-semibold'
               : 'text-sidebar-foreground/72 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white'
           )}
         >
           <span
             className={cn(
-              'absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-sidebar-primary transition-opacity duration-150',
+              'absolute left-0 top-1/2 h-[55%] w-[3px] -translate-y-1/2 rounded-r-sm bg-[#e8472a] transition-opacity duration-150',
               isActive ? 'opacity-100' : 'opacity-0'
             )}
           />
