@@ -114,8 +114,8 @@
     --shadow-popover: 0 0 0 1px hsla(214, 11%, 88%, 0.92), 0 10px 28px hsla(222, 22%, 12%, 0.08);
     --shadow-dialog: 0 0 0 1px hsla(214, 11%, 88%, 0.94), 0 18px 52px hsla(222, 22%, 12%, 0.12);
 
-    /* === Sidebar (navy on light mode — legacy KL palette) === */
-    --sidebar-background: 220 45% 15%;
+    /* === Sidebar (KLIA Hub — near-black #020202) === */
+    --sidebar-background: 0 0% 1%;
     --sidebar-foreground: 214 14% 82%;
     --sidebar-primary: 14 84% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -190,7 +190,7 @@
     --shadow-card: 0 0 0 1px hsla(220, 10%, 17%, 0.9);
     --shadow-card-hover: 0 0 0 1px hsla(220, 10%, 20%, 1);
 
-    --sidebar-background: 220 12% 4%;
+    --sidebar-background: 0 0% 1%;
     --sidebar-foreground: 214 8% 72%;
     --sidebar-primary: 8 72% 62%;
     --sidebar-primary-foreground: 220 15% 8%;

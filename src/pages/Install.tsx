@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import LogoWhite from '@/assets/logo-white.svg';
-import LogoDark from '@/assets/logo-dark.svg';
+import LogoWhite from '@/assets/logo-klia-white.svg';
+import LogoDark from '@/assets/logo-klia-dark.svg';
 import {
   Download, Smartphone, Share, MoreVertical, PlusSquare,
   CheckCircle2, WifiOff, Bell, Shield, ChevronRight,
