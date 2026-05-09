@@ -80,7 +80,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
           className="relative flex items-center gap-[10px] px-3 py-[7px] rounded-md text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white overflow-hidden"
           activeClassName=""
           style={{
-            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.65)',
+            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.82)',
             background: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
             fontWeight: isActive ? 600 : 500,
             transition: 'all 180ms ease',

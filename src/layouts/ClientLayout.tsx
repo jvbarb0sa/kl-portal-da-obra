@@ -100,7 +100,7 @@ function SidebarNavItem({
             'relative flex items-center gap-2.5 overflow-hidden rounded-[6px] px-3 py-2 text-[12px] font-medium transition-colors duration-150',
             isActive
               ? 'bg-[rgba(255,255,255,0.08)] !text-white font-semibold'
-              : 'text-sidebar-foreground/72 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white'
+              : 'text-sidebar-foreground/82 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white'
           )}
         >
           <span
@@ -174,7 +174,7 @@ function SidebarActionLink({
         <NavLink
           to={to}
           activeClassName=""
-          className="flex items-center gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/68 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
+          className="flex items-center gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/82 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
         >
           <Icon className="h-4 w-4 shrink-0" />
           {!collapsed && <span className="truncate">{children}</span>}
@@ -200,7 +200,7 @@ function SidebarActionButton({
       <SidebarMenuButton asChild>
         <button
           onClick={onClick}
-          className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/68 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
+          className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/82 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
         >
           <Icon className="h-4 w-4 shrink-0" />
           {!collapsed && <span className="truncate">{children}</span>}
