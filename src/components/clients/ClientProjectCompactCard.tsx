@@ -245,7 +245,7 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
               </>
             )}
           </div>
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-200 shrink-0">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-primary shrink-0">
             Ver obra
             <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
           </span>
