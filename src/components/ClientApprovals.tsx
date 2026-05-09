@@ -179,28 +179,56 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
 
         {resolved.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mt-4">Histórico</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mt-4">Histórico de decisões</p>
             {resolved.map(a => {
               const config = statusConfig[a.status];
               const Icon = config.icon;
-              const stageName = a.stageId ? stages.find(s => s.id === a.stageId)?.name : null;
+              const currentStage = a.stageId ? stages.find(s => s.id === a.stageId) : null;
+              const stageName = currentStage?.name ?? '—';
+              const nextStage = currentStage
+                ? stages.find(s => s.order === currentStage.order + 1)
+                : null;
+              const decisionLabel = a.status === 'approved' ? 'Aprovado' : 'Rejeitado';
+              const decisionTone = a.status === 'approved' ? 'text-status-success' : 'text-destructive';
+              const respondedDate = a.respondedAt
+                ? format(new Date(a.respondedAt), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })
+                : '—';
               return (
-                <div key={a.id} className="panel p-4 opacity-80">
-                  <div className="flex items-start gap-3">
-                    <div className={cn('h-8 w-8 rounded-lg flex items-center justify-center shrink-0', config.className)}>
-                      <Icon className="h-4 w-4" />
+                <div key={a.id} className="panel p-0 overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-border/60 px-4 py-2.5 bg-muted/30">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" />
+                      <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                        Recibo de decisão
+                      </p>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-medium text-foreground">{a.title}</p>
-                      <div className="flex items-center gap-1 mt-0.5 text-[11px] text-muted-foreground">
-                        <span className={cn('font-medium', config.className.split(' ')[0])}>{config.label}</span>
-                        {a.respondedAt && <span>· {format(new Date(a.respondedAt), "dd MMM", { locale: ptBR })}</span>}
-                        {stageName && <span>· {stageName}</span>}
+                    <div className={cn('flex items-center gap-1.5 text-[11px] font-semibold', decisionTone)}>
+                      <Icon className="h-3.5 w-3.5" />
+                      {config.label}
+                    </div>
+                  </div>
+                  <div className="p-4 space-y-2.5">
+                    <ReceiptRow label="Marco" value={a.title} />
+                    <ReceiptRow label="Etapa" value={stageName} />
+                    <ReceiptRow label="Decisão" value={decisionLabel} valueClass={cn('font-semibold', decisionTone)} />
+                    <ReceiptRow label="Responsável" value="Cliente" />
+                    <ReceiptRow label="Data" value={respondedDate} mono />
+                    <ReceiptRow
+                      label="Próxima etapa"
+                      value={
+                        a.status === 'approved'
+                          ? (nextStage?.name ?? 'Validação final do projeto')
+                          : 'Aguardando novo envio da equipe'
+                      }
+                    />
+                    {a.responseNote && (
+                      <div className="pt-2 mt-1 border-t border-border/50">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground/60 mb-1">
+                          Comentário
+                        </p>
+                        <p className="text-[12px] text-foreground leading-snug">"{a.responseNote}"</p>
                       </div>
-                      {a.responseNote && (
-                        <p className="text-xs text-foreground mt-2 p-2 bg-muted/50 rounded-md">"{a.responseNote}"</p>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
               );
@@ -256,6 +284,15 @@ function ContextRow({ icon: Icon, label, value }: { icon: any; label: string; va
         <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground/60">{label}</p>
         <p className="text-[12px] text-foreground leading-snug">{value}</p>
       </div>
+    </div>
+  );
+}
+
+function ReceiptRow({ label, value, mono, valueClass }: { label: string; value: string; mono?: boolean; valueClass?: string }) {
+  return (
+    <div className="grid grid-cols-[110px_1fr] gap-3 items-baseline">
+      <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground/60">{label}</p>
+      <p className={cn('text-[12px] text-foreground leading-snug', mono && 'font-mono-data', valueClass)}>{value}</p>
     </div>
   );
 }
