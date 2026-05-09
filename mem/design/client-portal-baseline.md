@@ -8,6 +8,14 @@ type: constraint
 
 Esta é a versão **oficial e travada** do Portal do Cliente. Qualquer edição futura DEVE preservar estas decisões. **Nunca** voltar para layouts anteriores.
 
+## Shell oficial (definitivo)
+- **Seções da sidebar:** `Geral` · `Acompanhar` · `Decidir` · `Falar com a KL`.
+- **Itens de navegação:** `Resumo`, `Obras`, `Atualizações`, `Documentos`, `Aprovações`, `Chamadas`, `Equipe`.
+- **Proibido reintroduzir** (qualquer um destes termos no `ClientLayout.tsx` quebra o teste `src/test/client-shell.test.ts`):
+  - `PRINCIPAL`, `OPERACIONAL` (labels de seção legados)
+  - `Visão Geral`, `Minhas Obras`, `Equipe Técnica`, `Cronograma` (labels de item legados)
+  - `Portal do cliente` (eyebrow já banido)
+
 ## Shell (`src/layouts/ClientLayout.tsx`)
 - Alinhado ao DS v3 / Internal Panel (mesma densidade).
 - Tokens semânticos: `sidebar-primary`, `sidebar-accent`, `border`, `muted-foreground`.
