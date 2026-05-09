@@ -7,6 +7,7 @@ import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
 import { DashboardTodayCard } from '@/components/client-dashboard/DashboardTodayCard';
+import { DashboardPendingActions } from '@/components/client-dashboard/DashboardPendingActions';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
@@ -213,6 +214,7 @@ const ClientDashboard = () => {
         {spotlightProject ? (
           <motion.div {...zone3Motion} className="w-full space-y-5">
             <DashboardTodayCard project={spotlightProject} />
+            <DashboardPendingActions />
             <DashboardProjectSpotlight
               project={spotlightProject}
               otherProjects={otherProjects}
