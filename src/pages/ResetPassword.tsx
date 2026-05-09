@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import logoDark from '@/assets/logo-dark.svg';
+import logoDark from '@/assets/logo-klia-dark.svg';
 import { CheckCircle2, Lock, AlertTriangle } from 'lucide-react';
 
 const ResetPassword = () => {

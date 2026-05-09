@@ -1,68 +1,42 @@
-## Diagnóstico honesto antes do plano
+## Objetivo
 
-Antes de prometer "apagar o shell antigo", preciso te dizer o que encontrei na varredura do projeto agora:
+1. Adotar o novo logo **KLIA HUB** (versões preto e branco enviadas) em substituição ao logo **KL Engenharia** em todas as telas.
+2. Trocar a cor de fundo azul-marinho do **login** (painel esquerdo) e da **sidebar** (cliente e interno) para **#020202**.
 
-**O shell antigo da sua imagem (`PRINCIPAL` / `OPERACIONAL` / "Visão Geral" / "Minhas Obras" / "Equipe Técnica" na sidebar) NÃO existe mais no código.**
+## Passos
 
-Evidências:
-- Só existe **um** layout do portal cliente: `src/layouts/ClientLayout.tsx`. Ele já está com as seções `Geral / Acompanhar / Decidir / Falar com a KL` e os itens `Resumo / Obras / Atualizações / Documentos / Aprovações / Chamadas / Equipe`.
-- Não existe outro arquivo `ClientLayout*`, `ClientSidebar*` ou shell legado em `src/`.
-- Busca global por `PRINCIPAL`, `OPERACIONAL`, `Visão Geral`, `Equipe Técnica` no portal cliente: **zero ocorrências**.
-- O screenshot que tirei agora do `/client/dashboard` mostra a versão NOVA já renderizando.
+### 1. Adicionar os novos assets
+- Copiar `user-uploads://LOGO-KLIA-PRETO.svg` → `src/assets/logo-klia-dark.svg`
+- Copiar `user-uploads://LOGO-KLIA-WHITE.svg` → `src/assets/logo-klia-white.svg`
+- Manter os arquivos antigos (`logo-dark.svg`, `logo-white.svg`, `icon-kl.svg`) por enquanto sem referências, para evitar quebra em qualquer import esquecido (remoção opcional ao final).
 
-As únicas ocorrências residuais de termos antigos são legítimas (não são o shell):
-- `ClientTour.tsx` → texto do tour referenciando "Minhas Obras" (apenas tooltip).
-- `ClientProjects.tsx` → título H1 da própria página de obras.
-- `ProjectDetailHero.tsx` → label do botão "voltar".
-- `InternalAnalytics.tsx` → string "Visão Geral" no portal interno (não no cliente).
+### 2. Substituir importações em todas as telas que usam o logo
+Arquivos identificados que importam `logo-dark`, `logo-white` ou `icon-kl`:
+- `src/pages/Login.tsx`
+- `src/pages/Index.tsx`
+- `src/pages/Activate.tsx`
+- `src/pages/Install.tsx`
+- `src/pages/ResetPassword.tsx`
+- `src/components/InternalOnboarding.tsx`
+- `src/layouts/InternalLayout.tsx` (sidebar interno)
+- `src/layouts/ClientLayout.tsx` (sidebar cliente)
 
-**Conclusão:** o que você está vendo na tela é quase certamente **cache do navegador / Service Worker / preview**, não código legado. Nenhum arquivo precisa ser deletado para o shell antigo "morrer" — ele já morreu.
+Em cada um:
+- Trocar o import para `logo-klia-dark.svg` (sobre fundos claros) ou `logo-klia-white.svg` (sobre fundos escuros / sidebar / painel do login).
+- Manter o texto "Hub da Obra" ao lado do logo onde já existe (login), pois faz parte da assinatura visual.
+- Ajustar `height/width` do `<img>` para o novo aspect-ratio (1151×202) preservando alinhamento; usar `h-8` ou `h-10` conforme o contexto atual.
 
----
+### 3. Trocar o fundo para #020202
+- **Login** (`src/pages/Login.tsx`): o painel esquerdo hoje usa um azul-marinho (`bg-[#0A1F44]` / gradient). Substituir por `bg-[#020202]` puro, removendo o gradiente decorativo (alinhado ao Anti-AI UI: sem gradientes gratuitos).
+- **Sidebar Interno** (`src/layouts/InternalLayout.tsx`): trocar o background da `<aside>` para `bg-[#020202]`. Revisar contraste de hover/active dos itens de navegação para continuar legíveis (texto branco/cinza).
+- **Sidebar Cliente** (`src/layouts/ClientLayout.tsx`): mesma troca para `bg-[#020202]`. Manter ordem/hierarquia do shell baseline travado — sem alterar estrutura, só cor.
+- Não alterar bordas, divisores ou tipografia além do necessário para manter contraste WCAG AA.
 
-## Plano
+### 4. Verificação
+- Rodar testes (`vitest`) para garantir que o anti-regression do shell (`src/test/client-shell.test.ts`) e demais testes continuam passando.
+- Conferir visualmente login, sidebar cliente e sidebar interno no preview.
 
-Em vez de fingir que vou apagar arquivos inexistentes, vou (a) provar que o legado não está mais no código, (b) blindar o projeto contra regressão futura e (c) limpar os termos residuais para reduzir ruído.
-
-### 1. Blindagem anti-regressão (teste automatizado)
-
-Criar `src/test/client-shell.test.ts` que falha o build se qualquer um destes termos voltar ao `ClientLayout.tsx`:
-- `PRINCIPAL`, `OPERACIONAL` (labels de seção antigos)
-- `Visão Geral`, `Minhas Obras`, `Equipe Técnica`, `Cronograma` (rótulos de item antigos)
-- `Portal do cliente` (eyebrow já banido)
-
-Assim, qualquer tentativa minha (ou de qualquer geração futura) de reintroduzir o shell antigo quebra o CI imediatamente.
-
-### 2. Limpeza dos termos residuais no portal cliente
-
-- `ClientTour.tsx`: trocar `'Minhas Obras'` → `'Obras'` e `'Cronograma'` → `'Atualizações'` para alinhar ao shell novo.
-- `ProjectDetailHero.tsx`: trocar label do voltar `'Minhas Obras'` → `'Obras'`.
-- `ClientProjects.tsx`: manter título da página como decisão editorial — confirmar com você se também quer renomear (ver pergunta no fim).
-
-### 3. Reforço da memória travada
-
-Atualizar `mem/design/client-portal-baseline.md` com bloco explícito:
-> **Shell oficial:** Geral / Acompanhar / Decidir / Falar com a KL.
-> **Itens:** Resumo, Obras, Atualizações, Documentos, Aprovações, Chamadas, Equipe.
-> **Proibido reintroduzir:** PRINCIPAL, OPERACIONAL, "Visão Geral", "Minhas Obras", "Equipe Técnica", "Cronograma" como labels de navegação.
-
-### 4. Instruções para você matar o cache (causa real do problema)
-
-Como o shell antigo não está mais no bundle, basta forçar o preview a recarregar sem cache:
-- Hard refresh: `Ctrl+Shift+R` (ou `Cmd+Shift+R` no Mac).
-- Se persistir: abrir DevTools → Application → Service Workers → **Unregister** → Storage → **Clear site data**.
-- Em último caso: abrir o preview em aba anônima.
-
----
-
-## O que NÃO vou fazer (e por quê)
-
-- **Não vou deletar `ClientLayout.tsx` "antigo"** — ele não existe; o arquivo atual já é o novo.
-- **Não vou criar um novo shell** — isso seria regressão sobre o baseline travado em memória.
-- **Não vou remover `ClientTour`, `MobileBottomNav` ou `PortalSwitcher`** — fazem parte do shell novo aprovado.
-
----
-
-## Pergunta antes de executar
-
-Você confirma que o que viu é o screenshot/cache (e não o preview ao vivo agora)? Se sim, executo os 4 passos acima. Se você ainda está vendo a sidebar com "PRINCIPAL/OPERACIONAL" no preview **depois de um hard refresh**, me avise — isso seria um bug diferente (provavelmente Service Worker velho) e o tratamento muda.
+## O que NÃO será alterado
+- Estrutura de navegação, rotas, layout de painéis.
+- Paleta semântica em `index.css` / `tailwind.config.ts` (a troca é localizada nas superfícies pedidas — sidebar e painel do login — para não impactar o resto do app).
+- Logo de qualquer e-mail transacional / PDF (não foi pedido).

@@ -6,7 +6,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
-import logoWhite from '@/assets/logo-white.svg';
+import logoWhite from '@/assets/logo-klia-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import ClientTour from '@/components/ClientTour';
 import { useAuth } from '@/components/AuthProvider';
@@ -228,7 +228,7 @@ function ClientSidebar() {
   return (
     <Sidebar collapsible="icon" className="hidden border-r border-sidebar-border md:flex">
       <div className="flex shrink-0 items-center px-4 py-4 pb-3">
-        <img src={logoWhite} alt="KL Engenharia Elétrica" className={collapsed ? 'h-7' : 'h-11'} />
+        <img src={logoWhite} alt="KLIA Hub" className={collapsed ? 'h-6' : 'h-8'} />
       </div>
 
       <div className="mx-4 border-b border-sidebar-border" />

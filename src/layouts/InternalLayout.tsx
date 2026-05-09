@@ -9,7 +9,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
-import logoWhite from '@/assets/logo-white.svg';
+import logoWhite from '@/assets/logo-klia-white.svg';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -168,7 +168,7 @@ function InternalSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
       {/* Logo */}
       <div className="flex items-center px-[18px] py-5 pb-4 shrink-0">
-        <img src={logoWhite} alt="Logo" className={collapsed ? "h-8" : "h-14"} />
+        <img src={logoWhite} alt="KLIA Hub" className={collapsed ? "h-7" : "h-9"} />
       </div>
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 

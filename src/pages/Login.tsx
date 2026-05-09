@@ -6,8 +6,8 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
-import logoDark from '@/assets/logo-dark.svg';
-import logoWhite from '@/assets/logo-white.svg';
+import logoDark from '@/assets/logo-klia-dark.svg';
+import logoWhite from '@/assets/logo-klia-white.svg';
 import { useTheme } from 'next-themes';
 import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } from 'lucide-react';
 import { useGsapContext } from '@/hooks/useGsap';
@@ -239,12 +239,10 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left: branding (desktop) */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[hsl(226,93%,23%)] to-[hsl(226,80%,16%)] items-center justify-center p-16 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-1/2 bg-[#020202] items-center justify-center p-16 relative overflow-hidden">
         <div className="max-w-md relative z-10">
           <div className="flex items-center gap-3 mb-8">
-            <img src={logoWhite} alt="Logo" className="h-12" />
-            <span className="text-white/40 text-lg">|</span>
-            <span className="font-display text-base text-white/60">Hub da Obra</span>
+            <img src={logoWhite} alt="KLIA Hub" className="h-9" />
           </div>
           <h1 className="font-display text-3xl font-semibold text-white tracking-tight mb-4">
             Centro de controle da sua obra.

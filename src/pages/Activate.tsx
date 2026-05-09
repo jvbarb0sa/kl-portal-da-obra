@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import logoDark from '@/assets/logo-dark.svg';
+import logoDark from '@/assets/logo-klia-dark.svg';
 import { Building2, CheckCircle2, LayoutGrid, Loader2, AlertTriangle } from 'lucide-react';
 
 type ActivateState = 'loading' | 'ready' | 'submitting' | 'done' | 'error';
