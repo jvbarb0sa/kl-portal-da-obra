@@ -168,7 +168,7 @@ function InternalSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
       {/* Logo */}
       <div className="flex items-center px-[18px] py-5 pb-4 shrink-0">
-        <img src={logoWhite} alt="KLIA Hub" className={collapsed ? "h-7" : "h-9"} />
+        <img src={logoWhite} alt="KLIA Hub" className={collapsed ? "h-5" : "h-6"} />
       </div>
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 
