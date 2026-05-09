@@ -8,7 +8,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { CheckCircle2, Clock, ShieldCheck, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, ShieldCheck, XCircle, ArrowRight, FileText, ListChecks, Camera, Sparkles } from 'lucide-react';
 
 interface ClientApprovalsProps {
   projectId: string;
@@ -87,6 +87,12 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
             </p>
             {pending.map(a => {
               const stageName = a.stageId ? stages.find(s => s.id === a.stageId)?.name : null;
+              const currentStage = a.stageId ? stages.find(s => s.id === a.stageId) : null;
+              const nextStage = currentStage
+                ? stages.find(s => s.order === currentStage.order + 1)
+                : null;
+              const checklistCount = currentStage?.checklist?.length ?? 0;
+              const checklistDone = currentStage?.checklist?.filter(c => c.completed).length ?? 0;
               const isJustResolved = justResolved === a.id;
               return (
                 <div
@@ -104,18 +110,57 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
                   ) : (
                     <>
                       <p className="text-[14px] font-semibold text-foreground mb-1">{a.title}</p>
-                      {a.description && <p className="text-xs text-muted-foreground mb-3">{a.description}</p>}
-                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-3">
+                      <div className="flex items-center gap-2 text-[11px] text-muted-foreground mb-4">
                         {stageName && <span>{stageName} ·</span>}
                         <span>{format(new Date(a.createdAt), "dd MMM yyyy 'às' HH:mm", { locale: ptBR })}</span>
                       </div>
-                      {a.photoUrls.length > 0 && (
-                        <div className="flex gap-2 mb-3">
-                          {a.photoUrls.map((url, i) => (
-                            <img key={i} src={url} alt="" className="h-16 w-16 rounded-md object-cover" />
-                          ))}
-                        </div>
-                      )}
+
+                      <div className="space-y-3 mb-4 rounded-[6px] border border-border/60 bg-muted/30 p-3">
+                        <ContextRow
+                          icon={FileText}
+                          label="O que você está aprovando"
+                          value={a.description?.trim() || `Confirmação de "${a.title}".`}
+                        />
+                        <ContextRow
+                          icon={Sparkles}
+                          label="Por que isso importa"
+                          value={
+                            nextStage
+                              ? `Sua decisão libera a próxima etapa: ${nextStage.name}.`
+                              : currentStage
+                                ? `Confirma o avanço da etapa ${currentStage.name} e mantém o cronograma.`
+                                : 'Mantém o cronograma da obra em movimento e evita retrabalho.'
+                          }
+                        />
+                        <ContextRow
+                          icon={a.photoUrls.length > 0 ? Camera : ListChecks}
+                          label="Evidências"
+                          value={
+                            [
+                              a.photoUrls.length > 0 ? `${a.photoUrls.length} foto${a.photoUrls.length > 1 ? 's' : ''} anexada${a.photoUrls.length > 1 ? 's' : ''}` : null,
+                              checklistCount > 0 ? `Checklist ${checklistDone}/${checklistCount} concluído` : null,
+                              currentStage ? 'Documentos visíveis na etapa' : null,
+                            ].filter(Boolean).join(' · ') || 'Sem anexos. Solicite mais detalhes se precisar.'
+                          }
+                        />
+                        <ContextRow
+                          icon={ArrowRight}
+                          label="Depois da aprovação"
+                          value={
+                            nextStage
+                              ? `A equipe inicia: ${nextStage.name}.`
+                              : 'A equipe avança para a validação final do projeto.'
+                          }
+                        />
+                        {a.photoUrls.length > 0 && (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {a.photoUrls.map((url, i) => (
+                              <img key={i} src={url} alt="" className="h-16 w-16 rounded-md object-cover border border-border/60" />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
                       <div className="flex gap-2">
                         <Button size="sm" onClick={() => { setRespondingTo(a); setResponseAction('approved'); }} className="gap-1.5">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Aprovar
@@ -200,5 +245,17 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function ContextRow({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-2.5">
+      <Icon className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0 mt-[3px]" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground/60">{label}</p>
+        <p className="text-[12px] text-foreground leading-snug">{value}</p>
+      </div>
+    </div>
   );
 }
