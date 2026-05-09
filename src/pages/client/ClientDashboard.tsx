@@ -6,6 +6,7 @@ import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/che
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
+import { DashboardTodayCard } from '@/components/client-dashboard/DashboardTodayCard';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
@@ -210,7 +211,8 @@ const ClientDashboard = () => {
         </motion.div>
 
         {spotlightProject ? (
-          <motion.div {...zone3Motion} className="w-full">
+          <motion.div {...zone3Motion} className="w-full space-y-5">
+            <DashboardTodayCard project={spotlightProject} />
             <DashboardProjectSpotlight
               project={spotlightProject}
               otherProjects={otherProjects}
