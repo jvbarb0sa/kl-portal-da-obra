@@ -228,7 +228,7 @@ function ClientSidebar() {
   return (
     <Sidebar collapsible="icon" className="hidden border-r border-sidebar-border md:flex">
       <div className="flex shrink-0 items-center px-4 py-4 pb-3">
-        <img src={logoWhite} alt="KLIA Hub" className={collapsed ? 'h-6' : 'h-8'} />
+        <img src={logoWhite} alt="KLIA Hub" className={collapsed ? 'h-4' : 'h-5'} />
       </div>
 
       <div className="mx-4 border-b border-sidebar-border" />
