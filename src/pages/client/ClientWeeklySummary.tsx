@@ -304,7 +304,7 @@ export default function ClientWeeklySummary() {
         </SummaryBlock>
 
         <p className="font-mono-data text-[10px] text-muted-foreground/50">
-          Resumo gerado a partir do andamento físico das obras. Sem dados financeiros.
+          Resumo gerado a partir do andamento físico das obras.
         </p>
       </div>
     </div>
