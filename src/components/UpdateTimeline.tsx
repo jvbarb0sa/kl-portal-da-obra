@@ -1,12 +1,12 @@
 import { useState, useMemo } from 'react';
 import type { TimelineEntry, TimelineEntryType } from '@/types';
-import { getUpdateComments } from '@/stores/projectStore';
+import { getUpdateComments, getProjectStages } from '@/stores/projectStore';
 import { getTeamMember } from '@/stores/teamStore';
 import { getStoreClients } from '@/stores/clientStore';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronDown, MessageSquare, CheckSquare, Eye, EyeOff, FileText, Phone, Layers } from 'lucide-react';
+import { ChevronDown, MessageSquare, CheckSquare, Eye, EyeOff, FileText, Phone, Layers, ArrowRight } from 'lucide-react';
 
 interface UpdateTimelineProps {
   entries: TimelineEntry[];
@@ -28,6 +28,38 @@ function resolvePersonName(id: string): string {
   const client = getStoreClients().find(c => c.id === id);
   if (client) return client.name;
   return 'Equipe';
+}
+
+function deriveConsequence(entry: TimelineEntry): string | null {
+  const stages = getProjectStages(entry.projectId);
+  const stageId = entry.metadata?.stageId;
+  const current = stageId ? stages.find(s => s.id === stageId) : undefined;
+  const next = current ? stages.find(s => s.order === current.order + 1) : undefined;
+
+  switch (entry.type) {
+    case 'stage_change': {
+      const isCompleted = /conclu/i.test(entry.title);
+      if (isCompleted) {
+        return next
+          ? `A obra avança para ${next.name.toLowerCase()}.`
+          : 'Última etapa do projeto concluída — obra finalizada.';
+      }
+      return current ? `Trabalhos de ${current.name.toLowerCase()} em andamento.` : null;
+    }
+    case 'checklist':
+      return current
+        ? `Aumenta o progresso da etapa ${current.name.toLowerCase()}.`
+        : 'Aumenta o progresso da etapa atual.';
+    case 'document':
+      return 'Documento incorporado ao acervo do projeto e disponível para consulta.';
+    case 'call':
+      return 'Decisões e alinhamentos registrados em ata da reunião.';
+    case 'update':
+      if (current) return `Atualiza o status da etapa ${current.name.toLowerCase()}.`;
+      return null;
+    default:
+      return null;
+  }
 }
 
 type FilterValue = 'all' | TimelineEntryType;
@@ -217,6 +249,21 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
               </button>
             )}
           </p>
+
+          {/* Consequence */}
+          {(() => {
+            const consequence = deriveConsequence(entry);
+            if (!consequence) return null;
+            return (
+              <div className="mt-1 mb-2 flex items-start gap-1.5 border-l-2 border-border pl-2.5 py-0.5">
+                <ArrowRight className="h-3 w-3 text-muted-foreground/60 mt-[3px] shrink-0" strokeWidth={2} />
+                <div className="min-w-0">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Consequência</span>
+                  <p className="text-[12.5px] text-foreground/90 leading-snug">{consequence}</p>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Call metadata */}
           {entry.type === 'call' && entry.metadata?.attendees && (
