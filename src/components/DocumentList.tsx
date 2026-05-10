@@ -40,10 +40,40 @@ function getDocumentVisual(doc: ProjectDocument) {
   return { icon: FileText };
 }
 
+function parseVersion(name: string): { base: string; version: number | null } {
+  // Captura "v03", "V3", "_v2", "-v10" antes da extensão
+  const m = name.match(/^(.*?)[\s._-]*v(\d{1,3})(\.[a-z0-9]+)?$/i);
+  if (m) {
+    const ext = m[3] || '';
+    return { base: (m[1].trim() + ext).toLowerCase(), version: parseInt(m[2], 10) };
+  }
+  return { base: name.toLowerCase(), version: null };
+}
+
+function buildVersionMap(docs: ProjectDocument[]): Record<string, 'current' | 'superseded'> {
+  const groups = new Map<string, { id: string; version: number; uploadedAt: string }[]>();
+  for (const d of docs) {
+    const { base, version } = parseVersion(d.name);
+    if (version === null) continue;
+    const arr = groups.get(base) || [];
+    arr.push({ id: d.id, version, uploadedAt: d.uploadedAt });
+    groups.set(base, arr);
+  }
+  const map: Record<string, 'current' | 'superseded'> = {};
+  for (const [, arr] of groups) {
+    if (arr.length < 2) continue;
+    arr.sort((a, b) => b.version - a.version || b.uploadedAt.localeCompare(a.uploadedAt));
+    map[arr[0].id] = 'current';
+    for (let i = 1; i < arr.length; i++) map[arr[i].id] = 'superseded';
+  }
+  return map;
+}
+
 export function DocumentList({ documents, className, canDelete = true }: DocumentListProps) {
   const [previewDoc, setPreviewDoc] = useState<ProjectDocument | null>(null);
   const [deleteDoc, setDeleteDoc] = useState<ProjectDocument | null>(null);
   const deleteMutation = useDeleteDocument();
+  const versionMap = buildVersionMap(documents);
 
   if (!documents.length) {
     return (
@@ -58,6 +88,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
       <ul className={cn('divide-y divide-border', className)}>
         {documents.map((doc) => {
           const Icon = getDocumentVisual(doc).icon;
+          const versionStatus = versionMap[doc.id];
           return (
             <li
               key={doc.id}
@@ -73,6 +104,21 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                   <span className="uppercase tracking-wider font-semibold text-muted-foreground/80">
                     {typeLabel[doc.type] || doc.type}
                   </span>
+                  {versionStatus && (
+                    <>
+                      <span className="text-muted-foreground/40">·</span>
+                      <span
+                        className={cn(
+                          'inline-flex items-center h-4 px-1.5 rounded-[4px] text-[9px] font-semibold uppercase tracking-wider border',
+                          versionStatus === 'current'
+                            ? 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5'
+                            : 'border-border text-muted-foreground/70 bg-secondary/40 line-through decoration-muted-foreground/40',
+                        )}
+                      >
+                        {versionStatus === 'current' ? 'Vigente' : 'Substituído'}
+                      </span>
+                    </>
+                  )}
                   {doc.size && <><span className="text-muted-foreground/40">·</span><span>{doc.size}</span></>}
                   <span className="text-muted-foreground/40">·</span>
                   <span>{format(new Date(doc.uploadedAt), 'dd/MM/yyyy')}</span>
