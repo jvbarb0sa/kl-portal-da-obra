@@ -503,7 +503,7 @@ export default function InternalAgenda() {
             project: `/internal/projects/${ev.relatedEntity.id}`,
             stage: `/internal/projects?stage=${ev.relatedEntity.id}`,
             installment: `/internal/projects/${ev.relatedEntity.id}/financial`,
-            call: `/client/calls`,
+            call: `/internal/agenda`,
             approval: `/internal/projects/${ev.relatedEntity.id}`,
           };
           const target = routes[ev.relatedEntity.type];
