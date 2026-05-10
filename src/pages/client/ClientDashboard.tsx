@@ -208,7 +208,6 @@ const ClientDashboard = () => {
             activeProjects={activeProjects}
             totalPendingApprovals={totalPendingApprovals}
             totalDocuments={documents.length}
-            totalCalls={allCalls.length}
           />
         </motion.div>
 

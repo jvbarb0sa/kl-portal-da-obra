@@ -1,14 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { format, differenceInCalendarDays, addDays } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { ArrowRight, ShieldCheck, Phone, CheckCircle2 } from 'lucide-react';
+import { differenceInCalendarDays } from 'date-fns';
+import { ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { getStoreProjects, getStoreCalls } from '@/stores/projectStore';
+import { getStoreProjects } from '@/stores/projectStore';
 
 interface PendingItem {
   id: string;
-  kind: 'approval' | 'call';
+  kind: 'approval';
   title: string;
   context: string;
   meta: string;
@@ -35,15 +34,6 @@ export function DashboardPendingActions() {
   });
 
   const now = new Date();
-  const sevenDays = addDays(now, 7);
-  const upcomingCalls = getStoreCalls()
-    .filter(c => c.status === 'scheduled')
-    .filter(c => {
-      const d = new Date(c.date);
-      return d >= now && d <= sevenDays;
-    })
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
   const items: PendingItem[] = [];
 
   approvals.forEach(a => {
@@ -58,19 +48,6 @@ export function DashboardPendingActions() {
       meta: days <= 0 ? 'aberta hoje' : `aberta há ${days}d`,
       href: `/client/projects/${a.project_id}?tab=approvals`,
       cta: 'Decidir',
-    });
-  });
-
-  upcomingCalls.forEach(c => {
-    const project = projectsById.get(c.projectId);
-    items.push({
-      id: `c-${c.id}`,
-      kind: 'call',
-      title: c.title,
-      context: project?.name ?? 'Chamada agendada',
-      meta: format(new Date(c.date), "dd MMM · HH:mm", { locale: ptBR }),
-      href: '/client/calls',
-      cta: 'Confirmar',
     });
   });
 
@@ -102,7 +79,7 @@ export function DashboardPendingActions() {
         ) : (
           <ul className="divide-y divide-border/60">
             {visible.map((item, i) => {
-              const Icon = item.kind === 'approval' ? ShieldCheck : Phone;
+              const Icon = ShieldCheck;
               return (
                 <li key={item.id}>
                   <Link

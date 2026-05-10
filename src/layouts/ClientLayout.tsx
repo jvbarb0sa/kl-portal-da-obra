@@ -25,7 +25,7 @@ import {
   SidebarProvider,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users, ShieldCheck, LifeBuoy, ClipboardList } from 'lucide-react';
+import { CalendarDays, FileText, Settings, Home, LayoutGrid, LogOut, Users, ShieldCheck, LifeBuoy, ClipboardList } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type BadgeKey = 'approvals';
@@ -53,7 +53,6 @@ const decidirItems: ClientNavItem[] = [
 ];
 
 const falarItems: ClientNavItem[] = [
-  { title: 'Chamadas', url: '/client/calls', icon: Phone, tourId: 'nav-calls' },
   { title: 'Chamados', url: '/client/tickets', icon: LifeBuoy, tourId: 'nav-tickets' },
   { title: 'Equipe', url: '/client/team', icon: Users, tourId: 'nav-team' },
 ];

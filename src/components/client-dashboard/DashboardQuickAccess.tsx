@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Project } from '@/types';
-import { Calendar, CheckSquare, FolderOpen, Phone, Users, Briefcase, ArrowRight } from 'lucide-react';
+import { Calendar, CheckSquare, FolderOpen, Users, Briefcase, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useCountUp } from '@/hooks/useCountUp';
 
@@ -8,7 +8,6 @@ interface DashboardQuickAccessProps {
   activeProjects: Project[];
   totalPendingApprovals: number;
   totalDocuments: number;
-  totalCalls: number;
 }
 
 const chipVariants = {
@@ -73,7 +72,6 @@ export function DashboardQuickAccess({
   activeProjects,
   totalPendingApprovals,
   totalDocuments,
-  totalCalls,
 }: DashboardQuickAccessProps) {
   const approvalsHref = activeProjects.length === 1
     ? `/client/projects/${activeProjects[0].id}?tab=approvals`
@@ -88,7 +86,6 @@ export function DashboardQuickAccess({
     actionLabel?: string;
   }[] = [
     { icon: Briefcase, label: 'Obras', value: activeProjects.length, href: '/client/projects' },
-    { icon: Phone, label: 'Chamadas', value: totalCalls, href: '/client/calls', actionLabel: 'Agendar' },
     { icon: Users, label: 'Equipe', value: activeProjects.length > 0 ? 1 : 0, href: '/client/team' },
     { icon: FolderOpen, label: 'Documentos', value: totalDocuments, href: '/client/documents', actionLabel: 'Abrir' },
     { icon: Calendar, label: 'Cronograma', value: activeProjects.length, href: '/client/timeline', actionLabel: 'Ver' },

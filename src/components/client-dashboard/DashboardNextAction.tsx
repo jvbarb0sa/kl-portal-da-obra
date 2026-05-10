@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { addHours, differenceInCalendarDays, format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { ArrowRight, Sparkles, ShieldCheck, Phone, CheckCircle2, Flag } from 'lucide-react';
+import { differenceInCalendarDays } from 'date-fns';
+import { ArrowRight, Sparkles, ShieldCheck, CheckCircle2, Flag } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { getStoreProjects, getStoreCalls, getProjectStages } from '@/stores/projectStore';
+import { getStoreProjects, getProjectStages } from '@/stores/projectStore';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 
 type Recommendation = {
@@ -53,31 +52,7 @@ function pickRecommendation(approvals: Array<{ id: string; title: string; projec
     };
   }
 
-  // 2) Call within next 48h → confirm presence
-  const soon = addHours(now, 48);
-  const upcomingCall = getStoreCalls()
-    .filter(c => c.status === 'scheduled')
-    .map(c => ({ ...c, when: new Date(c.date) }))
-    .filter(c => c.when >= now && c.when <= soon)
-    .sort((a, b) => a.when.getTime() - b.when.getTime())[0];
-
-  if (upcomingCall) {
-    const project = projectsById.get(upcomingCall.projectId);
-    return {
-      icon: Phone,
-      label: 'Próxima ação recomendada',
-      title: `Confirmar a chamada “${upcomingCall.title}”`,
-      why: project
-        ? `Alinhamento agendado para a obra ${project.name}.`
-        : 'Reserve esse horário na sua agenda.',
-      href: '/client/calls',
-      cta: 'Ver agenda',
-      meta: format(upcomingCall.when, "EEE, dd MMM · HH:mm", { locale: ptBR }),
-      tone: 'info',
-    };
-  }
-
-  // 3) Stage near completion → acompanhar
+  // 2) Stage near completion → acompanhar
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
   const nearComplete = activeProjects
     .map(p => ({ project: p, progress: getProjectProgressWithChecklist(p.id) }))
