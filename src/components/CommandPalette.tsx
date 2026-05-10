@@ -21,6 +21,7 @@ import {
   LineChart,
   MessageCircle,
   Phone,
+  LifeBuoy,
   Settings,
   Users,
   BarChart3,
@@ -52,7 +53,7 @@ const clientPages = [
   { title: 'Atualizações', url: '/client/timeline', icon: CalendarDays, keywords: 'cronograma prazos etapas timeline' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, keywords: 'arquivos contratos' },
   { title: 'Aprovações', url: '/client/approvals', icon: Settings, keywords: 'pendentes decisão aprovar reprovar' },
-  { title: 'Chamadas', url: '/client/calls', icon: Phone, keywords: 'reuniões ligações' },
+  { title: 'Chamados', url: '/client/tickets', icon: LifeBuoy, keywords: 'suporte solicitação dúvida pedido' },
   { title: 'Equipe', url: '/client/team', icon: Users, keywords: 'membros responsáveis' },
 ];
 
