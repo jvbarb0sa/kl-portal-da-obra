@@ -65,14 +65,6 @@ const STEPS: TourStep[] = [
     placement: 'right',
   },
   {
-    id: 'calls',
-    title: 'Chamadas',
-    description: 'Agende chamadas e veja o histórico de reuniões com a equipe.',
-    anchor: 'nav-calls',
-    route: '/client/calls',
-    placement: 'right',
-  },
-  {
     id: 'search',
     title: 'Busca Global',
     description: 'Pesquise rapidamente por projetos, documentos ou etapas.',
