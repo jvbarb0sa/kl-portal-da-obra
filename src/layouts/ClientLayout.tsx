@@ -25,7 +25,7 @@ import {
   SidebarProvider,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users, ShieldCheck, LifeBuoy } from 'lucide-react';
+import { CalendarDays, FileText, Settings, Home, LayoutGrid, Phone, LogOut, Users, ShieldCheck, LifeBuoy, ClipboardList } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type BadgeKey = 'approvals';
@@ -44,6 +44,7 @@ const geralItems: ClientNavItem[] = [
 const acompanharItems: ClientNavItem[] = [
   { title: 'Obras', url: '/client/projects', icon: LayoutGrid, tourId: 'nav-projects' },
   { title: 'Atualizações', url: '/client/timeline', icon: CalendarDays, tourId: 'nav-timeline' },
+  { title: 'Resumo semanal', url: '/client/weekly-summary', icon: ClipboardList, tourId: 'nav-weekly-summary' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, tourId: 'nav-documents' },
 ];
 
