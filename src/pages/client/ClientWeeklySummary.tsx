@@ -101,8 +101,8 @@ function Row({
   );
 }
 
-const heroMotion = {
-  initial: { opacity: 0, y: -8 },
+const fadeUp = {
+  initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
 };
 
@@ -183,24 +183,25 @@ export default function ClientWeeklySummary() {
     nextSteps.length;
 
   return (
-    <div className="min-h-full w-full bg-background">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-5 md:p-7">
-        <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
-              Resumo da semana
-            </h1>
-            <p className="mt-1 font-mono-data text-[11px] text-muted-foreground">
-              {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })} · {periodLabel}
-              {' · '}
-              {total} {total === 1 ? 'item' : 'itens'}
-            </p>
+    <div className="p-5 md:p-8 space-y-4">
+      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
+        <div>
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Resumo semanal</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5">
+            {periodLabel} · {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })}
+          </p>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="font-mono-data text-[12px] text-muted-foreground">
+            <span className="tabular-nums text-foreground">{total}</span> {total === 1 ? 'item' : 'itens'}
+            <span className="text-muted-foreground/60"> · </span>
+            <span className="tabular-nums text-foreground">{pendingApprovals.length}</span> com você
           </div>
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setOffset(o => o + 1)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               aria-label="Semana anterior"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -209,15 +210,16 @@ export default function ClientWeeklySummary() {
               type="button"
               onClick={() => setOffset(o => Math.max(0, o - 1))}
               disabled={offset === 0}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Próxima semana"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
-        </motion.header>
+        </div>
+      </motion.div>
 
-        <SummaryBlock
+      <SummaryBlock
           label="O que avançou"
           count={stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length}
           icon={CheckCircle2}
@@ -250,9 +252,9 @@ export default function ClientWeeklySummary() {
               href={`/client/projects/${p.id}`}
             />
           ))}
-        </SummaryBlock>
+      </SummaryBlock>
 
-        <SummaryBlock
+      <SummaryBlock
           label="O que está em andamento"
           count={stagesInProgress.length}
           icon={Activity}
@@ -267,9 +269,9 @@ export default function ClientWeeklySummary() {
               href={`/client/projects/${project.id}`}
             />
           ))}
-        </SummaryBlock>
+      </SummaryBlock>
 
-        <SummaryBlock
+      <SummaryBlock
           label="O que depende de você"
           count={pendingApprovals.length}
           icon={ShieldCheck}
@@ -284,9 +286,9 @@ export default function ClientWeeklySummary() {
               href={`/client/projects/${a.project_id}?tab=approvals`}
             />
           ))}
-        </SummaryBlock>
+      </SummaryBlock>
 
-        <SummaryBlock
+      <SummaryBlock
           label="Próximos passos"
           count={nextSteps.length}
           icon={Flag}
@@ -301,12 +303,7 @@ export default function ClientWeeklySummary() {
               href={`/client/projects/${project.id}`}
             />
           ))}
-        </SummaryBlock>
-
-        <p className="font-mono-data text-[10px] text-muted-foreground/50">
-          Resumo gerado a partir do andamento físico das obras.
-        </p>
-      </div>
+      </SummaryBlock>
     </div>
   );
 }
