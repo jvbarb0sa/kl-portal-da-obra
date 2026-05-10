@@ -41,7 +41,6 @@ import ClientProjects from "./pages/client/ClientProjects";
 import ClientProjectDetail from "./pages/client/ClientProjectDetail";
 import ClientDocuments from "./pages/client/ClientDocuments";
 import ClientTeam from "./pages/client/ClientTeam";
-import ClientCalls from "./pages/client/ClientCalls";
 import ClientTimeline from "./pages/client/ClientTimeline";
 import ClientWeeklySummary from "./pages/client/ClientWeeklySummary";
 import ClientProfile from "./pages/client/ClientProfile";
@@ -118,7 +117,6 @@ const App = () => (
                   <Route path="projects/:id" element={<ClientProjectDetail />} />
                   <Route path="documents" element={<ClientDocuments />} />
                   <Route path="team" element={<ClientTeam />} />
-                  <Route path="calls" element={<ClientCalls />} />
                   <Route path="tickets" element={<ClientTickets />} />
                   <Route path="timeline" element={<ClientTimeline />} />
                   <Route path="weekly-summary" element={<ClientWeeklySummary />} />
