@@ -1,0 +1,439 @@
+import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import {
+  HelpCircle, ListChecks, FileText, Wrench, MapPin, MoreHorizontal,
+  Plus, Loader2, Paperclip, X, Search, AlertTriangle, Inbox,
+} from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/components/AuthProvider';
+import { useProjectStore } from '@/stores/projectStore';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { PageSkeleton } from '@/components/PageSkeleton';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+
+type TicketType = 'duvida' | 'solicitacao' | 'documento' | 'ajuste' | 'acesso_local' | 'outro';
+type TicketUrgency = 'normal' | 'alta';
+type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+
+interface Ticket {
+  id: string;
+  project_id: string;
+  type: TicketType;
+  urgency: TicketUrgency;
+  description: string;
+  attachments: string[];
+  status: TicketStatus;
+  requested_by: string;
+  resolved_at: string | null;
+  internal_note: string | null;
+  created_at: string;
+}
+
+const typeMeta: Record<TicketType, { label: string; icon: typeof HelpCircle }> = {
+  duvida:        { label: 'Dúvida',           icon: HelpCircle },
+  solicitacao:   { label: 'Solicitação',      icon: ListChecks },
+  documento:     { label: 'Documento',        icon: FileText },
+  ajuste:        { label: 'Ajuste',           icon: Wrench },
+  acesso_local:  { label: 'Acesso ao local',  icon: MapPin },
+  outro:         { label: 'Outro',            icon: MoreHorizontal },
+};
+
+const statusMeta: Record<TicketStatus, { label: string; tone: string }> = {
+  open:        { label: 'Aberto',       tone: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/5' },
+  in_progress: { label: 'Em andamento', tone: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/5' },
+  resolved:    { label: 'Resolvido',    tone: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5' },
+  closed:      { label: 'Fechado',      tone: 'border-border text-muted-foreground bg-secondary/40' },
+};
+
+const fadeUp = {
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+};
+
+const ClientTickets = () => {
+  const { user } = useAuth();
+  const { projects } = useProjectStore();
+  const { toast } = useToast();
+
+  const [ready, setReady] = useState(false);
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState(false);
+
+  // form
+  const [projectId, setProjectId] = useState('');
+  const [type, setType] = useState<TicketType>('duvida');
+  const [urgency, setUrgency] = useState<TicketUrgency>('normal');
+  const [description, setDescription] = useState('');
+  const [files, setFiles] = useState<File[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadTickets = async () => {
+    const { data, error } = await (supabase as any)
+      .from('tickets')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) {
+      toast({ title: 'Erro ao carregar chamados', description: error.message, variant: 'destructive' });
+      return;
+    }
+    setTickets((data || []) as Ticket[]);
+  };
+
+  useEffect(() => {
+    loadTickets().finally(() => setReady(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const resetForm = () => {
+    setProjectId(projects[0]?.id || '');
+    setType('duvida');
+    setUrgency('normal');
+    setDescription('');
+    setFiles([]);
+  };
+
+  const openDialog = () => {
+    resetForm();
+    setOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    if (!user) return;
+    if (!projectId) {
+      toast({ title: 'Selecione um projeto', variant: 'destructive' });
+      return;
+    }
+    if (!description.trim() || description.trim().length < 8) {
+      toast({ title: 'Descreva o chamado', description: 'Mínimo de 8 caracteres.', variant: 'destructive' });
+      return;
+    }
+    if (description.length > 2000) {
+      toast({ title: 'Descrição muito longa', description: 'Máximo de 2000 caracteres.', variant: 'destructive' });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      // Upload attachments
+      const urls: string[] = [];
+      for (const file of files) {
+        if (file.size > 10 * 1024 * 1024) {
+          throw new Error(`Arquivo "${file.name}" excede 10 MB.`);
+        }
+        const path = `${user.id}/${Date.now()}-${file.name.replace(/[^\w.\-]+/g, '_')}`;
+        const { error: upErr } = await supabase.storage
+          .from('ticket-attachments').upload(path, file);
+        if (upErr) throw upErr;
+        urls.push(path);
+      }
+
+      const { error } = await (supabase as any).from('tickets').insert({
+        project_id: projectId,
+        type,
+        urgency,
+        description: description.trim(),
+        attachments: urls,
+        requested_by: user.id,
+      });
+      if (error) throw error;
+
+      toast({ title: 'Chamado registrado', description: 'A equipe vai retornar pelo canal de comunicação.' });
+      setOpen(false);
+      resetForm();
+      loadTickets();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Erro desconhecido';
+      toast({ title: 'Não foi possível registrar', description: msg, variant: 'destructive' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return tickets;
+    return tickets.filter(t =>
+      t.description.toLowerCase().includes(q)
+      || typeMeta[t.type].label.toLowerCase().includes(q)
+    );
+  }, [tickets, search]);
+
+  const groups = useMemo(() => ({
+    open: filtered.filter(t => t.status === 'open' || t.status === 'in_progress'),
+    closed: filtered.filter(t => t.status === 'resolved' || t.status === 'closed'),
+  }), [filtered]);
+
+  if (!ready) return <PageSkeleton variant="cards" />;
+
+  return (
+    <div className="p-5 md:p-8 space-y-4">
+      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
+        <div>
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Chamados</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5">Solicitações estruturadas para a equipe da KL</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="font-mono-data text-[12px] text-muted-foreground">
+            <span className="tabular-nums text-foreground">{groups.open.length}</span> em aberto
+            <span className="text-muted-foreground/60"> · </span>
+            <span className="tabular-nums text-foreground">{groups.closed.length}</span> finalizados
+          </div>
+          <Button size="sm" onClick={openDialog} className="h-8 gap-1.5">
+            <Plus className="h-3.5 w-3.5" /> Abrir chamado
+          </Button>
+        </div>
+      </motion.div>
+
+      {tickets.length === 0 ? (
+        <motion.div {...fadeUp} transition={{ delay: 0.05 }}>
+          <div className="rounded-[6px] border border-dashed border-border bg-card py-14 px-6 flex flex-col items-center text-center">
+            <Inbox className="h-5 w-5 text-muted-foreground/40 mb-3" />
+            <p className="text-[13px] font-medium text-foreground mb-1">Nenhum chamado aberto</p>
+            <p className="text-[12px] text-muted-foreground max-w-[360px] mb-4">
+              Use chamados para registrar dúvidas, solicitações ou ajustes — fica organizado e rastreável para os dois lados.
+            </p>
+            <Button size="sm" variant="outline" onClick={openDialog} className="h-8 gap-1.5">
+              <Plus className="h-3.5 w-3.5" /> Abrir o primeiro chamado
+            </Button>
+          </div>
+        </motion.div>
+      ) : (
+        <motion.div {...fadeUp} className="space-y-4">
+          <div className="relative w-full md:max-w-xs">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Input
+              placeholder="Buscar chamado…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground"
+            />
+          </div>
+
+          <Tabs defaultValue="open" className="space-y-4">
+            <TabsList>
+              <TabsTrigger value="open" className="gap-1.5">
+                Em aberto
+                {groups.open.length > 0 && (
+                  <span className="ml-1 font-mono-data text-[11px] text-muted-foreground tabular-nums">{groups.open.length}</span>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="closed" className="gap-1.5">
+                Finalizados
+                {groups.closed.length > 0 && (
+                  <span className="ml-1 font-mono-data text-[11px] text-muted-foreground tabular-nums">{groups.closed.length}</span>
+                )}
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="open">
+              <TicketList tickets={groups.open} projects={projects} />
+            </TabsContent>
+            <TabsContent value="closed">
+              <TicketList tickets={groups.closed} projects={projects} />
+            </TabsContent>
+          </Tabs>
+        </motion.div>
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Abrir chamado</DialogTitle>
+            <DialogDescription>
+              Estruture o pedido para a equipe responder com clareza.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Projeto</Label>
+              <Select value={projectId} onValueChange={setProjectId}>
+                <SelectTrigger className="h-9 text-[13px]"><SelectValue placeholder="Selecione o projeto" /></SelectTrigger>
+                <SelectContent>
+                  {projects.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Tipo</Label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(Object.keys(typeMeta) as TicketType[]).map(t => {
+                  const Icon = typeMeta[t].icon;
+                  const active = type === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setType(t)}
+                      className={cn(
+                        'h-14 rounded-[6px] border text-[11.5px] font-medium flex flex-col items-center justify-center gap-1 transition-colors',
+                        active
+                          ? 'border-foreground/60 bg-secondary text-foreground'
+                          : 'border-border text-muted-foreground hover:text-foreground hover:bg-secondary/40',
+                      )}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {typeMeta[t].label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Urgência</Label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(['normal', 'alta'] as TicketUrgency[]).map(u => {
+                  const active = urgency === u;
+                  return (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setUrgency(u)}
+                      className={cn(
+                        'h-9 rounded-[6px] border text-[12px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors',
+                        active
+                          ? u === 'alta'
+                            ? 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                            : 'border-foreground/60 bg-secondary text-foreground'
+                          : 'border-border text-muted-foreground hover:text-foreground hover:bg-secondary/40',
+                      )}
+                    >
+                      {u === 'alta' && <AlertTriangle className="h-3 w-3" />}
+                      {u === 'alta' ? 'Alta' : 'Normal'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Descrição</Label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value.slice(0, 2000))}
+                placeholder="Descreva o que precisa, com contexto suficiente para a equipe responder."
+                rows={4}
+                className="text-[13px]"
+              />
+              <p className="text-[10px] text-muted-foreground/70 font-mono-data tabular-nums text-right">
+                {description.length}/2000
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Anexos</Label>
+              <label className="flex items-center justify-center gap-2 h-9 rounded-[6px] border border-dashed border-border text-[12px] text-muted-foreground hover:bg-secondary/40 cursor-pointer transition-colors">
+                <Paperclip className="h-3.5 w-3.5" />
+                Adicionar fotos ou documentos
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*,application/pdf"
+                  className="hidden"
+                  onChange={(e) => setFiles(prev => [...prev, ...Array.from(e.target.files || [])])}
+                />
+              </label>
+              {files.length > 0 && (
+                <ul className="space-y-1">
+                  {files.map((f, i) => (
+                    <li key={i} className="flex items-center justify-between gap-2 px-2 h-7 rounded-[6px] bg-secondary/50 text-[12px]">
+                      <span className="truncate">{f.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setFiles(prev => prev.filter((_, idx) => idx !== i))}
+                        className="text-muted-foreground hover:text-foreground"
+                        aria-label="Remover anexo"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Cancelar</Button>
+            <Button onClick={handleSubmit} disabled={submitting}>
+              {submitting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+              Registrar chamado
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: string; name: string }[] }) {
+  if (tickets.length === 0) {
+    return (
+      <div className="rounded-[6px] border border-dashed border-border bg-card py-10 text-center">
+        <p className="text-[13px] text-muted-foreground">Nenhum chamado nesta seção.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-[6px] border border-border bg-card divide-y divide-border overflow-hidden">
+      {tickets.map(t => {
+        const Icon = typeMeta[t.type].icon;
+        const status = statusMeta[t.status];
+        const project = projects.find(p => p.id === t.project_id);
+        return (
+          <div key={t.id} className="flex items-start gap-3 px-4 py-3 hover:bg-accent/40 transition-colors">
+            <div className="h-8 w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center mt-0.5">
+              <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
+                  {typeMeta[t.type].label}
+                </span>
+                {t.urgency === 'alta' && (
+                  <span className="inline-flex items-center gap-1 h-4 px-1.5 rounded-[4px] border border-amber-500/40 bg-amber-500/5 text-[9px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    <AlertTriangle className="h-2.5 w-2.5" /> Alta
+                  </span>
+                )}
+                <span className="text-[10px] text-muted-foreground/60 font-mono-data">·</span>
+                <span className="text-[11px] text-muted-foreground truncate">{project?.name || 'Projeto'}</span>
+              </div>
+              <p className="text-[13px] text-foreground mt-0.5 line-clamp-2">{t.description}</p>
+              {t.attachments.length > 0 && (
+                <p className="text-[11px] text-muted-foreground mt-1 inline-flex items-center gap-1">
+                  <Paperclip className="h-3 w-3" />
+                  {t.attachments.length} {t.attachments.length === 1 ? 'anexo' : 'anexos'}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col items-end gap-1 shrink-0">
+              <span className={cn('inline-flex items-center h-5 px-1.5 rounded-[4px] border text-[10px] font-semibold uppercase tracking-wider', status.tone)}>
+                {status.label}
+              </span>
+              <span className="text-[10px] text-muted-foreground font-mono-data tabular-nums">
+                {format(new Date(t.created_at), "dd MMM · HH:mm", { locale: ptBR })}
+              </span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export default ClientTickets;

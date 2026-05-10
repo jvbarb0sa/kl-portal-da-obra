@@ -1264,6 +1264,51 @@ export type Database = {
         }
         Relationships: []
       }
+      tickets: {
+        Row: {
+          attachments: string[]
+          created_at: string
+          description: string
+          id: string
+          internal_note: string | null
+          project_id: string
+          requested_by: string
+          resolved_at: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          type: Database["public"]["Enums"]["ticket_type"]
+          updated_at: string
+          urgency: Database["public"]["Enums"]["ticket_urgency"]
+        }
+        Insert: {
+          attachments?: string[]
+          created_at?: string
+          description: string
+          id?: string
+          internal_note?: string | null
+          project_id: string
+          requested_by: string
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["ticket_status"]
+          type: Database["public"]["Enums"]["ticket_type"]
+          updated_at?: string
+          urgency?: Database["public"]["Enums"]["ticket_urgency"]
+        }
+        Update: {
+          attachments?: string[]
+          created_at?: string
+          description?: string
+          id?: string
+          internal_note?: string | null
+          project_id?: string
+          requested_by?: string
+          resolved_at?: string | null
+          status?: Database["public"]["Enums"]["ticket_status"]
+          type?: Database["public"]["Enums"]["ticket_type"]
+          updated_at?: string
+          urgency?: Database["public"]["Enums"]["ticket_urgency"]
+        }
+        Relationships: []
+      }
       updates: {
         Row: {
           author_id: string
@@ -1473,6 +1518,15 @@ export type Database = {
         | "ready"
         | "posted"
       stage_status: "pending" | "in_progress" | "completed" | "blocked"
+      ticket_status: "open" | "in_progress" | "resolved" | "closed"
+      ticket_type:
+        | "duvida"
+        | "solicitacao"
+        | "documento"
+        | "ajuste"
+        | "acesso_local"
+        | "outro"
+      ticket_urgency: "normal" | "alta"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1659,6 +1713,16 @@ export const Constants = {
         "posted",
       ],
       stage_status: ["pending", "in_progress", "completed", "blocked"],
+      ticket_status: ["open", "in_progress", "resolved", "closed"],
+      ticket_type: [
+        "duvida",
+        "solicitacao",
+        "documento",
+        "ajuste",
+        "acesso_local",
+        "outro",
+      ],
+      ticket_urgency: ["normal", "alta"],
     },
   },
 } as const
