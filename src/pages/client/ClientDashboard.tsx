@@ -8,6 +8,7 @@ import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
 import { DashboardTodayCard } from '@/components/client-dashboard/DashboardTodayCard';
 import { DashboardPendingActions } from '@/components/client-dashboard/DashboardPendingActions';
+import { DashboardNextAction } from '@/components/client-dashboard/DashboardNextAction';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
@@ -213,6 +214,7 @@ const ClientDashboard = () => {
 
         {spotlightProject ? (
           <motion.div {...zone3Motion} className="w-full space-y-5">
+            <DashboardNextAction />
             <DashboardTodayCard project={spotlightProject} />
             <DashboardPendingActions />
             <DashboardProjectSpotlight
