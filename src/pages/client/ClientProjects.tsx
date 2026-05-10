@@ -214,13 +214,13 @@ const ClientProjects = () => {
             tone={avgProgress >= 50 ? 'positive' : 'neutral'}
           />
           <KpiChip
-            label={nearestDeadline !== undefined && nearestDeadline < 0 ? 'Atraso máx.' : 'Prazo mais próx.'}
+            label={nearestDeadline !== undefined && nearestDeadline < 0 ? 'Acima do prazo' : 'Prazo mais próx.'}
             value={nearestDeadline !== undefined ? Math.abs(nearestDeadline) : 0}
             suffix={nearestDeadline !== undefined ? 'd' : ''}
             tone={nearestDeadline !== undefined && nearestDeadline < 0 ? 'warning' : 'neutral'}
           />
           <KpiChip
-            label="Em risco"
+            label="Atenção necessária"
             value={riskProjects.length}
             tone={riskProjects.length > 0 ? 'warning' : 'positive'}
           />

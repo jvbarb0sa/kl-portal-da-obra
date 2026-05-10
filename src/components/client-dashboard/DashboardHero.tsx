@@ -297,7 +297,7 @@ export function DashboardHero({
                 className="mx-auto mb-1"
               />
               <p className="text-muted-foreground/60" style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                {nearestDeadlineDays < 0 ? 'Atraso' : 'Restantes'}
+                {nearestDeadlineDays < 0 ? 'Acima do prazo' : 'Restantes'}
               </p>
             </div>
           )}

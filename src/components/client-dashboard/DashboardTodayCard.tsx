@@ -9,7 +9,7 @@ import type { Project, ProjectStatus } from '@/types';
 const statusMap: Record<ProjectStatus, { label: string; tone: string; dot: string }> = {
   active:    { label: 'Em andamento', tone: 'text-foreground',                  dot: 'bg-primary' },
   cooling:   { label: 'Esfriando',    tone: 'text-[hsl(var(--status-warning))]', dot: 'bg-[hsl(var(--status-warning))]' },
-  risk:      { label: 'Em risco',     tone: 'text-[hsl(var(--status-risk))]',    dot: 'bg-[hsl(var(--status-risk))]' },
+  risk:      { label: 'Atenção necessária', tone: 'text-[hsl(var(--status-risk))]', dot: 'bg-[hsl(var(--status-risk))]' },
   completed: { label: 'Concluída',    tone: 'text-muted-foreground',             dot: 'bg-muted-foreground' },
   lost:      { label: 'Encerrada',    tone: 'text-muted-foreground',             dot: 'bg-muted-foreground' },
   paused:    { label: 'Pausada',      tone: 'text-muted-foreground',             dot: 'bg-muted-foreground' },
