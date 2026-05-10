@@ -22,7 +22,7 @@ const FORBIDDEN_IN_SHELL = [
 ];
 
 const REQUIRED_SECTIONS = ['Geral', 'Acompanhar', 'Decidir', 'Falar com a KL'];
-const REQUIRED_ITEMS = ['Resumo', 'Obras', 'Atualizações', 'Documentos', 'Aprovações', 'Chamadas', 'Equipe'];
+const REQUIRED_ITEMS = ['Resumo', 'Obras', 'Atualizações', 'Documentos', 'Aprovações', 'Chamados', 'Equipe'];
 
 describe('Client Portal shell — locked baseline', () => {
   const layoutPath = resolve(__dirname, '../layouts/ClientLayout.tsx');
