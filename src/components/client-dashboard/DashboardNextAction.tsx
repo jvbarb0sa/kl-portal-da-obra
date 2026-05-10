@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { addHours, differenceInCalendarDays, format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { differenceInCalendarDays } from 'date-fns';
 import { ArrowRight, Sparkles, ShieldCheck, CheckCircle2, Flag } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getStoreProjects, getProjectStages } from '@/stores/projectStore';
