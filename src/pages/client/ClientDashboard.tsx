@@ -184,7 +184,7 @@ const ClientDashboard = () => {
                 <> · próx. prazo {nearestDeadline.daysLeft}d</>
               )}
               {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                <> · <span className="text-[hsl(var(--status-risk))]">{Math.abs(nearestDeadline.daysLeft)}d em atraso</span></>
+                <> · <span className="text-[hsl(var(--status-risk))]">{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span></>
               )}
             </p>
           </div>
