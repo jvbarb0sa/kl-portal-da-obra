@@ -51,16 +51,14 @@ function parseVersion(name: string): { base: string; version: number | null } {
 }
 
 function buildVersionMap(docs: ProjectDocument[]): Record<string, 'current' | 'superseded'> {
-  const groups = new Map<string, { id: string; version: number; uploadedAt: string }[]>();
+  const groups: Record<string, { id: string; version: number; uploadedAt: string }[]> = {};
   for (const d of docs) {
     const { base, version } = parseVersion(d.name);
     if (version === null) continue;
-    const arr = groups.get(base) || [];
-    arr.push({ id: d.id, version, uploadedAt: d.uploadedAt });
-    groups.set(base, arr);
+    (groups[base] ||= []).push({ id: d.id, version, uploadedAt: d.uploadedAt });
   }
   const map: Record<string, 'current' | 'superseded'> = {};
-  for (const [, arr] of groups) {
+  for (const arr of Object.values(groups)) {
     if (arr.length < 2) continue;
     arr.sort((a, b) => b.version - a.version || b.uploadedAt.localeCompare(a.uploadedAt));
     map[arr[0].id] = 'current';
