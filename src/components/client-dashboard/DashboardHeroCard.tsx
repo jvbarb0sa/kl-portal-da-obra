@@ -119,15 +119,13 @@ export function DashboardHeroCard({ project }: Props) {
   const StatusIcon = status.icon;
 
   const now = new Date();
-  const otherPendings = approvals
-    .filter(a => primary.kind !== 'approval' || !a.id.includes(approvals.find(x => x.id === (approvals.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())[0]?.id))?.id ?? ''))
-    .filter(a => {
-      if (primary.kind !== 'approval') return true;
-      const oldestId = [...approvals].sort(
-        (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-      )[0]?.id;
-      return a.id !== oldestId;
-    });
+  const oldestId = [...approvals].sort(
+    (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+  )[0]?.id;
+  const otherPendings =
+    primary.kind === 'approval'
+      ? approvals.filter(a => a.id !== oldestId)
+      : [];
 
   const visibleOthers = otherPendings.slice(0, 3);
   const overflow = otherPendings.length - visibleOthers.length;
