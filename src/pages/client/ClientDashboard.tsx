@@ -8,6 +8,7 @@ import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
 import { DashboardHeroCard } from '@/components/client-dashboard/DashboardHeroCard';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
+import { DashboardResponsibleCard } from '@/components/client-dashboard/DashboardResponsibleCard';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
@@ -278,6 +279,12 @@ const ClientDashboard = () => {
             </div>
           </div>
         </motion.div>
+
+        {spotlightProject && (
+          <motion.div {...pageMotion} className="w-full">
+            <DashboardResponsibleCard project={spotlightProject} />
+          </motion.div>
+        )}
       </div>
     </div>
   );
