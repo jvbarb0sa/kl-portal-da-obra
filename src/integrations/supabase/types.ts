@@ -836,6 +836,7 @@ export type Database = {
           id: string
           onboarding_completed: boolean
           phone: string
+          social_hub_access: boolean
           title: string
           updated_at: string
         }
@@ -846,6 +847,7 @@ export type Database = {
           id: string
           onboarding_completed?: boolean
           phone?: string
+          social_hub_access?: boolean
           title?: string
           updated_at?: string
         }
@@ -856,6 +858,7 @@ export type Database = {
           id?: string
           onboarding_completed?: boolean
           phone?: string
+          social_hub_access?: boolean
           title?: string
           updated_at?: string
         }
@@ -1419,6 +1422,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_social_hub_access: { Args: { _user_id: string }; Returns: boolean }
       is_conversation_member: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
