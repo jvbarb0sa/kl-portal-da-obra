@@ -1,7 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { PageTransition } from '@/components/PageTransition';
 import { NavLink } from '@/components/NavLink';
-import { CommandPalette } from '@/components/CommandPalette';
 import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
@@ -313,7 +312,6 @@ export default function ClientLayout() {
                 <p className="truncate text-[13px] font-semibold text-foreground">{currentSectionTitle}</p>
               </div>
               <div className="flex items-center gap-2">
-                <CommandPalette basePath="/client" />
                 <NotificationDropdown basePath="/client" />
               </div>
             </div>
@@ -326,9 +324,6 @@ export default function ClientLayout() {
             <div className="flex-1" />
 
             <div className="flex items-center gap-3">
-              <div data-tour="header-search">
-                <CommandPalette basePath="/client" />
-              </div>
               <div data-tour="header-notifications">
                 <NotificationDropdown basePath="/client" />
               </div>
