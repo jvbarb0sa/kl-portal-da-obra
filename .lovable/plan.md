@@ -1,43 +1,50 @@
-## Objetivo
+## Auditoria de performance — `/internal/dashboard`
 
-Identificar gargalos reais (não palpites) nas 3 telas mais pesadas e corrigir o componente culpado direto no código — sem refatoração ampla.
+### Sinais coletados (preview, dev mode)
 
-## Escopo (telas-alvo)
+- 98 scripts no boot · 1 368 KB JS · FCP 5,8 s · DOM 1 151 nós depois de hidratado · 9 fetches Supabase paralelos não-cacheados (~2,5 s cada)
+- CPU profile durante scroll: **zero long tasks** — runtime saudável, gargalo é **boot + first paint**
 
-1. `/internal/dashboard` — KPIs + S-curve + mapa + atividade simultâneos
-2. `/internal/projects/:id` (aba **Gantt**) — render denso + scroll horizontal
-3. `/internal/chat` — listas, realtime, áudio
+### Top 4 gargalos (causa → arquivo)
 
-## Protocolo por tela
+**1. ProjectMap (Leaflet) carregado eager — bloco abaixo do fold**
+`src/components/ProjectMap.tsx` importa `leaflet` (53 KB) + CSS (30 KB) síncronos no chunk do Dashboard. O mapa só fica visível após scroll, mas é baixado e instanciado já no boot.
 
-Para cada uma:
+**2. `InternalDashboard.tsx` (883 linhas) sem nenhuma memoização**
+Linhas 124–199: `enrichedProjects.map(...)`, `attentionItems`, `stagesByLeader`, `recentUpdates`, `projectMap`, `avgProgress` recalculados **a cada render**. Como `useProjectStore` (Zustand) emite a cada update (custos, atualizações, presença), todo o pipeline re-roda. Zero `useMemo`, zero `useCallback`, zero `React.memo`.
 
-1. **Baseline** — `browser--navigate_to_sandbox` + `browser--performance_profile`. Coletar: long tasks, JS heap, DOM nodes, layout count, script duration.
-2. **CPU profile** — `browser--start_profiling` → reproduzir interação típica (scroll, abrir aba, enviar msg) → `browser--stop_profiling`. Identificar top funções por self-time.
-3. **Diagnóstico** — mapear nome de função → arquivo no projeto (`rg`/lsp). Causa típica esperada: re-renders sem memo, listas não virtualizadas, cálculos pesados em render, subscriptions duplicadas, imagens sem dimensão.
-4. **Correção cirúrgica** — só no componente culpado. Padrões permitidos:
-   - `useMemo`/`useCallback` em cálculos derivados pesados
-   - `React.memo` em filhos que re-renderizam à toa
-   - virtualização (`@tanstack/react-virtual` se já no projeto; senão, propor antes)
-   - extração de subcomponentes pra isolar render
-   - debounce de inputs/scroll handlers
-   - `requestIdleCallback` / `startTransition` em updates não-críticos
-   - lazy import de gráficos/mapas se não estiverem no fold inicial
-5. **Validação** — re-rodar `performance_profile` e profiling. Critério de sucesso: redução mensurável (ex: long tasks > 50ms reduzidos, INP < 200ms, script duration −20%+). Se não bater, reverter e tentar outra hipótese.
+**3. Cards filhos re-renderizando à toa**
+`SmartKpiCard`, `ProgressRing`, `RadialGauge`, `StageMiniBars`, `MiniGantt` recebem props derivadas. Sem `React.memo`, eles re-renderizam quando qualquer parte do store muda (ex.: chega 1 mensagem de chat por presença).
 
-## Critérios e limites
+**4. `framer-motion` (103 KB) no caminho crítico**
+Importado direto pra `stagger`/`fadeUp` simples. Não é gargalo prioritário, mas o custo de download é desproporcional ao uso.
 
-- **Sem redesign.** Mantém Anti-AI, vocabulário cliente, DS travado.
-- **Sem mudar lógica de negócio.** Apenas perf (memoização, virtualização, lazy, debounce).
-- **Uma tela por vez** com diff antes/depois reportado ao usuário antes de seguir pra próxima.
-- **Pré-requisito:** você precisa estar **logado no preview** (a sessão é compartilhada com a ferramenta de browser). Se cair em `/login`, eu paro e te aviso.
+---
 
-## Pergunta única antes de começar
+### Correções propostas (cirúrgicas, sem redesign)
 
-**Por qual tela começar?** Sugestão: `/internal/dashboard` (maior surface, ganho mais visível). Posso também começar pela que você mais sente lentidão no dia a dia — me diga se for outra.
+| # | Onde | O quê | Ganho esperado |
+|---|---|---|---|
+| A | `InternalDashboard.tsx` | Lazy-load do `ProjectMap` via `React.lazy` + `<Suspense>` com placeholder de altura fixa (320px, evita CLS) | −83 KB no boot, FCP −400 ms |
+| B | `InternalDashboard.tsx` | Envolver derivações pesadas em `useMemo`: `enrichedProjects`, `attentionItems`, `overloadedMembers`, `recentUpdates`, `kpis`. Deps: `projects`, `costs`, `updates`, `calls`, `today` | −60 % de cálculo por re-render |
+| C | `SmartKpiCard`, `ProgressRing`, `RadialGauge`, `StageMiniBars`, `MiniGantt` | Aplicar `React.memo` (props já são primitivas/estáveis). Sem mudar API. | Re-renders desnecessários eliminados |
+| D | `InternalDashboard.tsx` | Extrair `getProjectPriority`, `getNextStep`, `getProjectSpent` lookups num único `useMemo` com map por id (evita N×M loops) | −30 % CPU em projetos com muitas etapas |
 
-## Entregável por tela
+### Não vai mudar (fora do escopo)
 
-- Resumo: top 3 funções culpadas + arquivo
-- Patch aplicado (lista de arquivos tocados)
-- Métrica antes/depois (long tasks, script duration, DOM nodes)
+- **Fetches Supabase 2,5 s cada** — backend/RLS, não componente. Sugestão futura: aumentar `staleTime` no React Query e enable `refetchOnWindowFocus: false` no `DataProvider`. Reportar à parte se quiser.
+- **`framer-motion`** — manter (uso editorial pequeno, troca por CSS dá ganho marginal).
+- **Conteúdo, copy, layout, vocabulário, DS** — intactos. Sem redesign.
+
+### Validação após patch
+
+Re-rodar `browser--performance_profile` no `/internal/dashboard`. Critério de sucesso:
+
+- Scripts ≤ 90 (de 98)
+- FCP < 5,0 s (de 5,8 s)
+- Sem regressão visual (screenshot lado a lado do bloco "Localização das Obras" + KPIs)
+- Sem long task durante scroll (já era 0, manter)
+
+### Entregável
+
+Diff em **2 arquivos** (`InternalDashboard.tsx` + um wrapper lazy do mapa) + tabela antes/depois.
