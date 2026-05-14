@@ -256,27 +256,24 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
 }
 
 /* ── Export ── */
-export function DashboardProjectSpotlight({ project, otherProjects, now }: DashboardProjectSpotlightProps) {
-  // pendingApprovals/approvalsHref destructured below
-  return null as never;
-}
+export function DashboardProjectSpotlight({ project, otherProjects, now, pendingApprovals, approvalsHref }: DashboardProjectSpotlightProps) {
   return (
     <section className="space-y-2 w-full">
       <div className="flex items-center justify-between w-full">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
+        <h2 className="text-[15px] font-semibold text-foreground">
           {otherProjects.length > 0 ? 'Obra em destaque' : 'Sua obra'}
         </h2>
         {otherProjects.length > 0 && (
           <Link
             to="/client/projects"
-            className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             Ver todas <ArrowRight className="h-3 w-3" />
           </Link>
         )}
       </div>
 
-      <SpotlightCard project={project} now={now} />
+      <SpotlightCard project={project} now={now} pendingApprovals={pendingApprovals} approvalsHref={approvalsHref} />
 
       {otherProjects.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 w-full pt-1">

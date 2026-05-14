@@ -37,7 +37,7 @@ const itemVariants = {
 export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
   return (
     <section className="flex flex-col gap-2 min-h-0">
-      <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60 pl-0.5">
+      <h2 className="text-[15px] font-semibold text-foreground pl-0.5">
         Atividade recente
       </h2>
       <div className="bg-card border border-border overflow-hidden w-full rounded-[6px]">
@@ -45,7 +45,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
           <p className="text-[13px] font-semibold text-foreground">Feed</p>
           <Link
             to="/client/timeline"
-            className="group flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+            className="group flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             Ver tudo <ArrowUpRight className="h-3 w-3 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
