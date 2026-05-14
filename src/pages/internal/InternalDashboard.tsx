@@ -1,6 +1,7 @@
 import { differenceInDays, format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
+import { lazy, Suspense, useMemo } from 'react';
 import { getProjectStages, getProjectSpent } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
@@ -32,7 +33,11 @@ import {
   Briefcase, Shield, Clock, Wallet, BarChart3,
   FileCheck, Brain, GanttChart, MapPin,
 } from 'lucide-react';
-import { ProjectMap } from '@/components/ProjectMap';
+
+/* Lazy: Leaflet (~83KB) só carrega quando o bloco do mapa entra em view. */
+const ProjectMap = lazy(() =>
+  import('@/components/ProjectMap').then(m => ({ default: m.ProjectMap }))
+);
 
 /* ── Motion variants ── */
 const stagger = {
@@ -104,7 +109,8 @@ const InternalDashboard = () => {
   const teamMembers = getTeamMembers();
   const pendingApprovalsCount = usePendingApprovalsCount();
 
-  const today = new Date();
+  // Estabiliza `today` por sessão de render para não invalidar memos a cada paint.
+  const today = useMemo(() => new Date(), []);
   const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
 
   if (projects.length === 0) {
@@ -121,95 +127,101 @@ const InternalDashboard = () => {
     );
   }
 
-  // ── Data calculations ──
-  const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'risk');
-  const riskProjects = projects.filter(p => p.status === 'risk');
-  const pendingCosts = costs.filter(c => c.status === 'pending');
-  const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
-  const totalSpent = projects.reduce((s, p) => s + getProjectSpent(p.id), 0);
+  // ── Data calculations (memoizadas: re-rodam só quando store muda) ──
+  const {
+    activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
+    enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
+    todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
+    recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
+  } = useMemo(() => {
+    const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'risk');
+    const riskProjects = projects.filter(p => p.status === 'risk');
+    const pendingCosts = costs.filter(c => c.status === 'pending');
+    const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
+    const totalSpent = projects.reduce((s, p) => s + getProjectSpent(p.id), 0);
 
-  const enrichedProjects = activeProjects.map(p => {
-    const stages = getProjectStages(p.id);
-    const progress = getProjectProgressWithChecklist(p.id);
-    const priority = getProjectPriority(p, progress, stages);
-    const nextStep = getNextStep(p, stages, progress);
-    const client = getClient(p.clientId);
-    const daysLeft = differenceInDays(new Date(p.deadline), today);
-    const insight = getOperationalInsight(stages, progress, p);
-    return { ...p, stages, progress, priority, nextStep, client, daysLeft, insight };
-  }).sort((a, b) => {
-    const order: Record<Priority, number> = { risk: 0, attention: 1, normal: 2 };
-    return order[a.priority] - order[b.priority];
-  });
-
-  const needsAttention = enrichedProjects.filter(p => p.priority !== 'normal');
-  const avgProgress = activeProjects.length > 0
-    ? activeProjects.reduce((s, p) => s + getProjectProgressWithChecklist(p.id), 0) / activeProjects.length
-    : 0;
-  const onTimeCount = enrichedProjects.filter(p => p.priority === 'normal').length;
-  const belowExpected = enrichedProjects.filter(p => p.priority === 'attention').length;
-
-  const scheduledCalls = calls.filter(c => c.status === 'scheduled');
-  const todayCalls = scheduledCalls.filter(c => isToday(new Date(c.date)));
-  const upcomingCalls = scheduledCalls
-    .filter(c => !isToday(new Date(c.date)) && new Date(c.date) > today)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-    .slice(0, 3);
-
-  // Attention items
-  const attentionItems: { label: string; context: string; href: string; type: 'risk' | 'warning' | 'action' }[] = [];
-
-  riskProjects.forEach(p => {
-    attentionItems.push({ label: `${p.name} em risco`, context: 'Requer ação imediata', href: `/internal/projects/${p.id}`, type: 'risk' });
-  });
-
-  const overdueProjects = enrichedProjects.filter(p => p.daysLeft < 0);
-  overdueProjects.forEach(p => {
-    if (!riskProjects.find(r => r.id === p.id)) {
-      attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'risk' });
-    }
-  });
-
-  if (pendingCosts.length > 0) {
-    attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'warning' });
-  }
-
-  const noStages = activeProjects.filter(p => getProjectStages(p.id).length === 0);
-  noStages.forEach(p => {
-    attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'action' });
-  });
-
-  // Team load
-  const stagesByLeader = new Map<string, number>();
-  activeProjects.forEach(p => {
-    getProjectStages(p.id).filter(s => s.status === 'in_progress').forEach(s => {
-      stagesByLeader.set(s.leaderId, (stagesByLeader.get(s.leaderId) || 0) + 1);
+    const enrichedProjects = activeProjects.map(p => {
+      const stages = getProjectStages(p.id);
+      const progress = getProjectProgressWithChecklist(p.id);
+      const priority = getProjectPriority(p, progress, stages);
+      const nextStep = getNextStep(p, stages, progress);
+      const client = getClient(p.clientId);
+      const daysLeft = differenceInDays(new Date(p.deadline), today);
+      const insight = getOperationalInsight(stages, progress, p);
+      return { ...p, stages, progress, priority, nextStep, client, daysLeft, insight };
+    }).sort((a, b) => {
+      const order: Record<Priority, number> = { risk: 0, attention: 1, normal: 2 };
+      return order[a.priority] - order[b.priority];
     });
-  });
-  const overloadedMembers = teamMembers.filter(m => (stagesByLeader.get(m.id) || 0) > 3);
-  const unassignedStages = activeProjects.flatMap(p =>
-    getProjectStages(p.id).filter(s => s.status === 'in_progress' && !s.leaderId)
-  );
 
-  const recentUpdates = [...updates]
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 5);
+    const needsAttention = enrichedProjects.filter(p => p.priority !== 'normal');
+    const avgProgress = activeProjects.length > 0
+      ? enrichedProjects.reduce((s, p) => s + p.progress, 0) / activeProjects.length
+      : 0;
+    const onTimeCount = enrichedProjects.filter(p => p.priority === 'normal').length;
+    const belowExpected = enrichedProjects.filter(p => p.priority === 'attention').length;
 
-  const projectMap = new Map(projects.map(p => [p.id, p.name]));
-  const budgetPercent = totalBudget > 0 ? Math.min(Math.round((totalSpent / totalBudget) * 100), 100) : 0;
+    const scheduledCalls = calls.filter(c => c.status === 'scheduled');
+    const todayCalls = scheduledCalls.filter(c => isToday(new Date(c.date)));
+    const upcomingCalls = scheduledCalls
+      .filter(c => !isToday(new Date(c.date)) && new Date(c.date) > today)
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .slice(0, 3);
 
-  /* ── KPI interpretations ── */
-  const progressInterpretation = avgProgress >= 60
-    ? 'Acima do esperado'
-    : avgProgress >= 30
-    ? 'Dentro do planejado'
-    : 'Abaixo do esperado';
+    const attentionItems: { label: string; context: string; href: string; type: 'risk' | 'warning' | 'action' }[] = [];
+    const riskIds = new Set(riskProjects.map(r => r.id));
+    riskProjects.forEach(p => {
+      attentionItems.push({ label: `${p.name} em risco`, context: 'Requer ação imediata', href: `/internal/projects/${p.id}`, type: 'risk' });
+    });
+    enrichedProjects.filter(p => p.daysLeft < 0).forEach(p => {
+      if (!riskIds.has(p.id)) {
+        attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'risk' });
+      }
+    });
+    if (pendingCosts.length > 0) {
+      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'warning' });
+    }
+    enrichedProjects.filter(p => p.stages.length === 0).forEach(p => {
+      attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'action' });
+    });
 
-  const budgetInterpretation = budgetPercent > 90
-    ? 'Limite crítico atingido'
-    : budgetPercent > 70
-    ? 'Monitorar de perto'
-    : 'Consumo sob controle';
+    const stagesByLeader = new Map<string, number>();
+    enrichedProjects.forEach(p => {
+      p.stages.filter(s => s.status === 'in_progress').forEach(s => {
+        stagesByLeader.set(s.leaderId, (stagesByLeader.get(s.leaderId) || 0) + 1);
+      });
+    });
+    const overloadedMembers = teamMembers.filter(m => (stagesByLeader.get(m.id) || 0) > 3);
+    const unassignedStages = enrichedProjects.flatMap(p =>
+      p.stages.filter(s => s.status === 'in_progress' && !s.leaderId)
+    );
+
+    const recentUpdates = [...updates]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 5);
+
+    const projectMap = new Map(projects.map(p => [p.id, p.name]));
+    const budgetPercent = totalBudget > 0 ? Math.min(Math.round((totalSpent / totalBudget) * 100), 100) : 0;
+
+    const progressInterpretation = avgProgress >= 60
+      ? 'Acima do esperado'
+      : avgProgress >= 30
+      ? 'Dentro do planejado'
+      : 'Abaixo do esperado';
+
+    const budgetInterpretation = budgetPercent > 90
+      ? 'Limite crítico atingido'
+      : budgetPercent > 70
+      ? 'Monitorar de perto'
+      : 'Consumo sob controle';
+
+    return {
+      activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
+      enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
+      todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
+      recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
+    };
+  }, [projects, costs, updates, calls, teamMembers, today]);
 
   return (
     <div className="p-5 md:p-7 space-y-5">
@@ -598,11 +610,13 @@ const InternalDashboard = () => {
         />
         <Separator />
         <div className="p-0">
-          <ProjectMap
-            projects={projects}
-            height={340}
-            onProjectClick={(id) => navigate(`/internal/projects/${id}`)}
-          />
+          <Suspense fallback={<div className="h-[340px] w-full bg-muted/30" aria-hidden />}>
+            <ProjectMap
+              projects={projects}
+              height={340}
+              onProjectClick={(id) => navigate(`/internal/projects/${id}`)}
+            />
+          </Suspense>
         </div>
       </motion.div>
 
