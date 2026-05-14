@@ -1,6 +1,7 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { ClientHealth, HealthTone } from '@/lib/clientHealth';
+import { CheckCircle2, Circle, AlertTriangle, AlertOctagon, MinusCircle } from 'lucide-react';
 
 const toneStyles: Record<HealthTone, { bg: string; text: string; ring: string; bar: string; dot: string }> = {
   healthy:  { bg: 'bg-emerald-500/10',     text: 'text-emerald-600 dark:text-emerald-400', ring: 'border-emerald-500/30', bar: 'bg-emerald-500',           dot: 'bg-emerald-500' },
@@ -8,6 +9,14 @@ const toneStyles: Record<HealthTone, { bg: string; text: string; ring: string; b
   warning:  { bg: 'bg-amber-500/10',       text: 'text-amber-600 dark:text-amber-400',     ring: 'border-amber-500/30',   bar: 'bg-amber-500',             dot: 'bg-amber-500' },
   critical: { bg: 'bg-destructive/10',     text: 'text-destructive',                       ring: 'border-destructive/30', bar: 'bg-destructive',           dot: 'bg-destructive' },
   idle:     { bg: 'bg-muted/50',           text: 'text-muted-foreground',                  ring: 'border-border',         bar: 'bg-muted-foreground/30',   dot: 'bg-muted-foreground/30' },
+};
+
+const toneIcon: Record<HealthTone, typeof Circle> = {
+  healthy:  CheckCircle2,
+  neutral:  Circle,
+  warning:  AlertTriangle,
+  critical: AlertOctagon,
+  idle:     MinusCircle,
 };
 
 interface Props {
@@ -18,6 +27,7 @@ interface Props {
 
 export function ClientHealthBadge({ health, variant = 'badge', className }: Props) {
   const style = toneStyles[health.tone];
+  const Icon = toneIcon[health.tone];
   const isIdle = health.score === null;
 
   const tooltipContent = (
@@ -88,7 +98,7 @@ export function ClientHealthBadge({ health, variant = 'badge', className }: Prop
         <Tooltip>
           <TooltipTrigger asChild>
             <div className={cn('inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-[4px] border cursor-default', style.bg, style.ring, className)}>
-              <span className={cn('w-[5px] h-[5px] rounded-full', style.dot, health.tone === 'critical' && 'animate-pulse')} />
+              <Icon className={cn('h-2.5 w-2.5', style.text, health.tone === 'critical' && 'animate-pulse')} aria-hidden />
               <span className={cn('text-[10px] font-bold tabular-nums leading-none', style.text)}>
                 {isIdle ? '—' : health.score}
               </span>
@@ -109,7 +119,7 @@ export function ClientHealthBadge({ health, variant = 'badge', className }: Prop
         <TooltipTrigger asChild>
           <div className={cn('inline-flex items-center gap-2 px-2 py-1 rounded-[5px] border cursor-default', style.bg, style.ring, className)}>
             <div className="flex items-center gap-1.5">
-              <span className={cn('w-[6px] h-[6px] rounded-full', style.dot, health.tone === 'critical' && 'animate-pulse')} />
+              <Icon className={cn('h-3 w-3', style.text, health.tone === 'critical' && 'animate-pulse')} aria-hidden />
               <span className={cn('text-[11px] font-bold tabular-nums leading-none', style.text)}>
                 {isIdle ? '—' : health.score}
               </span>
