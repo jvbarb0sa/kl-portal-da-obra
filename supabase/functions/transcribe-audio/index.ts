@@ -43,6 +43,8 @@ serve(async (req) => {
       });
     }
 
+    const callerId = claimsData.claims.sub as string;
+
     // --- Input validation ---
     let body: unknown;
     try {
@@ -64,6 +66,38 @@ serve(async (req) => {
     // Validate fileUrl is from our Supabase storage (prevent SSRF)
     if (!fileUrl.startsWith(supabaseUrl)) {
       return new Response(JSON.stringify({ error: "Invalid file URL" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // --- Authorization: caller must own the message AND be a conversation member ---
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+    const { data: messageRow } = await adminClient
+      .from("messages")
+      .select("id, sender_id, conversation_id, type, file_url")
+      .eq("id", messageId)
+      .maybeSingle();
+
+    if (!messageRow) {
+      return new Response(JSON.stringify({ error: "Message not found" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (messageRow.sender_id !== callerId) {
+      return new Response(JSON.stringify({ error: "Forbidden: only message author can transcribe" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (messageRow.type !== "audio") {
+      return new Response(JSON.stringify({ error: "Message is not an audio message" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // The file URL must match the one stored on the message (prevents transcribing
+    // arbitrary storage objects, even within the same Supabase project).
+    if (messageRow.file_url !== fileUrl) {
+      return new Response(JSON.stringify({ error: "File URL does not match message" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -168,10 +202,7 @@ serve(async (req) => {
     const transcription = aiData.choices?.[0]?.message?.content?.trim() || "[áudio inaudível]";
 
     // Update the message content with the transcription using service role
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    const { error: updateError } = await supabase
+    const { error: updateError } = await adminClient
       .from("messages")
       .update({ content: transcription })
       .eq("id", messageId);
