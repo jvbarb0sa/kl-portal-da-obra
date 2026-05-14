@@ -977,6 +977,36 @@ export type Database = {
           },
         ]
       }
+      silence_alerts: {
+        Row: {
+          client_id: string
+          days_silent: number
+          id: string
+          last_activity_at: string | null
+          project_id: string
+          promised_return_at: string
+          sent_at: string
+        }
+        Insert: {
+          client_id: string
+          days_silent: number
+          id?: string
+          last_activity_at?: string | null
+          project_id: string
+          promised_return_at: string
+          sent_at?: string
+        }
+        Update: {
+          client_id?: string
+          days_silent?: number
+          id?: string
+          last_activity_at?: string | null
+          project_id?: string
+          promised_return_at?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
       social_creative_assets: {
         Row: {
           asset_type: string
