@@ -6,6 +6,15 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+function escapeHtml(s: unknown): string {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -120,7 +129,7 @@ Deno.serve(async (req) => {
           const statusLabel: Record<string, string> = { pending: 'Pendente', in_progress: 'Em Progresso', completed: 'Concluída', blocked: 'Bloqueada' };
           const statusColor: Record<string, string> = { pending: '#6b7280', in_progress: '#f59e0b', completed: '#22c55e', blocked: '#ef4444' };
           return `<tr>
-            <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">${s.name}</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">${escapeHtml(s.name)}</td>
             <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">
               <span style="color:${statusColor[s.status] || '#6b7280'};font-weight:600;">${statusLabel[s.status] || s.status}</span>
             </td>
@@ -130,9 +139,9 @@ Deno.serve(async (req) => {
 
         const updatesHtml = (updates || []).map((u: any) => `
           <div style="padding:8px 0;border-bottom:1px solid #f3f4f6;">
-            <p style="font-size:13px;font-weight:600;color:#1f2937;margin:0;">${u.title}</p>
+            <p style="font-size:13px;font-weight:600;color:#1f2937;margin:0;">${escapeHtml(u.title)}</p>
             <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">
-              ${formatDate(u.created_at)}${u.content ? ', ' + u.content.substring(0, 100) + (u.content.length > 100 ? '...' : '') : ''}
+              ${formatDate(u.created_at)}${u.content ? ', ' + escapeHtml(u.content.substring(0, 100)) + (u.content.length > 100 ? '...' : '') : ''}
             </p>
           </div>
         `).join('');
@@ -142,7 +151,7 @@ Deno.serve(async (req) => {
         const approvalsHtml = pendingApprovals.length > 0
           ? pendingApprovals.map((a: any) => `
             <div style="padding:8px 12px;background:#fffbeb;border-left:3px solid #f59e0b;margin-bottom:8px;border-radius:0 6px 6px 0;">
-              <p style="font-size:13px;font-weight:600;color:#92400e;margin:0;">⏳ ${a.title}</p>
+              <p style="font-size:13px;font-weight:600;color:#92400e;margin:0;">⏳ ${escapeHtml(a.title)}</p>
               <p style="font-size:11px;color:#6b7280;margin:2px 0 0;">Aguardando aprovação desde ${formatDate(a.created_at)}</p>
             </div>
           `).join('')
@@ -151,7 +160,7 @@ Deno.serve(async (req) => {
         // Photos
         const photosHtml = (photos || []).slice(0, 4).map((p: any) => `
           <div style="display:inline-block;width:23%;margin:1%;vertical-align:top;">
-            <img src="${p.url}" style="width:100%;height:100px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb;" />
+            <img src="${escapeHtml(p.url)}" style="width:100%;height:100px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb;" />
           </div>
         `).join('');
 
@@ -166,8 +175,8 @@ Deno.serve(async (req) => {
     <!-- Header -->
     <div style="border-bottom:3px solid #e8472a;padding-bottom:16px;margin-bottom:24px;">
       <p style="font-size:11px;color:#e8472a;font-weight:700;text-transform:uppercase;margin:0 0 4px;">Relatório Semanal</p>
-      <h1 style="font-size:22px;font-weight:800;color:#1f2937;margin:0;">${project.name}</h1>
-      <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">${client.company} · ${formatDate(now.toISOString())}</p>
+      <h1 style="font-size:22px;font-weight:800;color:#1f2937;margin:0;">${escapeHtml(project.name)}</h1>
+      <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">${escapeHtml(client.company)} · ${formatDate(now.toISOString())}</p>
     </div>
 
     <!-- KPIs -->

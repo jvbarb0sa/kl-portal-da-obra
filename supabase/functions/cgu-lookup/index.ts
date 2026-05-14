@@ -50,6 +50,23 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Restrict to internal users only
+    const callerId = claimsData.claims.sub;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+    const { data: roleData } = await adminClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", callerId)
+      .eq("role", "internal")
+      .maybeSingle();
+    if (!roleData) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const CGU_API_KEY = Deno.env.get("CGU_API_KEY");
     if (!CGU_API_KEY) {
       console.error("CGU_API_KEY not configured");

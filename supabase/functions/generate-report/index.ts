@@ -6,6 +6,15 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+function escapeHtml(s: unknown): string {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -105,7 +114,7 @@ serve(async (req) => {
       const statusColor: Record<string, string> = { pending: '#6b7280', in_progress: '#f59e0b', completed: '#22c55e', blocked: '#ef4444' };
       return `
         <tr>
-          <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">${s.name}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">${escapeHtml(s.name)}</td>
           <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">
             <span style="color:${statusColor[s.status] || '#6b7280'};font-weight:600;">${statusLabel[s.status] || s.status}</span>
           </td>
@@ -116,9 +125,9 @@ serve(async (req) => {
 
     const updatesHtml = (updates || []).slice(0, 5).map((u: any) => `
       <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
-        <p style="font-size:13px;font-weight:600;color:#1f2937;margin:0;">${u.title}</p>
+        <p style="font-size:13px;font-weight:600;color:#1f2937;margin:0;">${escapeHtml(u.title)}</p>
         <p style="font-size:12px;color:#6b7280;margin:4px 0 0;">
-          ${formatDate(u.created_at)}${u.content ? ', ' + u.content.substring(0, 120) + (u.content.length > 120 ? '...' : '') : ''}
+          ${formatDate(u.created_at)}${u.content ? ', ' + escapeHtml(u.content.substring(0, 120)) + (u.content.length > 120 ? '...' : '') : ''}
         </p>
       </div>
     `).join('');
@@ -128,7 +137,7 @@ serve(async (req) => {
       const statusColor: Record<string, string> = { pending: '#f59e0b', approved: '#22c55e', rejected: '#ef4444' };
       return `
         <tr>
-          <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">${a.title}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">${escapeHtml(a.title)}</td>
           <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-size:13px;">
             <span style="color:${statusColor[a.status]};font-weight:600;">${statusLabel[a.status]}</span>
           </td>
@@ -138,8 +147,8 @@ serve(async (req) => {
 
     const photosHtml = (photos || []).slice(0, 8).map((p: any) => `
       <div style="display:inline-block;width:23%;margin:1%;vertical-align:top;">
-        <img src="${p.url}" style="width:100%;height:120px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb;" />
-        ${p.caption ? `<p style="font-size:10px;color:#6b7280;margin:4px 0 0;text-align:center;">${p.caption}</p>` : ''}
+        <img src="${escapeHtml(p.url)}" style="width:100%;height:120px;object-fit:cover;border-radius:6px;border:1px solid #e5e7eb;" />
+        ${p.caption ? `<p style="font-size:10px;color:#6b7280;margin:4px 0 0;text-align:center;">${escapeHtml(p.caption)}</p>` : ''}
       </div>
     `).join('');
 
@@ -149,13 +158,13 @@ serve(async (req) => {
     const html = `
     <!DOCTYPE html>
     <html>
-    <head><meta charset="utf-8"><title>Relatório: ${project.name}</title></head>
+    <head><meta charset="utf-8"><title>Relatório: ${escapeHtml(project.name)}</title></head>
     <body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:800px;margin:0 auto;padding:40px 24px;color:#1f2937;background:#fff;">
       
       <!-- Header -->
       <div style="border-bottom:3px solid #e8472a;padding-bottom:20px;margin-bottom:30px;">
-        <h1 style="font-size:24px;font-weight:800;color:#1f2937;margin:0;letter-spacing:-0.5px;">${project.name}</h1>
-        <p style="font-size:13px;color:#6b7280;margin:6px 0 0;">${client?.company || ''} · Relatório gerado em ${formatDate(now.toISOString())}</p>
+        <h1 style="font-size:24px;font-weight:800;color:#1f2937;margin:0;letter-spacing:-0.5px;">${escapeHtml(project.name)}</h1>
+        <p style="font-size:13px;color:#6b7280;margin:6px 0 0;">${escapeHtml(client?.company || '')} · Relatório gerado em ${formatDate(now.toISOString())}</p>
       </div>
 
       <!-- KPIs -->
@@ -172,7 +181,7 @@ serve(async (req) => {
         </div>
         <div style="flex:1;padding:16px;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
           <p style="font-size:11px;color:#6b7280;margin:0;text-transform:uppercase;font-weight:600;">Status</p>
-          <p style="font-size:16px;font-weight:700;color:#1f2937;margin:4px 0 0;">${project.status}</p>
+          <p style="font-size:16px;font-weight:700;color:#1f2937;margin:4px 0 0;">${escapeHtml(project.status)}</p>
           <p style="font-size:11px;color:#6b7280;margin:2px 0 0;">Início: ${formatDate(project.start_date)}</p>
         </div>
       </div>
