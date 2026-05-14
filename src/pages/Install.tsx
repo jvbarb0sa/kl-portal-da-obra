@@ -305,11 +305,13 @@ export default function InstallPage() {
 
         {/* Offline section */}
         <motion.section
+          aria-labelledby="install-offline-heading"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
           variants={fadeUp}
         >
+          <h2 id="install-offline-heading" className="sr-only">Modo offline</h2>
           <div className="rounded-md border border-border/60 bg-muted/30 p-5">
             <div className="flex items-start gap-3">
               <WifiOff className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
