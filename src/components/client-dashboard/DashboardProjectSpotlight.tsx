@@ -13,6 +13,8 @@ interface DashboardProjectSpotlightProps {
   project: Project;
   otherProjects: Project[];
   now: Date;
+  pendingApprovals?: number;
+  approvalsHref?: string;
 }
 
 /* ── Stage segments - elevated as primary visualization ── */

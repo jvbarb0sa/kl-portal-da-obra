@@ -14,7 +14,7 @@ import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQui
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
-import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck } from 'lucide-react';
+import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
