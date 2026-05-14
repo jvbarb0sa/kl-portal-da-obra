@@ -47,7 +47,7 @@ function KpiCard({ value, label, interpretation, icon: Icon, tone = 'neutral', a
         )}
       >
         <div className="flex items-start justify-between gap-3 mb-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55">
+          <p className="text-[12px] font-medium text-muted-foreground">
             {label}
           </p>
           <div className="h-8 w-8 rounded-[6px] bg-secondary flex items-center justify-center shrink-0">
