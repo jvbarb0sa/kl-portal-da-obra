@@ -79,6 +79,43 @@ function StageSegments({ stages }: { stages: Stage[] }) {
 }
 
 /* ── Insight line ── */
+/* ── Progress Ring (Apple Activity-style) ── */
+function ProgressRing({ progress, size = 44 }: { progress: number; size?: number }) {
+  const stroke = 4;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (Math.min(100, Math.max(0, progress)) / 100) * circumference;
+  return (
+    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="hsl(var(--border))"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="hsl(var(--foreground))"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          style={{ transition: 'stroke-dashoffset 700ms cubic-bezier(0.4, 0, 0.2, 1)' }}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-foreground tabular-nums text-[11px] font-semibold">
+        {progress}
+      </span>
+    </div>
+  );
+}
+
 function InsightLine({ stages, progress, project }: { stages: Stage[]; progress: number; project: Project }) {
   const insight = getOperationalInsight(stages, progress, project);
 
@@ -105,11 +142,11 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
   const completedCount = stages.filter(s => s.status === 'completed' || getStageProgressWithChecklist(s) === 100).length;
 
   return (
-    <div className="bg-card border border-border overflow-hidden w-full rounded-[6px]">
+    <div className="bg-card overflow-hidden w-full rounded-[6px] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.08)] ring-1 ring-border/40">
       {/* Header - project name + status + progress */}
       <div className="flex items-center justify-between px-5 pt-4 pb-4">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[20px] font-semibold text-foreground tracking-tight">
+          <h3 className="truncate text-[22px] font-semibold text-foreground tracking-[-0.02em] leading-tight">
             {project.name}
           </h3>
           {currentStage && (
@@ -120,20 +157,17 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
           )}
         </div>
 
-        <div className="flex items-center gap-4 shrink-0">
-          {/* Progress number */}
-          <div className="text-right">
-            <span className="text-foreground font-mono-data tabular-nums text-[20px] font-semibold leading-none">
-              {progress}
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Activity-style progress ring */}
+          <div className="flex flex-col items-center gap-1">
+            <ProgressRing progress={progress} />
+            <span className="text-[10px] text-muted-foreground/70 tabular-nums">
+              {completedCount}/{stages.length}
             </span>
-            <span className="text-muted-foreground text-[12px] font-semibold">%</span>
-            <p className="text-[10px] text-muted-foreground/70 mt-1 font-mono-data tabular-nums">
-              {completedCount}/{stages.length} etapas
-            </p>
           </div>
           <Link
             to={`/client/projects/${project.id}`}
-            className="flex items-center justify-center bg-secondary border border-border rounded-[6px] hover:bg-accent transition-colors duration-150 min-h-11 min-w-11 md:h-8 md:w-8 md:min-h-0 md:min-w-0"
+            className="flex items-center justify-center bg-secondary rounded-[6px] hover:bg-accent transition-colors duration-150 min-h-11 min-w-11 md:h-8 md:w-8 md:min-h-0 md:min-w-0"
             aria-label="Abrir obra"
           >
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -147,7 +181,7 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
       </div>
 
       {/* Footer - insight + deadline */}
-      <div className="flex items-center justify-between bg-secondary/40 border-t border-border/60 px-5 py-3">
+      <div className="flex items-center justify-between bg-secondary/40 border-t border-border/40 px-5 py-3">
         <InsightLine stages={stages} progress={progress} project={project} />
         <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-1.5">
