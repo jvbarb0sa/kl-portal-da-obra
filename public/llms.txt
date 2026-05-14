@@ -1,0 +1,14 @@
+# KL | Hub da Obra
+
+> Plataforma interna da KL Engenharia Elétrica LTDA para gestão de obras, etapas, equipes, custos e comunicação cliente-empreiteira em um único hub operacional.
+
+Aplicação web autenticada (e-mail e senha). O conteúdo operacional — obras, etapas, custos, mensagens, documentos — só é acessível após login. Apenas as páginas listadas abaixo são públicas.
+
+## Pages
+
+- [Login](/login): Acesso com e-mail e senha para times internos e clientes.
+- [Instalar como app](/install): Instruções para instalar o KL Hub da Obra como PWA em iOS, Android e desktop.
+
+## Optional
+
+- [Design system](/design-system): Referência visual interna de tokens, componentes e padrões da plataforma.
