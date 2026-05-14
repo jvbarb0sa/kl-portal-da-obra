@@ -311,7 +311,7 @@ function KpiPill({
       : 'bg-muted text-muted-foreground border-border';
   return (
     <div className={cn('px-2.5 py-1 rounded-[6px] border flex items-baseline gap-1.5', cls)}>
-      <span className="font-mono-data tabular-nums text-[13px] font-semibold leading-none">{value}</span>
+      <span className="tabular-nums text-[13px] font-semibold leading-none">{value}</span>
       <span className="text-[11px] uppercase tracking-wider leading-none">{label}</span>
     </div>
   );
@@ -347,7 +347,7 @@ function SegmentedStatus({
             )}
           >
             {it.label}
-            <span className={cn('font-mono-data tabular-nums text-[11px]', active ? 'text-muted-foreground' : 'text-muted-foreground/70')}>
+            <span className={cn('tabular-nums text-[11px]', active ? 'text-muted-foreground' : 'text-muted-foreground/70')}>
               {it.count}
             </span>
           </button>
@@ -399,7 +399,7 @@ function ApprovalRow({
           <>
             <img src={cover} alt="" className="h-full w-full object-cover" loading="lazy" />
             {extras > 0 && (
-              <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded-[4px] bg-background/85 text-foreground text-[10px] font-mono-data tabular-nums leading-none">
+              <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded-[4px] bg-background/85 text-foreground text-[10px] tabular-nums leading-none">
                 +{extras}
               </span>
             )}
@@ -439,7 +439,7 @@ function ApprovalRow({
           {/* Right column: timestamp + actions */}
           <div className="shrink-0 flex flex-col items-end gap-2">
             <span
-              className="font-mono-data tabular-nums text-[11px] text-muted-foreground"
+              className="tabular-nums text-[11px] text-muted-foreground"
               title={format(new Date(approval.createdAt), "dd MMM yyyy 'às' HH:mm", { locale: ptBR })}
             >
               {isPending ? `há ${age}` : approval.respondedAt

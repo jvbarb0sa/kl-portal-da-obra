@@ -14,7 +14,7 @@ const chipVariants = {
   hidden: { opacity: 0, y: 8 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
-    transition: { type: 'spring', stiffness: 300, damping: 28, delay: i * 0.06 },
+    transition: { type: 'spring', stiffness: 300, damping: 28, delay: i * 0.02 },
   }),
 };
 
@@ -50,7 +50,7 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
             <span className="text-[11px] font-medium text-muted-foreground">
               {label}
             </span>
-            <span className={`mt-1 font-mono-data text-[18px] font-semibold leading-tight tabular-nums ${urgent ? 'text-primary' : 'text-foreground'}`}>
+            <span className={`mt-1 text-[18px] font-semibold leading-tight tabular-nums ${urgent ? 'text-primary' : 'text-foreground'}`}>
               {animatedValue}
             </span>
           </div>

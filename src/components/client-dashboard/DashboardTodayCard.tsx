@@ -38,7 +38,7 @@ export function DashboardTodayCard({ project }: Props) {
       value: lastUpdate ? (
         <span className="flex items-baseline gap-2 min-w-0">
           <span className="truncate text-foreground">{lastUpdate.title}</span>
-          <span className="shrink-0 font-mono-data text-[10px] text-muted-foreground/70">
+          <span className="shrink-0 text-[10px] text-muted-foreground/70">
             {formatDistanceToNow(new Date(lastUpdate.createdAt), { locale: ptBR, addSuffix: true })}
           </span>
         </span>
@@ -70,7 +70,7 @@ export function DashboardTodayCard({ project }: Props) {
       icon: CalendarClock,
       label: 'Previsão da próxima etapa',
       value: referenceStage
-        ? <span className="font-mono-data tabular-nums text-foreground">
+        ? <span className="tabular-nums text-foreground">
             {format(new Date(nextStage ? referenceStage.startDate : referenceStage.endDate), "dd MMM yyyy", { locale: ptBR })}
           </span>
         : <span className="text-muted-foreground">—</span>,
@@ -83,7 +83,7 @@ export function DashboardTodayCard({ project }: Props) {
         <h2 className="text-[15px] font-semibold text-foreground">
           Hoje na sua obra
         </h2>
-        <span className="font-mono-data text-[10px] text-muted-foreground/60 truncate max-w-[60%]">
+        <span className="text-[10px] text-muted-foreground/60 truncate max-w-[60%]">
           {project.name}
         </span>
       </div>

@@ -12,7 +12,7 @@ const fadeUp = {
 };
 
 const stagger = {
-  animate: { transition: { staggerChildren: 0.06 } },
+  animate: { transition: { staggerChildren: 0.02 } },
 };
 
 const ClientTimeline = () => {
@@ -48,7 +48,7 @@ const ClientTimeline = () => {
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Cronograma</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5">Timeline de execução das suas obras</p>
         </div>
-        <div className="font-mono-data text-[12px] text-muted-foreground">
+        <div className="text-[12px] text-muted-foreground">
           <span className="tabular-nums text-foreground">{clientProjects.length}</span> obras
         </div>
       </motion.div>

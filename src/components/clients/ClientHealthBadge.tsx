@@ -35,7 +35,7 @@ export function ClientHealthBadge({ health, variant = 'badge', className }: Prop
             <div key={item.key} className="space-y-0.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10.5px] text-foreground/80 font-medium">{item.label}</span>
-                <span className="text-[10px] tabular-nums text-muted-foreground font-mono-data">{item.value}</span>
+                <span className="text-[10px] tabular-nums text-muted-foreground">{item.value}</span>
               </div>
               <div className="h-[3px] w-full rounded-full bg-muted overflow-hidden">
                 <div

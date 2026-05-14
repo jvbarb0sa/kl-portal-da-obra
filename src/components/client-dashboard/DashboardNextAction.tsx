@@ -127,7 +127,7 @@ export function DashboardNextAction() {
           <Sparkles className="h-3 w-3" /> Próxima ação recomendada
         </h2>
         {rec.meta && (
-          <span className="font-mono-data text-[10px] text-muted-foreground/60">{rec.meta}</span>
+          <span className="text-[10px] text-muted-foreground/60">{rec.meta}</span>
         )}
       </div>
 

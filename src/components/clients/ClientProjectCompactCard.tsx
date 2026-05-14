@@ -102,7 +102,7 @@ const cardVariants = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { type: 'spring', stiffness: 260, damping: 24, delay: 0.08 + i * 0.06 },
+    transition: { type: 'spring', stiffness: 260, damping: 24, delay: 0.05 + i * 0.02 },
   }),
 };
 
