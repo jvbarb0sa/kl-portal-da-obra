@@ -60,7 +60,7 @@ const ClientDocuments = () => {
     <div className="p-5 md:p-7 flex flex-col gap-5">
       <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
         <div className="min-w-0">
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Documentos</h1>
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Documentos</h1>
           <p className="text-[11px] text-muted-foreground font-mono-data mt-1">
             {clientDocuments.length} {clientDocuments.length === 1 ? 'arquivo' : 'arquivos'} · {clientProjects.length} {clientProjects.length === 1 ? 'projeto' : 'projetos'}
           </p>

@@ -166,7 +166,7 @@ export default function ClientApprovalsPage() {
       {/* Header */}
       <header className="flex items-baseline justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Aprovações</h1>
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Aprovações</h1>
           <p className="text-[13px] text-muted-foreground mt-1">
             Revise solicitações da equipe e registre sua decisão. Tudo o que precisa do seu aval, em um lugar.
           </p>

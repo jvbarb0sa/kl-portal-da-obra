@@ -169,7 +169,7 @@ const ClientProjects = () => {
       {/* ═══ HEADER (editorial, sem hero inflado) ═══ */}
       <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
             Minhas Obras
           </h1>
           <p className="text-xs text-muted-foreground font-mono-data mt-1">

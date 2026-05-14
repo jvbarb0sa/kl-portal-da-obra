@@ -186,7 +186,7 @@ export default function ClientWeeklySummary() {
     <div className="p-5 md:p-8 space-y-4">
       <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
         <div>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Resumo semanal</h1>
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Resumo semanal</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5">
             {periodLabel} · {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })}
           </p>

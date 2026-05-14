@@ -45,7 +45,7 @@ const ClientTimeline = () => {
     <motion.div className="p-5 md:p-8 space-y-4" initial="initial" animate="animate" variants={stagger}>
       <motion.div variants={fadeUp} className="flex items-end justify-between border-b border-border pb-3">
         <div>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Cronograma</h1>
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Cronograma</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5">Timeline de execução das suas obras</p>
         </div>
         <div className="font-mono-data text-[12px] text-muted-foreground">
