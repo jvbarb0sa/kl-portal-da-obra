@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { FileCheck, DollarSign, ShieldAlert, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -32,12 +33,12 @@ const typeConfig = {
   },
 };
 
-export function PendingDecisions({ items }: { items: DecisionItem[] }) {
+function PendingDecisionsImpl({ items }: { items: DecisionItem[] }) {
   if (items.length === 0) return null;
 
   return (
     <div>
-      {items.slice(0, 5).map((item, i) => {
+      {items.map((item, i) => {
         const config = typeConfig[item.type];
         const Icon = config.icon;
         return (
@@ -66,5 +67,7 @@ export function PendingDecisions({ items }: { items: DecisionItem[] }) {
     </div>
   );
 }
+
+export const PendingDecisions = memo(PendingDecisionsImpl);
 
 export type { DecisionItem };

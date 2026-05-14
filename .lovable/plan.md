@@ -1,50 +1,58 @@
-## Auditoria de performance — `/internal/dashboard`
+## Diagnóstico
 
-### Sinais coletados (preview, dev mode)
+O `/internal/dashboard` já tem a maioria das listas **capadas em ≤6 itens** internamente (`Atenção Hoje` slice(0,5), `Obras que Exigem Ação` slice(0,6), `MiniGantt` slice(0,6), `DeadlineHeatmap` slice(0,6), `recentUpdates` slice(0,5), `upcomingCalls` slice(0,3)). Em listas tão curtas, **virtualização (react-window) adiciona mais DOM e custo de cálculo do que economiza** — wrappers absolute, ResizeObserver, scroll containers extras.
 
-- 98 scripts no boot · 1 368 KB JS · FCP 5,8 s · DOM 1 151 nós depois de hidratado · 9 fetches Supabase paralelos não-cacheados (~2,5 s cada)
-- CPU profile durante scroll: **zero long tasks** — runtime saudável, gargalo é **boot + first paint**
+Os pontos onde **realmente** sobra DOM e custa INP hoje:
 
-### Top 4 gargalos (causa → arquivo)
+| # | Ponto | Problema | Correção |
+|---|-------|----------|----------|
+| 1 | `todayCalls.map(...)` (linha 703) | Sem cap. Em dia cheio renderiza N linhas. | Paginar: top 5 + botão "Ver mais (+N)" com `useState`. |
+| 2 | `MiniGantt` recebe `enrichedProjects.map(...)` inteiro (linha 583) e só usa 6 | Aloca array de N×5 props + recalcula `globalStart/End` sobre N itens em todo render. | Pré-slicar para top 6 já no `useMemo` da página + `React.memo` no `MiniGantt`. |
+| 3 | `DeadlineHeatmap` recebe `enrichedProjects.map(...)` inteiro (linha 468) e refaz `[...items].sort()` em N | Cópia + sort O(N log N) por render. | Pré-ordenar e slicar (top 6) no `useMemo` da página + `React.memo`. |
+| 4 | `PendingDecisions` (linhas 514–553) | IIFE roda **2×** (uma só p/ contar no badge, outra p/ renderizar) e itera `blockedStages` sem cap. | Mover construção da lista para o `useMemo` central; cap em 8 + "Ver mais"; badge usa `.length` direto. |
+| 5 | `recentUpdates` capado em 5, mas `[...updates].sort()` em todo render do useMemo | Recalcula sobre todos `updates` mesmo já cacheado | Manter no `useMemo` (já está) — apenas adicionar paginação opcional "Ver mais 5" se usuário expandir. |
+| 6 | "Obras que Exigem Ação" (linha 380) cap=6, mas cada linha tem `ProgressRing`+`StageMiniBars`+motion.div | DOM pesado por linha; user pode querer ver mais sem ir p/ /projects | Paginação client: 6 inicial → +6 ao clicar "Mostrar mais". |
 
-**1. ProjectMap (Leaflet) carregado eager — bloco abaixo do fold**
-`src/components/ProjectMap.tsx` importa `leaflet` (53 KB) + CSS (30 KB) síncronos no chunk do Dashboard. O mapa só fica visível após scroll, mas é baixado e instanciado já no boot.
+**Virtualização real (`react-window`) entra só** se algum bloco crescer além de ~30 itens visíveis. Hoje nenhum cresce. Vamos preparar **um helper `<VirtualList>`** (≈30 linhas, sem libs) e aplicar **somente** em "Obras que Exigem Ação" quando o usuário expandir além de 18 itens (`paginatedProjects.length > 18`). Abaixo disso, render direto.
 
-**2. `InternalDashboard.tsx` (883 linhas) sem nenhuma memoização**
-Linhas 124–199: `enrichedProjects.map(...)`, `attentionItems`, `stagesByLeader`, `recentUpdates`, `projectMap`, `avgProgress` recalculados **a cada render**. Como `useProjectStore` (Zustand) emite a cada update (custos, atualizações, presença), todo o pipeline re-roda. Zero `useMemo`, zero `useCallback`, zero `React.memo`.
+## Escopo das alterações
 
-**3. Cards filhos re-renderizando à toa**
-`SmartKpiCard`, `ProgressRing`, `RadialGauge`, `StageMiniBars`, `MiniGantt` recebem props derivadas. Sem `React.memo`, eles re-renderizam quando qualquer parte do store muda (ex.: chega 1 mensagem de chat por presença).
+Arquivos:
+1. `src/pages/internal/InternalDashboard.tsx`
+   - Adicionar `useState` para `attentionLimit`, `projectsLimit`, `updatesLimit`, `callsLimit` (defaults 5/6/5/5).
+   - Mover `decisionItems` e versões pré-slicadas/ordenadas de `ganttItems`, `heatmapItems` para o `useMemo` central.
+   - Substituir `.slice(0, 5)` hard-coded por `.slice(0, attentionLimit)` + footer "Mostrar mais (+N)" / "Mostrar menos".
+   - Mesma mecânica nos 4 blocos paginados.
+   - Em "Obras que Exigem Ação", se `projectsLimit > 18`, montar via `<VirtualList itemHeight={92}>`.
 
-**4. `framer-motion` (103 KB) no caminho crítico**
-Importado direto pra `stagger`/`fadeUp` simples. Não é gargalo prioritário, mas o custo de download é desproporcional ao uso.
+2. `src/components/dashboard/MiniGantt.tsx`
+   - Remover `slice(0,6)` interno (já vem pré-slicado).
+   - Envolver export com `React.memo` (props comparáveis por referência estável vinda do `useMemo`).
 
----
+3. `src/components/dashboard/DeadlineHeatmap.tsx`
+   - Remover sort+slice interno (já vem pronto).
+   - `React.memo`.
 
-### Correções propostas (cirúrgicas, sem redesign)
+4. `src/components/dashboard/PendingDecisions.tsx`
+   - `React.memo`. Aceitar `items` já completo, sem lógica extra.
 
-| # | Onde | O quê | Ganho esperado |
-|---|---|---|---|
-| A | `InternalDashboard.tsx` | Lazy-load do `ProjectMap` via `React.lazy` + `<Suspense>` com placeholder de altura fixa (320px, evita CLS) | −83 KB no boot, FCP −400 ms |
-| B | `InternalDashboard.tsx` | Envolver derivações pesadas em `useMemo`: `enrichedProjects`, `attentionItems`, `overloadedMembers`, `recentUpdates`, `kpis`. Deps: `projects`, `costs`, `updates`, `calls`, `today` | −60 % de cálculo por re-render |
-| C | `SmartKpiCard`, `ProgressRing`, `RadialGauge`, `StageMiniBars`, `MiniGantt` | Aplicar `React.memo` (props já são primitivas/estáveis). Sem mudar API. | Re-renders desnecessários eliminados |
-| D | `InternalDashboard.tsx` | Extrair `getProjectPriority`, `getNextStep`, `getProjectSpent` lookups num único `useMemo` com map por id (evita N×M loops) | −30 % CPU em projetos com muitas etapas |
+5. **Novo** `src/components/common/VirtualList.tsx` (~40 linhas)
+   - Window virtualization sem dependência: usa `IntersectionObserver` + `transform: translateY`. Render só itens visíveis ± 4 buffer. Aplicado por opt-in apenas onde necessário.
 
-### Não vai mudar (fora do escopo)
+## O que NÃO muda
 
-- **Fetches Supabase 2,5 s cada** — backend/RLS, não componente. Sugestão futura: aumentar `staleTime` no React Query e enable `refetchOnWindowFocus: false` no `DataProvider`. Reportar à parte se quiser.
-- **`framer-motion`** — manter (uso editorial pequeno, troca por CSS dá ganho marginal).
-- **Conteúdo, copy, layout, vocabulário, DS** — intactos. Sem redesign.
+- Sem mudança em layout, copy, design tokens, animações.
+- Sem alterações em fetch / React Query / store.
+- `framer-motion`, `Suspense` do `ProjectMap`, `ProgressRing`, `StageMiniBars` ficam iguais.
+- Sem nova dependência npm.
 
-### Validação após patch
+## Validação
 
-Re-rodar `browser--performance_profile` no `/internal/dashboard`. Critério de sucesso:
+- `browser--performance_profile` antes/depois (DOM nodes, scripts, FCP, long tasks).
+- `browser--start_profiling` → scroll do dashboard → `stop_profiling`: confirmar ausência de long tasks > 50ms ao expandir paginação.
+- Screenshot visual: layout idêntico nos estados padrão (limites iniciais).
+- Meta: DOM nodes −20% em dataset realista; INP de clique em "Mostrar mais" < 100ms.
 
-- Scripts ≤ 90 (de 98)
-- FCP < 5,0 s (de 5,8 s)
-- Sem regressão visual (screenshot lado a lado do bloco "Localização das Obras" + KPIs)
-- Sem long task durante scroll (já era 0, manter)
+## Entregável
 
-### Entregável
-
-Diff em **2 arquivos** (`InternalDashboard.tsx` + um wrapper lazy do mapa) + tabela antes/depois.
+Tabela antes/depois (DOM nodes, scripts, JS, FCP, INP estimado) + 5 arquivos editados/criados.

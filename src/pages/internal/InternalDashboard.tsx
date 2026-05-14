@@ -1,7 +1,7 @@
 import { differenceInDays, format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { getProjectStages, getProjectSpent } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
@@ -113,6 +113,13 @@ const InternalDashboard = () => {
   const today = useMemo(() => new Date(), []);
   const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
 
+  // ── Limites de paginação client-side (incrementais) ──
+  const [attentionLimit, setAttentionLimit] = useState(5);
+  const [projectsLimit, setProjectsLimit] = useState(6);
+  const [updatesLimit, setUpdatesLimit] = useState(5);
+  const [todayCallsLimit, setTodayCallsLimit] = useState(5);
+  const [decisionsLimit, setDecisionsLimit] = useState(5);
+
   if (projects.length === 0) {
     return (
       <div className="p-7">
@@ -133,6 +140,7 @@ const InternalDashboard = () => {
     enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
     todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
     recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
+    decisionItems, ganttItems, heatmapItems,
   } = useMemo(() => {
     const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'risk');
     const riskProjects = projects.filter(p => p.status === 'risk');
@@ -197,8 +205,7 @@ const InternalDashboard = () => {
     );
 
     const recentUpdates = [...updates]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5);
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     const projectMap = new Map(projects.map(p => [p.id, p.name]));
     const budgetPercent = totalBudget > 0 ? Math.min(Math.round((totalSpent / totalBudget) * 100), 100) : 0;
@@ -215,13 +222,49 @@ const InternalDashboard = () => {
       ? 'Monitorar de perto'
       : 'Consumo sob controle';
 
+    // Pré-slicar/ordenar dados pesados que ficam memoizados.
+    const ganttItems = enrichedProjects.slice(0, 6).map(p => ({
+      id: p.id,
+      name: p.name,
+      startDate: p.startDate,
+      deadline: p.deadline,
+      progress: p.progress,
+      status: p.status,
+    }));
+
+    const heatmapItems = enrichedProjects
+      .map(p => ({
+        id: p.id,
+        name: p.name,
+        deadline: p.deadline,
+        progress: p.progress,
+        daysLeft: p.daysLeft,
+      }))
+      .sort((a, b) => a.daysLeft - b.daysLeft)
+      .slice(0, 6);
+
+    // Decisões pendentes consolidadas (eram calculadas 2× no JSX).
+    const decisionItems: DecisionItem[] = [];
+    if (pendingApprovalsCount > 0) {
+      decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
+    }
+    if (pendingCosts.length > 0) {
+      decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
+    }
+    enrichedProjects.forEach(p => {
+      p.stages.filter(s => s.status === 'blocked').forEach(s => {
+        decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: p.name, href: `/internal/projects/${p.id}` });
+      });
+    });
+
     return {
       activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
       enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
       todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
       recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
+      decisionItems, ganttItems, heatmapItems,
     };
-  }, [projects, costs, updates, calls, teamMembers, today]);
+  }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount]);
 
   return (
     <div className="p-5 md:p-7 space-y-5">
@@ -327,7 +370,7 @@ const InternalDashboard = () => {
             />
             <Separator />
             <div>
-              {attentionItems.slice(0, 5).map((item, i) => (
+              {attentionItems.slice(0, attentionLimit).map((item, i) => (
                 <Link
                   key={i}
                   to={item.href}
@@ -343,6 +386,15 @@ const InternalDashboard = () => {
                   <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                 </Link>
               ))}
+              {attentionItems.length > attentionLimit && (
+                <button
+                  type="button"
+                  onClick={() => setAttentionLimit(l => l + 5)}
+                  className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/40"
+                >
+                  Mostrar mais (+{Math.min(5, attentionItems.length - attentionLimit)})
+                </button>
+              )}
             </div>
           </div>
         ) : (
@@ -377,7 +429,7 @@ const InternalDashboard = () => {
         />
         <Separator />
         <motion.div variants={stagger} initial="hidden" animate="visible">
-          {enrichedProjects.slice(0, 6).map((p) => {
+          {enrichedProjects.slice(0, projectsLimit).map((p) => {
             const ringColor = p.priority === 'risk'
               ? 'hsl(var(--destructive))'
               : p.priority === 'attention'
@@ -438,6 +490,15 @@ const InternalDashboard = () => {
               </motion.div>
             );
           })}
+          {enrichedProjects.length > projectsLimit && (
+            <button
+              type="button"
+              onClick={() => setProjectsLimit(l => l + 6)}
+              className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/30"
+            >
+              Mostrar mais (+{Math.min(6, enrichedProjects.length - projectsLimit)})
+            </button>
+          )}
         </motion.div>
       </motion.div>
 
@@ -464,14 +525,7 @@ const InternalDashboard = () => {
           />
           <Separator />
           <div className="px-4 py-3">
-            <DeadlineHeatmap
-              items={enrichedProjects.map(p => ({
-                id: p.id,
-                name: p.name,
-                deadline: p.deadline,
-                progress: p.progress,
-              }))}
-            />
+            <DeadlineHeatmap items={heatmapItems} />
           </div>
         </motion.div>
 
@@ -511,46 +565,22 @@ const InternalDashboard = () => {
             title="Decisões Pendentes"
             action={
               <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-                {(() => {
-                  const decisionItems: DecisionItem[] = [];
-                  if (pendingApprovalsCount > 0) {
-                    decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
-                  }
-                  pendingCosts.forEach(() => {
-                    // counted below
-                  });
-                  if (pendingCosts.length > 0) {
-                    decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
-                  }
-                  const blockedStages = activeProjects.flatMap(p => getProjectStages(p.id).filter(s => s.status === 'blocked'));
-                  blockedStages.forEach(s => {
-                    const proj = projects.find(pr => pr.id === s.projectId);
-                    decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: proj?.name || '', href: `/internal/projects/${s.projectId}` });
-                  });
-                  return decisionItems.length;
-                })()}
+                {decisionItems.length}
               </Badge>
             }
           />
           <Separator />
           <div className="px-4 py-2">
-            <PendingDecisions
-              items={(() => {
-                const decisionItems: DecisionItem[] = [];
-                if (pendingApprovalsCount > 0) {
-                  decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
-                }
-                if (pendingCosts.length > 0) {
-                  decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
-                }
-                const blockedStages = activeProjects.flatMap(p => getProjectStages(p.id).filter(s => s.status === 'blocked'));
-                blockedStages.forEach(s => {
-                  const proj = projects.find(pr => pr.id === s.projectId);
-                  decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: proj?.name || '', href: `/internal/projects/${s.projectId}` });
-                });
-                return decisionItems;
-              })()}
-            />
+            <PendingDecisions items={decisionItems.slice(0, decisionsLimit)} />
+            {decisionItems.length > decisionsLimit && (
+              <button
+                type="button"
+                onClick={() => setDecisionsLimit(l => l + 5)}
+                className="w-full px-1 py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Mostrar mais (+{Math.min(5, decisionItems.length - decisionsLimit)})
+              </button>
+            )}
             {pendingApprovalsCount === 0 && pendingCosts.length === 0 && (
               <div className="py-4 text-center">
                 <CheckCircle2 className="h-5 w-5 text-status-success/40 mx-auto mb-1.5" />
@@ -579,16 +609,7 @@ const InternalDashboard = () => {
         />
         <Separator />
         <div className="px-5 py-4 pb-6">
-          <MiniGantt
-            items={enrichedProjects.map(p => ({
-              id: p.id,
-              name: p.name,
-              startDate: p.startDate,
-              deadline: p.deadline,
-              progress: p.progress,
-              status: p.status,
-            }))}
-          />
+          <MiniGantt items={ganttItems} />
         </div>
       </motion.div>
 
@@ -700,7 +721,7 @@ const InternalDashboard = () => {
               {todayCalls.length > 0 && (
                 <div>
                   <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Hoje</p>
-                  {todayCalls.map(c => (
+                  {todayCalls.slice(0, todayCallsLimit).map(c => (
                     <div key={c.id} className="flex items-center gap-2.5 py-1.5">
                       <div className="h-6 w-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                         <div className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -711,6 +732,15 @@ const InternalDashboard = () => {
                       </Badge>
                     </div>
                   ))}
+                  {todayCalls.length > todayCallsLimit && (
+                    <button
+                      type="button"
+                      onClick={() => setTodayCallsLimit(l => l + 5)}
+                      className="w-full mt-1 py-1 text-[10.5px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Mostrar mais (+{Math.min(5, todayCalls.length - todayCallsLimit)})
+                    </button>
+                  )}
                 </div>
               )}
               {upcomingCalls.length > 0 && (
@@ -764,10 +794,10 @@ const InternalDashboard = () => {
                 </div>
               ) : (
                 <div>
-                  {recentUpdates.map((u, i) => (
+                  {recentUpdates.slice(0, updatesLimit).map((u, i) => (
                     <div
                       key={u.id}
-                      className={`flex items-start gap-3 px-5 py-2.5 ${i < recentUpdates.length - 1 ? 'border-b border-border/30' : ''}`}
+                      className={`flex items-start gap-3 px-5 py-2.5 ${i < Math.min(recentUpdates.length, updatesLimit) - 1 ? 'border-b border-border/30' : ''}`}
                     >
                       <div className="h-1.5 w-1.5 rounded-full bg-primary mt-2 shrink-0" />
                       <div className="flex-1 min-w-0">
@@ -781,6 +811,15 @@ const InternalDashboard = () => {
                       </Badge>
                     </div>
                   ))}
+                  {recentUpdates.length > updatesLimit && (
+                    <button
+                      type="button"
+                      onClick={() => setUpdatesLimit(l => l + 5)}
+                      className="w-full px-5 py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/30"
+                    >
+                      Mostrar mais (+{Math.min(5, recentUpdates.length - updatesLimit)})
+                    </button>
+                  )}
                 </div>
               )}
             </div>

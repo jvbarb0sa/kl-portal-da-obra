@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { differenceInDays } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -12,7 +13,7 @@ interface GanttItem {
   status: string;
 }
 
-export function MiniGantt({ items }: { items: GanttItem[] }) {
+function MiniGanttImpl({ items }: { items: GanttItem[] }) {
   if (items.length === 0) return null;
 
   // Calculate global range
@@ -35,7 +36,7 @@ export function MiniGantt({ items }: { items: GanttItem[] }) {
         </div>
 
         <div className="space-y-2.5 pt-3">
-          {items.slice(0, 6).map(item => {
+          {items.map(item => {
             const start = new Date(item.startDate).getTime();
             const end = new Date(item.deadline).getTime();
             const leftPct = ((start - globalStart) / totalSpan) * 100;
@@ -89,3 +90,5 @@ export function MiniGantt({ items }: { items: GanttItem[] }) {
     </TooltipProvider>
   );
 }
+
+export const MiniGantt = memo(MiniGanttImpl);
