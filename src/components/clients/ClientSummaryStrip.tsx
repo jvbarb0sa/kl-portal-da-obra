@@ -15,7 +15,7 @@ interface Props {
 
 const stagger = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.06 } },
+  visible: { transition: { staggerChildren: 0.02 } },
 };
 const fadeUp = {
   hidden: { opacity: 0, y: 12 },
@@ -55,7 +55,7 @@ function KpiCard({ value, label, interpretation, icon: Icon, tone = 'neutral', a
           </div>
         </div>
 
-        <p className="text-[22px] font-bold text-foreground tracking-tight font-mono-data leading-none truncate">
+        <p className="text-[22px] font-bold text-foreground tracking-tight leading-none truncate">
           {value}
         </p>
 

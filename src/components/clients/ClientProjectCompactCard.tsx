@@ -6,7 +6,7 @@ import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '
 import { getOperationalInsight, type InsightTone } from '@/components/OperationalInsight';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Project } from '@/types';
-import { ArrowRight, Clock, TrendingUp, TrendingDown } from 'lucide-react';
+import { ArrowRight, Clock, TrendingUp, TrendingDown, CheckCircle2, AlertTriangle, PauseCircle, XCircle, CircleDot, Circle } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 /* ── Tone configs ── */
@@ -102,7 +102,7 @@ const cardVariants = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { type: 'spring', stiffness: 260, damping: 24, delay: 0.08 + i * 0.06 },
+    transition: { type: 'spring', stiffness: 260, damping: 24, delay: 0.05 + i * 0.02 },
   }),
 };
 
@@ -138,6 +138,12 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
     cooling: 'bg-status-warning', paused: 'bg-muted-foreground/40',
     risk: 'bg-destructive', lost: 'bg-destructive',
   };
+  const statusIcon: Record<string, typeof Circle> = {
+    active: CircleDot, completed: CheckCircle2,
+    cooling: AlertTriangle, paused: PauseCircle,
+    risk: AlertTriangle, lost: XCircle,
+  };
+  const StatusIcon = statusIcon[project.status] || Circle;
 
   return (
     <motion.div
@@ -235,7 +241,7 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
         <div className="flex items-center justify-between bg-secondary/40 border-t border-border/50" style={{ padding: '10px 24px' }}>
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
-              <span className={`w-[4px] h-[4px] rounded-full ${statusDot[project.status] || 'bg-muted-foreground/40'}`} />
+              <StatusIcon className="h-2.5 w-2.5 text-muted-foreground/70" aria-hidden />
               <span className="text-muted-foreground/60">{statusLabels[project.status] || project.status}</span>
             </span>
             {micro && (

@@ -61,7 +61,7 @@ export function DashboardPendingActions() {
           Pendências com você
         </h2>
         {items.length > 0 && (
-          <span className="font-mono-data text-[10px] text-muted-foreground/60">
+          <span className="text-[10px] text-muted-foreground/60">
             {items.length} {items.length === 1 ? 'item' : 'itens'}
           </span>
         )}
@@ -86,14 +86,14 @@ export function DashboardPendingActions() {
                     to={item.href}
                     className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-accent/40"
                   >
-                    <span className="font-mono-data text-[10px] tabular-nums text-muted-foreground/60 w-4 shrink-0">
+                    <span className="text-[10px] tabular-nums text-muted-foreground/60 w-4 shrink-0">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
                     <div className="flex-1 min-w-0">
                       <p className="truncate text-[12px] font-medium text-foreground">{item.title}</p>
                       <p className="truncate text-[11px] text-muted-foreground">
-                        {item.context} · <span className="font-mono-data text-[10px]">{item.meta}</span>
+                        {item.context} · <span className="text-[10px]">{item.meta}</span>
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground opacity-70 transition-opacity group-hover:opacity-100">

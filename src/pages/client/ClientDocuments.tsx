@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Upload, Search, FileText } from 'lucide-react';
 
 const container = {
-  animate: { transition: { staggerChildren: 0.06 } },
+  animate: { transition: { staggerChildren: 0.02 } },
 };
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
@@ -61,7 +61,7 @@ const ClientDocuments = () => {
       <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Documentos</h1>
-          <p className="text-[11px] text-muted-foreground font-mono-data mt-1">
+          <p className="text-[11px] text-muted-foreground mt-1">
             {clientDocuments.length} {clientDocuments.length === 1 ? 'arquivo' : 'arquivos'} · {clientProjects.length} {clientProjects.length === 1 ? 'projeto' : 'projetos'}
           </p>
         </div>
@@ -107,7 +107,7 @@ const ClientDocuments = () => {
                   }`}
                 >
                   {typeLabels[t]}
-                  <span className={`font-mono-data tabular-nums text-[10px] ${active ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
+                  <span className={`tabular-nums text-[10px] ${active ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
                     {typeCounts[t]}
                   </span>
                 </button>

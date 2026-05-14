@@ -57,7 +57,7 @@ const childVariants = {
   hidden: { opacity: 0, y: 10 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
-    transition: { ...springTransition, delay: 0.1 + i * 0.07 },
+    transition: { ...springTransition, delay: 0.05 + i * 0.02 },
   }),
 };
 

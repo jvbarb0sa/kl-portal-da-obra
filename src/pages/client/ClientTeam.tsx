@@ -11,7 +11,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Briefcase, Mail, Search } from 'lucide-react';
 
 const container = {
-  animate: { transition: { staggerChildren: 0.06 } },
+  animate: { transition: { staggerChildren: 0.02 } },
 };
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
@@ -65,7 +65,7 @@ const ClientTeam = () => {
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Equipe técnica</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5">Profissionais responsáveis pelas suas obras</p>
         </div>
-        <div className="font-mono-data text-[12px] text-muted-foreground">
+        <div className="text-[12px] text-muted-foreground">
           <span className="tabular-nums text-foreground">{clientTeam.length}</span> profissionais
           {onlineCount > 0 && (
             <>
@@ -95,7 +95,7 @@ const ClientTeam = () => {
         {activeMembers.length > 0 && (
           <motion.section variants={fadeUp}>
             <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground mb-2">
-              Ativos na obra <span className="font-mono-data tabular-nums text-status-success">· {activeMembers.length}</span>
+              Ativos na obra <span className="tabular-nums text-status-success">· {activeMembers.length}</span>
             </p>
             <motion.div variants={container} initial="initial" animate="animate" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {activeMembers.map(member => (
@@ -110,7 +110,7 @@ const ClientTeam = () => {
         {otherMembers.length > 0 && (
           <motion.section variants={fadeUp}>
             <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground mb-2">
-              Demais profissionais <span className="font-mono-data tabular-nums">· {otherMembers.length}</span>
+              Demais profissionais <span className="tabular-nums">· {otherMembers.length}</span>
             </p>
             <motion.div variants={container} initial="initial" animate="animate" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {otherMembers.map(member => (
@@ -176,7 +176,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
           <p className="truncate text-foreground text-[13px] font-semibold">{member.name}</p>
           <p className="truncate text-muted-foreground text-[12px]">{member.role}</p>
           {isActive && activeStage && activeProject && (
-            <p className="truncate text-status-success text-[11px] font-mono-data mt-0.5">
+            <p className="truncate text-status-success text-[11px] mt-0.5">
               {activeProject.name} · {activeStage.name}
             </p>
           )}
@@ -189,7 +189,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
             <StatusBadge key={stage.id} status={stage.status} className="text-[10px]" />
           ))}
           {memberStages.length > 3 && (
-            <span className="font-mono-data text-muted-foreground text-[11px] tabular-nums">
+            <span className="text-muted-foreground text-[11px] tabular-nums">
               +{memberStages.length - 3}
             </span>
           )}
@@ -201,7 +201,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
         className="mt-auto pt-3 border-t border-border flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
       >
         <Mail className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate text-[12px] font-mono-data">{member.email}</span>
+        <span className="truncate text-[12px]">{member.email}</span>
       </a>
     </div>
   );

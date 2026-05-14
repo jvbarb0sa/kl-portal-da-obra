@@ -191,7 +191,7 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
               <Clock className="h-3 w-3 text-muted-foreground/60" />
             )}
             <span
-              className={`font-mono-data tabular-nums text-[11px] font-semibold ${
+              className={`tabular-nums text-[11px] font-semibold ${
                 daysLeft < 0
                   ? 'text-destructive'
                   : daysLeft < 30
@@ -230,7 +230,7 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.1 + index * 0.06 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.05 + index * 0.02 }}
     >
       <Link
         to={`/client/projects/${project.id}`}
@@ -239,11 +239,11 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
         <div className="flex items-center justify-between mb-2.5">
           <h4 className="truncate text-[13px] font-semibold text-foreground">{project.name}</h4>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-foreground font-mono-data tabular-nums text-[13px] font-semibold">
+            <span className="text-foreground tabular-nums text-[13px] font-semibold">
               {progress}%
             </span>
             <span
-              className={`font-mono-data tabular-nums text-[10px] font-semibold ${
+              className={`tabular-nums text-[10px] font-semibold ${
                 daysLeft < 0
                   ? 'text-destructive'
                   : daysLeft < 30

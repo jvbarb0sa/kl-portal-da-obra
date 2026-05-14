@@ -213,7 +213,7 @@ const ClientDashboard = () => {
                     O portal continua centralizando documentos, aprovações e histórico de relacionamento. Assim que uma nova obra for vinculada, ela aparece aqui com o mesmo HUD refinado.
                   </p>
                 </div>
-                <div className="shrink-0 font-mono-data text-[11px] text-muted-foreground">
+                <div className="shrink-0 text-[11px] text-muted-foreground">
                   {documents.length} docs · {allCalls.length} chamadas
                 </div>
               </div>

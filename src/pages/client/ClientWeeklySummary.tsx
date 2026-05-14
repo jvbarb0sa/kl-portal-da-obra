@@ -46,7 +46,7 @@ function SummaryBlock({
           <Icon className="h-3.5 w-3.5 text-muted-foreground" />
           <h3 className="text-[12px] font-semibold text-foreground">{label}</h3>
         </div>
-        <span className="font-mono-data text-[10px] text-muted-foreground/60">
+        <span className="text-[10px] text-muted-foreground/60">
           {count.toString().padStart(2, '0')}
         </span>
       </header>
@@ -81,7 +81,7 @@ function Row({
         )}
       </div>
       {meta && (
-        <span className="font-mono-data text-[10px] tabular-nums text-muted-foreground/60 shrink-0">
+        <span className="text-[10px] tabular-nums text-muted-foreground/60 shrink-0">
           {meta}
         </span>
       )}
@@ -192,7 +192,7 @@ export default function ClientWeeklySummary() {
           </p>
         </div>
         <div className="flex items-center gap-4">
-          <div className="font-mono-data text-[12px] text-muted-foreground">
+          <div className="text-[12px] text-muted-foreground">
             <span className="tabular-nums text-foreground">{total}</span> {total === 1 ? 'item' : 'itens'}
             <span className="text-muted-foreground/60"> · </span>
             <span className="tabular-nums text-foreground">{pendingApprovals.length}</span> com você

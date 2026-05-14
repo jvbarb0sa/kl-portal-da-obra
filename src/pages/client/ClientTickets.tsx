@@ -5,6 +5,7 @@ import { ptBR } from 'date-fns/locale';
 import {
   HelpCircle, ListChecks, FileText, Wrench, MapPin, MoreHorizontal,
   Plus, Loader2, Paperclip, X, Search, AlertTriangle, Inbox,
+  Circle, CheckCircle2, MinusCircle,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
@@ -51,11 +52,11 @@ const typeMeta: Record<TicketType, { label: string; icon: typeof HelpCircle }> =
   outro:         { label: 'Outro',            icon: MoreHorizontal },
 };
 
-const statusMeta: Record<TicketStatus, { label: string; tone: string }> = {
-  open:        { label: 'Aberto',       tone: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/5' },
-  in_progress: { label: 'Em andamento', tone: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/5' },
-  resolved:    { label: 'Resolvido',    tone: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5' },
-  closed:      { label: 'Fechado',      tone: 'border-border text-muted-foreground bg-secondary/40' },
+const statusMeta: Record<TicketStatus, { label: string; tone: string; icon: typeof Circle }> = {
+  open:        { label: 'Aberto',       tone: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/5',           icon: Circle },
+  in_progress: { label: 'Em andamento', tone: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/5',               icon: Loader2 },
+  resolved:    { label: 'Resolvido',    tone: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5',   icon: CheckCircle2 },
+  closed:      { label: 'Fechado',      tone: 'border-border text-muted-foreground bg-secondary/40',                              icon: MinusCircle },
 };
 
 const fadeUp = {
@@ -186,7 +187,7 @@ const ClientTickets = () => {
           <p className="text-[12px] text-muted-foreground mt-0.5">Solicitações estruturadas para a equipe da KL</p>
         </div>
         <div className="flex items-center gap-4">
-          <div className="font-mono-data text-[12px] text-muted-foreground">
+          <div className="text-[12px] text-muted-foreground">
             <span className="tabular-nums text-foreground">{groups.open.length}</span> em aberto
             <span className="text-muted-foreground/60"> · </span>
             <span className="tabular-nums text-foreground">{groups.closed.length}</span> finalizados
@@ -227,13 +228,13 @@ const ClientTickets = () => {
               <TabsTrigger value="open" className="gap-1.5">
                 Em aberto
                 {groups.open.length > 0 && (
-                  <span className="ml-1 font-mono-data text-[11px] text-muted-foreground tabular-nums">{groups.open.length}</span>
+                  <span className="ml-1 text-[11px] text-muted-foreground tabular-nums">{groups.open.length}</span>
                 )}
               </TabsTrigger>
               <TabsTrigger value="closed" className="gap-1.5">
                 Finalizados
                 {groups.closed.length > 0 && (
-                  <span className="ml-1 font-mono-data text-[11px] text-muted-foreground tabular-nums">{groups.closed.length}</span>
+                  <span className="ml-1 text-[11px] text-muted-foreground tabular-nums">{groups.closed.length}</span>
                 )}
               </TabsTrigger>
             </TabsList>
@@ -330,7 +331,7 @@ const ClientTickets = () => {
                 rows={4}
                 className="text-[13px]"
               />
-              <p className="text-[10px] text-muted-foreground/70 font-mono-data tabular-nums text-right">
+              <p className="text-[10px] text-muted-foreground/70 tabular-nums text-right">
                 {description.length}/2000
               </p>
             </div>
@@ -410,7 +411,7 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
                     <AlertTriangle className="h-2.5 w-2.5" /> Alta
                   </span>
                 )}
-                <span className="text-[10px] text-muted-foreground/60 font-mono-data">·</span>
+                <span className="text-[10px] text-muted-foreground/60">·</span>
                 <span className="text-[11px] text-muted-foreground truncate">{project?.name || 'Projeto'}</span>
               </div>
               <p className="text-[13px] text-foreground mt-0.5 line-clamp-2">{t.description}</p>
@@ -422,10 +423,11 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
               )}
             </div>
             <div className="flex flex-col items-end gap-1 shrink-0">
-              <span className={cn('inline-flex items-center h-5 px-1.5 rounded-[4px] border text-[10px] font-semibold uppercase tracking-wider', status.tone)}>
+              <span className={cn('inline-flex items-center gap-1 h-5 px-1.5 rounded-[4px] border text-[10px] font-semibold uppercase tracking-wider', status.tone)}>
+                <status.icon className="h-2.5 w-2.5" aria-hidden />
                 {status.label}
               </span>
-              <span className="text-[10px] text-muted-foreground font-mono-data tabular-nums">
+              <span className="text-[10px] text-muted-foreground tabular-nums">
                 {format(new Date(t.created_at), "dd MMM · HH:mm", { locale: ptBR })}
               </span>
             </div>

@@ -20,7 +20,7 @@ const statusTabs = [
 ] as const;
 
 const container = {
-  animate: { transition: { staggerChildren: 0.06 } },
+  animate: { transition: { staggerChildren: 0.02 } },
 };
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
@@ -55,7 +55,7 @@ function KpiChip({
         <p className="text-[11px] font-medium text-muted-foreground">
           {label}
         </p>
-        <p className={`mt-1 text-[18px] font-semibold leading-none font-mono-data ${toneText}`}>
+        <p className={`mt-1 text-[18px] font-semibold leading-none ${toneText}`}>
           {animated}<span className="text-[12px] font-medium text-muted-foreground ml-0.5">{suffix || ''}</span>
         </p>
       </div>
@@ -172,7 +172,7 @@ const ClientProjects = () => {
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
             Minhas Obras
           </h1>
-          <p className="text-xs text-muted-foreground font-mono-data mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {projects.length} {projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'}
             {activeProjects.length > 0 && ` · ${activeProjects.length} em andamento`}
           </p>
@@ -242,7 +242,7 @@ const ClientProjects = () => {
                   <p className="text-[11px] font-medium text-muted-foreground">
                     Visão temporal
                   </p>
-                  <span className="text-[10px] font-mono-data text-muted-foreground">
+                  <span className="text-[10px] text-muted-foreground">
                     {ganttItems.length} {ganttItems.length === 1 ? 'obra' : 'obras'}
                   </span>
                 </div>
@@ -278,7 +278,7 @@ const ClientProjects = () => {
                   }`}
                 >
                   {t.label}
-                  <span className={`ml-1 font-mono-data text-[10px] ${
+                  <span className={`ml-1 text-[10px] ${
                     isPendingHot ? 'text-status-warning' : 'text-muted-foreground'
                   }`}>
                     {tabCounts[t.key]}

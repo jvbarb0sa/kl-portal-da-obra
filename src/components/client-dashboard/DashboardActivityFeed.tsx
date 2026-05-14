@@ -30,7 +30,7 @@ const itemVariants = {
   hidden: { opacity: 0, x: -6 },
   visible: (i: number) => ({
     opacity: 1, x: 0,
-    transition: { type: 'spring', stiffness: 300, damping: 28, delay: i * 0.04 },
+    transition: { type: 'spring', stiffness: 300, damping: 28, delay: i * 0.02 },
   }),
 };
 
@@ -78,7 +78,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
                     <p className="truncate text-[13px] font-medium text-foreground mt-0.5">{item.title}</p>
                     <p className="text-[11px] text-muted-foreground/70 mt-0.5">{item.subtitle}</p>
                   </div>
-                  <span className="shrink-0 text-[10px] text-muted-foreground/60 mt-1 whitespace-nowrap font-mono-data">
+                  <span className="shrink-0 text-[10px] text-muted-foreground/60 mt-1 whitespace-nowrap">
                     {relativeTime(item.date)}
                   </span>
                 </motion.li>

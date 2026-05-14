@@ -38,7 +38,7 @@ const fadeUp = {
 };
 
 const stagger = {
-  animate: { transition: { staggerChildren: 0.06 } },
+  animate: { transition: { staggerChildren: 0.02 } },
 };
 
 const ClientProjectDetail = () => {
@@ -172,7 +172,7 @@ const ClientProjectDetail = () => {
               <div className="flex items-center gap-2">
                 <ClipboardList className="h-3.5 w-3.5 text-muted-foreground" />
                 <span className="text-[13px] font-medium text-foreground">Checklist das etapas</span>
-                <span className="font-mono-data text-[11px] text-muted-foreground tabular-nums">
+                <span className="text-[11px] text-muted-foreground tabular-nums">
                   {stages.filter(s => s.checklist && s.checklist.length > 0).length}
                 </span>
               </div>
@@ -194,7 +194,7 @@ const ClientProjectDetail = () => {
             <div className="flex items-center gap-2">
               <MessageSquare className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-[13px] font-medium text-foreground">Atualizações</span>
-              <span className="font-mono-data text-[11px] text-muted-foreground tabular-nums">
+              <span className="text-[11px] text-muted-foreground tabular-nums">
                 {timeline.length}
               </span>
             </div>
@@ -306,10 +306,10 @@ const ClientProjectDetail = () => {
                         </div>
                         <StatusBadge status={call.status} />
                         <div className="text-right shrink-0">
-                          <p className="font-mono-data text-sm text-foreground">
+                          <p className="text-sm text-foreground">
                             {format(new Date(call.date), "dd MMM", { locale: ptBR })}
                           </p>
-                          {call.duration && <p className="font-mono-data text-xs text-muted-foreground">{call.duration}min</p>}
+                          {call.duration && <p className="text-xs text-muted-foreground">{call.duration}min</p>}
                         </div>
                       </div>
                     );
