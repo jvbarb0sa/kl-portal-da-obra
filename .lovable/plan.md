@@ -1,58 +1,69 @@
-## Diagnóstico
 
-O `/internal/dashboard` já tem a maioria das listas **capadas em ≤6 itens** internamente (`Atenção Hoje` slice(0,5), `Obras que Exigem Ação` slice(0,6), `MiniGantt` slice(0,6), `DeadlineHeatmap` slice(0,6), `recentUpdates` slice(0,5), `upcomingCalls` slice(0,3)). Em listas tão curtas, **virtualização (react-window) adiciona mais DOM e custo de cálculo do que economiza** — wrappers absolute, ResizeObserver, scroll containers extras.
+# Refino Apple-style — Portal do Cliente
 
-Os pontos onde **realmente** sobra DOM e custa INP hoje:
+Aplicar o checklist do diagnóstico como **refino editorial** (sem redesign). Preservar arquitetura, rotas, stores e o baseline travado da sidebar.
 
-| # | Ponto | Problema | Correção |
-|---|-------|----------|----------|
-| 1 | `todayCalls.map(...)` (linha 703) | Sem cap. Em dia cheio renderiza N linhas. | Paginar: top 5 + botão "Ver mais (+N)" com `useState`. |
-| 2 | `MiniGantt` recebe `enrichedProjects.map(...)` inteiro (linha 583) e só usa 6 | Aloca array de N×5 props + recalcula `globalStart/End` sobre N itens em todo render. | Pré-slicar para top 6 já no `useMemo` da página + `React.memo` no `MiniGantt`. |
-| 3 | `DeadlineHeatmap` recebe `enrichedProjects.map(...)` inteiro (linha 468) e refaz `[...items].sort()` em N | Cópia + sort O(N log N) por render. | Pré-ordenar e slicar (top 6) no `useMemo` da página + `React.memo`. |
-| 4 | `PendingDecisions` (linhas 514–553) | IIFE roda **2×** (uma só p/ contar no badge, outra p/ renderizar) e itera `blockedStages` sem cap. | Mover construção da lista para o `useMemo` central; cap em 8 + "Ver mais"; badge usa `.length` direto. |
-| 5 | `recentUpdates` capado em 5, mas `[...updates].sort()` em todo render do useMemo | Recalcula sobre todos `updates` mesmo já cacheado | Manter no `useMemo` (já está) — apenas adicionar paginação opcional "Ver mais 5" se usuário expandir. |
-| 6 | "Obras que Exigem Ação" (linha 380) cap=6, mas cada linha tem `ProgressRing`+`StageMiniBars`+motion.div | DOM pesado por linha; user pode querer ver mais sem ir p/ /projects | Paginação client: 6 inicial → +6 ao clicar "Mostrar mais". |
+## Conflitos com baseline travado — não vou tocar
 
-**Virtualização real (`react-window`) entra só** se algum bloco crescer além de ~30 itens visíveis. Hoje nenhum cresce. Vamos preparar **um helper `<VirtualList>`** (≈30 linhas, sem libs) e aplicar **somente** em "Obras que Exigem Ação" quando o usuário expandir além de 18 itens (`paginatedProjects.length > 18`). Abaixo disso, render direto.
+Estes itens do checklist original **violam memórias travadas** e ficam de fora desta entrega. Posso revisitar em sessão dedicada se você confirmar:
 
-## Escopo das alterações
+- **Sidebar 4 → 2 grupos.** Bloqueado por `mem://design/client-portal-baseline` e pelo teste `src/test/client-shell.test.ts`. Mantenho `Geral / Acompanhar / Decidir / Falar com a KL`.
+- **Remover CommandPalette do header cliente.** Está no shell DS v3 baseline. Mantenho.
+- **Tokenizar escala tipográfica em `index.css` com proibição global.** Mudança transversal de DS — fora de escopo de refino editorial.
 
-Arquivos:
-1. `src/pages/internal/InternalDashboard.tsx`
-   - Adicionar `useState` para `attentionLimit`, `projectsLimit`, `updatesLimit`, `callsLimit` (defaults 5/6/5/5).
-   - Mover `decisionItems` e versões pré-slicadas/ordenadas de `ganttItems`, `heatmapItems` para o `useMemo` central.
-   - Substituir `.slice(0, 5)` hard-coded por `.slice(0, attentionLimit)` + footer "Mostrar mais (+N)" / "Mostrar menos".
-   - Mesma mecânica nos 4 blocos paginados.
-   - Em "Obras que Exigem Ação", se `projectsLimit > 18`, montar via `<VirtualList itemHeight={92}>`.
+## O que vai mudar (somente `/client/dashboard` + componentes filhos)
 
-2. `src/components/dashboard/MiniGantt.tsx`
-   - Remover `slice(0,6)` interno (já vem pré-slicado).
-   - Envolver export com `React.memo` (props comparáveis por referência estável vinda do `useMemo`).
+### 1. Hierarquia tipográfica do hero
+`src/pages/client/ClientDashboard.tsx` — header da tela:
+- H1 "Olá, {nome}": `text-[15px]` → `text-[28px] font-semibold tracking-[-0.02em] leading-none`.
+- Linha de metadados: trocar `font-mono-data text-[11px]` por `text-[13px]` (Inter, sem mono). Mantém os mesmos dados.
+- Remover botão preto "Revisar aprovações" do canto superior direito (CTA migra para dentro do card de obra — ver item 3).
+- Remover bloco "{avgProgress}% progresso médio" do header (vira métrica do card hero).
 
-3. `src/components/dashboard/DeadlineHeatmap.tsx`
-   - Remover sort+slice interno (já vem pronto).
-   - `React.memo`.
+### 2. Eliminar eyebrows uppercase do dashboard
+Em `ClientDashboard.tsx`, `DashboardProjectSpotlight.tsx`, `DashboardActivityFeed.tsx` e bloco "Timeline das obras":
+- Substituir `text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60` por `text-[15px] font-semibold text-foreground` em sentence case ("Sua obra", "Atividade recente", "Cronograma").
+- "Ver todas / Cronograma →" no canto direito perde o `uppercase tracking-wider` — vira `text-[12px] font-medium text-muted-foreground`.
 
-4. `src/components/dashboard/PendingDecisions.tsx`
-   - `React.memo`. Aceitar `items` já completo, sem lógica extra.
+### 3. Hero card da obra em destaque (`DashboardProjectSpotlight.tsx`)
+- Nome da obra: `text-[15px]` → `text-[20px] font-semibold tracking-tight`.
+- Stage label: `text-[9px]` → `text-[11px]` (acessibilidade).
+- Stage bar height: `6px` → `8px`.
+- Adicionar **CTA contextual de aprovações** dentro do footer do card quando `totalPendingApprovals > 0`: botão `Revisar N aprovação(ões) →` à direita do insight, substituindo o CTA removido do header. Recebe `pendingApprovals` e `approvalsHref` via props.
 
-5. **Novo** `src/components/common/VirtualList.tsx` (~40 linhas)
-   - Window virtualization sem dependência: usa `IntersectionObserver` + `transform: translateY`. Render só itens visíveis ± 4 buffer. Aplicado por opt-in apenas onde necessário.
+### 4. Reduzir motion stagger
+Em `ClientDashboard.tsx`:
+- Substituir `zone2/3/4/5Motion` (delays 0.15 → 0.48s) por um único `pageMotion = { initial:{opacity:0,y:8}, animate:{opacity:1,y:0,transition:{duration:0.2,ease:'easeOut'}} }` aplicado ao container raiz. Remover wrappers `motion.div` por zona.
+- Manter `heroMotion` como está (já é leve).
 
-## O que NÃO muda
+### 5. Glifos em status hoje só sinalizados por cor
+Em `DashboardProjectSpotlight.tsx` (footer "Xd atrasado / Xd restantes") e linha de metadados do header:
+- Já existe `Clock` no card. Adicionar `AlertTriangle` (h-3 w-3) ao lado quando `daysLeft < 0`, e manter `Clock` para o resto. Garante que "atrasado" não dependa só do vermelho.
 
-- Sem mudança em layout, copy, design tokens, animações.
-- Sem alterações em fetch / React Query / store.
-- `framer-motion`, `Suspense` do `ProjectMap`, `ProgressRing`, `StageMiniBars` ficam iguais.
-- Sem nova dependência npm.
+### 6. Tap targets mobile
+- Botão chevron `h-8 w-8` no card hero → `min-h-11 min-w-11 md:h-8 md:w-8` (mantém densidade desktop, expande no mobile).
+
+## O que **não** muda
+
+- Rotas, navegação, stores, fluxos de dados.
+- `DashboardQuickAccess`, `DashboardTodayCard`, `DashboardPendingActions`, `DashboardNextAction`, `DashboardActivityFeed`, `MiniGantt` — preservados como estão (sem consolidação destrutiva). A consolidação em "1 hero + 2 acessórios" sugerida no diagnóstico fica para uma sessão dedicada de redesign — fora de refino editorial.
+- Vocabulário do portal (continua sem termos financeiros).
+- Sidebar, shell e portais switcher.
+
+## Arquivos tocados
+
+- `src/pages/client/ClientDashboard.tsx`
+- `src/components/client-dashboard/DashboardProjectSpotlight.tsx`
+- `src/components/client-dashboard/DashboardActivityFeed.tsx` (apenas título de seção, se houver)
 
 ## Validação
 
-- `browser--performance_profile` antes/depois (DOM nodes, scripts, FCP, long tasks).
-- `browser--start_profiling` → scroll do dashboard → `stop_profiling`: confirmar ausência de long tasks > 50ms ao expandir paginação.
-- Screenshot visual: layout idêntico nos estados padrão (limites iniciais).
-- Meta: DOM nodes −20% em dataset realista; INP de clique em "Mostrar mais" < 100ms.
+- Rodar `bunx vitest run src/test/client-shell.test.ts` — deve continuar passando (não toco no shell).
+- Conferir visual no preview `/client/dashboard` em 1660px e mobile.
 
-## Entregável
+## Atualização de memória
 
-Tabela antes/depois (DOM nodes, scripts, JS, FCP, INP estimado) + 5 arquivos editados/criados.
+Após aplicar, atualizar `mem://design/client-portal-baseline` para registrar:
+- Eyebrows uppercase **removidos** do dashboard (não regredir).
+- H1 28px e stage label 11px como novo mínimo.
+- CTA de aprovações vive dentro do hero card, não no header.
