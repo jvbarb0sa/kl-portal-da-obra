@@ -429,7 +429,7 @@ const InternalDashboard = () => {
         />
         <Separator />
         <motion.div variants={stagger} initial="hidden" animate="visible">
-          {enrichedProjects.slice(0, 6).map((p) => {
+          {enrichedProjects.slice(0, projectsLimit).map((p) => {
             const ringColor = p.priority === 'risk'
               ? 'hsl(var(--destructive))'
               : p.priority === 'attention'
@@ -490,6 +490,15 @@ const InternalDashboard = () => {
               </motion.div>
             );
           })}
+          {enrichedProjects.length > projectsLimit && (
+            <button
+              type="button"
+              onClick={() => setProjectsLimit(l => l + 6)}
+              className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/30"
+            >
+              Mostrar mais (+{Math.min(6, enrichedProjects.length - projectsLimit)})
+            </button>
+          )}
         </motion.div>
       </motion.div>
 
