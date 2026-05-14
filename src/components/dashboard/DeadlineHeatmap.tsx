@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { differenceInDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
@@ -6,11 +7,12 @@ import { Clock, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-interface DeadlineItem {
+export interface DeadlineItem {
   id: string;
   name: string;
   deadline: string;
   progress: number;
+  daysLeft?: number;
 }
 
 function getUrgency(daysLeft: number): { label: string; color: string; bg: string; border: string } {
@@ -21,18 +23,18 @@ function getUrgency(daysLeft: number): { label: string; color: string; bg: strin
   return { label: `${daysLeft}d`, color: 'text-status-success', bg: 'bg-status-success/8', border: 'border-status-success/15' };
 }
 
-export function DeadlineHeatmap({ items }: { items: DeadlineItem[] }) {
+function DeadlineHeatmapImpl({ items }: { items: DeadlineItem[] }) {
+  if (items.length === 0) return null;
   const today = new Date();
-  const sorted = [...items]
-    .map(item => ({ ...item, daysLeft: differenceInDays(new Date(item.deadline), today) }))
-    .sort((a, b) => a.daysLeft - b.daysLeft);
-
-  if (sorted.length === 0) return null;
+  const sorted = items.map(item => ({
+    ...item,
+    daysLeft: item.daysLeft ?? differenceInDays(new Date(item.deadline), today),
+  }));
 
   return (
     <TooltipProvider>
       <div className="space-y-1">
-        {sorted.slice(0, 6).map(item => {
+        {sorted.map(item => {
           const urgency = getUrgency(item.daysLeft);
           return (
             <Link
@@ -84,3 +86,5 @@ export function DeadlineHeatmap({ items }: { items: DeadlineItem[] }) {
     </TooltipProvider>
   );
 }
+
+export const DeadlineHeatmap = memo(DeadlineHeatmapImpl);
