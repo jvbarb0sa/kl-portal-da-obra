@@ -319,10 +319,11 @@ export default function ClientLayout() {
             </div>
           </MobileHeader>
 
-          <header className="hidden h-12 shrink-0 items-center justify-between border-b border-border bg-card px-5 md:flex md:px-7">
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-semibold text-foreground">{currentSectionTitle}</p>
-            </div>
+          <header
+            className="hidden h-[52px] shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-7 md:flex"
+            style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
+          >
+            <div className="flex-1" />
 
             <div className="flex items-center gap-3">
               <div data-tour="header-search">
@@ -335,7 +336,7 @@ export default function ClientLayout() {
                 <UserAvatar
                   avatarUrl={profile?.avatar_url}
                   name={profile?.full_name}
-                  className="h-9 w-9 cursor-pointer rounded-[6px]"
+                  className="h-9 w-9 cursor-pointer rounded-full"
                   initialsClassName="text-[11px]"
                 />
               </Link>
