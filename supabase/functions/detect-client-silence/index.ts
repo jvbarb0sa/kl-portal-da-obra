@@ -30,10 +30,12 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Auth: only service role (cron)
+  // Auth: accept service role (manual/internal) OR project anon key (pg-cron pattern, matches send-weekly-reports).
   const authHeader = req.headers.get("Authorization") ?? "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  if (authHeader !== `Bearer ${serviceKey}`) {
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (token !== serviceKey && token !== anonKey) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
