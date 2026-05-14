@@ -92,6 +92,7 @@ export interface TeamMember {
   role: string;
   email: string;
   avatar?: string;
+  phone?: string;
 }
 
 export interface Project {
