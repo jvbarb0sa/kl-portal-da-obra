@@ -59,11 +59,11 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <main className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center">
           <img src={logoDark} alt="KL Engenharia" className="h-8 mx-auto mb-2" />
-          <p className="text-xs text-muted-foreground/60">Redefinir acesso</p>
+          <h1 className="text-xs font-normal text-muted-foreground/60">Redefinir acesso</h1>
         </div>
 
         {success ? (
@@ -147,7 +147,7 @@ const ResetPassword = () => {
           Desenvolvido por FCS-STUDIO
         </p>
       </div>
-    </div>
+    </main>
   );
 };
 

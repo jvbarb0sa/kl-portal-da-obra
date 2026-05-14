@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://kl-portal-da-obra.lovable.app/sitemap.xml

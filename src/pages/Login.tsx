@@ -258,8 +258,8 @@ const Login = () => {
         <div ref={formScopeRef} className="w-full max-w-[400px]">
           <div data-gsap="login-brand" className="lg:hidden mb-8">
             <div className="flex items-center gap-2.5">
-              <img src={logoDark} alt="Logo" className="h-8 dark:hidden" />
-              <img src={logoWhite} alt="Logo" className="h-8 hidden dark:block" />
+              <img src={logoDark} alt="KL Engenharia" className="h-8 dark:hidden" />
+              <img src={logoWhite} alt="KL Engenharia" className="h-8 hidden dark:block" />
               <span className="text-border text-sm">|</span>
               <span className="text-xs font-medium text-muted-foreground tracking-wide">Hub da Obra</span>
             </div>
@@ -347,6 +347,8 @@ const Login = () => {
                   type="button"
                   tabIndex={-1}
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  aria-pressed={showPassword}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground/70 transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

@@ -188,7 +188,7 @@ const Activate = () => {
       <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border items-center justify-center p-16">
         <div className="max-w-md">
           <div className="flex items-center gap-3 mb-8">
-            <img src={logoDark} alt="Logo" className="h-12" />
+            <img src={logoDark} alt="KL Engenharia" className="h-12" />
             <span className="text-muted-foreground text-lg">|</span>
             <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
           </div>
@@ -205,7 +205,7 @@ const Activate = () => {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <img src={logoDark} alt="Logo" className="h-10" />
+            <img src={logoDark} alt="KL Engenharia" className="h-10" />
             <span className="text-muted-foreground text-lg">|</span>
             <span className="font-display text-base text-muted-foreground">Hub da Obra</span>
           </div>

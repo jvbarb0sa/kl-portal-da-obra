@@ -141,13 +141,15 @@ export default function InstallPage() {
       <main className="flex-1 max-w-lg mx-auto w-full px-6 py-10 space-y-10">
 
         {/* Benefits strip */}
-        <motion.div
+        <motion.section
+          aria-labelledby="install-benefits-heading"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
           variants={stagger}
-          className="grid grid-cols-2 gap-2.5"
         >
+          <h2 id="install-benefits-heading" className="sr-only">Por que instalar</h2>
+          <div className="grid grid-cols-2 gap-2.5">
           {benefits.map((b) => (
             <motion.div key={b.label} variants={fadeUp}>
               <div className="flex items-start gap-3 p-3 rounded-md bg-muted/50 border border-border/50">
@@ -159,15 +161,18 @@ export default function InstallPage() {
               </div>
             </motion.div>
           ))}
-        </motion.div>
+          </div>
+        </motion.section>
 
         {/* Platform selector */}
         <motion.section
+          aria-labelledby="install-platform-heading"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
           variants={stagger}
         >
+          <h2 id="install-platform-heading" className="sr-only">Escolha sua plataforma</h2>
           <motion.div variants={fadeUp} className="flex items-center gap-1.5 p-1 bg-muted rounded-md mb-6">
             {([
               { key: 'ios' as Platform, label: 'iPhone', icon: '🍎' },
@@ -300,11 +305,13 @@ export default function InstallPage() {
 
         {/* Offline section */}
         <motion.section
+          aria-labelledby="install-offline-heading"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
           variants={fadeUp}
         >
+          <h2 id="install-offline-heading" className="sr-only">Modo offline</h2>
           <div className="rounded-md border border-border/60 bg-muted/30 p-5">
             <div className="flex items-start gap-3">
               <WifiOff className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
