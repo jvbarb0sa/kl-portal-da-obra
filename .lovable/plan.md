@@ -1,70 +1,47 @@
-## Objetivo
+# Item 6 — Escala tipográfica tokenizada
 
-Substituir as 4 zonas independentes do `/client/dashboard` (`DashboardQuickAccess` + `DashboardNextAction` + `DashboardTodayCard` + `DashboardPendingActions`) por **um único hero card** que responde, em hierarquia clara, à pergunta Apple: *"O que importa agora?"*
+## Diagnóstico
 
-## Diagnóstico do que existe
+O portal cliente usa hoje **~15 valores ad-hoc** (`text-[10px]` … `text-[22px]`) espalhados por dezenas de arquivos. Sem token, qualquer ajuste de hierarquia vira caça a string. A escala atual também está abaixo do floor de legibilidade Apple (10–11px em narrativa).
 
-Hoje as 4 zonas se sobrepõem semanticamente:
+## Proposta — escala de 7 níveis
 
-| Zona              | Conteúdo principal                          | Sobreposição                          |
-|-------------------|---------------------------------------------|---------------------------------------|
-| QuickAccess       | KPIs Obras/Equipe/Docs/Cronograma           | "Aprovações" repetido em 3 zonas      |
-| NextAction        | 1 recomendação (top approval ou near-done)  | Repete o primeiro item de Pendências  |
-| TodayCard         | Status + última atualização + próximo passo | Repete dados do Spotlight             |
-| PendingActions    | Lista de approvals pendentes                | Mesma fonte de dados de NextAction    |
-
-Resultado: 4 títulos, 4 caixas, mesma informação fragmentada. Não há *uma* resposta — o cliente precisa varrer 4 blocos.
-
-## Solução: `DashboardHeroCard`
-
-Um único componente com 4 camadas verticais, da mais importante para a menos:
+Adicionar em `src/index.css` (dentro de `@layer base`) variáveis CSS + utilitárias `@layer components`:
 
 ```text
-┌──────────────────────────────────────────────────────────────┐
-│ Próxima decisão                            aguardando há 2d  │  eyebrow
-│                                                              │
-│ Aprovar "Layout do hall"                       [ Decidir → ] │  primary
-│ Sua decisão libera a próxima etapa: Forro.                   │
-├──────────────────────────────────────────────────────────────┤
-│ ● Em andamento  ·  última atualização: Concretagem · há 2d   │  status line
-├──────────────────────────────────────────────────────────────┤
-│ Mais 2 pendências                                            │  (só se >1)
-│   Aprovar "Cores externas"  · Edifício Aurora        há 5d → │
-│   Aprovar "Iluminação"      · Edifício Aurora        há 1d → │
-├──────────────────────────────────────────────────────────────┤
-│ Obras · Documentos · Cronograma · Equipe                     │  footer nav
-└──────────────────────────────────────────────────────────────┘
+--text-micro   : 11px / 16  → metadados, contadores tabulares (substitui 10–11px)
+--text-caption : 12px / 18  → labels secundários, badges (substitui 12px)
+--text-body    : 13px / 20  → corpo padrão (substitui 13px)
+--text-body-lg : 15px / 22  → títulos de card, subtítulos (substitui 15px)
+--text-title   : 18px / 24  → títulos de seção (substitui 18px)
+--text-display : 22px / 28  → hero number, large title de tela
+--text-hero    : 28px / 34  → âncora tipográfica (Large Title Apple)
 ```
 
-### Comportamento por estado
+Utilities expostas como classes semânticas:
+`.t-micro`, `.t-caption`, `.t-body`, `.t-body-lg`, `.t-title`, `.t-display`, `.t-hero`.
 
-- **Com aprovação pendente**: primary = a mais antiga, com CTA `Decidir`. Eyebrow mostra urgência (`aguardando há Nd`). Lista compacta com até 3 demais pendências; overflow leva a `/client/approvals`.
-- **Sem aprovação, mas obra em reta final (≥80%)**: primary = "Acompanhar a reta final de {obra}", CTA `Ver obra`, tom calmo.
-- **Tudo tranquilo**: primary = "Nada depende de você agora." com `CheckCircle2`, CTA secundário `Ver atualizações`. Sem lista de pendências.
+Cada uma encapsula `font-size` + `line-height` + `letter-spacing` quando aplicável (`tracking-tight` no display/hero).
 
-### Footer nav
+## Adoção (sem refator destrutivo)
 
-Em vez de 4 KPI chips com números inflados (Obras=1, Equipe=1, etc. — números fracos), uma tira sóbria de 4 links inline (texto + chevron), sem caixinhas, sem números. Acesso rápido sem inflar a tela.
+Esta sessão **apenas cria os tokens** e **converte 1 tela piloto** (`/client/dashboard` — Hero card + Spotlight) para validar a escala. Demais telas seguem com `text-[Npx]` até futura varredura aprovada.
 
-## Arquivos
+Regra: nada de classes uppercase/eyebrow novas. Tokens são neutros — peso/cor seguem aplicados pontualmente.
 
-- **Novo**: `src/components/client-dashboard/DashboardHeroCard.tsx` (consolida lógica de NextAction + PendingActions + status row do TodayCard + nav simplificada do QuickAccess)
-- **Editado**: `src/pages/client/ClientDashboard.tsx` (remove os 4 imports e blocos, insere `<DashboardHeroCard />`)
-- **Mantidos como código morto** (não removidos agora — podem ser usados em outras telas ou rollback fácil): `DashboardQuickAccess.tsx`, `DashboardNextAction.tsx`, `DashboardTodayCard.tsx`, `DashboardPendingActions.tsx`
+## Arquivos tocados
 
-## Detalhes técnicos
+- `src/index.css` — adicionar bloco `--text-*` + 7 utilitárias em `@layer components`
+- `src/components/client-dashboard/DashboardHeroCard.tsx` — substituir `text-[Npx]` pelas classes `.t-*`
+- `src/components/client-dashboard/DashboardProjectSpotlight.tsx` — idem
 
-- Reusa `useApprovals`/query `approvals-pending-list` já cacheada (mesma key, sem chamada extra)
-- Reusa `getStoreProjects`, `getProjectStages`, `getProjectProgressWithChecklist`
-- Sem novo motion: um único fade-in alinhado ao `pageMotion` da página
-- Sem `font-mono-data` em narrativa, sem uppercase eyebrow, glifos de status onde houver cor
+## Não inclui
 
-## Atualização de baseline
+- Refator das outras 18+ telas/componentes (sessão futura)
+- Mudança de fonte (Inter mantida)
+- Alteração de pesos ou cores
+- Remoção de `font-mono-data` (mantido onde já existe)
 
-Após confirmação do refino, atualizo `mem://design/client-portal-baseline` para refletir o dashboard consolidado em hero único (substitui a regra "dashboard denso com 5 cards").
+## Risco / rollback
 
-## Não-objetivos
-
-- Não mexo no Spotlight (já refinado) nem no Activity Feed nem no MiniGantt
-- Não mexo na sidebar, header, ou CommandPalette (itens 4 e 5, sessões separadas)
-- Não tokenizo escala tipográfica (item 6, sessão separada)
+Baixo. Tokens são aditivos; tela piloto é isolada. Rollback = reverter 3 arquivos.

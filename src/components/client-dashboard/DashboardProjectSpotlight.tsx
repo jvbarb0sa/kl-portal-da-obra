@@ -53,7 +53,7 @@ function StageSegments({ stages }: { stages: Stage[] }) {
                     />
                   </div>
                   <span
-                    className="text-[11px] truncate transition-colors duration-150"
+                    className="t-micro truncate transition-colors duration-150"
                     style={{
                       color: effectiveStatus === 'in_progress'
                         ? 'hsl(var(--foreground))'
@@ -109,7 +109,7 @@ function ProgressRing({ progress, size = 44 }: { progress: number; size?: number
           style={{ transition: 'stroke-dashoffset 700ms cubic-bezier(0.4, 0, 0.2, 1)' }}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-foreground tabular-nums text-[11px] font-semibold">
+      <span className="absolute inset-0 flex items-center justify-center text-foreground tabular-nums t-micro font-semibold">
         {progress}
       </span>
     </div>
@@ -146,13 +146,13 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
       {/* Header - project name + status + progress */}
       <div className="flex items-center justify-between px-5 pt-4 pb-4">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[22px] font-semibold text-foreground tracking-[-0.02em] leading-tight">
+          <h3 className="truncate t-display font-semibold text-foreground">
             {project.name}
           </h3>
           {currentStage && (
             <div className="flex items-center gap-1.5 mt-1">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
-              <span className="text-[11px] text-muted-foreground">{currentStage.name}</span>
+              <span className="t-micro text-muted-foreground">{currentStage.name}</span>
             </div>
           )}
         </div>
@@ -161,7 +161,7 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
           {/* Activity-style progress ring */}
           <div className="flex flex-col items-center gap-1">
             <ProgressRing progress={progress} />
-            <span className="text-[10px] text-muted-foreground/70 tabular-nums">
+            <span className="t-micro text-muted-foreground/70 tabular-nums">
               {completedCount}/{stages.length}
             </span>
           </div>
@@ -191,7 +191,7 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
               <Clock className="h-3 w-3 text-muted-foreground/60" />
             )}
             <span
-              className={`tabular-nums text-[11px] font-semibold ${
+              className={`tabular-nums t-micro font-semibold ${
                 daysLeft < 0
                   ? 'text-destructive'
                   : daysLeft < 30
@@ -205,7 +205,7 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
           {pendingApprovals > 0 && approvalsHref && (
             <Link
               to={approvalsHref}
-              className="inline-flex items-center gap-1.5 rounded-[6px] bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-foreground px-2.5 py-1 t-micro font-semibold text-background transition-opacity hover:opacity-90"
             >
               Revisar {pendingApprovals} {pendingApprovals > 1 ? 'aprovações' : 'aprovação'}
               <ArrowRight className="h-3 w-3" />
@@ -237,13 +237,13 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
         className="group block bg-card border border-border rounded-[6px] px-4 py-3 transition-colors duration-150 hover:bg-accent/40"
       >
         <div className="flex items-center justify-between mb-2.5">
-          <h4 className="truncate text-[13px] font-semibold text-foreground">{project.name}</h4>
+          <h4 className="truncate t-body font-semibold text-foreground">{project.name}</h4>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-foreground tabular-nums text-[13px] font-semibold">
+            <span className="text-foreground tabular-nums t-body font-semibold">
               {progress}%
             </span>
             <span
-              className={`tabular-nums text-[10px] font-semibold ${
+              className={`tabular-nums t-micro font-semibold ${
                 daysLeft < 0
                   ? 'text-destructive'
                   : daysLeft < 30
@@ -276,7 +276,7 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
           })}
         </div>
         {stageLabel && (
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-1.5 t-micro text-muted-foreground">
             <span className={`h-1 w-1 rounded-full ${currentStage ? 'bg-primary' : 'bg-border'}`} aria-hidden />
             <span className="truncate">
               {currentStage ? 'Em andamento' : 'Próxima'}:{' '}
@@ -294,13 +294,13 @@ export function DashboardProjectSpotlight({ project, otherProjects, now, pending
   return (
     <section className="space-y-2 w-full">
       <div className="flex items-center justify-between w-full">
-        <h2 className="text-[15px] font-semibold text-foreground">
+        <h2 className="t-body-lg font-semibold text-foreground">
           {otherProjects.length > 0 ? 'Obra em destaque' : 'Sua obra'}
         </h2>
         {otherProjects.length > 0 && (
           <Link
             to="/client/projects"
-            className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1 t-caption font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             Ver todas <ArrowRight className="h-3 w-3" />
           </Link>

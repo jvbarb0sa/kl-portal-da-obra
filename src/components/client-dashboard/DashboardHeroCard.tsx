@@ -143,15 +143,15 @@ export function DashboardHeroCard({ project }: Props) {
       {/* ─── Camada 1: decisão primária ────────────────────────── */}
       <div className="px-6 pt-5 pb-5">
         <div className="flex items-baseline justify-between gap-4 mb-3">
-          <span className="text-[12px] font-medium text-muted-foreground">
+          <span className="t-caption font-medium text-muted-foreground">
             {primary.kind === 'calm' ? 'Tudo tranquilo' : 'Próxima decisão'}
           </span>
           {primary.kind === 'approval' && (
             <span
               className={
                 primary.tone === 'urgent'
-                  ? 'text-[11px] font-medium text-[hsl(var(--status-warning))]'
-                  : 'text-[11px] font-medium text-muted-foreground/70'
+                  ? 't-micro font-medium text-[hsl(var(--status-warning))]'
+                  : 't-micro font-medium text-muted-foreground/70'
               }
             >
               {primary.meta}
@@ -164,17 +164,17 @@ export function DashboardHeroCard({ project }: Props) {
             <div className="flex items-start gap-3 min-w-0">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--status-success))]" />
               <div className="min-w-0">
-                <p className="text-[18px] font-semibold tracking-[-0.01em] text-foreground leading-tight">
+                <p className="t-title font-semibold text-foreground">
                   Nada depende de você agora.
                 </p>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 t-body text-muted-foreground">
                   A KL segue tocando a obra. Você será avisado quando precisar decidir algo.
                 </p>
               </div>
             </div>
             <Link
               to={`/client/projects/${project.id}?tab=timeline`}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border bg-background px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-accent"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border bg-background px-3 py-1.5 t-caption font-medium text-foreground transition-colors hover:bg-accent"
             >
               Ver atualizações <ArrowRight className="h-3 w-3" />
             </Link>
@@ -188,17 +188,17 @@ export function DashboardHeroCard({ project }: Props) {
                 <Flag className="mt-0.5 h-5 w-5 shrink-0 text-foreground/70" />
               )}
               <div className="min-w-0">
-                <p className="text-[18px] font-semibold tracking-[-0.01em] text-foreground leading-tight">
+                <p className="t-title font-semibold text-foreground">
                   {primary.title}
                 </p>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 t-body text-muted-foreground">
                   {primary.why}
                 </p>
               </div>
             </div>
             <Link
               to={primary.href}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] bg-foreground px-3 py-1.5 text-[12px] font-semibold text-background transition-opacity hover:opacity-90"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] bg-foreground px-3 py-1.5 t-caption font-semibold text-background transition-opacity hover:opacity-90"
             >
               {primary.kind === 'approval' ? 'Decidir' : 'Ver obra'}
               <ArrowRight className="h-3 w-3" />
@@ -210,23 +210,23 @@ export function DashboardHeroCard({ project }: Props) {
       {/* ─── Camada 2: status line ─────────────────────────────── */}
       <div className="flex items-center gap-2 border-t border-border/50 bg-secondary/30 px-6 py-2.5">
         <StatusIcon className={`h-3 w-3 shrink-0 ${status.tone}`} aria-hidden />
-        <span className={`text-[12px] font-medium ${status.tone}`}>{status.label}</span>
+        <span className={`t-caption font-medium ${status.tone}`}>{status.label}</span>
         <span className="text-muted-foreground/30">·</span>
         {lastUpdate ? (
-          <span className="truncate text-[12px] text-muted-foreground">
+          <span className="truncate t-caption text-muted-foreground">
             <Activity className="inline h-3 w-3 mr-1 -mt-0.5 text-muted-foreground/60" aria-hidden />
             <span className="text-foreground/80">{lastUpdate.title}</span>
             <span className="text-muted-foreground/60"> · {formatDistanceToNow(new Date(lastUpdate.createdAt), { locale: ptBR, addSuffix: true })}</span>
           </span>
         ) : (
-          <span className="text-[12px] text-muted-foreground">Sem atualizações recentes</span>
+          <span className="t-caption text-muted-foreground">Sem atualizações recentes</span>
         )}
       </div>
 
       {/* ─── Camada 3: demais pendências ───────────────────────── */}
       {visibleOthers.length > 0 && (
         <div className="border-t border-border/50">
-          <div className="px-6 pt-3 pb-1 text-[11px] text-muted-foreground/70">
+          <div className="px-6 pt-3 pb-1 t-micro text-muted-foreground/70">
             Mais {otherPendings.length} {otherPendings.length === 1 ? 'pendência' : 'pendências'}
           </div>
           <ul className="divide-y divide-border/40">
@@ -241,10 +241,10 @@ export function DashboardHeroCard({ project }: Props) {
                   >
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50" />
                     <div className="flex-1 min-w-0">
-                      <p className="truncate text-[12px] font-medium text-foreground">
+                      <p className="truncate t-caption font-medium text-foreground">
                         Aprovar “{a.title}”
                       </p>
-                      <p className="truncate text-[11px] text-muted-foreground/70">
+                      <p className="truncate t-micro text-muted-foreground/70">
                         {p?.name ?? 'Obra'} · {days <= 0 ? 'aberta hoje' : `há ${days}d`}
                       </p>
                     </div>
@@ -257,7 +257,7 @@ export function DashboardHeroCard({ project }: Props) {
               <li>
                 <Link
                   to="/client/approvals"
-                  className="flex items-center justify-between px-6 py-2 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground"
+                  className="flex items-center justify-between px-6 py-2 t-micro font-medium text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground"
                 >
                   + {overflow} {overflow === 1 ? 'pendência' : 'pendências'} a mais
                   <ArrowRight className="h-3 w-3" />
@@ -276,7 +276,7 @@ export function DashboardHeroCard({ project }: Props) {
             <Link
               key={l.label}
               to={l.href}
-              className={`group flex flex-1 items-center justify-center gap-1.5 px-3 py-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground ${i > 0 ? 'border-l border-border/40' : ''}`}
+              className={`group flex flex-1 items-center justify-center gap-1.5 px-3 py-2.5 t-caption font-medium text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground ${i > 0 ? 'border-l border-border/40' : ''}`}
             >
               <Icon className="h-3.5 w-3.5 text-muted-foreground/60 transition-colors group-hover:text-foreground" />
               {l.label}

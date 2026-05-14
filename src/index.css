@@ -335,6 +335,19 @@
     @apply text-[13px] text-muted-foreground/70 mt-1;
   }
 
+  /* ── Typography Scale (client portal pilot) ───────────────
+   * Semantic text tokens. Encapsulate font-size + line-height
+   * (+ letter-spacing where it matters). Weight & color stay
+   * applied at the call site.
+   */
+  .t-micro    { font-size: 11px; line-height: 16px; }
+  .t-caption  { font-size: 12px; line-height: 18px; }
+  .t-body     { font-size: 13px; line-height: 20px; }
+  .t-body-lg  { font-size: 15px; line-height: 22px; }
+  .t-title    { font-size: 18px; line-height: 24px; letter-spacing: -0.01em; }
+  .t-display  { font-size: 22px; line-height: 28px; letter-spacing: -0.015em; }
+  .t-hero     { font-size: 28px; line-height: 34px; letter-spacing: -0.02em; }
+
   /* Glass */
   .glass {
     @apply backdrop-blur-[12px] border;
