@@ -525,14 +525,7 @@ const InternalDashboard = () => {
           />
           <Separator />
           <div className="px-4 py-3">
-            <DeadlineHeatmap
-              items={enrichedProjects.map(p => ({
-                id: p.id,
-                name: p.name,
-                deadline: p.deadline,
-                progress: p.progress,
-              }))}
-            />
+            <DeadlineHeatmap items={heatmapItems} />
           </div>
         </motion.div>
 
@@ -572,46 +565,22 @@ const InternalDashboard = () => {
             title="Decisões Pendentes"
             action={
               <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-                {(() => {
-                  const decisionItems: DecisionItem[] = [];
-                  if (pendingApprovalsCount > 0) {
-                    decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
-                  }
-                  pendingCosts.forEach(() => {
-                    // counted below
-                  });
-                  if (pendingCosts.length > 0) {
-                    decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
-                  }
-                  const blockedStages = activeProjects.flatMap(p => getProjectStages(p.id).filter(s => s.status === 'blocked'));
-                  blockedStages.forEach(s => {
-                    const proj = projects.find(pr => pr.id === s.projectId);
-                    decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: proj?.name || '', href: `/internal/projects/${s.projectId}` });
-                  });
-                  return decisionItems.length;
-                })()}
+                {decisionItems.length}
               </Badge>
             }
           />
           <Separator />
           <div className="px-4 py-2">
-            <PendingDecisions
-              items={(() => {
-                const decisionItems: DecisionItem[] = [];
-                if (pendingApprovalsCount > 0) {
-                  decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
-                }
-                if (pendingCosts.length > 0) {
-                  decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
-                }
-                const blockedStages = activeProjects.flatMap(p => getProjectStages(p.id).filter(s => s.status === 'blocked'));
-                blockedStages.forEach(s => {
-                  const proj = projects.find(pr => pr.id === s.projectId);
-                  decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: proj?.name || '', href: `/internal/projects/${s.projectId}` });
-                });
-                return decisionItems;
-              })()}
-            />
+            <PendingDecisions items={decisionItems.slice(0, decisionsLimit)} />
+            {decisionItems.length > decisionsLimit && (
+              <button
+                type="button"
+                onClick={() => setDecisionsLimit(l => l + 5)}
+                className="w-full px-1 py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Mostrar mais (+{Math.min(5, decisionItems.length - decisionsLimit)})
+              </button>
+            )}
             {pendingApprovalsCount === 0 && pendingCosts.length === 0 && (
               <div className="py-4 text-center">
                 <CheckCircle2 className="h-5 w-5 text-status-success/40 mx-auto mb-1.5" />
@@ -640,16 +609,7 @@ const InternalDashboard = () => {
         />
         <Separator />
         <div className="px-5 py-4 pb-6">
-          <MiniGantt
-            items={enrichedProjects.map(p => ({
-              id: p.id,
-              name: p.name,
-              startDate: p.startDate,
-              deadline: p.deadline,
-              progress: p.progress,
-              status: p.status,
-            }))}
-          />
+          <MiniGantt items={ganttItems} />
         </div>
       </motion.div>
 
