@@ -57,7 +57,7 @@ export function DashboardPendingActions() {
   return (
     <section className="space-y-2 w-full">
       <div className="flex items-center justify-between w-full">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
+        <h2 className="text-[15px] font-semibold text-foreground">
           Pendências com você
         </h2>
         {items.length > 0 && (

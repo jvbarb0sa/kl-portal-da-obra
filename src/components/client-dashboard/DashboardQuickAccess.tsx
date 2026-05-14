@@ -103,7 +103,7 @@ export function DashboardQuickAccess({
 
   return (
     <section className="flex w-full flex-col gap-2">
-      <h2 className="pl-0.5 text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
+      <h2 className="pl-0.5 text-[15px] font-semibold text-foreground">
         Acesso rápido
       </h2>
       <div
