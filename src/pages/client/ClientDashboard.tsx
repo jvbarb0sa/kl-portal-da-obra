@@ -14,7 +14,7 @@ import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQui
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
-import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck } from 'lucide-react';
+import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -24,24 +24,9 @@ const heroMotion = {
   animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
 };
 
-const zone2Motion = {
+const pageMotion = {
   initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.28, delay: 0.15, ease: 'easeOut' } },
-};
-
-const zone3Motion = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.28, ease: 'easeOut' } },
-};
-
-const zone4Motion = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.38, ease: 'easeOut' } },
-};
-
-const zone5Motion = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.26, delay: 0.48, ease: 'easeOut' } },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.2, ease: 'easeOut' } },
 };
 
 const emptyPanelLinks = [
@@ -174,36 +159,23 @@ const ClientDashboard = () => {
       <div className="flex w-full flex-col gap-5 p-5 md:p-7">
         <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
+            <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
               Olá, {firstName}
             </h1>
-            <p className="mt-1 font-mono-data text-[11px] text-muted-foreground">
+            <p className="mt-3 text-[13px] text-muted-foreground">
               {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
               {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
               {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (
                 <> · próx. prazo {nearestDeadline.daysLeft}d</>
               )}
               {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                <> · <span className="text-[hsl(var(--status-risk))]">{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span></>
+                <> · <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]"><AlertTriangle className="h-3 w-3" />{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span></>
               )}
             </p>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="font-mono-data text-[11px] text-muted-foreground">
-              <span className="tabular-nums font-semibold text-foreground">{avgProgress}%</span> progresso médio
-            </div>
-            {totalPendingApprovals > 0 && (
-              <Link
-                to={approvalsHref}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background transition-opacity hover:opacity-90"
-              >
-                Revisar aprovações <ArrowRight className="h-3 w-3" />
-              </Link>
-            )}
-          </div>
         </motion.header>
 
-        <motion.div {...zone2Motion} className="w-full">
+        <motion.div {...pageMotion} className="w-full">
           <DashboardQuickAccess
             activeProjects={activeProjects}
             totalPendingApprovals={totalPendingApprovals}
@@ -212,7 +184,7 @@ const ClientDashboard = () => {
         </motion.div>
 
         {spotlightProject ? (
-          <motion.div {...zone3Motion} className="w-full space-y-5">
+          <motion.div {...pageMotion} className="w-full space-y-5">
             <DashboardNextAction />
             <DashboardTodayCard project={spotlightProject} />
             <DashboardPendingActions />
@@ -220,12 +192,14 @@ const ClientDashboard = () => {
               project={spotlightProject}
               otherProjects={otherProjects}
               now={now}
+              pendingApprovals={totalPendingApprovals}
+              approvalsHref={approvalsHref}
             />
           </motion.div>
         ) : (
-          <motion.section {...zone3Motion} className="w-full space-y-2">
+          <motion.section {...pageMotion} className="w-full space-y-2">
             <div className="flex w-full items-center justify-between">
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
+              <h2 className="text-[15px] font-semibold text-foreground">
                 Sua operação
               </h2>
             </div>
@@ -267,22 +241,22 @@ const ClientDashboard = () => {
           </motion.section>
         )}
 
-        <motion.div {...zone4Motion} className="w-full">
+        <motion.div {...pageMotion} className="w-full">
           <DashboardActivityFeed items={sortedActivity} />
         </motion.div>
 
-        <motion.div {...zone5Motion} className="w-full">
+        <motion.div {...pageMotion} className="w-full">
           <div className="overflow-hidden rounded-[6px] border border-border bg-card">
             <div className="flex items-center justify-between px-5 pb-3 pt-4">
               <div className="flex items-center gap-2">
                 <GanttChart className="h-3.5 w-3.5 text-muted-foreground" />
-                <h3 className="text-[13px] font-semibold text-foreground">Timeline das obras</h3>
+                <h3 className="text-[15px] font-semibold text-foreground">Cronograma</h3>
               </div>
               <Link
                 to="/client/timeline"
-                className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
+                className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                Cronograma <ArrowRight className="h-3 w-3" />
+                Ver tudo <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
             <Separator />

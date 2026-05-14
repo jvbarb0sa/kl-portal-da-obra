@@ -28,6 +28,15 @@ Esta é a versão **oficial e travada** do Portal do Cliente. Qualquer edição 
 
 ## Dashboard (`src/pages/client/ClientDashboard.tsx` + `DashboardQuickAccess.tsx`)
 - Zero-state denso: quando não há obras ativas, manter painel operacional com contagens (documentos, equipe, chamadas) — **nunca** colapsar para tela vazia.
+- **Hierarquia tipográfica (Apple-style refino):**
+  - H1 "Olá, {nome}": `text-[28px] font-semibold tracking-[-0.02em] leading-none`. Não regredir para 15px.
+  - Linha de metadados: `text-[13px] text-muted-foreground` (Inter). **Sem `font-mono-data`** em narrativa.
+  - Títulos de seção do dashboard ("Sua obra", "Atividade recente", "Cronograma"): `text-[15px] font-semibold text-foreground` em sentence case. **Proibido** reintroduzir eyebrow `text-[10px] uppercase tracking-[0.07em]`.
+  - Links "Ver tudo / Ver todas": `text-[12px] font-medium`, **sem uppercase**.
+- **CTA de aprovações vive dentro do card hero da obra** (footer do `SpotlightCard`), não no header da tela. Não recolocar o botão preto solto no canto superior direito.
+- **Motion:** uma única animação `fade-up duration:0.2` por bloco. Não reintroduzir cascata `delay 0.15 → 0.48s`.
+- **Hero card (`DashboardProjectSpotlight`):** nome da obra `text-[20px]`, stage bar `8px`, stage label `text-[11px]` mínimo. Glifo `AlertTriangle` obrigatório quando `daysLeft < 0` (status nunca só por cor).
+- **Tap targets:** chevron do hero card usa `min-h-11 min-w-11` no mobile.
 
 ## Tour (`src/components/ClientTour.tsx`)
 - Auto-trigger no load está **desativado**. Não reintroduzir `useEffect` que abre o tour automaticamente.
