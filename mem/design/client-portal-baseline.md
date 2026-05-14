@@ -26,8 +26,9 @@ Esta é a versão **oficial e travada** do Portal do Cliente. Qualquer edição 
 ## PortalSwitcher (`src/components/PortalSwitcher.tsx`)
 - Segue hierarquia de botões DS v3.
 
-## Dashboard (`src/pages/client/ClientDashboard.tsx` + `DashboardQuickAccess.tsx`)
-- Zero-state denso: quando não há obras ativas, manter painel operacional com contagens (documentos, equipe, chamadas) — **nunca** colapsar para tela vazia.
+## Dashboard (`src/pages/client/ClientDashboard.tsx` + `DashboardHeroCard.tsx`)
+- **Hero único consolidado (Apple-style):** quando há obra ativa, o dashboard mostra **um único `DashboardHeroCard`** que responde "o que importa agora?" em 4 camadas verticais: (1) decisão primária com CTA, (2) status line + última atualização, (3) lista compacta de demais pendências (até 3 + overflow), (4) nav inline `Obras · Documentos · Cronograma · Equipe`. Não voltar a fragmentar em `DashboardQuickAccess` + `DashboardNextAction` + `DashboardTodayCard` + `DashboardPendingActions` (esses 4 componentes ficam como código morto para rollback, **não devem ser reimportados** no dashboard).
+- Zero-state denso: quando não há obras ativas, manter painel operacional com contagens (documentos, chamadas) — **nunca** colapsar para tela vazia.
 - **Hierarquia tipográfica (Apple-style refino):**
   - H1 "Olá, {nome}": `text-[28px] font-semibold tracking-[-0.02em] leading-none`. Não regredir para 15px.
   - Linha de metadados: `text-[13px] text-muted-foreground` (Inter). **Sem `font-mono-data`** em narrativa.
@@ -35,7 +36,7 @@ Esta é a versão **oficial e travada** do Portal do Cliente. Qualquer edição 
   - Links "Ver tudo / Ver todas": `text-[12px] font-medium`, **sem uppercase**.
 - **CTA de aprovações vive dentro do card hero da obra** (footer do `SpotlightCard`), não no header da tela. Não recolocar o botão preto solto no canto superior direito.
 - **Motion:** uma única animação `fade-up duration:0.2` por bloco. Não reintroduzir cascata `delay 0.15 → 0.48s`.
-- **Hero card (`DashboardProjectSpotlight`):** nome da obra `text-[20px]`, stage bar `8px`, stage label `text-[11px]` mínimo. Glifo `AlertTriangle` obrigatório quando `daysLeft < 0` (status nunca só por cor).
+- **Hero card da obra (`DashboardProjectSpotlight`):** nome da obra `text-[22px] tracking-[-0.02em]`, stage bar `8px`, stage label `text-[11px]` mínimo. Progresso renderizado como **SVG Activity Ring** (não número solto). Card sem borda dura — `ring-1 ring-border/40 + shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.08)]` (estilo Apple Wallet). Glifo `AlertTriangle` obrigatório quando `daysLeft < 0` (status nunca só por cor).
 - **Tap targets:** chevron do hero card usa `min-h-11 min-w-11` no mobile.
 
 ## Tour (`src/components/ClientTour.tsx`)
