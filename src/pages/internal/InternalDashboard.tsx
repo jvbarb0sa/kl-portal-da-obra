@@ -370,7 +370,7 @@ const InternalDashboard = () => {
             />
             <Separator />
             <div>
-              {attentionItems.slice(0, 5).map((item, i) => (
+              {attentionItems.slice(0, attentionLimit).map((item, i) => (
                 <Link
                   key={i}
                   to={item.href}
@@ -386,6 +386,15 @@ const InternalDashboard = () => {
                   <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                 </Link>
               ))}
+              {attentionItems.length > attentionLimit && (
+                <button
+                  type="button"
+                  onClick={() => setAttentionLimit(l => l + 5)}
+                  className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/40"
+                >
+                  Mostrar mais (+{Math.min(5, attentionItems.length - attentionLimit)})
+                </button>
+              )}
             </div>
           </div>
         ) : (
