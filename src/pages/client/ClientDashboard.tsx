@@ -6,11 +6,8 @@ import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/che
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
-import { DashboardTodayCard } from '@/components/client-dashboard/DashboardTodayCard';
-import { DashboardPendingActions } from '@/components/client-dashboard/DashboardPendingActions';
-import { DashboardNextAction } from '@/components/client-dashboard/DashboardNextAction';
+import { DashboardHeroCard } from '@/components/client-dashboard/DashboardHeroCard';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
-import { DashboardQuickAccess } from '@/components/client-dashboard/DashboardQuickAccess';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
@@ -175,19 +172,9 @@ const ClientDashboard = () => {
           </div>
         </motion.header>
 
-        <motion.div {...pageMotion} className="w-full">
-          <DashboardQuickAccess
-            activeProjects={activeProjects}
-            totalPendingApprovals={totalPendingApprovals}
-            totalDocuments={documents.length}
-          />
-        </motion.div>
-
         {spotlightProject ? (
           <motion.div {...pageMotion} className="w-full space-y-5">
-            <DashboardNextAction />
-            <DashboardTodayCard project={spotlightProject} />
-            <DashboardPendingActions />
+            <DashboardHeroCard project={spotlightProject} />
             <DashboardProjectSpotlight
               project={spotlightProject}
               otherProjects={otherProjects}
