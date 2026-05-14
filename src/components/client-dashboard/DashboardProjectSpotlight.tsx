@@ -41,19 +41,19 @@ function StageSegments({ stages }: { stages: Stage[] }) {
                 <div className="flex-1 flex flex-col gap-1.5 cursor-default group">
                   <div
                     className="w-full overflow-hidden transition-all duration-500"
-                    style={{ height: 6, borderRadius: 3, background: 'hsl(var(--border))' }}
+                    style={{ height: 8, borderRadius: 4, background: 'hsl(var(--border))' }}
                   >
                     <div
                       className="h-full transition-all duration-700"
                       style={{
                         width: showPartial ? `${progress}%` : effectiveStatus === 'pending' ? '0%' : '100%',
                         background: color,
-                        borderRadius: 3,
+                        borderRadius: 4,
                       }}
                     />
                   </div>
                   <span
-                    className="text-[9px] truncate transition-colors duration-150"
+                    className="text-[11px] truncate transition-colors duration-150"
                     style={{
                       color: effectiveStatus === 'in_progress'
                         ? 'hsl(var(--foreground))'
@@ -97,7 +97,7 @@ function InsightLine({ stages, progress, project }: { stages: Stage[]; progress:
 }
 
 /* ── Main Spotlight Card ── */
-function SpotlightCard({ project, now }: { project: Project; now: Date }) {
+function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { project: Project; now: Date; pendingApprovals?: number; approvalsHref?: string }) {
   const stages = getProjectStages(project.id);
   const progress = getProjectProgressWithChecklist(project.id);
   const daysLeft = differenceInCalendarDays(new Date(project.deadline), now);
@@ -109,7 +109,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
       {/* Header - project name + status + progress */}
       <div className="flex items-center justify-between px-5 pt-4 pb-4">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold text-foreground tracking-tight">
+          <h3 className="truncate text-[20px] font-semibold text-foreground tracking-tight">
             {project.name}
           </h3>
           {currentStage && (
@@ -133,7 +133,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
           </div>
           <Link
             to={`/client/projects/${project.id}`}
-            className="flex items-center justify-center bg-secondary border border-border rounded-[6px] hover:bg-accent transition-colors duration-150 h-8 w-8"
+            className="flex items-center justify-center bg-secondary border border-border rounded-[6px] hover:bg-accent transition-colors duration-150 min-h-11 min-w-11 md:h-8 md:w-8 md:min-h-0 md:min-w-0"
             aria-label="Abrir obra"
           >
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -149,19 +149,34 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
       {/* Footer - insight + deadline */}
       <div className="flex items-center justify-between bg-secondary/40 border-t border-border/60 px-5 py-3">
         <InsightLine stages={stages} progress={progress} project={project} />
-        <div className="flex items-center gap-1.5 shrink-0">
-          <Clock className="h-3 w-3 text-muted-foreground/60" />
-          <span
-            className={`font-mono-data tabular-nums text-[11px] font-semibold ${
-              daysLeft < 0
-                ? 'text-destructive'
-                : daysLeft < 30
-                  ? 'text-[hsl(var(--status-warning))]'
-                  : 'text-muted-foreground'
-            }`}
-          >
-            {daysLeft < 0 ? `${Math.abs(daysLeft)}d atrasado` : `${daysLeft}d restantes`}
-          </span>
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5">
+            {daysLeft < 0 ? (
+              <AlertTriangle className="h-3 w-3 text-destructive" />
+            ) : (
+              <Clock className="h-3 w-3 text-muted-foreground/60" />
+            )}
+            <span
+              className={`font-mono-data tabular-nums text-[11px] font-semibold ${
+                daysLeft < 0
+                  ? 'text-destructive'
+                  : daysLeft < 30
+                    ? 'text-[hsl(var(--status-warning))]'
+                    : 'text-muted-foreground'
+              }`}
+            >
+              {daysLeft < 0 ? `${Math.abs(daysLeft)}d acima do prazo` : `${daysLeft}d restantes`}
+            </span>
+          </div>
+          {pendingApprovals > 0 && approvalsHref && (
+            <Link
+              to={approvalsHref}
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background transition-opacity hover:opacity-90"
+            >
+              Revisar {pendingApprovals} {pendingApprovals > 1 ? 'aprovações' : 'aprovação'}
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          )}
         </div>
       </div>
     </div>
@@ -242,6 +257,9 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
 
 /* ── Export ── */
 export function DashboardProjectSpotlight({ project, otherProjects, now }: DashboardProjectSpotlightProps) {
+  // pendingApprovals/approvalsHref destructured below
+  return null as never;
+}
   return (
     <section className="space-y-2 w-full">
       <div className="flex items-center justify-between w-full">
