@@ -5,6 +5,7 @@ import { ptBR } from 'date-fns/locale';
 import {
   HelpCircle, ListChecks, FileText, Wrench, MapPin, MoreHorizontal,
   Plus, Loader2, Paperclip, X, Search, AlertTriangle, Inbox,
+  Circle, CheckCircle2, MinusCircle,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
@@ -51,11 +52,11 @@ const typeMeta: Record<TicketType, { label: string; icon: typeof HelpCircle }> =
   outro:         { label: 'Outro',            icon: MoreHorizontal },
 };
 
-const statusMeta: Record<TicketStatus, { label: string; tone: string }> = {
-  open:        { label: 'Aberto',       tone: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/5' },
-  in_progress: { label: 'Em andamento', tone: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/5' },
-  resolved:    { label: 'Resolvido',    tone: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5' },
-  closed:      { label: 'Fechado',      tone: 'border-border text-muted-foreground bg-secondary/40' },
+const statusMeta: Record<TicketStatus, { label: string; tone: string; icon: typeof Circle }> = {
+  open:        { label: 'Aberto',       tone: 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/5',           icon: Circle },
+  in_progress: { label: 'Em andamento', tone: 'border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/5',               icon: Loader2 },
+  resolved:    { label: 'Resolvido',    tone: 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5',   icon: CheckCircle2 },
+  closed:      { label: 'Fechado',      tone: 'border-border text-muted-foreground bg-secondary/40',                              icon: MinusCircle },
 };
 
 const fadeUp = {
@@ -422,7 +423,8 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
               )}
             </div>
             <div className="flex flex-col items-end gap-1 shrink-0">
-              <span className={cn('inline-flex items-center h-5 px-1.5 rounded-[4px] border text-[10px] font-semibold uppercase tracking-wider', status.tone)}>
+              <span className={cn('inline-flex items-center gap-1 h-5 px-1.5 rounded-[4px] border text-[10px] font-semibold uppercase tracking-wider', status.tone)}>
+                <status.icon className="h-2.5 w-2.5" aria-hidden />
                 {status.label}
               </span>
               <span className="text-[10px] text-muted-foreground tabular-nums">
