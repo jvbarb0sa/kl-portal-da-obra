@@ -9,44 +9,48 @@ import { DataProvider } from "@/components/DataProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
-// Lazy-loaded entry points (first load only)
+// Public / auth pages — lazy
 const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Activate = lazy(() => import("./pages/Activate"));
 const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 const Install = lazy(() => import("./pages/Install"));
+
+// Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
 const ClientLayout = lazy(() => import("./layouts/ClientLayout"));
 
-// Direct imports: no Suspense flicker on sub-route navigation
+// Eager: rota index pós-login (sem flicker no boot do portal)
 import InternalDashboard from "./pages/internal/InternalDashboard";
-import InternalProjects from "./pages/internal/InternalProjects";
-import InternalProjectDetail from "./pages/internal/InternalProjectDetail";
-import InternalProfile from "./pages/internal/InternalProfile";
-import InternalCosts from "./pages/internal/InternalCosts";
-import InternalTeam from "./pages/internal/InternalTeam";
-import InternalTimeline from "./pages/internal/InternalTimeline";
-import InternalUsers from "./pages/internal/InternalUsers";
-import InternalSettings from "./pages/internal/InternalSettings";
-import InternalClients from "./pages/internal/InternalClients";
-import InternalChat from "./pages/internal/InternalChat";
-import InternalAnalytics from "./pages/internal/InternalAnalytics";
-import InternalProjectFinancial from "./pages/internal/InternalProjectFinancial";
-import InternalAgenda from "./pages/internal/InternalAgenda";
-import InternalSocialHub from "./pages/internal/InternalSocialHub";
-import InternalDsAudit from "./pages/internal/InternalDsAudit";
 import ClientDashboard from "./pages/client/ClientDashboard";
-import ClientProjects from "./pages/client/ClientProjects";
-import ClientProjectDetail from "./pages/client/ClientProjectDetail";
-import ClientDocuments from "./pages/client/ClientDocuments";
-import ClientTeam from "./pages/client/ClientTeam";
-import ClientTimeline from "./pages/client/ClientTimeline";
-import ClientWeeklySummary from "./pages/client/ClientWeeklySummary";
-import ClientProfile from "./pages/client/ClientProfile";
-import ClientSettings from "./pages/client/ClientSettings";
-import ClientApprovalsPage from "./pages/client/ClientApprovalsPage";
-import ClientTickets from "./pages/client/ClientTickets";
+
+// Lazy: demais rotas — code-split por página, chunk fica em cache após o 1º acesso
+const InternalProjects = lazy(() => import("./pages/internal/InternalProjects"));
+const InternalProjectDetail = lazy(() => import("./pages/internal/InternalProjectDetail"));
+const InternalProfile = lazy(() => import("./pages/internal/InternalProfile"));
+const InternalCosts = lazy(() => import("./pages/internal/InternalCosts"));
+const InternalTeam = lazy(() => import("./pages/internal/InternalTeam"));
+const InternalTimeline = lazy(() => import("./pages/internal/InternalTimeline"));
+const InternalUsers = lazy(() => import("./pages/internal/InternalUsers"));
+const InternalSettings = lazy(() => import("./pages/internal/InternalSettings"));
+const InternalClients = lazy(() => import("./pages/internal/InternalClients"));
+const InternalChat = lazy(() => import("./pages/internal/InternalChat"));
+const InternalAnalytics = lazy(() => import("./pages/internal/InternalAnalytics"));
+const InternalProjectFinancial = lazy(() => import("./pages/internal/InternalProjectFinancial"));
+const InternalAgenda = lazy(() => import("./pages/internal/InternalAgenda"));
+const InternalSocialHub = lazy(() => import("./pages/internal/InternalSocialHub"));
+const InternalDsAudit = lazy(() => import("./pages/internal/InternalDsAudit"));
+const ClientProjects = lazy(() => import("./pages/client/ClientProjects"));
+const ClientProjectDetail = lazy(() => import("./pages/client/ClientProjectDetail"));
+const ClientDocuments = lazy(() => import("./pages/client/ClientDocuments"));
+const ClientTeam = lazy(() => import("./pages/client/ClientTeam"));
+const ClientTimeline = lazy(() => import("./pages/client/ClientTimeline"));
+const ClientWeeklySummary = lazy(() => import("./pages/client/ClientWeeklySummary"));
+const ClientProfile = lazy(() => import("./pages/client/ClientProfile"));
+const ClientSettings = lazy(() => import("./pages/client/ClientSettings"));
+const ClientApprovalsPage = lazy(() => import("./pages/client/ClientApprovalsPage"));
+const ClientTickets = lazy(() => import("./pages/client/ClientTickets"));
 
 
 const queryClient = new QueryClient();
