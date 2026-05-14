@@ -47,7 +47,7 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
             strokeWidth={1.8}
           />
           <div className="flex min-w-0 flex-col">
-            <span className="text-[10px] font-semibold uppercase leading-none tracking-[0.06em] text-muted-foreground/70">
+            <span className="text-[11px] font-medium text-muted-foreground">
               {label}
             </span>
             <span className={`mt-1 font-mono-data text-[18px] font-semibold leading-tight tabular-nums ${urgent ? 'text-primary' : 'text-foreground'}`}>
@@ -57,7 +57,7 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
         </div>
 
         {actionLabel ? (
-          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground transition-colors group-hover:text-foreground">
+          <span className="shrink-0 text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-foreground">
             {actionLabel}
           </span>
         ) : (
@@ -103,7 +103,7 @@ export function DashboardQuickAccess({
 
   return (
     <section className="flex w-full flex-col gap-2">
-      <h2 className="pl-0.5 text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
+      <h2 className="pl-0.5 text-[15px] font-semibold text-foreground">
         Acesso rápido
       </h2>
       <div

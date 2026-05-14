@@ -98,7 +98,7 @@ export function DashboardNextAction() {
   if (!rec) {
     return (
       <section className="space-y-2 w-full">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60">
+        <h2 className="text-[15px] font-semibold text-foreground">
           Próxima ação recomendada
         </h2>
         <div className="flex items-center gap-3 rounded-[6px] border border-border bg-card px-5 py-4">
@@ -123,7 +123,7 @@ export function DashboardNextAction() {
   return (
     <section className="space-y-2 w-full">
       <div className="flex items-center justify-between w-full">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.07em] text-muted-foreground/60 inline-flex items-center gap-1.5">
+        <h2 className="text-[15px] font-semibold text-foreground inline-flex items-center gap-1.5">
           <Sparkles className="h-3 w-3" /> Próxima ação recomendada
         </h2>
         {rec.meta && (

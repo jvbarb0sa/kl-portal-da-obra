@@ -72,7 +72,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
                 >
                   <cfg.Icon className={`h-4 w-4 shrink-0 mt-[2px] ${cfg.iconClass}`} strokeWidth={1.8} />
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                    <span className="text-[11px] font-medium text-muted-foreground/70">
                       {cfg.label}
                     </span>
                     <p className="truncate text-[13px] font-medium text-foreground mt-0.5">{item.title}</p>

@@ -52,7 +52,7 @@ export default function ClientProfile() {
         <div className="w-full max-w-full p-5 md:p-8 box-border space-y-4">
           <motion.div className="flex items-end justify-between border-b border-border pb-3" variants={fadeUp} initial="initial" animate="animate">
             <div>
-              <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Minha conta</h1>
+              <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Minha conta</h1>
               <p className="text-[12px] text-muted-foreground mt-0.5">{profileEmail || 'perfil pessoal'}</p>
             </div>
             <div className="flex">
