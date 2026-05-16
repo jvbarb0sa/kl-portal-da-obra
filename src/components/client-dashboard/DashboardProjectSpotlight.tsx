@@ -41,14 +41,14 @@ function StageSegments({ stages }: { stages: Stage[] }) {
                 <div className="flex-1 flex flex-col gap-1.5 cursor-default group">
                   <div
                     className="w-full overflow-hidden transition-all duration-500"
-                    style={{ height: 8, borderRadius: 4, background: 'hsl(var(--border))' }}
+                    style={{ height: 10, borderRadius: 5, background: 'hsl(var(--border))' }}
                   >
                     <div
                       className="h-full transition-all duration-700"
                       style={{
                         width: showPartial ? `${progress}%` : effectiveStatus === 'pending' ? '0%' : '100%',
                         background: color,
-                        borderRadius: 4,
+                        borderRadius: 5,
                       }}
                     />
                   </div>
