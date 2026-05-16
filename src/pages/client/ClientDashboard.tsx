@@ -154,13 +154,13 @@ const ClientDashboard = () => {
 
   return (
     <div className="min-h-full w-full bg-background">
-      <div className="flex w-full flex-col gap-5 p-5 md:p-7">
+      <div className="flex w-full flex-col gap-7 px-5 pt-6 pb-2 md:gap-5 md:p-7">
         <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
           <div className="min-w-0">
             <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
               Olá, {firstName}
             </h1>
-            <p className="mt-3 text-[13px] text-muted-foreground">
+            <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
               {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
               {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
               {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (

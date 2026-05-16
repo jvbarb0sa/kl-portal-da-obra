@@ -338,7 +338,7 @@ export default function ClientLayout() {
             </div>
           </header>
 
-          <main className="min-w-0 max-w-full flex-1 overflow-auto pb-20 md:pb-0">
+          <main className="min-w-0 max-w-full flex-1 overflow-auto pb-[calc(60px+env(safe-area-inset-bottom)+1.5rem)] md:pb-0">
             <PageTransition key={location.pathname}>
               <Outlet />
             </PageTransition>

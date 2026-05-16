@@ -165,7 +165,7 @@ const ClientProjects = () => {
   if (!ready) return <PageSkeleton variant="cards" />;
 
   return (
-    <div className="p-5 md:p-8 space-y-6">
+    <div className="px-5 pt-6 pb-2 space-y-7 md:p-8 md:space-y-6">
       {/* ═══ HEADER (editorial, sem hero inflado) ═══ */}
       <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
         <div>
@@ -260,10 +260,10 @@ const ClientProjects = () => {
               placeholder="Buscar obra…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 h-9 text-[13px] bg-card border-border placeholder:text-muted-foreground"
+              className="pl-9 h-11 text-[16px] md:h-9 md:text-[13px] bg-card border-border placeholder:text-muted-foreground"
             />
           </div>
-          <div className="flex gap-1 p-1 bg-muted border border-border rounded-[6px] w-max overflow-x-auto">
+          <div className="flex flex-wrap sm:flex-nowrap gap-1 p-1 bg-muted border border-border rounded-[6px] sm:w-max">
             {visibleTabs.map(t => {
               const isActive = tab === t.key;
               const isPendingHot = t.key === 'pending' && tabCounts[t.key] > 0;

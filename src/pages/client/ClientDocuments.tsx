@@ -85,12 +85,12 @@ const ClientDocuments = () => {
               placeholder="Buscar documento…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-8 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/60 rounded-[6px]"
+              className="pl-8 h-11 text-[16px] md:h-8 md:text-[13px] bg-card border-border placeholder:text-muted-foreground/60 rounded-[6px]"
             />
           </div>
           <div
             role="tablist"
-            className="inline-flex items-center h-8 p-0.5 bg-secondary/60 border border-border rounded-[6px] self-start sm:self-auto overflow-x-auto"
+            className="flex flex-wrap items-center gap-1 p-0.5 bg-secondary/60 border border-border rounded-[6px] self-start sm:self-auto sm:inline-flex sm:flex-nowrap sm:h-8"
           >
             {visibleTypes.map((t) => {
               const active = filter === t;
