@@ -144,15 +144,15 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
   return (
     <div className="bg-card overflow-hidden w-full rounded-[6px] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.08)] ring-1 ring-border/40">
       {/* Header - project name + status + progress */}
-      <div className="flex items-center justify-between px-5 pt-4 pb-4">
+      <div className="flex items-center justify-between px-6 pt-5 pb-5">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate t-display font-semibold text-foreground">
+          <h3 className="truncate text-[18px] leading-tight font-semibold text-foreground">
             {project.name}
           </h3>
           {currentStage && (
-            <div className="flex items-center gap-1.5 mt-1">
+            <div className="flex items-center gap-1.5 mt-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
-              <span className="t-micro text-muted-foreground">{currentStage.name}</span>
+              <span className="text-[12px] text-muted-foreground">{currentStage.name}</span>
             </div>
           )}
         </div>
@@ -160,7 +160,7 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
         <div className="flex items-center gap-3 shrink-0">
           {/* Activity-style progress ring */}
           <div className="flex flex-col items-center gap-1">
-            <ProgressRing progress={progress} />
+            <ProgressRing progress={progress} size={52} />
             <span className="t-micro text-muted-foreground/70 tabular-nums">
               {completedCount}/{stages.length}
             </span>
@@ -176,12 +176,12 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
       </div>
 
       {/* Stage segments - primary visualization */}
-      <div className="px-5 pb-4">
+      <div className="px-6 pb-5">
         <StageSegments stages={stages} />
       </div>
 
       {/* Footer - insight + deadline */}
-      <div className="flex items-center justify-between bg-secondary/40 border-t border-border/40 px-5 py-3">
+      <div className="flex items-center justify-between bg-secondary/40 border-t border-border/40 px-6 py-4">
         <InsightLine stages={stages} progress={progress} project={project} />
         <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-1.5">
@@ -234,12 +234,12 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
     >
       <Link
         to={`/client/projects/${project.id}`}
-        className="group block bg-card border border-border rounded-[6px] px-4 py-3 transition-colors duration-150 hover:bg-accent/40"
+        className="group block bg-card border border-border rounded-[6px] px-5 py-4 transition-colors duration-150 hover:bg-accent/40"
       >
-        <div className="flex items-center justify-between mb-2.5">
-          <h4 className="truncate t-body font-semibold text-foreground">{project.name}</h4>
+        <div className="flex items-center justify-between mb-3">
+          <h4 className="truncate text-[14px] font-semibold text-foreground">{project.name}</h4>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-foreground tabular-nums t-body font-semibold">
+            <span className="text-foreground tabular-nums text-[14px] font-semibold">
               {progress}%
             </span>
             <span
@@ -256,7 +256,7 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
           </div>
         </div>
         {/* Mini progress */}
-        <div className="flex gap-[2px] w-full mb-2">
+        <div className="flex gap-[2px] w-full mb-2.5">
           {stages.map(stage => {
             const p = getStageProgressWithChecklist(stage);
             const eff = p === 100 ? 'completed' : stage.status;
@@ -269,14 +269,14 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
                   ? 'bg-primary'
                   : 'bg-transparent';
             return (
-              <div key={stage.id} className="flex-1 h-[3px] rounded-[2px] bg-border overflow-hidden">
+              <div key={stage.id} className="flex-1 h-[4px] rounded-[2px] bg-border overflow-hidden">
                 <div className={`h-full transition-[width] duration-500 ${bgClass}`} style={{ width: fill }} />
               </div>
             );
           })}
         </div>
         {stageLabel && (
-          <div className="flex items-center gap-1.5 t-micro text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
             <span className={`h-1 w-1 rounded-full ${currentStage ? 'bg-primary' : 'bg-border'}`} aria-hidden />
             <span className="truncate">
               {currentStage ? 'Em andamento' : 'Próxima'}:{' '}
