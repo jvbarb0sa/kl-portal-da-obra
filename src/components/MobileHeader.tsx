@@ -13,10 +13,11 @@ export function MobileHeader({ children, className }: MobileHeaderProps) {
   return (
     <header
       className={cn(
-        'md:hidden sticky top-0 z-nav bg-card/95 backdrop-blur-lg border-b border-border transition-transform duration-300 ease-out',
-        hidden ? '-translate-y-full' : 'translate-y-0',
+        'md:hidden sticky top-0 z-nav bg-card/95 backdrop-blur-lg border-b border-border transition-opacity duration-200 ease-out',
+        hidden ? 'opacity-0 pointer-events-none' : 'opacity-100',
         className
       )}
+      style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
       {children}
     </header>

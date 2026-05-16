@@ -1,6 +1,5 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { useScrollDirection } from '@/hooks/useScrollDirection';
 import { Home, LayoutGrid, MoreHorizontal, ShieldCheck, User, Users, CalendarDays, LifeBuoy } from 'lucide-react';
 
 interface NavItem {
@@ -32,13 +31,11 @@ interface MobileBottomNavProps {
 export function MobileBottomNav({ portal }: MobileBottomNavProps) {
   const location = useLocation();
   const items = portal === 'internal' ? internalItems : clientItems;
-  const hidden = useScrollDirection();
 
   return (
     <nav
       className={cn(
-        'md:hidden fixed bottom-0 left-0 right-0 z-nav bg-card/95 backdrop-blur-lg border-t border-border transition-transform duration-300 ease-out',
-        hidden ? 'translate-y-full' : 'translate-y-0'
+        'md:hidden fixed bottom-0 left-0 right-0 z-nav bg-card/95 backdrop-blur-lg border-t border-border'
       )}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
