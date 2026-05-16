@@ -244,7 +244,7 @@ function InternalMobileHeader() {
   return (
     <MobileHeader>
       <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex-1" />
+        <img src={logoWhite} alt="KLIA Hub" className="h-5 w-auto" />
         <div className="flex items-center gap-2">
           <CommandPalette basePath="/internal" />
           <NotificationDropdown basePath="/internal" />
