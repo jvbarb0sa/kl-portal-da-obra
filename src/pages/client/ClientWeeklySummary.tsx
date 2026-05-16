@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
-import { addDays, endOfWeek, format, isWithinInterval, startOfWeek, subWeeks } from 'date-fns';
+import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, FileText, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, TrendingUp } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import {
   useProjectStore,
   getStoreProjects,
@@ -32,25 +33,32 @@ function SummaryBlock({
   icon: Icon,
   empty,
   children,
+  tone = 'default',
 }: {
   label: string;
   count: number;
   icon: typeof CheckCircle2;
   empty: string;
   children: React.ReactNode;
+  tone?: 'default' | 'priority';
 }) {
   return (
     <section className="space-y-2">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between px-0.5">
         <div className="flex items-center gap-2">
-          <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-          <h3 className="text-[12px] font-semibold text-foreground">{label}</h3>
+          <Icon className={cn('h-3.5 w-3.5', tone === 'priority' ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')} />
+          <h3 className="text-[12px] font-semibold tracking-tight text-foreground uppercase letter-spacing-wide" style={{ letterSpacing: '0.04em' }}>{label}</h3>
         </div>
-        <span className="text-[10px] text-muted-foreground/60">
+        <span className="text-[10px] tabular-nums text-muted-foreground/60">
           {count.toString().padStart(2, '0')}
         </span>
       </header>
-      <div className="overflow-hidden rounded-[6px] border border-border bg-card">
+      <div className={cn(
+        'overflow-hidden rounded-[6px] border bg-card',
+        tone === 'priority' && count > 0
+          ? 'border-amber-400/60 dark:border-amber-500/40 border-l-[3px] border-l-amber-500'
+          : 'border-border',
+      )}>
         {count === 0 ? (
           <p className="px-4 py-3 text-[11px] text-muted-foreground">{empty}</p>
         ) : (
