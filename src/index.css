@@ -822,6 +822,18 @@
   }
 }
 
+/* Hide scrollbar inside sidebar (Linear/Vercel pattern) */
+[data-sidebar],
+[data-sidebar] * {
+  scrollbar-width: none;
+}
+[data-sidebar]::-webkit-scrollbar,
+[data-sidebar] *::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none;
+}
+
 /* Smooth Collapsible Animations */
 [data-state="open"][data-radix-collapsible-content] {
   animation: collapsible-open 0.25s ease-out;
