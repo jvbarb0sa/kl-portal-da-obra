@@ -308,7 +308,9 @@ export default function ClientLayout() {
         <div className="flex min-w-0 max-w-full flex-1 flex-col">
           <MobileHeader>
             <div className="flex items-center justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <img src={logoWhite} alt="KLIA Hub" className="h-5 w-auto shrink-0" />
+                <span className="h-4 w-px bg-border" aria-hidden />
                 <p className="truncate text-[13px] font-semibold text-foreground">{currentSectionTitle}</p>
               </div>
               <div className="flex items-center gap-2">
