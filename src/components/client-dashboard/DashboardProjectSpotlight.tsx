@@ -41,14 +41,14 @@ function StageSegments({ stages }: { stages: Stage[] }) {
                 <div className="flex-1 flex flex-col gap-1.5 cursor-default group">
                   <div
                     className="w-full overflow-hidden transition-all duration-500"
-                    style={{ height: 8, borderRadius: 4, background: 'hsl(var(--border))' }}
+                    style={{ height: 10, borderRadius: 5, background: 'hsl(var(--border))' }}
                   >
                     <div
                       className="h-full transition-all duration-700"
                       style={{
                         width: showPartial ? `${progress}%` : effectiveStatus === 'pending' ? '0%' : '100%',
                         background: color,
-                        borderRadius: 4,
+                        borderRadius: 5,
                       }}
                     />
                   </div>
@@ -144,23 +144,23 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
   return (
     <div className="bg-card overflow-hidden w-full rounded-[6px] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.08)] ring-1 ring-border/40">
       {/* Header - project name + status + progress */}
-      <div className="flex items-center justify-between px-6 pt-5 pb-5">
+      <div className="flex items-center justify-between px-6 pt-7 pb-6">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[18px] leading-tight font-semibold text-foreground">
+          <h3 className="truncate text-[20px] leading-tight font-semibold text-foreground">
             {project.name}
           </h3>
           {currentStage && (
-            <div className="flex items-center gap-1.5 mt-1.5">
+            <div className="flex items-center gap-1.5 mt-2">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
-              <span className="text-[12px] text-muted-foreground">{currentStage.name}</span>
+              <span className="text-[13px] text-muted-foreground">{currentStage.name}</span>
             </div>
           )}
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
           {/* Activity-style progress ring */}
-          <div className="flex flex-col items-center gap-1">
-            <ProgressRing progress={progress} size={52} />
+          <div className="flex flex-col items-center gap-1.5">
+            <ProgressRing progress={progress} size={64} />
             <span className="t-micro text-muted-foreground/70 tabular-nums">
               {completedCount}/{stages.length}
             </span>
@@ -176,12 +176,12 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
       </div>
 
       {/* Stage segments - primary visualization */}
-      <div className="px-6 pb-5">
+      <div className="px-6 pb-7 pt-1">
         <StageSegments stages={stages} />
       </div>
 
       {/* Footer - insight + deadline */}
-      <div className="flex items-center justify-between bg-secondary/40 border-t border-border/40 px-6 py-4">
+      <div className="flex items-center justify-between bg-secondary/40 border-t border-border/40 px-6 py-5">
         <InsightLine stages={stages} progress={progress} project={project} />
         <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-1.5">
