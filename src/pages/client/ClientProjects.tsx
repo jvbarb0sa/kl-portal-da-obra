@@ -260,7 +260,7 @@ const ClientProjects = () => {
               placeholder="Buscar obra…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 h-9 text-[13px] bg-card border-border placeholder:text-muted-foreground"
+              className="pl-9 h-11 text-[16px] md:h-9 md:text-[13px] bg-card border-border placeholder:text-muted-foreground"
             />
           </div>
           <div className="flex flex-wrap sm:flex-nowrap gap-1 p-1 bg-muted border border-border rounded-[6px] sm:w-max">

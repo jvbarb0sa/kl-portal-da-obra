@@ -85,7 +85,7 @@ const ClientDocuments = () => {
               placeholder="Buscar documento…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-8 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/60 rounded-[6px]"
+              className="pl-8 h-11 text-[16px] md:h-8 md:text-[13px] bg-card border-border placeholder:text-muted-foreground/60 rounded-[6px]"
             />
           </div>
           <div
