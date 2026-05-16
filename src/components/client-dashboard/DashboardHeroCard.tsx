@@ -276,7 +276,7 @@ export function DashboardHeroCard({ project }: Props) {
             <Link
               key={l.label}
               to={l.href}
-              className={`group flex flex-1 items-center justify-center gap-1.5 px-3 py-2.5 t-caption font-medium text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground ${i > 0 ? 'border-l border-border/40' : ''}`}
+              className={`group flex flex-1 items-center justify-center gap-1.5 px-3 pt-[10px] pb-[10px] t-caption font-medium text-muted-foreground transition-colors hover:bg-accent/30 hover:text-foreground ${i > 0 ? 'border-l border-border/40' : ''}`}
             >
               <Icon className="h-3.5 w-3.5 text-muted-foreground/60 transition-colors group-hover:text-foreground" />
               {l.label}
