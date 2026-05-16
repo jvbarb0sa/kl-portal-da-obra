@@ -855,6 +855,71 @@
   .safe-area-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+
+  /* ─────────────────────────────────────────────────────────────
+   * Mobile manifesto utilities (Portal Cliente)
+   * Apple HIG: 44pt targets, 16px input font (no auto-zoom),
+   * safe-area respect, no horizontal scroll on controls.
+   * ───────────────────────────────────────────────────────────── */
+  .page-mobile {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+    padding-top: 1.5rem;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 1.5rem);
+  }
+  @media (min-width: 768px) {
+    .page-mobile {
+      padding: 2rem;
+    }
+  }
+
+  .section-block-mobile {
+    margin-top: 1.75rem;
+  }
+  @media (min-width: 768px) {
+    .section-block-mobile {
+      margin-top: 0;
+    }
+  }
+
+  .section-title-mobile {
+    font-size: 15px;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+    letter-spacing: -0.005em;
+    margin-bottom: 0.75rem;
+  }
+  @media (min-width: 768px) {
+    .section-title-mobile {
+      font-size: 14px;
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  /* Input mobile: 44pt height + 16px font to avoid iOS zoom */
+  .input-mobile {
+    height: 44px;
+    font-size: 16px;
+  }
+  @media (min-width: 768px) {
+    .input-mobile {
+      height: 36px;
+      font-size: 13px;
+    }
+  }
+
+  /* Segmented control that wraps instead of scrolling on mobile */
+  .segmented-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  @media (min-width: 640px) {
+    .segmented-wrap {
+      flex-wrap: nowrap;
+      gap: 0.25rem;
+    }
+  }
 }
 
 /* Keyframes */
