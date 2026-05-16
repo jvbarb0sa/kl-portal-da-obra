@@ -6,6 +6,7 @@ import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import logoWhite from '@/assets/logo-klia-white.svg';
+import { BrandLogo } from '@/components/BrandLogo';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import ClientTour from '@/components/ClientTour';
 import { useAuth } from '@/components/AuthProvider';
@@ -309,7 +310,7 @@ export default function ClientLayout() {
           <MobileHeader>
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex min-w-0 items-center gap-2.5">
-                <img src={logoWhite} alt="KLIA Hub" className="h-5 w-auto shrink-0" />
+                <BrandLogo className="h-5 w-auto shrink-0" />
                 <span className="h-4 w-px bg-border" aria-hidden />
                 <p className="truncate text-[13px] font-semibold text-foreground">{currentSectionTitle}</p>
               </div>
