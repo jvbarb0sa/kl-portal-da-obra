@@ -190,22 +190,29 @@ export default function ClientWeeklySummary() {
     pendingApprovals.length +
     nextSteps.length;
 
+  const advancedCount = stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length;
+
+  const kpis = [
+    { label: 'Depende de você', value: pendingApprovals.length, icon: ShieldCheck, tone: pendingApprovals.length > 0 ? 'priority' as const : 'neutral' as const, hint: pendingApprovals.length > 0 ? 'Aprovações pendentes' : 'Nada pendente' },
+    { label: 'Avançou', value: advancedCount, icon: CheckCircle2, tone: 'positive' as const, hint: advancedCount === 0 ? 'Sem entregas na janela' : `${stagesCompleted.length} etapa(s) · ${docsReleased.length} doc(s)` },
+    { label: 'Em andamento', value: stagesInProgress.length, icon: Activity, tone: 'neutral' as const, hint: stagesInProgress.length === 0 ? 'Sem execução ativa' : 'Etapas em execução' },
+    { label: 'Próximas etapas', value: nextSteps.length, icon: Flag, tone: 'neutral' as const, hint: nextSteps.length === 0 ? 'Nada planejado' : 'Por obra ativa' },
+  ];
+
   return (
-    <div className="p-5 md:p-8 space-y-4">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
-        <div>
+    <div className="p-5 md:p-8 space-y-6 max-w-[1400px] mx-auto">
+      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
+            <TrendingUp className="h-3 w-3" />
+            <span>{periodLabel}</span>
+          </div>
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Resumo semanal</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5">
-            {periodLabel} · {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })}
+          <p className="text-[12px] text-muted-foreground">
+            {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })} · <span className="tabular-nums text-foreground">{total}</span> {total === 1 ? 'item' : 'itens'} no período
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="text-[12px] text-muted-foreground">
-            <span className="tabular-nums text-foreground">{total}</span> {total === 1 ? 'item' : 'itens'}
-            <span className="text-muted-foreground/60"> · </span>
-            <span className="tabular-nums text-foreground">{pendingApprovals.length}</span> com você
-          </div>
-          <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setOffset(o => o + 1)}
@@ -223,11 +230,59 @@ export default function ClientWeeklySummary() {
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
-          </div>
         </div>
       </motion.div>
 
-      <SummaryBlock
+      {/* Executive strip */}
+      <motion.div {...fadeUp} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {kpis.map(k => {
+          const Icon = k.icon;
+          const toneDot = k.tone === 'priority' ? 'bg-amber-500' : k.tone === 'positive' ? 'bg-emerald-500' : 'bg-muted-foreground/40';
+          const toneText = k.tone === 'priority' ? 'text-amber-600 dark:text-amber-400' : k.tone === 'positive' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground';
+          return (
+            <div
+              key={k.label}
+              className={cn(
+                'rounded-[6px] border bg-card px-4 py-3.5',
+                k.tone === 'priority' && k.value > 0 ? 'border-l-[3px] border-l-amber-500 border-amber-400/60 dark:border-amber-500/40' : 'border-border',
+              )}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[11px] uppercase tracking-[0.04em] font-medium text-muted-foreground">{k.label}</p>
+                <Icon className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+              </div>
+              <p className="text-[26px] font-semibold tabular-nums tracking-tight leading-none mt-2 text-foreground">{k.value}</p>
+              <div className="flex items-center gap-1.5 mt-2">
+                <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', toneDot)} />
+                <p className={cn('text-[11px] leading-snug', toneText)}>{k.hint}</p>
+              </div>
+            </div>
+          );
+        })}
+      </motion.div>
+
+      {/* Two-column layout: priority left, context right */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="space-y-5">
+          <SummaryBlock
+            label="Depende de você"
+            count={pendingApprovals.length}
+            icon={ShieldCheck}
+            empty="Nada depende de você agora."
+            tone="priority"
+          >
+            {pendingApprovals.map(({ a, project }) => (
+              <Row
+                key={a.id}
+                primary={`Aprovação: ${a.title}`}
+                secondary={project!.name}
+                meta={format(new Date(a.created_at), "dd MMM", { locale: ptBR })}
+                href={`/client/projects/${a.project_id}?tab=approvals`}
+              />
+            ))}
+          </SummaryBlock>
+
+          <SummaryBlock
           label="O que avançou"
           count={stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length}
           icon={CheckCircle2}
@@ -260,9 +315,11 @@ export default function ClientWeeklySummary() {
               href={`/client/projects/${p.id}`}
             />
           ))}
-      </SummaryBlock>
+          </SummaryBlock>
+        </div>
 
-      <SummaryBlock
+        <div className="space-y-5">
+          <SummaryBlock
           label="O que está em andamento"
           count={stagesInProgress.length}
           icon={Activity}
@@ -277,26 +334,9 @@ export default function ClientWeeklySummary() {
               href={`/client/projects/${project.id}`}
             />
           ))}
-      </SummaryBlock>
+          </SummaryBlock>
 
-      <SummaryBlock
-          label="O que depende de você"
-          count={pendingApprovals.length}
-          icon={ShieldCheck}
-          empty="Nada depende de você agora."
-        >
-          {pendingApprovals.map(({ a, project }) => (
-            <Row
-              key={a.id}
-              primary={`Aprovação: ${a.title}`}
-              secondary={project!.name}
-              meta={format(new Date(a.created_at), "dd MMM", { locale: ptBR })}
-              href={`/client/projects/${a.project_id}?tab=approvals`}
-            />
-          ))}
-      </SummaryBlock>
-
-      <SummaryBlock
+          <SummaryBlock
           label="Próximos passos"
           count={nextSteps.length}
           icon={Flag}
@@ -311,7 +351,9 @@ export default function ClientWeeklySummary() {
               href={`/client/projects/${project.id}`}
             />
           ))}
-      </SummaryBlock>
+          </SummaryBlock>
+        </div>
+      </div>
     </div>
   );
 }
