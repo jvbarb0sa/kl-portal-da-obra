@@ -159,7 +159,7 @@ export default function ClientApprovalsPage() {
 
   return (
     <motion.div
-      className="p-5 md:p-8 space-y-5"
+      className="px-5 pt-6 pb-2 space-y-7 md:p-8 md:space-y-5"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: 'easeOut' } }}
     >
