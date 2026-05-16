@@ -10,6 +10,7 @@ import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import logoWhite from '@/assets/logo-klia-white.svg';
+import { BrandLogo } from '@/components/BrandLogo';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -244,7 +245,7 @@ function InternalMobileHeader() {
   return (
     <MobileHeader>
       <div className="flex items-center justify-between px-4 py-3">
-        <img src={logoWhite} alt="KLIA Hub" className="h-5 w-auto" />
+        <BrandLogo className="h-5 w-auto" />
         <div className="flex items-center gap-2">
           <CommandPalette basePath="/internal" />
           <NotificationDropdown basePath="/internal" />
