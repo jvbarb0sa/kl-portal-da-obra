@@ -90,7 +90,7 @@ const ClientDocuments = () => {
           </div>
           <div
             role="tablist"
-            className="inline-flex items-center h-8 p-0.5 bg-secondary/60 border border-border rounded-[6px] self-start sm:self-auto overflow-x-auto"
+            className="flex flex-wrap items-center gap-1 p-0.5 bg-secondary/60 border border-border rounded-[6px] self-start sm:self-auto sm:inline-flex sm:flex-nowrap sm:h-8"
           >
             {visibleTypes.map((t) => {
               const active = filter === t;
