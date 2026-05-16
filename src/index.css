@@ -132,26 +132,28 @@
     color-scheme: dark;
 
     /* === Surfaces (Layer 0–5) === */
-    --background: 220 10% 5%;
-    --surface-0: 220 10% 5%;
-    --surface-1: 220 9% 8%;
-    --surface-2: 220 8% 11%;
-    --surface-3: 220 8% 14%;
-    --surface-4: 220 8% 17%;
-    --surface-inset: 220 8% 6%;
-    --surface-raised: 220 8% 10%;
-    --surface-hover: 220 8% 13%;
-    --surface-pressed: 220 8% 9%;
+    /* Shell sobe para 7% para que a sidebar preta (0% 1%) seja
+       de fato assinatura — sem isso, sidebar e shell se fundem. */
+    --background: 220 10% 7%;
+    --surface-0: 220 10% 7%;
+    --surface-1: 220 9% 10%;
+    --surface-2: 220 8% 13%;
+    --surface-3: 220 8% 16%;
+    --surface-4: 220 8% 19%;
+    --surface-inset: 220 8% 8%;
+    --surface-raised: 220 8% 12%;
+    --surface-hover: 220 8% 15%;
+    --surface-pressed: 220 8% 11%;
     --surface-overlay: 220 12% 4%;
 
-    --card: 220 9% 8%;
+    --card: 220 9% 10%;
     --card-foreground: 210 10% 88%;
-    --popover: 220 8% 11%;
+    --popover: 220 8% 13%;
     --popover-foreground: 210 10% 88%;
-    --secondary: 220 8% 12%;
+    --secondary: 220 8% 14%;
     --secondary-foreground: 210 10% 88%;
-    --muted: 220 8% 10%;
-    --accent: 220 8% 15%;
+    --muted: 220 8% 12%;
+    --accent: 220 8% 17%;
     --accent-foreground: 210 10% 88%;
 
     /* === Text === */
@@ -174,15 +176,15 @@
     --primary-subtle: 8 42% 13%;
     --primary-muted-foreground: 8 84% 76%;
     --ring: 8 72% 62%;
-    --ring-offset: 220 10% 5%;
+    --ring-offset: 220 10% 7%;
 
     /* === Borders === */
-    --border-subtle: 220 7% 13%;
-    --border: 220 7% 17%;
-    --border-default: 220 7% 17%;
+    --border-subtle: 220 7% 15%;
+    --border: 220 8% 20%;
+    --border-default: 220 8% 20%;
     --border-strong: 8 72% 62%;
-    --hairline: 220 7% 16%;
-    --input: 220 8% 14%;
+    --hairline: 220 7% 17%;
+    --input: 220 8% 18%;
     --rim-light: 0 0% 100%;
     --edge-dark: 0 0% 0%;
 
@@ -223,25 +225,32 @@
     --chart-grid: 220 7% 18%;
 
     /* === Code === */
-    --code-background: 220 8% 7%;
+    --code-background: 220 8% 9%;
     --code-foreground: 210 10% 86%;
-    --code-border: 220 7% 16%;
+    --code-border: 220 7% 18%;
 
     /* === Tables === */
-    --table-header: 220 8% 9%;
-    --table-row: 220 8% 8%;
-    --table-row-alt: 220 8% 9%;
-    --table-row-hover: 220 8% 12%;
+    --table-header: 220 8% 11%;
+    --table-row: 220 8% 10%;
+    --table-row-alt: 220 8% 11%;
+    --table-row-hover: 220 8% 14%;
     --table-row-selected: 8 48% 18%;
 
     --overlay: 220 22% 2%;
     --selection: 8 72% 62%;
 
-    /* === Shadows flagship (depth, not decoration) === */
+    /* === Shadows flagship (3 camadas: rim-light + ring + drop) ===
+       Antes era só `0 0 0 1px` — cards viravam fantasmas.
+       Agora: inset rim no topo (luz reflexa) + borda definida +
+       drop sutil para destacar do shell. */
     --shadow-card:
-      0 0 0 1px hsl(220 10% 17% / 0.90);
+      inset 0 1px 0 hsl(0 0% 100% / 0.035),
+      0 0 0 1px hsl(220 8% 20% / 0.92),
+      0 1px 2px hsl(0 0% 0% / 0.35);
     --shadow-card-hover:
-      0 0 0 1px hsl(220 10% 20% / 1);
+      inset 0 1px 0 hsl(0 0% 100% / 0.045),
+      0 0 0 1px hsl(220 8% 26% / 1),
+      0 8px 24px -12px hsl(0 0% 0% / 0.55);
     --shadow-popover:
       0 0 0 1px hsl(0 0% 100% / 0.06),
       0 1px 0 hsl(0 0% 100% / 0.04) inset,
@@ -259,16 +268,18 @@
       0 0 0 1px hsl(0 0% 100% / 0.07),
       0 30px 90px -26px hsl(0 0% 0% / 0.84);
 
-    /* === Sidebar (KL signature: near-black, anchored) === */
+    /* === Sidebar (KL signature: near-black, anchored) ===
+       MANTIDO: cor é assinatura da marca. Só a borda direita
+       sobe para 0% 14% — separação visível do shell. */
     --sidebar-background: 0 0% 1%;
     --sidebar-foreground: 214 8% 72%;
     --sidebar-primary: 8 72% 62%;
     --sidebar-primary-foreground: 220 15% 8%;
-    --sidebar-accent: 220 9% 9%;
+    --sidebar-accent: 220 9% 11%;
     --sidebar-accent-foreground: 210 10% 88%;
-    --sidebar-border: 0 0% 8%;
-    --sidebar-hover: 220 9% 7%;
-    --sidebar-active: 220 9% 9%;
+    --sidebar-border: 0 0% 14%;
+    --sidebar-hover: 0 0% 6%;
+    --sidebar-active: 220 9% 11%;
     --sidebar-ring: 8 72% 62%;
     --navy-bubble-border: 220 10% 18%;
   }
