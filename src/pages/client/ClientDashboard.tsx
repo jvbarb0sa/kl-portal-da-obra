@@ -154,20 +154,35 @@ const ClientDashboard = () => {
 
   return (
     <div className="min-h-full w-full bg-background">
-      <div className="flex w-full flex-col gap-7 px-5 pt-6 pb-2 md:gap-5 md:p-7">
+      <div className="flex w-full flex-col gap-5 px-5 pt-6 pb-2 md:gap-5 md:p-7">
         <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
+            <h1 className="text-[22px] font-semibold tracking-[-0.01em] leading-tight text-foreground md:text-[28px] md:tracking-[-0.02em] md:leading-none">
               Olá, {firstName}
             </h1>
-            <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-              {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
-              {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
-              {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (
-                <> · próx. prazo {nearestDeadline.daysLeft}d</>
-              )}
-              {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                <> · <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]"><AlertTriangle className="h-3 w-3" />{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span></>
+            <p className="mt-2 text-[12px] leading-snug text-muted-foreground md:mt-3 md:text-[13px] md:leading-relaxed">
+              <span className="md:hidden">
+                {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
+              </span>
+              <span className="hidden md:inline">
+                {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
+                {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
+                {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (
+                  <> · próx. prazo {nearestDeadline.daysLeft}d</>
+                )}
+                {nearestDeadline && nearestDeadline.daysLeft < 0 && (
+                  <> · <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]"><AlertTriangle className="h-3 w-3" />{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span></>
+                )}
+              </span>
+              {(totalPendingApprovals > 0 || (nearestDeadline && (nearestDeadline.daysLeft < 0 || nearestDeadline.daysLeft <= 14))) && (
+                <span className="mt-1 block md:hidden">
+                  {totalPendingApprovals > 0 && <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span>}
+                  {totalPendingApprovals > 0 && nearestDeadline && (nearestDeadline.daysLeft < 0 || nearestDeadline.daysLeft <= 14) && ' · '}
+                  {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && <>próx. prazo {nearestDeadline.daysLeft}d</>}
+                  {nearestDeadline && nearestDeadline.daysLeft < 0 && (
+                    <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]"><AlertTriangle className="h-3 w-3" />{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span>
+                  )}
+                </span>
               )}
             </p>
           </div>
@@ -176,13 +191,15 @@ const ClientDashboard = () => {
         {spotlightProject ? (
           <motion.div {...pageMotion} className="w-full space-y-5">
             <DashboardHeroCard project={spotlightProject} />
-            <DashboardProjectSpotlight
-              project={spotlightProject}
-              otherProjects={otherProjects}
-              now={now}
-              pendingApprovals={totalPendingApprovals}
-              approvalsHref={approvalsHref}
-            />
+            <div className="hidden md:block">
+              <DashboardProjectSpotlight
+                project={spotlightProject}
+                otherProjects={otherProjects}
+                now={now}
+                pendingApprovals={totalPendingApprovals}
+                approvalsHref={approvalsHref}
+              />
+            </div>
           </motion.div>
         ) : (
           <motion.section {...pageMotion} className="w-full space-y-2">
@@ -194,34 +211,38 @@ const ClientDashboard = () => {
             <div className="overflow-hidden rounded-[6px] border border-border bg-card">
               <div className="flex items-start justify-between gap-6 border-b border-border/60 px-5 py-4">
                 <div className="min-w-0">
-                  <h3 className="text-[15px] font-semibold tracking-tight text-foreground">
+                  <h3 className="text-[14px] font-semibold tracking-tight text-foreground md:text-[15px]">
                     Nenhuma obra ativa no momento
                   </h3>
-                  <p className="mt-1 max-w-[620px] text-[12px] leading-6 text-muted-foreground">
+                  <p className="mt-1 hidden max-w-[620px] text-[12px] leading-6 text-muted-foreground md:block">
                     O portal continua centralizando documentos, aprovações e histórico de relacionamento. Assim que uma nova obra for vinculada, ela aparece aqui com o mesmo HUD refinado.
+                  </p>
+                  <p className="mt-1 text-[12px] leading-snug text-muted-foreground md:hidden">
+                    Assim que uma obra for vinculada, ela aparece aqui.
                   </p>
                 </div>
                 <div className="shrink-0 text-[11px] text-muted-foreground">
                   {documents.length} docs · {allCalls.length} chamadas
                 </div>
               </div>
-              <div className="grid gap-px bg-border md:grid-cols-3">
+              <div className="divide-y divide-border md:grid md:grid-cols-3 md:gap-px md:divide-y-0 md:bg-border">
                 {emptyPanelLinks.map(({ title, subtitle, href, icon: Icon }) => (
                   <Link
                     key={title}
                     to={href}
-                    className="group bg-card px-5 py-4 transition-colors hover:bg-accent/40"
+                    className="group flex items-center justify-between gap-3 bg-card px-5 py-3 transition-colors hover:bg-accent/40 md:block md:py-4"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <Icon className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-[13px] font-semibold text-foreground">{title}</span>
-                      </div>
+                    <div className="flex items-center gap-2.5">
+                      <Icon className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-[13px] font-semibold text-foreground">{title}</span>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:hidden" />
+                    <div className="hidden items-center justify-between gap-3 md:flex">
+                      <p className="mt-2 max-w-[32ch] text-[11px] leading-5 text-muted-foreground">
+                        {subtitle}
+                      </p>
                       <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                     </div>
-                    <p className="mt-2 max-w-[32ch] text-[11px] leading-5 text-muted-foreground">
-                      {subtitle}
-                    </p>
                   </Link>
                 ))}
               </div>
@@ -235,10 +256,10 @@ const ClientDashboard = () => {
 
         <motion.div {...pageMotion} className="w-full">
           <div className="overflow-hidden rounded-[6px] border border-border bg-card">
-            <div className="flex items-center justify-between px-5 pb-3 pt-4">
+            <div className="flex items-center justify-between px-5 pb-3 pt-4 md:pb-3 md:pt-4">
               <div className="flex items-center gap-2">
                 <GanttChart className="h-3.5 w-3.5 text-muted-foreground" />
-                <h3 className="text-[15px] font-semibold text-foreground">Cronograma</h3>
+                <h3 className="text-[14px] font-semibold text-foreground md:text-[15px]">Cronograma</h3>
               </div>
               <Link
                 to="/client/timeline"
@@ -248,7 +269,7 @@ const ClientDashboard = () => {
               </Link>
             </div>
             <Separator />
-            <div className="px-5 py-5">
+            <div className="px-5 py-4 md:py-5">
               {activeProjects.length > 0 ? (
                 <MiniGantt
                   items={activeProjects.map(p => ({
