@@ -12,6 +12,7 @@ import { useTheme } from 'next-themes';
 import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } from 'lucide-react';
 import { useGsapContext } from '@/hooks/useGsap';
 import { gsap } from '@/lib/gsapSetup';
+import PixelBlast from '@/components/visuals/PixelBlast';
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
