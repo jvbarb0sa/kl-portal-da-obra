@@ -13,7 +13,6 @@ import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } 
 import { useGsapContext } from '@/hooks/useGsap';
 import { gsap } from '@/lib/gsapSetup';
 import PixelBlast from '@/components/visuals/PixelBlast';
-import DecryptedText from '@/components/visuals/DecryptedText';
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
@@ -265,17 +264,7 @@ const Login = () => {
             <img src={logoWhite} alt="KLIA Hub" className="h-9" />
           </div>
           <h1 className="font-display text-3xl font-semibold text-white tracking-tight mb-4">
-            <DecryptedText
-              text="Centro de controle da sua obra."
-              animateOn="view"
-              sequential
-              revealDirection="start"
-              speed={45}
-              useOriginalCharsOnly={false}
-              parentClassName="inline-block"
-              className="text-white"
-              encryptedClassName="text-white/40"
-            />
+            Centro de controle da sua obra.
           </h1>
           <p className="text-white/60 leading-relaxed">
             Acompanhe cada etapa do seu projeto. Acesse documentos, prazos e atualizações em um só lugar.
