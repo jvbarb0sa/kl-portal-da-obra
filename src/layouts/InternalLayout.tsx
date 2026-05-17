@@ -24,20 +24,32 @@ import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
+];
+
+const operacaoItems = [
   { title: 'Projetos', url: '/internal/projects', icon: HardHat, badgeKey: 'projects' as const },
+  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
+  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
   { title: 'Custos', url: '/internal/costs', icon: Calculator },
 ];
 
-const gestaoItems = [
-  { title: 'Equipe', url: '/internal/team', icon: Users },
+const comunicacaoItems = [
   { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
-  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
-  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
-  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
-  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
-  { title: 'Social HUB', url: '/internal/social-hub', icon: Megaphone },
+  { title: 'Equipe', url: '/internal/team', icon: Users },
+  { title: 'Social Hub', url: '/internal/social-hub', icon: Megaphone },
+];
+
+const ferramentasItems = [
   { title: 'Criador de propostas', url: '/internal/proposals', icon: FileText },
   { title: 'Leitor de projetos', url: '/internal/project-reader', icon: BookOpen },
+];
+
+const inteligenciaItems = [
+  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
+];
+
+const administracaoItems = [
+  { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
@@ -49,17 +61,28 @@ function shouldShowSocialHubNewTag() {
 
 type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
 
-function MenuBadge({ count }: { count: number }) {
+function MenuBadge({ count, accent = false }: { count: number; accent?: boolean }) {
   if (!count) return null;
+  if (accent) {
+    // Pendência operacional real (ex.: mensagens não lidas)
+    return (
+      <span
+        className="ml-auto flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums"
+        style={{
+          height: 18, minWidth: 22, borderRadius: 9, padding: '0 6px',
+          backgroundColor: '#e8472a',
+          color: '#fff',
+        }}
+      >
+        {count > 99 ? '99+' : count}
+      </span>
+    );
+  }
+  // Contador neutro (não é pendência) — peso visual reduzido
   return (
     <span
-      className="ml-auto flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums"
-      style={{
-        height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
-        backgroundColor: 'rgba(232,71,42,0.85)',
-        color: '#fff',
-        border: '1px solid rgba(232,71,42,0.4)',
-      }}
+      className="ml-auto text-[10px] font-medium leading-none tabular-nums tracking-wide"
+      style={{ color: 'rgba(255,255,255,0.38)' }}
     >
       {count > 99 ? '99+' : count}
     </span>
@@ -70,7 +93,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
   const location = useLocation();
   const { user } = useAuth();
   const isActive = location.pathname === item.url || location.pathname.startsWith(item.url + '/');
-  const isSocialHub = item.title === 'Social HUB';
+  const isSocialHub = item.title === 'Social Hub';
   const normalizedEmail = normalizeEmail(user?.email);
   const socialHubRestricted = isSocialHub && !canAccessSocialHub(normalizedEmail);
   const showSocialHubNewTag = isSocialHub && !socialHubRestricted && shouldShowSocialHubNewTag();
@@ -109,7 +132,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
               new
             </span>
           )}
-          {!collapsed && badgeCount !== undefined && <MenuBadge count={badgeCount} />}
+          {!collapsed && badgeCount !== undefined && <MenuBadge count={badgeCount} accent={badgeAccent} />}
         </NavLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -122,6 +145,19 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
           <TooltipTrigger asChild>{navContent}</TooltipTrigger>
           <TooltipContent side="right" className="text-xs max-w-[220px]">
             Acesso restrito. Disponível apenas para usuários autorizados.
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
+
+  if (collapsed) {
+    return (
+      <TooltipProvider delayDuration={200}>
+        <Tooltip>
+          <TooltipTrigger asChild>{navContent}</TooltipTrigger>
+          <TooltipContent side="right" className="text-xs">
+            {item.title}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -175,43 +211,53 @@ function InternalSidebar() {
       </div>
       <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 
-      <SidebarContent className="pt-2">
+      <SidebarContent className="pt-1">
         <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <div className="mx-5 my-2 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
-        <NavSection label="Gestão" items={gestaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Operação" items={operacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Ferramentas" items={ferramentasItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Inteligência" items={inteligenciaItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        <NavSection label="Administração" items={administracaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
       </SidebarContent>
 
-      {/* Footer */}
-      <div className="mt-auto">
-        {/* Profile block */}
-        <div className="mx-3 mb-1" style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+      {/* Footer / área de conta */}
+      <div className="mt-auto px-3 pb-3 pt-3">
+        <div
+          className="rounded-[8px] overflow-hidden"
+          style={{
+            background: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.06)',
+          }}
+        >
+          {/* Profile */}
           <Link
             to="/internal/profile"
-            className={`flex items-center gap-3 px-3 py-3 rounded-md transition-colors hover:bg-[rgba(255,255,255,0.06)] ${collapsed ? 'justify-center px-2' : ''}`}
+            className={`flex items-center gap-3 px-2.5 py-2.5 transition-colors hover:bg-[rgba(255,255,255,0.04)] ${collapsed ? 'justify-center px-2' : ''}`}
           >
-            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-9 w-9 rounded-md" initialsClassName="text-[11px]" />
+            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-8 w-8 rounded-md" initialsClassName="text-[11px]" />
             {!collapsed && (
-              <div className="min-w-0 text-left">
-                <p className="text-[13px] font-semibold text-white truncate leading-tight">{profile?.full_name || 'Usuário'}</p>
-                <p className="text-[11px] truncate leading-tight mt-0.5" style={{ color: 'rgba(255,255,255,0.5)' }}>{profile?.title || ''}</p>
+              <div className="min-w-0 text-left flex-1">
+                <p className="text-[12.5px] font-semibold text-white truncate leading-tight">{profile?.full_name || 'Usuário'}</p>
+                <p className="text-[10.5px] truncate leading-tight mt-0.5" style={{ color: 'rgba(255,255,255,0.45)' }}>{profile?.title || 'Conta'}</p>
               </div>
             )}
           </Link>
-        </div>
 
-        {/* Actions block */}
-        <div className={`mx-3 px-0 py-1.5 space-y-0.5 ${collapsed ? '' : ''}`} style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-          <SidebarMenu>
-            <PortalSwitcher collapsed={collapsed} />
-            <SidebarMenuItem className="mx-0">
+          <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }} />
+
+          {/* Account actions */}
+          <div className="px-1 py-1 space-y-0.5">
+            <SidebarMenu>
+              <PortalSwitcher collapsed={collapsed} />
+              <SidebarMenuItem className="mx-0">
               <SidebarMenuButton asChild>
                 <NavLink
                   to="/internal/settings"
-                  className="flex items-center gap-2.5 px-3 py-[6px] rounded-md text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
+                  className="flex items-center gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white"
                   activeClassName=""
-                  style={{ color: 'rgba(255,255,255,0.6)' }}
+                  style={{ color: 'rgba(255,255,255,0.55)' }}
                 >
-                  <Settings className="h-[18px] w-[18px]" style={{ opacity: 0.85 }} />
+                  <Settings className="h-[15px] w-[15px]" style={{ opacity: 0.8 }} />
                   {!collapsed && <span>Configurações</span>}
                 </NavLink>
               </SidebarMenuButton>
@@ -223,18 +269,19 @@ function InternalSidebar() {
                     await signOut();
                     window.location.href = '/login';
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-[6px] rounded-md text-[13px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
-                  style={{ color: 'rgba(255,255,255,0.6)' }}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white"
+                  style={{ color: 'rgba(255,255,255,0.55)' }}
                 >
-                  <LogOut className="h-[18px] w-[18px]" style={{ opacity: 0.85 }} />
+                  <LogOut className="h-[15px] w-[15px]" style={{ opacity: 0.8 }} />
                   {!collapsed && <span>Sair</span>}
                 </button>
               </SidebarMenuButton>
             </SidebarMenuItem>
-          </SidebarMenu>
+            </SidebarMenu>
+          </div>
         </div>
         {!collapsed && (
-          <div className="text-[10px] text-left pb-3 pt-2 px-5 tracking-wide" style={{ color: 'rgba(255,255,255,0.35)' }}>
+          <div className="text-[10px] text-left pt-2 px-1 tracking-wide" style={{ color: 'rgba(255,255,255,0.3)' }}>
             Desenvolvido por FCS-STUDIO
           </div>
         )}
