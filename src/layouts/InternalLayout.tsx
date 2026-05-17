@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
@@ -36,6 +36,8 @@ const gestaoItems = [
   { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
   { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
   { title: 'Social HUB', url: '/internal/social-hub', icon: Megaphone },
+  { title: 'Criador de propostas', url: '/internal/proposals', icon: FileText },
+  { title: 'Leitor de projetos', url: '/internal/project-reader', icon: BookOpen },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
 ];
 
