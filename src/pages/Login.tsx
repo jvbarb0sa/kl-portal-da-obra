@@ -240,6 +240,24 @@ const Login = () => {
     <div className="min-h-screen bg-background flex">
       {/* Left: branding (desktop) */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#020202] items-center justify-center p-16 relative overflow-hidden">
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <PixelBlast
+            variant="square"
+            pixelSize={2}
+            color="#e8472a"
+            patternScale={2}
+            patternDensity={0.65}
+            pixelSizeJitter={0}
+            enableRipples
+            rippleSpeed={0.4}
+            rippleThickness={0.12}
+            rippleIntensityScale={1.5}
+            liquid={false}
+            speed={0.5}
+            edgeFade={0.25}
+            transparent
+          />
+        </div>
         <div className="max-w-md relative z-10">
           <div className="flex items-center gap-3 mb-8">
             <img src={logoWhite} alt="KLIA Hub" className="h-9" />
