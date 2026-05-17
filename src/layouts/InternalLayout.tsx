@@ -1,4 +1,5 @@
 import { Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { PageTransition } from '@/components/PageTransition';
 import InternalOnboarding from '@/components/InternalOnboarding';
 import { useAuth } from '@/components/AuthProvider';
@@ -194,23 +195,25 @@ function InternalSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
-      {/* Logo */}
+      {/* Logo (fixo) */}
       <div className="flex items-center px-[18px] py-6 pb-5 shrink-0">
         <img src={logoWhite} alt="KLIA Hub" className={collapsed ? "h-5" : "h-6"} />
       </div>
-      <div className="mx-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
+      <div className="mx-3 border-b shrink-0" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 
-      <SidebarContent className="pt-1">
-        <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Operação" items={operacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Ferramentas" items={ferramentasItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Inteligência" items={inteligenciaItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-        <NavSection label="Administração" items={administracaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-      </SidebarContent>
+      <ScrollableNav>
+        <SidebarContent className="pt-1 kl-sidebar-scroll">
+          <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+          <NavSection label="Operação" items={operacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+          <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+          <NavSection label="Ferramentas" items={ferramentasItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+          <NavSection label="Inteligência" items={inteligenciaItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+          <NavSection label="Administração" items={administracaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+        </SidebarContent>
+      </ScrollableNav>
 
-      {/* Footer / área de conta */}
-      <div className="mt-auto px-3 pb-3 pt-3">
+      {/* Footer / área de conta (fixo) */}
+      <div className="shrink-0 px-3 pb-3 pt-3 border-t" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
         <div
           className="rounded-[8px] overflow-hidden"
           style={{
