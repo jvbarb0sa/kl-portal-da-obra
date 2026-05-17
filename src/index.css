@@ -989,7 +989,7 @@
 .kl-sidebar-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.25) rgba(255, 255, 255, 0.06);
-  padding-right: 6px;
+  padding-right: 12px;
 }
 .kl-sidebar-scroll::-webkit-scrollbar {
   width: 10px;
