@@ -241,7 +241,15 @@ const Login = () => {
     <div className="min-h-screen bg-background flex">
       {/* Left: branding (desktop) */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#020202] items-center justify-center p-16 relative overflow-hidden">
-        <div className="absolute inset-0 z-0 pointer-events-none">
+        <div
+          className="absolute inset-0 z-0 pointer-events-none"
+          style={{
+            WebkitMaskImage:
+              'radial-gradient(ellipse 38% 45% at 50% 50%, transparent 0%, transparent 55%, #000 95%)',
+            maskImage:
+              'radial-gradient(ellipse 38% 45% at 50% 50%, transparent 0%, transparent 55%, #000 95%)',
+          }}
+        >
           <PixelBlast
             variant="square"
             pixelSize={2}
@@ -260,15 +268,6 @@ const Login = () => {
           />
         </div>
         <div className="max-w-md relative z-10">
-          {/* Mask: keeps PixelBlast from interfering with the text area */}
-          <div
-            aria-hidden
-            className="absolute -inset-x-12 -inset-y-10 -z-[1] pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, #020202 0%, rgba(2,2,2,0.92) 45%, rgba(2,2,2,0.6) 70%, rgba(2,2,2,0) 100%)',
-            }}
-          />
           <div className="flex items-center gap-3 mb-8">
             <img src={logoWhite} alt="KLIA Hub" className="h-9" />
           </div>
