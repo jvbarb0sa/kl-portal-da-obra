@@ -61,28 +61,17 @@ function shouldShowSocialHubNewTag() {
 
 type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
 
-function MenuBadge({ count, accent = false }: { count: number; accent?: boolean }) {
+function MenuBadge({ count }: { count: number; accent?: boolean }) {
   if (!count) return null;
-  if (accent) {
-    // Pendência operacional real (ex.: mensagens não lidas)
-    return (
-      <span
-        className="ml-auto flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums"
-        style={{
-          height: 18, minWidth: 22, borderRadius: 9, padding: '0 6px',
-          backgroundColor: '#e8472a',
-          color: '#fff',
-        }}
-      >
-        {count > 99 ? '99+' : count}
-      </span>
-    );
-  }
-  // Contador neutro (não é pendência) — peso visual reduzido
   return (
     <span
-      className="ml-auto text-[10px] font-medium leading-none tabular-nums tracking-wide"
-      style={{ color: 'rgba(255,255,255,0.38)' }}
+      className="ml-auto flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums"
+      style={{
+        height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
+        backgroundColor: 'rgba(232,71,42,0.85)',
+        color: '#fff',
+        border: '1px solid rgba(232,71,42,0.4)',
+      }}
     >
       {count > 99 ? '99+' : count}
     </span>
