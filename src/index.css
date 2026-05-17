@@ -988,7 +988,7 @@
 /* Sidebar interna KLIA HUB: scrollbar fina e visível */
 .kl-sidebar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) rgba(255, 255, 255, 0.06);
+  scrollbar-color: rgba(255, 255, 255, 0.3) rgba(255, 255, 255, 0.06);
   padding-right: 12px;
 }
 .kl-sidebar-scroll::-webkit-scrollbar {
@@ -999,7 +999,7 @@
   border-radius: 8px;
 }
 .kl-sidebar-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: rgba(255, 255, 255, 0.3);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: padding-box;
