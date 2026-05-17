@@ -180,6 +180,56 @@ function NavSection({ label, items, collapsed, badgeCounts }: { label: string; i
   );
 }
 
+function ScrollableNav({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [topFade, setTopFade] = useState(false);
+  const [bottomFade, setBottomFade] = useState(false);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    // The actual scroller is the SidebarContent child
+    const scroller = root.querySelector<HTMLElement>('[data-sidebar="content"]') ?? root.firstElementChild as HTMLElement | null;
+    if (!scroller) return;
+
+    const update = () => {
+      const { scrollTop, scrollHeight, clientHeight } = scroller;
+      setTopFade(scrollTop > 4);
+      setBottomFade(scrollTop + clientHeight < scrollHeight - 4);
+    };
+    update();
+    scroller.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(scroller);
+    return () => {
+      scroller.removeEventListener('scroll', update);
+      ro.disconnect();
+    };
+  }, []);
+
+  return (
+    <div ref={ref} className="relative flex-1 min-h-0 flex flex-col">
+      {children}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-0 right-0 top-0 h-6 transition-opacity duration-200"
+        style={{
+          opacity: topFade ? 1 : 0,
+          background: 'linear-gradient(to bottom, hsl(var(--sidebar-background)) 0%, hsl(var(--sidebar-background) / 0) 100%)',
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-0 right-0 bottom-0 h-8 transition-opacity duration-200"
+        style={{
+          opacity: bottomFade ? 1 : 0,
+          background: 'linear-gradient(to top, hsl(var(--sidebar-background)) 0%, hsl(var(--sidebar-background) / 0) 100%)',
+        }}
+      />
+    </div>
+  );
+}
+
 function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
