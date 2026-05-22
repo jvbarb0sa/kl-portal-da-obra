@@ -1,48 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Client, TeamMember, Project, Stage, ChecklistItem, Update, Comment, ProjectDocument, Call, Cost } from '@/types';
+import type { Tables } from '@/integrations/supabase/types';
 
-interface DbProject {
-  id: string;
-  name: string;
-  client_id: string;
-  status: string;
-  current_stage_id: string | null;
-  start_date: string;
-  deadline: string;
-  budget: number;
-  spent: number;
-  description: string;
-  address: string | null;
-  cep: string | null;
-  city: string | null;
-  state: string | null;
-  neighborhood: string | null;
-  latitude: number | null;
-  longitude: number | null;
-}
-
-interface DbStage {
-  id: string;
-  project_id: string;
-  name: string;
-  order: number;
-  status: string;
-  leader_id: string;
-  member_ids: string[];
-  start_date: string;
-  end_date: string;
-  progress: number;
-}
-
-interface DbChecklistItem {
-  id: string;
-  stage_id: string;
-  label: string;
-  completed: boolean;
-  completed_at: string | null;
-  order: number;
-}
+type DbProject = Tables<'projects'>;
+type DbStage = Tables<'stages'>;
+type DbChecklistItem = Tables<'checklist_items'>;
 
 function mapProject(p: DbProject): Project {
   return {
@@ -88,7 +51,7 @@ export function useClientsQuery() {
     queryFn: async (): Promise<Client[]> => {
       const { data, error } = await supabase.from('clients').select('*');
       if (error) throw error;
-      return (data || []).map((d: any) => ({
+      return (data || []).map((d) => ({
         id: d.id,
         name: d.name,
         company: d.company,
@@ -118,7 +81,7 @@ export function useProjectsQuery() {
     queryFn: async (): Promise<Project[]> => {
       const { data, error } = await supabase.from('projects').select('*');
       if (error) throw error;
-      return (data || []).map((p: any) => mapProject(p));
+      return (data || []).map((p) => mapProject(p));
     },
   });
 }
@@ -145,7 +108,7 @@ export function useStagesQuery() {
         });
       }
 
-      return (stagesRes.data || []).map((s: any) =>
+      return (stagesRes.data || []).map((s) =>
         mapStage(s, checklistByStage[s.id] || [])
       );
     },
@@ -158,7 +121,7 @@ export function useUpdatesQuery() {
     queryFn: async (): Promise<Update[]> => {
       const { data, error } = await supabase.from('updates').select('*').order('created_at', { ascending: false });
       if (error) throw error;
-      return (data || []).map((u: any) => ({
+      return (data || []).map((u) => ({
         id: u.id,
         projectId: u.project_id,
         stageId: u.stage_id || undefined,
@@ -178,7 +141,7 @@ export function useCommentsQuery() {
     queryFn: async (): Promise<Comment[]> => {
       const { data, error } = await supabase.from('comments').select('*').order('created_at');
       if (error) throw error;
-      return (data || []).map((c: any) => ({
+      return (data || []).map((c) => ({
         id: c.id,
         updateId: c.update_id,
         content: c.content,
@@ -196,7 +159,7 @@ export function useDocumentsQuery() {
     queryFn: async (): Promise<ProjectDocument[]> => {
       const { data, error } = await supabase.from('documents').select('*');
       if (error) throw error;
-      return (data || []).map((d: any) => ({
+      return (data || []).map((d) => ({
         id: d.id,
         projectId: d.project_id,
         name: d.name,
@@ -216,7 +179,7 @@ export function useCallsQuery() {
     queryFn: async (): Promise<Call[]> => {
       const { data, error } = await supabase.from('calls').select('*');
       if (error) throw error;
-      return (data || []).map((c: any) => ({
+      return (data || []).map((c) => ({
         id: c.id,
         projectId: c.project_id,
         title: c.title,
@@ -236,7 +199,7 @@ export function useCostsQuery() {
     queryFn: async (): Promise<Cost[]> => {
       const { data, error } = await supabase.from('costs').select('*');
       if (error) throw error;
-      return (data || []).map((c: any) => ({
+      return (data || []).map((c) => ({
         id: c.id,
         projectId: c.project_id,
         stageId: c.stage_id || undefined,
@@ -266,7 +229,7 @@ export function usePaymentsQuery() {
     queryFn: async (): Promise<StorePayment[]> => {
       const { data, error } = await supabase.from('payments').select('id, project_id, installment_id, amount, date');
       if (error) throw error;
-      return (data || []).map((p: any) => ({
+      return (data || []).map((p) => ({
         id: p.id,
         projectId: p.project_id,
         installmentId: p.installment_id,

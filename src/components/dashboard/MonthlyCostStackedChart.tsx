@@ -27,6 +27,22 @@ interface MonthlyCostStackedChartProps {
   costs: Cost[];
 }
 
+type MonthlyCostPoint = {
+  month: string;
+} & Record<string, number | string>;
+
+interface ChartPayload {
+  dataKey?: string;
+  value?: number;
+  color?: string;
+}
+
+interface TooltipContentProps {
+  active?: boolean;
+  payload?: ChartPayload[];
+  label?: string;
+}
+
 export function MonthlyCostStackedChart({ costs }: MonthlyCostStackedChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +72,7 @@ export function MonthlyCostStackedChart({ costs }: MonthlyCostStackedChartProps)
     const categories = Array.from(catSet);
     const data = months.map(m => {
       const key = format(m, 'yyyy-MM');
-      const row: Record<string, any> = { month: format(m, 'MMM yy', { locale: ptBR }) };
+      const row: MonthlyCostPoint = { month: format(m, 'MMM yy', { locale: ptBR }) };
       for (const cat of categories) {
         row[cat] = grouped[key]?.[cat] || 0;
       }
@@ -68,16 +84,16 @@ export function MonthlyCostStackedChart({ costs }: MonthlyCostStackedChartProps)
 
   if (data.length === 0) return null;
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: TooltipContentProps) => {
     if (!active || !payload?.length) return null;
-    const total = payload.reduce((s: number, p: any) => s + (p.value || 0), 0);
+    const total = payload.reduce((s, p) => s + (p.value || 0), 0);
     return (
       <div className="bg-card border border-border rounded-lg shadow-lg px-4 py-3">
         <p className="text-[11px] font-semibold text-foreground mb-1.5 capitalize">{label}</p>
-        {payload.map((entry: any) => (
+        {payload.map((entry) => (
           <p key={entry.dataKey} className="text-[11px] text-muted-foreground">
             <span className="inline-block w-2 h-2 rounded-full mr-1.5" style={{ background: entry.color }} />
-            {CATEGORY_LABELS[entry.dataKey] || entry.dataKey}: {formatCurrency(entry.value)}
+            {CATEGORY_LABELS[entry.dataKey ?? ''] || entry.dataKey}: {formatCurrency(entry.value ?? 0)}
           </p>
         ))}
         <p className="text-[11px] font-semibold text-foreground mt-1.5 pt-1.5 border-t border-border">

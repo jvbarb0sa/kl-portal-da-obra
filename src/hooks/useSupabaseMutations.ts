@@ -1,10 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Client, Project, Call, Comment, Cost, Stage, ProjectDocument, TeamMember } from '@/types';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 
 // --- helpers ---
 type Ctx<T> = { previous: T | undefined };
+type ErrorWithMessage = { message?: string };
+
+function getErrorMessage(err: unknown) {
+  return typeof err === 'object' && err !== null && 'message' in err
+    ? String((err as ErrorWithMessage).message || '')
+    : '';
+}
 
 function optimistic<T>(qc: ReturnType<typeof useQueryClient>, key: string[], updater: (old: T[]) => T[]) {
   const previous = qc.getQueryData<T[]>(key);
@@ -68,10 +76,11 @@ export function useAddProject() {
       qc.setQueryData<Project[]>(['projects'], (old) => [...(old ?? []), tempProject]);
       return { previous };
     },
-    onError: (err: any, _vars: any, ctx: any) => {
+    onError: (err, _vars, ctx) => {
       if (ctx?.previous) qc.setQueryData(['projects'], ctx.previous);
       console.error('useAddProject error:', err);
-      const msg = err?.message?.includes('foreign key')
+      const errorMessage = getErrorMessage(err);
+      const msg = errorMessage.includes('foreign key')
         ? 'Cliente não encontrado. Crie a empresa antes do projeto.'
         : 'Erro ao criar projeto. Tente novamente.';
       toast.error(msg);
@@ -100,7 +109,7 @@ export function useAddClient() {
       qc.invalidateQueries({ queryKey: ['clients'] });
       toast.success('Empresa criada com sucesso');
     },
-    onError: (err: any) => {
+    onError: (err) => {
       console.error('useAddClient error:', err);
       toast.error('Erro ao criar empresa. Tente novamente.');
     },
@@ -112,14 +121,14 @@ export function useUpdateClient() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...data }: { id: string; name?: string; company?: string; cnpj?: string; email?: string; phone?: string; logo_url?: string | null }) => {
-      const mapped: Record<string, any> = {};
+      const mapped: TablesUpdate<'clients'> = {};
       if (data.name !== undefined) mapped.name = data.name;
       if (data.company !== undefined) mapped.company = data.company;
       if (data.cnpj !== undefined) mapped.cnpj = data.cnpj || null;
       if (data.email !== undefined) mapped.email = data.email;
       if (data.phone !== undefined) mapped.phone = data.phone || null;
       if (data.logo_url !== undefined) mapped.logo_url = data.logo_url;
-      const { error } = await supabase.from('clients').update(mapped as any).eq('id', id);
+      const { error } = await supabase.from('clients').update(mapped).eq('id', id);
       if (error) throw error;
       return { id, ...data };
     },
@@ -172,7 +181,7 @@ export function useUpdateProject() {
       startDate: string; cep: string; city: string; state: string;
       neighborhood: string; latitude: number; longitude: number;
     }>) => {
-      const mapped: Record<string, any> = {};
+      const mapped: TablesUpdate<'projects'> = {};
       if (data.name !== undefined) mapped.name = data.name;
       if (data.status !== undefined) mapped.status = data.status;
       if (data.budget !== undefined) mapped.budget = data.budget;
@@ -188,7 +197,7 @@ export function useUpdateProject() {
       if (data.neighborhood !== undefined) mapped.neighborhood = data.neighborhood || null;
       if (data.latitude !== undefined) mapped.latitude = data.latitude ?? null;
       if (data.longitude !== undefined) mapped.longitude = data.longitude ?? null;
-      const { error } = await supabase.from('projects').update(mapped as any).eq('id', id);
+      const { error } = await supabase.from('projects').update(mapped).eq('id', id);
       if (error) throw error;
       return { id, ...data };
     },
@@ -351,12 +360,13 @@ export function useAddStage() {
       };
       return optimistic<Stage>(qc, ['stages'], (old) => [...old, newStage]);
     },
-    onError: (err: any, _vars: any, ctx: any) => {
+    onError: (err, _vars, ctx) => {
       rollback(qc, ['stages'], ctx);
       console.error('useAddStage error:', err);
-      const msg = err?.message?.includes('foreign key')
+      const errorMessage = getErrorMessage(err);
+      const msg = errorMessage.includes('foreign key')
         ? 'Responsável não encontrado. Adicione o membro na página de Equipe primeiro.'
-        : (err?.message || 'Erro ao criar etapa');
+        : (errorMessage || 'Erro ao criar etapa');
       toast.error(msg);
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['stages'] }),
@@ -437,14 +447,14 @@ export function useUpdateCost() {
       id: string; description?: string; amount?: number; category?: Cost['category'];
       date?: string; status?: Cost['status']; vendor?: string;
     }) => {
-      const mapped: Record<string, any> = {};
+      const mapped: TablesUpdate<'costs'> = {};
       if (data.description !== undefined) mapped.description = data.description;
       if (data.amount !== undefined) mapped.amount = data.amount;
       if (data.category !== undefined) mapped.category = data.category;
       if (data.date !== undefined) mapped.date = data.date;
       if (data.status !== undefined) mapped.status = data.status;
       if (data.vendor !== undefined) mapped.vendor = data.vendor || null;
-      const { error } = await supabase.from('costs').update(mapped as any).eq('id', id);
+      const { error } = await supabase.from('costs').update(mapped).eq('id', id);
       if (error) throw error;
     },
     onMutate: async (vars) => {
@@ -491,13 +501,13 @@ export function useUpdateStage() {
       id: string; name?: string; leaderId?: string;
       startDate?: string; endDate?: string; order?: number;
     }) => {
-      const mapped: Record<string, any> = {};
+      const mapped: TablesUpdate<'stages'> = {};
       if (data.name !== undefined) mapped.name = data.name;
       if (data.leaderId !== undefined) mapped.leader_id = data.leaderId;
       if (data.startDate !== undefined) mapped.start_date = data.startDate;
       if (data.endDate !== undefined) mapped.end_date = data.endDate;
       if (data.order !== undefined) mapped.order = data.order;
-      const { error } = await supabase.from('stages').update(mapped as any).eq('id', id);
+      const { error } = await supabase.from('stages').update(mapped).eq('id', id);
       if (error) throw error;
     },
     onMutate: async (vars) => {
@@ -578,9 +588,9 @@ export function useAddTeamMember() {
       qc.invalidateQueries({ queryKey: ['team_members'] });
       toast.success('Membro adicionado');
     },
-    onError: (err: any) => {
+    onError: (err) => {
       console.error('useAddTeamMember error:', err);
-      toast.error(err?.message || 'Erro ao adicionar membro');
+      toast.error(getErrorMessage(err) || 'Erro ao adicionar membro');
     },
   });
 }

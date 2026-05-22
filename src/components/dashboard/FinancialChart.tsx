@@ -5,11 +5,32 @@ import { formatCurrency } from '@/lib/utils';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { ChartExportButton } from './ChartExportButton';
 import { TrendingUp } from 'lucide-react';
+import type { Cost, Project } from '@/types';
 
 interface FinancialChartProps {
-  costs: any[];
+  costs: Cost[];
   totalBudget: number;
-  projects: any[];
+  projects: Project[];
+}
+
+interface FinancialChartPoint {
+  month: string;
+  realizado: number;
+  planejado: number;
+  orcamento: number;
+}
+
+interface ChartPayload<TPayload = unknown> {
+  dataKey?: string;
+  value?: number;
+  color?: string;
+  payload?: TPayload;
+}
+
+interface TooltipContentProps<TPayload = unknown> {
+  active?: boolean;
+  payload?: ChartPayload<TPayload>[];
+  label?: string;
 }
 
 export function FinancialChart({ costs, totalBudget, projects }: FinancialChartProps) {
@@ -20,9 +41,9 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
 
     const sorted = [...costs].sort((a, b) => a.date.localeCompare(b.date));
     const allDates = [
-      ...projects.map((p: any) => p.startDate),
-      ...projects.map((p: any) => p.deadline),
-      ...sorted.map((c: any) => c.date),
+      ...projects.map((p) => p.startDate),
+      ...projects.map((p) => p.deadline),
+      ...sorted.map((c) => c.date),
     ].filter(Boolean).sort();
 
     if (allDates.length === 0) return { chartData: [], totalSpent: 0, budgetPct: 0, todayLabel: '' };
@@ -36,13 +57,13 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
     const currentLabel = format(startOfMonth(now), 'MMM yy', { locale: ptBR });
 
     let cumulative = 0;
-    const data = months.map((month, idx) => {
+    const data: FinancialChartPoint[] = months.map((month, idx) => {
       const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 0);
-      const monthCosts = sorted.filter((c: any) => {
+      const monthCosts = sorted.filter((c) => {
         const costDate = parseISO(c.date);
         return !isAfter(costDate, monthEnd) && !isBefore(costDate, month);
       });
-      cumulative += monthCosts.reduce((s: number, c: any) => s + c.amount, 0);
+      cumulative += monthCosts.reduce((s, c) => s + c.amount, 0);
 
       const planejado = monthCount > 1
         ? (totalBudget / (monthCount - 1)) * idx
@@ -64,10 +85,10 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
 
   if (chartData.length < 2) return null;
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: TooltipContentProps<FinancialChartPoint>) => {
     if (!active || !payload?.length) return null;
-    const realizado = payload.find((p: any) => p.dataKey === 'realizado')?.value ?? 0;
-    const planejado = payload.find((p: any) => p.dataKey === 'planejado')?.value ?? 0;
+    const realizado = payload.find((p) => p.dataKey === 'realizado')?.value ?? 0;
+    const planejado = payload.find((p) => p.dataKey === 'planejado')?.value ?? 0;
     const pct = totalBudget > 0 ? Math.round((realizado / totalBudget) * 100) : 0;
     return (
       <div className="bg-card border border-border rounded-lg shadow-lg px-4 py-3 min-w-[180px]">

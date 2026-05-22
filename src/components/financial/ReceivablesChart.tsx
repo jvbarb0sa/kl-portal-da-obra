@@ -11,6 +11,27 @@ interface Props {
   payments: Payment[];
 }
 
+interface ReceivablesChartPoint {
+  month: string;
+  planejado: number;
+  recebido: number;
+  plannedMonth: number;
+  receivedMonth: number;
+}
+
+interface ChartPayload {
+  dataKey?: string;
+  value?: number;
+  color?: string;
+  name?: string;
+}
+
+interface TooltipContentProps {
+  active?: boolean;
+  payload?: ChartPayload[];
+  label?: string;
+}
+
 export function ReceivablesChart({ installments, payments }: Props) {
   const chartData = useMemo(() => {
     if (installments.length === 0 && payments.length === 0) return [];
@@ -28,7 +49,7 @@ export function ReceivablesChart({ installments, payments }: Props) {
     let cumulativePlanned = 0;
     let cumulativeReceived = 0;
 
-    return months.map(month => {
+    return months.map<ReceivablesChartPoint>(month => {
       const monthEnd = endOfMonth(month);
       const monthStart = startOfMonth(month);
 
@@ -77,19 +98,19 @@ export function ReceivablesChart({ installments, payments }: Props) {
   const totalReceived = payments.reduce((s, p) => s + Number(p.amount), 0);
   const gap = totalPlanned - totalReceived;
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: TooltipContentProps) => {
     if (!active || !payload?.length) return null;
     return (
       <div className="bg-card border border-border rounded-lg shadow-lg p-3 min-w-[180px]">
         <p className="text-[11px] font-semibold text-foreground mb-2 uppercase tracking-wider">{label}</p>
-        {payload.map((entry: any) => (
+        {payload.map((entry) => (
           <div key={entry.dataKey} className="flex items-center justify-between gap-4 mb-1">
             <div className="flex items-center gap-1.5">
               <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: entry.color }} />
               <span className="text-[11px] text-muted-foreground">{entry.name}</span>
             </div>
             <span className="text-[11px] font-semibold font-mono tabular-nums text-foreground">
-              {formatCurrency(entry.value)}
+              {formatCurrency(entry.value ?? 0)}
             </span>
           </div>
         ))}

@@ -25,6 +25,21 @@ interface CategoryDonutChartProps {
   costs: Cost[];
 }
 
+interface CategoryDonutPoint {
+  name: string;
+  value: number;
+  percent: number;
+}
+
+interface TooltipPayload {
+  payload?: CategoryDonutPoint;
+}
+
+interface TooltipContentProps {
+  active?: boolean;
+  payload?: TooltipPayload[];
+}
+
 export function CategoryDonutChart({ costs }: CategoryDonutChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -48,9 +63,10 @@ export function CategoryDonutChart({ costs }: CategoryDonutChartProps) {
 
   const total = data.reduce((s, d) => s + d.value, 0);
 
-  const CustomTooltip = ({ active, payload }: any) => {
+  const CustomTooltip = ({ active, payload }: TooltipContentProps) => {
     if (!active || !payload?.length) return null;
     const d = payload[0].payload;
+    if (!d) return null;
     return (
       <div className="bg-card border border-border rounded-lg shadow-lg px-4 py-3">
         <p className="text-[11px] font-semibold text-foreground mb-1">{d.name}</p>

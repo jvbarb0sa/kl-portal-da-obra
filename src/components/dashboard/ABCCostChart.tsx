@@ -12,6 +12,25 @@ interface ABCCostChartProps {
   costs: Cost[];
 }
 
+type AbcZone = 'A' | 'B' | 'C';
+
+interface AbcCostPoint {
+  name: string;
+  amount: number;
+  cumulativePercent: number;
+  zone: AbcZone;
+}
+
+interface TooltipPayload {
+  payload?: AbcCostPoint;
+}
+
+interface TooltipContentProps {
+  active?: boolean;
+  payload?: TooltipPayload[];
+  label?: string;
+}
+
 const CATEGORY_LABELS: Record<string, string> = {
   material: 'Material',
   labor: 'Mão de Obra',
@@ -54,15 +73,16 @@ export function ABCCostChart({ costs }: ABCCostChartProps) {
 
   if (chartData.length < 1) return null;
 
-  const zoneColors = {
+  const zoneColors: Record<AbcZone, string> = {
     A: 'hsl(var(--primary))',
     B: 'hsl(var(--navy))',
     C: 'hsl(var(--muted-foreground))',
   };
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: TooltipContentProps) => {
     if (!active || !payload?.length) return null;
     const data = payload[0]?.payload;
+    if (!data) return null;
     return (
       <div className="bg-card border border-border rounded-lg shadow-lg px-4 py-3">
         <p className="text-[11px] font-semibold text-foreground mb-1.5">{label}</p>
@@ -72,8 +92,8 @@ export function ABCCostChart({ costs }: ABCCostChartProps) {
         <p className="text-[11px] text-muted-foreground">
           Acumulado: {data?.cumulativePercent}%
         </p>
-        <p className="text-[11px] font-semibold mt-1" style={{ color: zoneColors[data?.zone as keyof typeof zoneColors] }}>
-          Classe {data?.zone}
+        <p className="text-[11px] font-semibold mt-1" style={{ color: zoneColors[data.zone] }}>
+          Classe {data.zone}
         </p>
       </div>
     );
@@ -141,7 +161,7 @@ export function ABCCostChart({ costs }: ABCCostChartProps) {
             <ReferenceLine yAxisId="percent" y={95} stroke="hsl(var(--navy))" strokeDasharray="4 3" strokeOpacity={0.3} />
             <Bar yAxisId="amount" dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={40}>
               {chartData.map((entry, i) => (
-                <Cell key={i} fill={zoneColors[entry.zone as keyof typeof zoneColors]} fillOpacity={0.8} />
+                <Cell key={i} fill={zoneColors[entry.zone]} fillOpacity={0.8} />
               ))}
             </Bar>
             <Line

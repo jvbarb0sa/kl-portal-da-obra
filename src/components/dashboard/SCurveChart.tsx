@@ -16,6 +16,26 @@ interface SCurveChartProps {
   costs: Cost[];
 }
 
+interface SCurveChartPoint {
+  month: string;
+  planejado: number;
+  realizado: number;
+  fisicoPlanejado: number;
+  fisicoReal: number | null;
+}
+
+interface ChartPayload {
+  dataKey?: string;
+  value?: number;
+  color?: string;
+}
+
+interface TooltipContentProps {
+  active?: boolean;
+  payload?: ChartPayload[];
+  label?: string;
+}
+
 export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartData = useMemo(() => {
@@ -51,7 +71,7 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
       : 0;
 
     cumulative = 0;
-    return months.map((month, i) => {
+    return months.map<SCurveChartPoint>((month, i) => {
       const key = format(month, 'yyyy-MM');
       cumulative += actualByMonth[key] || 0;
 
@@ -74,19 +94,19 @@ export function SCurveChart({ project, stages, costs }: SCurveChartProps) {
 
   if (chartData.length < 2) return null;
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({ active, payload, label }: TooltipContentProps) => {
     if (!active || !payload?.length) return null;
     return (
       <div className="bg-card border border-border rounded-lg shadow-lg px-4 py-3">
         <p className="text-[11px] font-semibold text-foreground mb-1.5 capitalize">{label}</p>
-        {payload.map((entry: any) => (
+        {payload.map((entry) => (
           <p key={entry.dataKey} className="text-[11px] text-muted-foreground">
             <span className="inline-block w-2 h-2 rounded-full mr-1.5" style={{ background: entry.color }} />
             {entry.dataKey === 'planejado' ? 'Planejado' :
              entry.dataKey === 'realizado' ? 'Realizado' :
-             entry.dataKey === 'fisicoPlanejado' ? 'Físico Plan.' : 'Físico Real'}:
+            entry.dataKey === 'fisicoPlanejado' ? 'Físico Plan.' : 'Físico Real'}:
             {' '}
-            {entry.dataKey.startsWith('fisico') ? `${entry.value}%` : formatCurrency(entry.value)}
+            {entry.dataKey?.startsWith('fisico') ? `${entry.value ?? 0}%` : formatCurrency(entry.value ?? 0)}
           </p>
         ))}
       </div>

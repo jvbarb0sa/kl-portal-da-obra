@@ -759,7 +759,7 @@ function AntiPatternCard({ title, wrong, right, index }: { title: string; wrong:
           </div>
         )}
         {index === 3 && (
-          <div className="panel p-4 hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-[120ms] ease-out cursor-pointer">
+          <div className="panel p-4 hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-150 ease-out cursor-pointer">
             <p className="text-xs text-muted-foreground">Hover: border + bg shift</p>
           </div>
         )}
