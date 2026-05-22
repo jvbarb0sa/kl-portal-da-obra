@@ -11,7 +11,7 @@ let documents: ProjectDocument[] = [];
 let updates: Update[] = [];
 let costs: Cost[] = [];
 let payments: StorePayment[] = [];
-let listeners: Set<() => void> = new Set();
+const listeners: Set<() => void> = new Set();
 let version = 0;
 
 function emit() {

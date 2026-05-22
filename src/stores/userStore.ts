@@ -40,7 +40,7 @@ let users: SystemUser[] = [
   },
 ];
 
-let listeners = new Set<() => void>();
+const listeners = new Set<() => void>();
 let version = 0;
 
 function emit() { version++; listeners.forEach((l) => l()); }

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { TeamMember } from '@/types';
 
 let members: TeamMember[] = [];
-let listeners = new Set<() => void>();
+const listeners = new Set<() => void>();
 let version = 0;
 
 function emit() { version++; listeners.forEach((l) => l()); }
