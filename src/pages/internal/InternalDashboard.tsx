@@ -104,15 +104,13 @@ const InternalDashboard = () => {
   useChecklistStore();
   const navigate = useNavigate();
   const { projects, calls, costs, updates } = useProjectStore();
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const onlineUsers = usePresence(user?.id);
   const teamMembers = getTeamMembers();
   const pendingApprovalsCount = usePendingApprovalsCount();
 
   // Estabiliza `today` por sessão de render para não invalidar memos a cada paint.
   const today = useMemo(() => new Date(), []);
-  const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
-
   // ── Limites de paginação client-side (incrementais) ──
   const [attentionLimit, setAttentionLimit] = useState(5);
   const [projectsLimit, setProjectsLimit] = useState(6);
@@ -384,9 +382,6 @@ const InternalDashboard = () => {
         transition={{ duration: 0.25 }}
       >
         <InternalCommandCenter
-          eyebrow="KLIA operação"
-          title="Centro de comando"
-          description={`${firstName} · ${format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · visão executiva da carteira, riscos, caixa e equipe.`}
           score={operationalScore}
           scoreLabel="Pulso da operação"
           scoreTone={commandScoreTone}

@@ -55,8 +55,8 @@ const typeColor: Record<string, string> = {
 };
 
 const priorityStyles: Record<string, string> = {
-  critical: 'border-l-2 border-l-destructive',
-  high: 'border-l-2 border-l-status-warning',
+  critical: 'border-destructive/25 bg-destructive/5',
+  high: 'border-status-warning/25 bg-status-warning/5',
   normal: '',
   low: '',
 };

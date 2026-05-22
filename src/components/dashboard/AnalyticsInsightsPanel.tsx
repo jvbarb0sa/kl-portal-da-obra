@@ -215,7 +215,6 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
           transition={{ delay: 0.2, duration: 0.25, ease: 'easeOut' }}
  className="panel px-4 py-3.5 relative overflow-hidden group/risk hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-150 ease-out"
         >
-          <div className={`absolute top-0 left-0 right-0 h-[2px] ${riskScore <= 30 ? 'bg-[hsl(var(--status-success))]' : riskScore <= 60 ? 'bg-[hsl(var(--status-warning))]' : 'bg-destructive'}`} />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55">Risco Global</span>
             <div className={`h-7 w-7 rounded-md ${riskBg} flex items-center justify-center`}>

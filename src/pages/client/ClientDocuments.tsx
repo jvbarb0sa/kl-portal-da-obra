@@ -3,6 +3,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
+import { PageControls } from '@/components/PageControls';
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,23 +59,25 @@ const ClientDocuments = () => {
 
   return (
     <div className="p-5 md:p-7 flex flex-col gap-5">
-      <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
-        <div className="min-w-0">
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Documentos</h1>
-          <p className="text-[11px] text-muted-foreground mt-1">
-            {clientDocuments.length} {clientDocuments.length === 1 ? 'arquivo' : 'arquivos'} · {clientProjects.length} {clientProjects.length === 1 ? 'projeto' : 'projetos'}
-          </p>
-        </div>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setOpen(true)}
-          className="gap-1.5 h-8 text-[11px] font-semibold uppercase tracking-wider rounded-[6px]"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          Enviar
-        </Button>
-      </motion.header>
+      <motion.div {...fadeUp}>
+        <PageControls
+          stats={[
+            { label: clientDocuments.length === 1 ? 'arquivo' : 'arquivos', value: clientDocuments.length },
+            { label: clientProjects.length === 1 ? 'projeto' : 'projetos', value: clientProjects.length },
+          ]}
+          actions={(
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setOpen(true)}
+              className="h-8 gap-1.5 rounded-[6px] text-[11px] font-semibold"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Enviar
+            </Button>
+          )}
+        />
+      </motion.div>
 
       <motion.div variants={container} initial="initial" animate="animate" className="flex flex-col gap-4">
         {/* Toolbar: search + segmented filter */}

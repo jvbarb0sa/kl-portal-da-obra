@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PageSkeleton } from '@/components/PageSkeleton';
+import { PageControls } from '@/components/PageControls';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
@@ -181,21 +182,18 @@ const ClientTickets = () => {
 
   return (
     <div className="p-5 md:p-8 space-y-4">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Chamados</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5">Solicitações estruturadas para a equipe da KL</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="text-[12px] text-muted-foreground">
-            <span className="tabular-nums text-foreground">{groups.open.length}</span> em aberto
-            <span className="text-muted-foreground/60"> · </span>
-            <span className="tabular-nums text-foreground">{groups.closed.length}</span> finalizados
-          </div>
+      <motion.div {...fadeUp}>
+        <PageControls
+          stats={[
+            { label: 'em aberto', value: groups.open.length, tone: groups.open.length > 0 ? 'warning' : 'neutral' },
+            { label: 'finalizados', value: groups.closed.length, tone: 'success' },
+          ]}
+          actions={(
           <Button size="sm" onClick={openDialog} className="h-8 gap-1.5">
             <Plus className="h-3.5 w-3.5" /> Abrir chamado
           </Button>
-        </div>
+          )}
+        />
       </motion.div>
 
       {tickets.length === 0 ? (

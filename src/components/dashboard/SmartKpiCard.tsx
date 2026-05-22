@@ -57,7 +57,7 @@ export function SmartKpiCard({
         'relative rounded-[6px] border border-border bg-card px-4 py-3.5 min-w-0',
         'transition-colors duration-150',
         href && 'hover:border-foreground/20',
-        alert && 'border-l-[3px] border-l-status-warning',
+        alert && 'border-status-warning/35 bg-status-warning/5',
       )}
     >
       <div className="flex items-center gap-2 mb-2">

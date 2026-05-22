@@ -64,12 +64,6 @@ const navSections = [
   { label: 'Falar com a KL', items: falarItems },
 ] as const;
 
-const allClientItems = navSections.flatMap(section => section.items);
-
-function getCurrentSectionTitle(pathname: string) {
-  return allClientItems.find(item => pathname === item.url || pathname.startsWith(item.url + '/'))?.title ?? 'Resumo';
-}
-
 function MenuBadge({ count }: { count: number }) {
   if (count <= 0) return null;
 
@@ -104,12 +98,6 @@ function SidebarNavItem({
               : 'text-sidebar-foreground/82 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white'
           )}
         >
-          <span
-            className={cn(
-              'absolute left-0 top-1/2 h-[55%] w-[3px] -translate-y-1/2 rounded-r-sm bg-[#e8472a] transition-opacity duration-150',
-              isActive ? 'opacity-100' : 'opacity-0'
-            )}
-          />
           <item.icon className="h-4 w-4 shrink-0" />
           {!collapsed && (
             <>
@@ -299,7 +287,6 @@ function ClientSidebar() {
 export default function ClientLayout() {
   const { profile } = useAuth();
   const location = useLocation();
-  const currentSectionTitle = getCurrentSectionTitle(location.pathname);
 
   return (
     <SidebarProvider>
@@ -311,8 +298,6 @@ export default function ClientLayout() {
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex min-w-0 items-center gap-2.5">
                 <BrandLogo className="h-5 w-auto shrink-0" />
-                <span className="h-4 w-px bg-border" aria-hidden />
-                <p className="truncate text-[13px] font-semibold text-foreground">{currentSectionTitle}</p>
               </div>
               <div className="flex items-center gap-2">
                 <NotificationDropdown basePath="/client" />

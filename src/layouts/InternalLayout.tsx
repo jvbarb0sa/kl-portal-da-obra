@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, AlertTriangle } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
@@ -52,15 +52,6 @@ const inteligenciaItems = [
 const administracaoItems = [
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
-];
-
-const navSections = [
-  { label: 'Principal', items: principalItems },
-  { label: 'Operação', items: operacaoItems },
-  { label: 'Comunicação', items: comunicacaoItems },
-  { label: 'Ferramentas', items: ferramentasItems },
-  { label: 'Inteligência', items: inteligenciaItems },
-  { label: 'Administração', items: administracaoItems },
 ];
 
 const socialHubNewTagExpiresAt = new Date('2026-05-13T23:59:59-03:00').getTime();
@@ -111,16 +102,6 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
             transition: 'all 180ms ease',
           }}
         >
-          {isActive && (
-            <span
-              className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-sm"
-              style={{
-                width: '3px',
-                height: '55%',
-                backgroundColor: '#e8472a',
-              }}
-            />
-          )}
           <item.icon className="h-[18px] w-[18px] shrink-0" style={{ opacity: isActive ? 1 : 0.85, transition: 'opacity 180ms ease' }} />
           {!collapsed && <span className="flex-1 truncate">{item.title}</span>}
           {!collapsed && socialHubRestricted && (
@@ -357,41 +338,9 @@ function InternalMobileHeader() {
 
 function InternalDesktopHeader() {
   const { profile } = useAuth();
-  const location = useLocation();
-  const { projects } = useProjectStore();
-  const activeProjects = projects.filter((project) => ['active', 'risk', 'cooling'].includes(project.status)).length;
-  const riskProjects = projects.filter((project) => project.status === 'risk').length;
-  const currentSection = navSections.find((section) =>
-    section.items.some((item) => location.pathname === item.url || location.pathname.startsWith(item.url + '/'))
-  );
-  const currentItem = currentSection?.items.find((item) =>
-    location.pathname === item.url || location.pathname.startsWith(item.url + '/')
-  );
 
   return (
-    <header className="hidden md:flex h-[60px] shrink-0 items-center justify-between gap-4 border-b border-border bg-background/92 px-7 backdrop-blur-xl">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          <span>{currentSection?.label || 'Painel interno'}</span>
-          {currentItem && (
-            <>
-              <span className="text-border">/</span>
-              <span className="text-foreground">{currentItem.title}</span>
-            </>
-          )}
-        </div>
-        <div className="mt-1 flex items-center gap-2 text-[12px] text-muted-foreground">
-          <span>
-            <span className="font-mono-data font-semibold text-foreground">{activeProjects}</span> obra{activeProjects !== 1 ? 's' : ''} ativa{activeProjects !== 1 ? 's' : ''}
-          </span>
-          {riskProjects > 0 && (
-            <span className="inline-flex items-center gap-1 text-status-risk">
-              <AlertTriangle className="h-3 w-3" />
-              <span className="font-mono-data font-semibold">{riskProjects}</span> em risco
-            </span>
-          )}
-        </div>
-      </div>
+    <header className="hidden md:flex h-[56px] shrink-0 items-center justify-end gap-4 border-b border-border bg-background/92 px-7 backdrop-blur-xl">
       <div className="flex items-center gap-3">
         <CommandPalette basePath="/internal" />
         <NotificationDropdown basePath="/internal" />

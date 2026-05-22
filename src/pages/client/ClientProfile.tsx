@@ -6,6 +6,7 @@ import { ProfileAccountTab } from '@/components/profile/ProfileAccountTab';
 import { ProfilePreferencesTab } from '@/components/profile/ProfilePreferencesTab';
 import { ProfileSecurityTab } from '@/components/profile/ProfileSecurityTab';
 import { PageSkeleton } from '@/components/PageSkeleton';
+import { PageControls } from '@/components/PageControls';
 import { Settings, Shield, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -50,12 +51,10 @@ export default function ClientProfile() {
     <>
       <motion.div className="min-h-full bg-background" initial="initial" animate="animate">
         <div className="w-full max-w-full p-5 md:p-8 box-border space-y-4">
-          <motion.div className="flex items-end justify-between border-b border-border pb-3" variants={fadeUp} initial="initial" animate="animate">
-            <div>
-              <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Minha conta</h1>
-              <p className="text-[12px] text-muted-foreground mt-0.5">{profileEmail || 'perfil pessoal'}</p>
-            </div>
-            <div className="flex">
+          <motion.div variants={fadeUp} initial="initial" animate="animate">
+            <PageControls
+              actions={(
+                <div className="flex">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
@@ -71,6 +70,8 @@ export default function ClientProfile() {
                 </button>
               ))}
             </div>
+              )}
+            />
           </motion.div>
 
           <motion.div variants={fadeUp} initial="initial" animate="animate">

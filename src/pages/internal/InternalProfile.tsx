@@ -109,9 +109,6 @@ export default function InternalProfile() {
     <>
       <div className="min-h-full bg-background">
         <div className="px-4 py-6 md:px-9 md:py-8">
-          {/* Title */}
-          <h1 className="text-foreground" style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>Minha conta</h1>
-
           {/* Tabs */}
           <div className="border-b border-border" style={{ marginBottom: 28 }}>
            <div className="flex gap-1">

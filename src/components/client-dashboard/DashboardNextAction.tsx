@@ -115,10 +115,10 @@ export function DashboardNextAction() {
   const Icon = rec.icon;
   const accent =
     rec.tone === 'urgent'
-      ? 'border-l-[hsl(var(--status-warning))]'
+      ? 'border-[hsl(var(--status-warning))]/30 bg-[hsl(var(--status-warning))]/5'
       : rec.tone === 'info'
-        ? 'border-l-foreground/70'
-        : 'border-l-border';
+        ? 'border-foreground/20'
+        : 'border-border';
 
   return (
     <section className="space-y-2 w-full">
@@ -133,7 +133,7 @@ export function DashboardNextAction() {
 
       <Link
         to={rec.href}
-        className={`group block rounded-[6px] border border-border border-l-2 ${accent} bg-card px-5 py-4 transition-colors hover:bg-accent/40`}
+        className={`group block rounded-[6px] border ${accent} bg-card px-5 py-4 transition-colors hover:bg-accent/40`}
       >
         <div className="flex items-start gap-3">
           <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />

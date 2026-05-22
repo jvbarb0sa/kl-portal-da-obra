@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, TrendingUp } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import { PageControls } from '@/components/PageControls';
 import { cn } from '@/lib/utils';
 import {
   useProjectStore,
@@ -56,7 +57,7 @@ function SummaryBlock({
       <div className={cn(
         'overflow-hidden rounded-[6px] border bg-card',
         tone === 'priority' && count > 0
-          ? 'border-amber-400/60 dark:border-amber-500/40 border-l-[3px] border-l-amber-500'
+          ? 'border-amber-400/60 bg-amber-50/50 dark:border-amber-500/40 dark:bg-amber-950/10'
           : 'border-border',
       )}>
         {count === 0 ? (
@@ -201,18 +202,15 @@ export default function ClientWeeklySummary() {
 
   return (
     <div className="p-5 md:p-8 space-y-6 max-w-[1400px] mx-auto">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
-            <TrendingUp className="h-3 w-3" />
-            <span>{periodLabel}</span>
-          </div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Resumo semanal</h1>
-          <p className="text-[12px] text-muted-foreground">
-            {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })} · <span className="tabular-nums text-foreground">{total}</span> {total === 1 ? 'item' : 'itens'} no período
-          </p>
-        </div>
-        <div className="flex items-center gap-1">
+      <motion.div {...fadeUp}>
+        <PageControls
+          stats={[
+            { label: periodLabel, value: total, tone: total > 0 ? 'success' : 'neutral' },
+            { label: 'início', value: format(start, 'dd MMM', { locale: ptBR }) },
+            { label: 'fim', value: format(end, 'dd MMM', { locale: ptBR }) },
+          ]}
+          actions={(
+            <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setOffset(o => o + 1)}
@@ -230,7 +228,9 @@ export default function ClientWeeklySummary() {
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
-        </div>
+            </div>
+          )}
+        />
       </motion.div>
 
       {/* Executive strip */}
@@ -244,7 +244,7 @@ export default function ClientWeeklySummary() {
               key={k.label}
               className={cn(
                 'rounded-[6px] border bg-card px-4 py-3.5',
-                k.tone === 'priority' && k.value > 0 ? 'border-l-[3px] border-l-amber-500 border-amber-400/60 dark:border-amber-500/40' : 'border-border',
+                k.tone === 'priority' && k.value > 0 ? 'border-amber-400/60 bg-amber-50/50 dark:border-amber-500/40 dark:bg-amber-950/10' : 'border-border',
               )}
             >
               <div className="flex items-start justify-between gap-2">

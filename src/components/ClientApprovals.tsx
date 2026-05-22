@@ -98,7 +98,7 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
                 <div
                   key={a.id}
                   className={cn(
-                    'panel p-4 border-l-4 border-l-status-warning transition-all duration-500',
+                    'panel border-status-warning/30 bg-status-warning/5 p-4 transition-all duration-500',
                     isJustResolved && 'opacity-40 scale-[0.98]'
                   )}
                 >

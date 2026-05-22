@@ -49,6 +49,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { canAccessSocialHub, normalizeEmail, SOCIAL_HUB_ALLOWED_EMAILS } from '@/lib/socialHubAccess';
 import { Sparkline } from '@/components/dashboard/Sparkline';
+import { PageControls } from '@/components/PageControls';
 import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon, FolderOpen, History, ListChecks, Trash2 } from 'lucide-react';
 import { useGsapContext, useScrollReveal } from '@/hooks/useGsap';
 import { gsap } from '@/lib/gsapSetup';
@@ -1349,43 +1350,35 @@ export default function InternalSocialHub() {
 
   return (
     <div ref={pageRef} className="space-y-5 p-5 md:p-8">
-      {/* Dense single-line header (edge-to-edge, no hero/badges) */}
-      <header data-gsap="hub-hero" className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
-        <div className="flex items-baseline gap-4 flex-wrap">
-          <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
-            Social Hub
-          </h1>
-          <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
-            <span><span className="font-mono-data text-foreground">{creatives.length}</span> no fluxo</span>
-            <span className="text-border">·</span>
-            <span><span className="font-mono-data text-foreground">{upcoming.length}</span> no radar</span>
-            {overdueCount > 0 && (
-              <>
-                <span className="text-border">·</span>
-                <span><span className="font-mono-data text-destructive">{overdueCount}</span> atrasados</span>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
-            <Camera className="h-3.5 w-3.5" />
-            Instagram
-          </button>
-          <button type="button" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
-            <BriefcaseBusiness className="h-3.5 w-3.5" />
-            LinkedIn
-          </button>
-          <button type="button" onClick={restartOnboarding} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
-            <Sparkles className="h-3.5 w-3.5" />
-            Tour
-          </button>
-          <Button onClick={() => openCreateDialog()} size="sm" className="h-8 gap-1.5 rounded-[6px]">
-            <Plus className="h-3.5 w-3.5" />
-            Novo criativo
-          </Button>
-        </div>
-      </header>
+      <div data-gsap="hub-hero" className="border-b border-border pb-4">
+        <PageControls
+          stats={[
+            { label: "no fluxo", value: creatives.length },
+            { label: "no radar", value: upcoming.length },
+            ...(overdueCount > 0 ? [{ label: "atrasados", value: overdueCount, tone: "danger" as const }] : []),
+          ]}
+          actions={
+            <>
+              <button type="button" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:border-foreground/30 hover:text-foreground">
+                <Camera className="h-3.5 w-3.5" />
+                Instagram
+              </button>
+              <button type="button" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:border-foreground/30 hover:text-foreground">
+                <BriefcaseBusiness className="h-3.5 w-3.5" />
+                LinkedIn
+              </button>
+              <button type="button" onClick={restartOnboarding} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:border-foreground/30 hover:text-foreground">
+                <Sparkles className="h-3.5 w-3.5" />
+                Tour
+              </button>
+              <Button onClick={() => openCreateDialog()} size="sm" className="h-8 gap-1.5 rounded-[6px]">
+                <Plus className="h-3.5 w-3.5" />
+                Novo criativo
+              </Button>
+            </>
+          }
+        />
+      </div>
 
       {loadingCreatives && (
         <section className="rounded-[6px] border border-border bg-card p-4 text-[13px] font-semibold text-muted-foreground">

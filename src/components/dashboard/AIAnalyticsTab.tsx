@@ -107,9 +107,9 @@ const riskConfig = {
 };
 
 const prioConfig = {
-  alta: { label: 'Alta', color: 'text-destructive', bg: 'bg-destructive/10', borderColor: 'border-l-destructive' },
-  media: { label: 'Média', color: 'text-[hsl(var(--status-warning))]', bg: 'bg-[hsl(var(--status-warning))]/10', borderColor: 'border-l-[hsl(var(--status-warning))]' },
-  baixa: { label: 'Baixa', color: 'text-[hsl(var(--status-success))]', bg: 'bg-[hsl(var(--status-success))]/10', borderColor: 'border-l-[hsl(var(--status-success))]' },
+  alta: { label: 'Alta', color: 'text-destructive', bg: 'bg-destructive/10' },
+  media: { label: 'Média', color: 'text-[hsl(var(--status-warning))]', bg: 'bg-[hsl(var(--status-warning))]/10' },
+  baixa: { label: 'Baixa', color: 'text-[hsl(var(--status-success))]', bg: 'bg-[hsl(var(--status-success))]/10' },
 };
 
 function metricColor(v: number) {
@@ -460,8 +460,6 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               transition={{ delay: 0.05 }}
               className="panel p-6 relative overflow-hidden"
             >
-              <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.2))' }} />
-
               <div className="flex flex-col md:flex-row gap-6">
                 {/* Left: text */}
                 <div className="flex-1 min-w-0">
@@ -470,9 +468,6 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       <Brain className="h-4 w-4 text-primary" />
                     </div>
                     <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Resumo Executivo</h3>
-                    <span className="ml-auto text-[9px] font-semibold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                      Gerado por IA
-                    </span>
                   </div>
                   <p className="text-[13px] text-muted-foreground leading-[1.7]">
                     {diagnostico.resumoExecutivo}
@@ -635,10 +630,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                     {diagnostico.alertasCriticos.length}
                   </span>
                 </div>
-                <div className="relative pl-4">
-                  {/* Timeline connector */}
-                  <div className="absolute left-[7px] top-2 bottom-2 w-px border-l border-dashed border-destructive/30" />
-
+                <div className="relative">
                   <div className="space-y-3">
                     {diagnostico.alertasCriticos.map((alerta, i) => (
                       <motion.div
@@ -683,7 +675,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   </div>
                   <div>
                     <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Recomendações Prioritárias</h3>
-                    <p className="text-[10px] text-muted-foreground/50">{diagnostico.recomendacoes.length} ações identificadas pela IA</p>
+                    <p className="text-[10px] text-muted-foreground/50">{diagnostico.recomendacoes.length} ações identificadas</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -697,13 +689,6 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                         transition={{ delay: 0.4 + i * 0.06 }}
  className={`group relative rounded-xl border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-150 ease-out`}
                       >
-                        {/* Top accent gradient bar */}
-                        <div className={`h-[3px] w-full ${
-                          rec.prioridade === 'alta' ? 'bg-gradient-to-r from-destructive via-destructive/70 to-destructive/30' :
-                          rec.prioridade === 'media' ? 'bg-gradient-to-r from-[hsl(var(--status-warning))] via-[hsl(var(--status-warning))]/70 to-[hsl(var(--status-warning))]/30' :
-                          'bg-gradient-to-r from-[hsl(var(--status-success))] via-[hsl(var(--status-success))]/70 to-[hsl(var(--status-success))]/30'
-                        }`} />
-
                         <div className="p-5">
                           <div className="flex items-start gap-4">
                             {/* Large faded number */}

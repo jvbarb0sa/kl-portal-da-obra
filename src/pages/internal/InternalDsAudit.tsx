@@ -31,6 +31,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { PageControls } from "@/components/PageControls";
 
 /**
  * Internal DS Audit
@@ -41,12 +42,12 @@ import {
 export default function InternalDsAudit() {
   return (
     <div className="px-6 py-6 space-y-8 max-w-[1280px]">
-      <header className="space-y-1">
-        <h1 className="page-title">Auditoria do Design System</h1>
-        <p className="page-subtitle">
-          Amostras canônicas para comparar contra qualquer tela do produto. Tokens, componentes e estados.
-        </p>
-      </header>
+      <PageControls
+        stats={[
+          { label: "seções", value: 6 },
+          { label: "auditoria", value: "DS" },
+        ]}
+      />
 
       <ButtonsSection />
       <InputsSection />

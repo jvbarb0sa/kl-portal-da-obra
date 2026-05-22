@@ -43,7 +43,7 @@ function KpiCard({ value, label, interpretation, icon: Icon, tone = 'neutral', a
           'relative overflow-hidden rounded-[6px] border border-border bg-card p-5 min-w-0',
           'shadow-[0_1px_3px_rgba(0,0,0,0.04)]',
           'transition-all duration-200',
-          alert && 'border-l-[3px] border-l-amber-400 dark:border-l-amber-500/60',
+          alert && 'border-amber-400/60 bg-amber-50/50 dark:border-amber-500/40 dark:bg-amber-950/10',
         )}
       >
         <div className="flex items-start justify-between gap-3 mb-3">

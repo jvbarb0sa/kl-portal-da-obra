@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useProjectStore, getStoreProjects, getStoreStages } from '@/stores/projectStore';
 import { EmptyState } from '@/components/EmptyState';
+import { PageControls } from '@/components/PageControls';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -163,20 +164,13 @@ export default function ClientApprovalsPage() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: 'easeOut' } }}
     >
-      {/* Header */}
-      <header className="flex items-baseline justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Aprovações</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Revise solicitações da equipe e registre sua decisão. Tudo o que precisa do seu aval, em um lugar.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <KpiPill label="Pendentes" value={counts.pending} tone="warning" />
-          <KpiPill label="Aprovadas" value={counts.approved} tone="success" />
-          <KpiPill label="Reprovadas" value={counts.rejected} tone="muted" />
-        </div>
-      </header>
+      <PageControls
+        stats={[
+          { label: 'pendentes', value: counts.pending, tone: counts.pending > 0 ? 'warning' : 'neutral' },
+          { label: 'aprovadas', value: counts.approved, tone: 'success' },
+          { label: 'reprovadas', value: counts.rejected, tone: 'muted' },
+        ]}
+      />
 
       {/* Filter bar */}
       <div className="panel p-2 flex flex-wrap items-center gap-2">
@@ -300,23 +294,6 @@ export default function ClientApprovalsPage() {
 
 /* ----------------------------- Subcomponents ----------------------------- */
 
-function KpiPill({
-  label, value, tone,
-}: { label: string; value: number; tone: 'warning' | 'success' | 'muted' }) {
-  const cls =
-    tone === 'warning'
-      ? 'bg-status-warning/12 text-status-warning border-status-warning/30'
-      : tone === 'success'
-      ? 'bg-status-success/12 text-status-success border-status-success/30'
-      : 'bg-muted text-muted-foreground border-border';
-  return (
-    <div className={cn('px-2.5 py-1 rounded-[6px] border flex items-baseline gap-1.5', cls)}>
-      <span className="tabular-nums text-[13px] font-semibold leading-none">{value}</span>
-      <span className="text-[11px] uppercase tracking-wider leading-none">{label}</span>
-    </div>
-  );
-}
-
 function SegmentedStatus({
   value, onChange, counts,
 }: {
@@ -382,7 +359,7 @@ function ApprovalRow({
       transition={{ duration: 0.2 }}
       className={cn(
         'group relative flex items-stretch gap-4 p-3.5 md:p-4 transition-colors hover:bg-muted/30',
-        isPending && 'before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:bg-status-warning before:rounded-r',
+        isPending && 'bg-status-warning/5',
       )}
     >
       {/* Thumb */}

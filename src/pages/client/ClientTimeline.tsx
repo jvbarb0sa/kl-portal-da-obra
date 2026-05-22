@@ -3,6 +3,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { GanttChart } from '@/components/GanttChart';
 import { MobileTimelineFeed } from '@/components/MobileTimelineFeed';
 import { PageSkeleton } from '@/components/PageSkeleton';
+import { PageControls } from '@/components/PageControls';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { motion } from 'framer-motion';
 
@@ -43,14 +44,10 @@ const ClientTimeline = () => {
 
   return (
     <motion.div className="px-5 pt-6 pb-2 space-y-7 md:p-8 md:space-y-4" initial="initial" animate="animate" variants={stagger}>
-      <motion.div variants={fadeUp} className="flex items-end justify-between border-b border-border pb-3">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Cronograma</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5">Timeline de execução das suas obras</p>
-        </div>
-        <div className="text-[12px] text-muted-foreground">
-          <span className="tabular-nums text-foreground">{clientProjects.length}</span> obras
-        </div>
+      <motion.div variants={fadeUp}>
+        <PageControls
+          stats={[{ label: clientProjects.length === 1 ? 'obra' : 'obras', value: clientProjects.length }]}
+        />
       </motion.div>
       <motion.div variants={fadeUp}>
         <GanttChart

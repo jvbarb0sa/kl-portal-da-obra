@@ -39,8 +39,6 @@ function KpiChip({ icon: Icon, label, value, href, index, urgent, actionLabel }:
           urgent ? 'bg-primary/[0.03]' : ''
         }`}
       >
-        {urgent && <span className="absolute bottom-0 left-0 top-0 w-[2px] bg-primary" aria-hidden />}
-
         <div className="flex min-w-0 items-center gap-3">
           <Icon
             className={`h-4 w-4 shrink-0 ${urgent ? 'text-primary' : 'text-muted-foreground'}`}

@@ -328,7 +328,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
             <button onClick={() => setPinnedOpen(false)}><X className="h-3.5 w-3.5 text-status-warning" /></button>
           </div>
           {pinnedMessages.slice(0, 3).map((pm) => (
-            <div key={pm.id} className="flex items-center gap-2 p-2.5 rounded-[6px] bg-card border border-border border-l-2 border-l-status-warning">
+            <div key={pm.id} className="flex items-center gap-2 p-2.5 rounded-[6px] bg-card border border-status-warning/25">
               <div className="flex-1 min-w-0">
                 <p className="text-[11px] font-semibold text-foreground">{pm.senderName}:</p>
                 <p className="text-[13px] truncate text-muted-foreground">

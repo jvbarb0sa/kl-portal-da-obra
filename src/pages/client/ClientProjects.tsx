@@ -7,6 +7,7 @@ import { Sparkline } from '@/components/dashboard/Sparkline';
 import { ClientProjectCompactCard } from '@/components/clients/ClientProjectCompactCard';
 import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
 import { useCountUp } from '@/hooks/useCountUp';
+import { PageControls } from '@/components/PageControls';
 import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle, ChevronDown } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { PageSkeleton } from '@/components/PageSkeleton';
@@ -169,31 +170,28 @@ const ClientProjects = () => {
 
   return (
     <div className="px-5 pt-6 pb-2 space-y-7 md:p-8 md:space-y-6">
-      {/* ═══ HEADER (editorial, sem hero inflado) ═══ */}
-      <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
-            Minhas Obras
-          </h1>
-          <p className="text-xs text-muted-foreground mt-1">
-            {projects.length} {projects.length === 1 ? 'obra vinculada' : 'obras vinculadas'}
-            {activeProjects.length > 0 && ` · ${activeProjects.length} em andamento`}
-          </p>
-        </div>
-        {activeProjects.length > 0 && (
-          <button
-            onClick={() => setShowGantt(v => !v)}
-            className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] text-[12px] font-medium border transition-colors ${
-              showGantt
-                ? 'bg-muted text-foreground border-border'
-                : 'bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted'
-            }`}
-          >
-            <BarChart3 className="h-3.5 w-3.5" />
-            Cronograma
-            <ChevronDown className={`h-3 w-3 transition-transform ${showGantt ? 'rotate-180' : ''}`} />
-          </button>
-        )}
+      <motion.div {...fadeUp}>
+        <PageControls
+          stats={[
+            { label: projects.length === 1 ? 'obra vinculada' : 'obras vinculadas', value: projects.length },
+            ...(activeProjects.length > 0 ? [{ label: 'em andamento', value: activeProjects.length, tone: 'success' as const }] : []),
+            ...(riskProjects.length > 0 ? [{ label: 'atenção', value: riskProjects.length, tone: 'warning' as const }] : []),
+          ]}
+          actions={activeProjects.length > 0 && (
+            <button
+              onClick={() => setShowGantt(v => !v)}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-[6px] border px-3 text-[12px] font-medium transition-colors ${
+                showGantt
+                  ? 'bg-muted text-foreground border-border'
+                  : 'bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted'
+              }`}
+            >
+              <BarChart3 className="h-3.5 w-3.5" />
+              Cronograma
+              <ChevronDown className={`h-3 w-3 transition-transform ${showGantt ? 'rotate-180' : ''}`} />
+            </button>
+          )}
+        />
       </motion.div>
 
       <motion.div variants={container} initial="initial" animate="animate" className="space-y-5">

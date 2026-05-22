@@ -11,16 +11,12 @@ import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardAc
 import { DashboardResponsibleCard } from '@/components/client-dashboard/DashboardResponsibleCard';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
+import { PageControls } from '@/components/PageControls';
 import { Separator } from '@/components/ui/separator';
-import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-
-const heroMotion = {
-  initial: { opacity: 0, y: -10 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
-};
 
 const pageMotion = {
   initial: { opacity: 0, y: 8 },
@@ -51,7 +47,7 @@ const emptyPanelLinks = [
 const ClientDashboard = () => {
   useProjectStore();
   useChecklistStore();
-  const { profile, user } = useAuth();
+  const { user } = useAuth();
   const onlineUsers = usePresence(user?.id);
   const [ready, setReady] = useState(false);
 
@@ -99,7 +95,6 @@ const ClientDashboard = () => {
     ? activeProjects.find(p => getProjectStages(p.id).some(s => s.id === lastCompletedStage.id))
     : null;
 
-  const firstName = profile?.full_name?.split(' ')[0] || 'Usuário';
   const onlineCount = onlineUsers.size > 0 ? onlineUsers.size - 1 : 0;
 
   const avgProgress = activeProjects.length > 0
@@ -155,38 +150,16 @@ const ClientDashboard = () => {
   return (
     <div className="min-h-full w-full bg-background">
       <div className="flex w-full flex-col gap-5 px-5 pt-6 pb-2 md:gap-5 md:p-7">
-        <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
-          <div className="min-w-0">
-            <h1 className="text-[22px] font-semibold tracking-[-0.01em] leading-tight text-foreground md:text-[28px] md:tracking-[-0.02em] md:leading-none">
-              Olá, {firstName}
-            </h1>
-            <p className="mt-2 text-[12px] leading-snug text-muted-foreground md:mt-3 md:text-[13px] md:leading-relaxed">
-              <span className="md:hidden">
-                {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
-              </span>
-              <span className="hidden md:inline">
-                {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
-                {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
-                {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (
-                  <> · próx. prazo {nearestDeadline.daysLeft}d</>
-                )}
-                {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                  <> · <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]"><AlertTriangle className="h-3 w-3" />{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span></>
-                )}
-              </span>
-              {(totalPendingApprovals > 0 || (nearestDeadline && (nearestDeadline.daysLeft < 0 || nearestDeadline.daysLeft <= 14))) && (
-                <span className="mt-1 block md:hidden">
-                  {totalPendingApprovals > 0 && <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span>}
-                  {totalPendingApprovals > 0 && nearestDeadline && (nearestDeadline.daysLeft < 0 || nearestDeadline.daysLeft <= 14) && ' · '}
-                  {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && <>próx. prazo {nearestDeadline.daysLeft}d</>}
-                  {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                    <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]"><AlertTriangle className="h-3 w-3" />{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span>
-                  )}
-                </span>
-              )}
-            </p>
-          </div>
-        </motion.header>
+        <motion.div {...pageMotion}>
+          <PageControls
+            stats={[
+              { label: activeProjects.length === 1 ? 'obra ativa' : 'obras ativas', value: activeProjects.length, tone: activeProjects.length > 0 ? 'success' : 'neutral' },
+              ...(totalPendingApprovals > 0 ? [{ label: totalPendingApprovals === 1 ? 'aprovação pendente' : 'aprovações pendentes', value: totalPendingApprovals, tone: 'warning' as const }] : []),
+              ...(nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 ? [{ label: 'próx. prazo', value: `${nearestDeadline.daysLeft}d`, tone: 'warning' as const }] : []),
+              ...(nearestDeadline && nearestDeadline.daysLeft < 0 ? [{ label: 'acima do prazo', value: `${Math.abs(nearestDeadline.daysLeft)}d`, tone: 'danger' as const }] : []),
+            ]}
+          />
+        </motion.div>
 
         {spotlightProject ? (
           <motion.div {...pageMotion} className="w-full space-y-5">

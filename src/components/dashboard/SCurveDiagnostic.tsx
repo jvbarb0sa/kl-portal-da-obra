@@ -56,13 +56,13 @@ export function SCurveDiagnostic({ project, costs }: SCurveDiagnosticProps) {
   if (!diagnosis) return null;
 
   const toneStyles = {
-    positive: 'border-l-[hsl(var(--status-success))] bg-[hsl(var(--status-success))]/5',
-    warning: 'border-l-[hsl(var(--status-warning))] bg-[hsl(var(--status-warning))]/5',
-    critical: 'border-l-[hsl(var(--status-error))] bg-[hsl(var(--status-error))]/5',
+    positive: 'border-[hsl(var(--status-success))]/25 bg-[hsl(var(--status-success))]/5',
+    warning: 'border-[hsl(var(--status-warning))]/25 bg-[hsl(var(--status-warning))]/5',
+    critical: 'border-[hsl(var(--status-error))]/25 bg-[hsl(var(--status-error))]/5',
   };
 
   return (
-    <div className={`panel border-l-[3px] ${toneStyles[diagnosis.tone]} px-5 py-4`}>
+    <div className={`panel ${toneStyles[diagnosis.tone]} px-5 py-4`}>
       <div className="flex items-center gap-2 mb-3">
         <Activity className="h-3.5 w-3.5 text-foreground/50" />
         <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Diagnóstico de Performance</h3>

@@ -63,7 +63,7 @@ const Index = () => {
               key={item.label}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors duration-150 ${
                 item.active
-                  ? "bg-sidebar-accent text-foreground font-medium border-l-[3px] border-primary -ml-px"
+                  ? "bg-sidebar-accent text-foreground font-medium"
                   : "text-sidebar-foreground hover:bg-sidebar-accent/60"
               }`}
             >
@@ -147,11 +147,6 @@ const Index = () => {
                     animation: `fade-in 0.15s ease-out ${(i + 4) * 0.08}s both`,
                   }}
                 >
-                  {/* Status indicator */}
-                  <div
-                    className={`w-[3px] h-8 rounded-full mr-4 bg-status-${project.status}`}
-                  />
-
                   {/* Name */}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">

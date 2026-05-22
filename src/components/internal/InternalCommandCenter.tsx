@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRight, CheckCircle2, RadioTower } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
@@ -37,9 +36,6 @@ interface CommandAction {
 }
 
 interface InternalCommandCenterProps {
-  eyebrow: string;
-  title: string;
-  description?: ReactNode;
   score: number;
   scoreLabel: string;
   scoreTone?: Exclude<CommandTone, 'neutral' | 'info'>;
@@ -81,9 +77,6 @@ const signalDotClasses: Record<CommandTone, string> = {
 };
 
 export function InternalCommandCenter({
-  eyebrow,
-  title,
-  description,
   score,
   scoreLabel,
   scoreTone = 'success',
@@ -97,24 +90,9 @@ export function InternalCommandCenter({
     <section className="relative overflow-hidden rounded-[8px] border border-border bg-card shadow-card">
       <div className="grid lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 px-4 py-4 sm:px-5 sm:py-5 xl:px-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <div className="inline-flex h-7 items-center gap-2 rounded-[6px] border border-primary/20 bg-primary/10 px-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
-                <RadioTower className="h-3.5 w-3.5" />
-                {eyebrow}
-              </div>
-              <h1 className="mt-3 text-[24px] font-semibold leading-tight tracking-tight text-foreground sm:text-[28px]">
-                {title}
-              </h1>
-              {description && (
-                <div className="mt-1.5 max-w-2xl text-[12.5px] leading-5 text-muted-foreground">
-                  {description}
-                </div>
-              )}
-            </div>
-
-            <div className="flex min-w-[156px] items-center justify-between rounded-[8px] border border-border bg-background px-3.5 py-3 sm:block">
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{scoreLabel}</p>
+          <div className="grid gap-3 md:grid-cols-[168px_minmax(0,1fr)]">
+            <div className="flex min-w-[156px] items-center justify-between rounded-[8px] border border-border bg-background px-3.5 py-3 md:block">
+              <p className="text-[11px] font-medium text-muted-foreground">{scoreLabel}</p>
               <div className="mt-1 flex items-end gap-1">
                 <span className={cn('font-mono-data text-[34px] font-semibold leading-none tracking-tight', scoreToneClasses[scoreTone])}>
                   {score}
@@ -122,32 +100,32 @@ export function InternalCommandCenter({
                 <span className="mb-1.5 text-[11px] font-semibold text-muted-foreground">/100</span>
               </div>
             </div>
-          </div>
 
-          <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map(({ label, value, detail, icon: Icon, tone = 'neutral' }) => (
-              <div key={label} className="rounded-[7px] border border-border bg-background px-3 py-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{label}</p>
-                    <p className="mt-1 truncate font-mono-data text-[20px] font-semibold leading-none text-foreground">{value}</p>
-                    {detail && <p className="mt-1 truncate text-[11px] text-muted-foreground">{detail}</p>}
-                  </div>
-                  {Icon && (
-                    <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border', toneClasses[tone])}>
-                      <Icon className="h-4 w-4" />
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+              {stats.map(({ label, value, detail, icon: Icon, tone = 'neutral' }) => (
+                <div key={label} className="rounded-[7px] border border-border bg-background px-3 py-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-muted-foreground">{label}</p>
+                      <p className="mt-1 truncate font-mono-data text-[20px] font-semibold leading-none text-foreground">{value}</p>
+                      {detail && <p className="mt-1 truncate text-[11px] text-muted-foreground">{detail}</p>}
                     </div>
-                  )}
+                    {Icon && (
+                      <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border', toneClasses[tone])}>
+                        <Icon className="h-4 w-4" />
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           <div className="mt-4 grid gap-3 xl:grid-cols-[minmax(0,1fr)_280px]">
             <div className="rounded-[7px] border border-border bg-background px-3.5 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Esteira operacional</p>
+                  <p className="text-[11px] font-medium text-foreground">Esteira operacional</p>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">Pulso consolidado da carteira</p>
                 </div>
                 <span className={cn('font-mono-data text-[13px] font-semibold', scoreToneClasses[scoreTone])}>{score}%</span>
@@ -167,7 +145,7 @@ export function InternalCommandCenter({
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {lanes.map((lane) => (
                     <div key={lane.label} className="rounded-[6px] border border-border bg-card px-2.5 py-2">
-                      <p className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{lane.label}</p>
+                      <p className="text-[10.5px] font-medium text-muted-foreground">{lane.label}</p>
                       <p className={cn('mt-1 font-mono-data text-[16px] font-semibold leading-none', toneTextClasses[lane.tone || 'neutral'])}>
                         {lane.value}
                       </p>
@@ -183,7 +161,7 @@ export function InternalCommandCenter({
                 className="group rounded-[7px] border border-primary/25 bg-primary/10 px-3.5 py-3 transition-colors hover:border-primary/40 hover:bg-primary/15"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Foco recomendado</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Foco recomendado</p>
                   <ArrowRight className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5" />
                 </div>
                 <p className="mt-2 line-clamp-2 text-[13px] font-semibold leading-5 text-foreground">{focus.label}</p>
@@ -195,7 +173,7 @@ export function InternalCommandCenter({
 
         <aside className="border-t border-border bg-secondary/35 p-4 lg:border-l lg:border-t-0">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Sinais principais</p>
+            <p className="text-[11px] font-medium text-muted-foreground">Sinais principais</p>
             <span className="rounded-[6px] border border-border bg-background px-2 py-1 text-[10px] font-semibold tabular-nums text-muted-foreground">
               {signals.length || 'OK'}
             </span>

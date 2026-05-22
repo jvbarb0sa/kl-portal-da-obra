@@ -5,6 +5,7 @@ import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { StatusBadge } from '@/components/StatusBadge';
 import { PageSkeleton } from '@/components/PageSkeleton';
+import { PageControls } from '@/components/PageControls';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useState, useMemo, useEffect } from 'react';
@@ -64,20 +65,13 @@ const ClientTeam = () => {
 
   return (
     <div className="p-5 md:p-8 space-y-4">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Equipe técnica</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5">Profissionais responsáveis pelas suas obras</p>
-        </div>
-        <div className="text-[12px] text-muted-foreground">
-          <span className="tabular-nums text-foreground">{clientTeam.length}</span> profissionais
-          {onlineCount > 0 && (
-            <>
-              <span className="text-muted-foreground/60"> · </span>
-              <span className="tabular-nums text-status-success">{onlineCount}</span> online
-            </>
-          )}
-        </div>
+      <motion.div {...fadeUp}>
+        <PageControls
+          stats={[
+            { label: 'profissionais', value: clientTeam.length },
+            ...(onlineCount > 0 ? [{ label: 'online', value: onlineCount, tone: 'success' as const }] : []),
+          ]}
+        />
       </motion.div>
 
       <motion.div variants={container} initial="initial" animate="animate" className="space-y-6">
