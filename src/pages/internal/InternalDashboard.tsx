@@ -18,7 +18,7 @@ import { DeadlineHeatmap } from '@/components/dashboard/DeadlineHeatmap';
 import { AIDiagnosticBlock } from '@/components/dashboard/AIDiagnosticBlock';
 import { PendingDecisions, type DecisionItem } from '@/components/dashboard/PendingDecisions';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
-import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
+import { InternalCommandCenter } from '@/components/internal/InternalCommandCenter';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
@@ -27,7 +27,6 @@ import { relativeTime } from '@/lib/relativeTime';
 import type { Project, Stage } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Progress } from '@/components/ui/progress';
 import {
   ArrowRight, AlertTriangle, Calendar, ChevronRight, LayoutGrid,
   Activity, Users, DollarSign, TrendingUp, Target, Zap, CheckCircle2,
@@ -127,7 +126,7 @@ const InternalDashboard = () => {
     enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
     todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
     recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-    decisionItems, ganttItems, heatmapItems,
+    decisionItems, ganttItems, heatmapItems, overdueProjectsCount,
   } = useMemo(() => {
     const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'risk');
     const riskProjects = projects.filter(p => p.status === 'risk');
@@ -155,6 +154,7 @@ const InternalDashboard = () => {
       : 0;
     const onTimeCount = enrichedProjects.filter(p => p.priority === 'normal').length;
     const belowExpected = enrichedProjects.filter(p => p.priority === 'attention').length;
+    const overdueProjectsCount = enrichedProjects.filter(p => p.daysLeft < 0).length;
 
     const scheduledCalls = calls.filter(c => c.status === 'scheduled');
     const todayCalls = scheduledCalls.filter(c => isToday(new Date(c.date)));
@@ -249,9 +249,116 @@ const InternalDashboard = () => {
       enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
       todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
       recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-      decisionItems, ganttItems, heatmapItems,
+      decisionItems, ganttItems, heatmapItems, overdueProjectsCount,
     };
   }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount]);
+
+  const totalRiskSignals = riskProjects.length + overdueProjectsCount;
+  const operationalScore = Math.max(0, Math.min(100, Math.round(
+    92
+    + Math.min(6, avgProgress / 16)
+    - riskProjects.length * 12
+    - overdueProjectsCount * 10
+    - belowExpected * 5
+    - Math.min(10, pendingCosts.length * 2)
+    - Math.min(8, unassignedStages.length * 2)
+    - (budgetPercent > 95 ? 12 : budgetPercent > 80 ? 6 : 0)
+  )));
+  const commandScoreTone: 'success' | 'warning' | 'danger' =
+    operationalScore >= 82 ? 'success' : operationalScore >= 64 ? 'warning' : 'danger';
+  const commandSignals = [
+    ...attentionItems.slice(0, 3).map((item) => ({
+      label: item.label,
+      context: item.context,
+      href: item.href,
+      tone: item.type === 'risk' ? 'danger' as const : item.type === 'warning' ? 'warning' as const : 'info' as const,
+    })),
+    ...(unassignedStages.length > 0 ? [{
+      label: `${unassignedStages.length} etapa${unassignedStages.length === 1 ? '' : 's'} sem líder`,
+      context: 'Distribuir responsabilidade operacional',
+      href: '/internal/team',
+      tone: 'danger' as const,
+    }] : []),
+    ...(overloadedMembers.length > 0 ? [{
+      label: `${overloadedMembers.length} membro${overloadedMembers.length === 1 ? '' : 's'} sobrecarregado${overloadedMembers.length === 1 ? '' : 's'}`,
+      context: 'Rebalancear frentes em andamento',
+      href: '/internal/team',
+      tone: 'warning' as const,
+    }] : []),
+  ].slice(0, 4);
+  const commandStats = [
+    {
+      label: 'Carteira ativa',
+      value: activeProjects.length,
+      detail: `${onTimeCount} no prazo`,
+      icon: Briefcase,
+      tone: 'success' as const,
+    },
+    {
+      label: 'Risco real',
+      value: totalRiskSignals,
+      detail: totalRiskSignals > 0 ? `${riskProjects.length} em risco · ${overdueProjectsCount} atrasada${overdueProjectsCount === 1 ? '' : 's'}` : 'sem alerta crítico',
+      icon: Shield,
+      tone: totalRiskSignals > 0 ? 'danger' as const : 'success' as const,
+    },
+    {
+      label: 'Fluxo financeiro',
+      value: `${budgetPercent}%`,
+      detail: formatCurrency(totalSpent),
+      icon: Wallet,
+      tone: budgetPercent > 90 ? 'danger' as const : budgetPercent > 70 ? 'warning' as const : 'info' as const,
+    },
+    {
+      label: 'Agenda hoje',
+      value: todayCalls.length,
+      detail: upcomingCalls.length > 0 ? `${upcomingCalls.length} próximo${upcomingCalls.length === 1 ? '' : 's'}` : 'sem próximo bloqueio',
+      icon: Calendar,
+      tone: todayCalls.length > 0 ? 'info' as const : 'neutral' as const,
+    },
+  ];
+  const commandLanes = [
+    { label: 'No prazo', value: onTimeCount, tone: 'success' as const },
+    { label: 'Atenção', value: belowExpected, tone: belowExpected > 0 ? 'warning' as const : 'neutral' as const },
+    { label: 'Risco', value: totalRiskSignals, tone: totalRiskSignals > 0 ? 'danger' as const : 'neutral' as const },
+    { label: 'Pendências', value: pendingCosts.length + decisionItems.length, tone: pendingCosts.length + decisionItems.length > 0 ? 'warning' as const : 'neutral' as const },
+  ];
+  const fallbackFocusProject = enrichedProjects[0];
+  const commandFocus = commandSignals[0] ?? (fallbackFocusProject ? {
+    label: fallbackFocusProject.nextStep,
+    context: fallbackFocusProject.name,
+    href: `/internal/projects/${fallbackFocusProject.id}`,
+    tone: fallbackFocusProject.priority === 'risk' ? 'danger' as const : fallbackFocusProject.priority === 'attention' ? 'warning' as const : 'success' as const,
+  } : undefined);
+  const commandActions = [
+    {
+      label: 'Projetos',
+      description: needsAttention.length > 0 ? `${needsAttention.length} precisam de ação` : `${activeProjects.length} em operação`,
+      href: '/internal/projects',
+      icon: Briefcase,
+      tone: needsAttention.length > 0 ? 'warning' as const : 'success' as const,
+    },
+    {
+      label: 'Agenda',
+      description: todayCalls.length > 0 ? `${todayCalls.length} hoje` : 'abrir calendário',
+      href: '/internal/agenda',
+      icon: Calendar,
+      tone: todayCalls.length > 0 ? 'info' as const : 'neutral' as const,
+    },
+    {
+      label: 'Custos',
+      description: pendingCosts.length > 0 ? `${pendingCosts.length} pendentes` : 'sob controle',
+      href: '/internal/costs',
+      icon: Wallet,
+      tone: pendingCosts.length > 0 ? 'warning' as const : 'success' as const,
+    },
+    {
+      label: 'Equipe',
+      description: onlineUsers.size > 0 ? `${onlineUsers.size} online` : `${teamMembers.length} membros`,
+      href: '/internal/team',
+      icon: Users,
+      tone: overloadedMembers.length > 0 || unassignedStages.length > 0 ? 'warning' as const : 'neutral' as const,
+    },
+  ];
 
   if (projects.length === 0) {
     return (
@@ -270,22 +377,24 @@ const InternalDashboard = () => {
   return (
     <div className="internal-page">
 
-      {/* ═══════════ 1. CONTEXT STRIP ═══════════ */}
+      {/* ═══════════ 1. COMMAND CENTER ═══════════ */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
       >
-        <InternalPageHeader
-          eyebrow="Painel interno"
-          title="Painel operacional"
-          description={`${firstName} · ${format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })}`}
-          stats={[
-            { label: `obra${activeProjects.length !== 1 ? 's' : ''} ativa${activeProjects.length !== 1 ? 's' : ''}`, value: activeProjects.length, tone: 'success' },
-            ...(needsAttention.length > 0 ? [{ label: `exige${needsAttention.length > 1 ? 'm' : ''} atenção`, value: needsAttention.length, tone: 'warning' as const }] : []),
-            ...(onlineUsers.size > 0 ? [{ label: 'online', value: onlineUsers.size, tone: 'success' as const }] : []),
-            ...(todayCalls.length > 0 ? [{ label: 'na agenda hoje', value: todayCalls.length }] : []),
-          ]}
+        <InternalCommandCenter
+          eyebrow="KLIA operação"
+          title="Centro de comando"
+          description={`${firstName} · ${format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · visão executiva da carteira, riscos, caixa e equipe.`}
+          score={operationalScore}
+          scoreLabel="Pulso da operação"
+          scoreTone={commandScoreTone}
+          stats={commandStats}
+          signals={commandSignals}
+          lanes={commandLanes}
+          focus={commandFocus}
+          actions={commandActions}
         />
       </motion.div>
 
