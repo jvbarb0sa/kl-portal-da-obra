@@ -5,6 +5,9 @@ import { GanttChart } from '@/components/GanttChart';
 import { MobileTimelineFeed } from '@/components/MobileTimelineFeed';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { InternalMetricCard } from '@/components/internal/InternalMetricCard';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
+import { AlertTriangle, CheckCircle2, Clock3, Layers3 } from 'lucide-react';
 
 const InternalTimeline = () => {
   const { clients } = useClientStore();
@@ -53,27 +56,25 @@ const InternalTimeline = () => {
   }
 
   return (
-    <div className="p-5 md:p-8 space-y-5">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
-        <div className="flex items-baseline gap-4 flex-wrap">
-          <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
-            Timeline
-          </h1>
-          <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
-            <span><span className="font-mono-data text-foreground">{counts.total}</span> projetos</span>
-            <span className="text-border">·</span>
-            <span><span className="font-mono-data text-foreground">{counts.active}</span> ativos</span>
-            <span className="text-border">·</span>
-            <span><span className="font-mono-data text-foreground">{counts.completed}</span> concluídos</span>
-            {counts.overdue > 0 && (
-              <>
-                <span className="text-border">·</span>
-                <span><span className="font-mono-data text-destructive">{counts.overdue}</span> atrasados</span>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="self-start md:self-auto">{filterSelect}</div>
+    <div className="internal-page">
+      <InternalPageHeader
+        eyebrow="Operação"
+        title="Timeline"
+        description="Visão de cronograma por empresa, status e marcos de entrega."
+        stats={[
+          { label: 'projetos', value: counts.total },
+          { label: 'ativos', value: counts.active, tone: 'success' },
+          { label: 'concluídos', value: counts.completed },
+          ...(counts.overdue > 0 ? [{ label: 'atrasados', value: counts.overdue, tone: 'danger' as const }] : []),
+        ]}
+        actions={<div className="self-start md:self-auto">{filterSelect}</div>}
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <InternalMetricCard label="Carteira filtrada" value={counts.total} detail="obras no recorte atual" icon={Layers3} />
+        <InternalMetricCard label="Em execução" value={counts.active} detail="cronogramas ativos" icon={Clock3} tone="success" />
+        <InternalMetricCard label="Concluídos" value={counts.completed} detail="entregas finalizadas" icon={CheckCircle2} tone="info" />
+        <InternalMetricCard label="Atrasos" value={counts.overdue} detail={counts.overdue > 0 ? 'requer revisão' : 'sem atrasos no filtro'} icon={AlertTriangle} tone={counts.overdue > 0 ? 'danger' : 'neutral'} />
       </div>
 
       <GanttChart

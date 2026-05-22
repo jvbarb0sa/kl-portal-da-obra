@@ -18,6 +18,7 @@ import { DeadlineHeatmap } from '@/components/dashboard/DeadlineHeatmap';
 import { AIDiagnosticBlock } from '@/components/dashboard/AIDiagnosticBlock';
 import { PendingDecisions, type DecisionItem } from '@/components/dashboard/PendingDecisions';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
@@ -267,38 +268,25 @@ const InternalDashboard = () => {
   }
 
   return (
-    <div className="p-5 md:p-7 space-y-5">
+    <div className="internal-page">
 
       {/* ═══════════ 1. CONTEXT STRIP ═══════════ */}
       <motion.div
-        className="flex items-center justify-between gap-4 pb-1"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
       >
-        <div className="min-w-0">
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
-            Painel operacional
-          </h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5 truncate">
-            {firstName} · {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · {activeProjects.length} obra{activeProjects.length !== 1 ? 's' : ''} ativa{activeProjects.length !== 1 ? 's' : ''}
-            {needsAttention.length > 0 && ` · ${needsAttention.length} exige${needsAttention.length > 1 ? 'm' : ''} atenção`}
-          </p>
-        </div>
-        <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data shrink-0">
-          {onlineUsers.size > 0 && (
-            <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
-              <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
-            </span>
-          )}
-          {todayCalls.length > 0 && (
-            <span className="flex items-center gap-1.5">
-              <Calendar className="h-3 w-3" />
-              <span className="text-foreground font-semibold">{todayCalls.length}</span> hoje
-            </span>
-          )}
-        </div>
+        <InternalPageHeader
+          eyebrow="Painel interno"
+          title="Painel operacional"
+          description={`${firstName} · ${format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })}`}
+          stats={[
+            { label: `obra${activeProjects.length !== 1 ? 's' : ''} ativa${activeProjects.length !== 1 ? 's' : ''}`, value: activeProjects.length, tone: 'success' },
+            ...(needsAttention.length > 0 ? [{ label: `exige${needsAttention.length > 1 ? 'm' : ''} atenção`, value: needsAttention.length, tone: 'warning' as const }] : []),
+            ...(onlineUsers.size > 0 ? [{ label: 'online', value: onlineUsers.size, tone: 'success' as const }] : []),
+            ...(todayCalls.length > 0 ? [{ label: 'na agenda hoje', value: todayCalls.length }] : []),
+          ]}
+        />
       </motion.div>
 
       {/* ═══════════ 2. SMART KPI CARDS ═══════════ */}

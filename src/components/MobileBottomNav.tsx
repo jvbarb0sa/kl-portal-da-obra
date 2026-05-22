@@ -1,6 +1,6 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { Home, LayoutGrid, MoreHorizontal, ShieldCheck, User, Users, CalendarDays, LifeBuoy } from 'lucide-react';
+import { Calculator, HardHat, Home, LayoutGrid, MoreHorizontal, ShieldCheck, Users, CalendarDays, LifeBuoy } from 'lucide-react';
 
 interface NavItem {
   label: string;
@@ -10,10 +10,10 @@ interface NavItem {
 
 const internalItems: NavItem[] = [
   { label: 'Dashboard', icon: LayoutGrid, path: '/internal/dashboard' },
-  { label: 'Projetos', icon: LayoutGrid, path: '/internal/projects' },
-  { label: 'Timeline', icon: CalendarDays, path: '/internal/timeline' },
+  { label: 'Projetos', icon: HardHat, path: '/internal/projects' },
+  { label: 'Agenda', icon: CalendarDays, path: '/internal/agenda' },
+  { label: 'Custos', icon: Calculator, path: '/internal/costs' },
   { label: 'Equipe', icon: Users, path: '/internal/team' },
-  { label: 'Perfil', icon: User, path: '/internal/profile' },
 ];
 
 const clientItems: NavItem[] = [

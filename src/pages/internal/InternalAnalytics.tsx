@@ -22,6 +22,7 @@ import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { AnalyticsInsightsPanel } from '@/components/dashboard/AnalyticsInsightsPanel';
 import { ProjectRadarChart } from '@/components/dashboard/ProjectRadarChart';
 import { EmptyState } from '@/components/EmptyState';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
 import { cn } from '@/lib/utils';
 import {
   Calendar as CalendarIcon, BarChart3, CheckCircle2, Clock, Scale,
@@ -156,16 +157,16 @@ const InternalAnalytics = () => {
   }
 
   return (
-    <div className="p-5 md:p-7 space-y-6">
-      <div className="flex items-end justify-between border-b border-border pb-3 gap-4 flex-wrap">
-        <div>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Análises</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
-            <span className="tabular-nums text-foreground">{projects.length}</span> projetos
-            <span className="text-border"> · </span>
-            <span className="tabular-nums text-foreground">{filteredCosts.length}</span> custos no período
-          </p>
-        </div>
+    <div className="internal-page">
+      <InternalPageHeader
+        eyebrow="Inteligência"
+        title="Análises"
+        description="Indicadores, curva S, ABC de custos e diagnósticos operacionais."
+        stats={[
+          { label: 'projetos', value: projects.length },
+          { label: 'custos no período', value: filteredCosts.length },
+        ]}
+        actions={(
         <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
           <SelectTrigger className="w-[220px] h-8 text-[13px]">
             <SelectValue placeholder="Selecione um projeto" />
@@ -177,7 +178,8 @@ const InternalAnalytics = () => {
             ))}
           </SelectContent>
         </Select>
-      </div>
+        )}
+      />
 
       {/* Period presets + custom date */}
       <div className="flex flex-wrap items-center gap-1.5">

@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, AlertTriangle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
@@ -52,6 +52,15 @@ const inteligenciaItems = [
 const administracaoItems = [
   { title: 'Empresas', url: '/internal/clients', icon: Building2 },
   { title: 'Usuários', url: '/internal/users', icon: UserCog },
+];
+
+const navSections = [
+  { label: 'Principal', items: principalItems },
+  { label: 'Operação', items: operacaoItems },
+  { label: 'Comunicação', items: comunicacaoItems },
+  { label: 'Ferramentas', items: ferramentasItems },
+  { label: 'Inteligência', items: inteligenciaItems },
+  { label: 'Administração', items: administracaoItems },
 ];
 
 const socialHubNewTagExpiresAt = new Date('2026-05-13T23:59:59-03:00').getTime();
@@ -348,12 +357,41 @@ function InternalMobileHeader() {
 
 function InternalDesktopHeader() {
   const { profile } = useAuth();
+  const location = useLocation();
+  const { projects } = useProjectStore();
+  const activeProjects = projects.filter((project) => ['active', 'risk', 'cooling'].includes(project.status)).length;
+  const riskProjects = projects.filter((project) => project.status === 'risk').length;
+  const currentSection = navSections.find((section) =>
+    section.items.some((item) => location.pathname === item.url || location.pathname.startsWith(item.url + '/'))
+  );
+  const currentItem = currentSection?.items.find((item) =>
+    location.pathname === item.url || location.pathname.startsWith(item.url + '/')
+  );
 
   return (
-    <header className="hidden md:flex h-[52px] border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4"
-      style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
-    >
-      <div className="flex-1" />
+    <header className="hidden md:flex h-[60px] shrink-0 items-center justify-between gap-4 border-b border-border bg-background/92 px-7 backdrop-blur-xl">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          <span>{currentSection?.label || 'Painel interno'}</span>
+          {currentItem && (
+            <>
+              <span className="text-border">/</span>
+              <span className="text-foreground">{currentItem.title}</span>
+            </>
+          )}
+        </div>
+        <div className="mt-1 flex items-center gap-2 text-[12px] text-muted-foreground">
+          <span>
+            <span className="font-mono-data font-semibold text-foreground">{activeProjects}</span> obra{activeProjects !== 1 ? 's' : ''} ativa{activeProjects !== 1 ? 's' : ''}
+          </span>
+          {riskProjects > 0 && (
+            <span className="inline-flex items-center gap-1 text-status-risk">
+              <AlertTriangle className="h-3 w-3" />
+              <span className="font-mono-data font-semibold">{riskProjects}</span> em risco
+            </span>
+          )}
+        </div>
+      </div>
       <div className="flex items-center gap-3">
         <CommandPalette basePath="/internal" />
         <NotificationDropdown basePath="/internal" />

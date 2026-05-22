@@ -14,6 +14,7 @@ import type { Cost, CostCategory, CostStatus } from '@/types';
 import { CostHeroPanel } from '@/components/costs/CostHeroPanel';
 import { ProjectCostAccordion } from '@/components/costs/ProjectCostAccordion';
 import { exportCostsPdf } from '@/components/costs/CostPdfExport';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
 import { DollarSign, Search, X, Download, FileText } from 'lucide-react';
 
 const statusOptions: { value: CostStatus; label: string }[] = [
@@ -137,25 +138,29 @@ const InternalCosts = () => {
   }, [projects]);
 
   return (
-    <div className="p-5 md:p-7 space-y-5">
-      <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Custos e compras</h1>
-          <p className="text-xs text-muted-foreground font-mono-data mt-1">
-            {costs.length} {costs.length === 1 ? 'lançamento' : 'lançamentos'} · {projectCountWithCosts} {projectCountWithCosts === 1 ? 'projeto' : 'projetos'}
-          </p>
-        </div>
-        {costs.length > 0 && (
-          <div className="flex items-center gap-2">
+    <div className="internal-page">
+      <InternalPageHeader
+        eyebrow="Financeiro"
+        title="Custos e compras"
+        description="Controle de lançamentos, aprovações, fornecedores e consumo por obra."
+        stats={[
+          { label: costs.length === 1 ? 'lançamento' : 'lançamentos', value: costs.length },
+          { label: projectCountWithCosts === 1 ? 'projeto' : 'projetos', value: projectCountWithCosts },
+          ...(costs.filter((cost) => cost.status === 'pending').length > 0
+            ? [{ label: 'pendentes', value: costs.filter((cost) => cost.status === 'pending').length, tone: 'warning' as const }]
+            : []),
+        ]}
+        actions={costs.length > 0 && (
+          <>
             <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8" onClick={exportCSV}>
               <Download className="h-3 w-3" /> CSV
             </Button>
             <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8" onClick={() => exportCostsPdf(costs, projects)}>
               <FileText className="h-3 w-3" /> PDF
             </Button>
-          </div>
+          </>
         )}
-      </div>
+      />
 
       {/* Hero Panel */}
       {costs.length > 0 && (

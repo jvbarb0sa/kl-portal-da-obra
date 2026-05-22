@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useClientsQuery } from '@/hooks/useSupabaseData';
 import { InviteUserWizard, type InviteFormData } from '@/components/InviteUserWizard';
 import { EditUserDialog } from '@/components/users/EditUserDialog';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { ManagedUser, ManagedUserStatus } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -177,32 +178,24 @@ export default function InternalUsers() {
   const bannedCount = users.filter(u => u.status === 'banned').length;
 
   return (
-    <div className="p-5 md:p-8 space-y-5">
-      {/* Dense single-line header */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
-        <div className="flex items-baseline gap-4 flex-wrap">
-          <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
-            Usuários
-          </h1>
-          <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
-            <span><span className="font-mono-data text-foreground">{isLoading ? '–' : totalUsers}</span> total</span>
-            <span className="text-border">·</span>
-            <span><span className="font-mono-data text-foreground">{isLoading ? '–' : activeCount}</span> ativos</span>
-            <span className="text-border">·</span>
-            <span><span className="font-mono-data text-foreground">{isLoading ? '–' : invitedCount}</span> convidados</span>
-            {bannedCount > 0 && (
-              <>
-                <span className="text-border">·</span>
-                <span><span className="font-mono-data text-destructive">{bannedCount}</span> suspensos</span>
-              </>
-            )}
-          </div>
-        </div>
-        <Button onClick={() => setWizardOpen(true)} size="sm" className="h-8 gap-1.5 rounded-[6px] self-start md:self-auto">
-          <UserPlus className="h-3.5 w-3.5" />
-          Convidar usuário
-        </Button>
-      </div>
+    <div className="internal-page">
+      <InternalPageHeader
+        eyebrow="Administração"
+        title="Usuários"
+        description="Convites, permissões, vínculos com empresas e acesso ao portal."
+        stats={[
+          { label: 'total', value: isLoading ? '–' : totalUsers },
+          { label: 'ativos', value: isLoading ? '–' : activeCount, tone: 'success' },
+          { label: 'convidados', value: isLoading ? '–' : invitedCount },
+          ...(bannedCount > 0 ? [{ label: 'suspensos', value: bannedCount, tone: 'danger' as const }] : []),
+        ]}
+        actions={(
+          <Button onClick={() => setWizardOpen(true)} size="sm" className="h-8 gap-1.5 rounded-[6px] self-start md:self-auto">
+            <UserPlus className="h-3.5 w-3.5" />
+            Convidar usuário
+          </Button>
+        )}
+      />
 
       {/* Status filter chips */}
       <div className="flex items-center gap-1 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">

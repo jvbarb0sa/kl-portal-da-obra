@@ -70,12 +70,21 @@ function KpiCard({ value, label, interpretation, icon: Icon, tone = 'neutral', a
   );
 }
 
+function formatCompactCurrency(value: number) {
+  if (value >= 1_000_000) {
+    return `R$ ${(value / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
+  }
+
+  if (value >= 1_000) {
+    return `R$ ${(value / 1_000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`;
+  }
+
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+}
+
 export function ClientSummaryStrip({ totalClients, totalProjects, clientsWithoutProject, totalBudget, avgTicket, riskClients, topRevenueClient }: Props) {
   const animClients = useCountUp(totalClients);
   const animProjects = useCountUp(totalProjects);
-  const animBudget = useCountUp(Math.round(totalBudget / 1000));
-  const animTicket = useCountUp(Math.round(avgTicket / 1000));
-  const animTopRevenue = useCountUp(Math.round((topRevenueClient?.received || 0) / 1000));
 
   const budgetInterpretation = totalBudget > 1_000_000
     ? 'Portfólio de alto volume'
@@ -100,16 +109,16 @@ export function ClientSummaryStrip({ totalClients, totalProjects, clientsWithout
       tone: riskClients > 0 ? 'warning' as const : 'positive' as const,
     },
     {
-      value: `R$ ${animBudget.toLocaleString('pt-BR')}k`,
+      value: formatCompactCurrency(totalBudget),
       label: 'Orçamento total',
       interpretation: budgetInterpretation,
       icon: DollarSign,
       tone: 'neutral' as const,
     },
     {
-      value: `R$ ${animTicket.toLocaleString('pt-BR')}k`,
+      value: formatCompactCurrency(avgTicket),
       label: 'Ticket médio',
-      interpretation: `Média de ${(totalProjects / Math.max(totalClients, 1)).toFixed(1)} projeto${totalProjects !== 1 ? 's' : ''}/empresa`,
+      interpretation: `Média de ${(totalProjects / Math.max(totalClients, 1)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} projeto${totalProjects !== 1 ? 's' : ''}/empresa`,
       icon: TrendingUp,
       tone: 'neutral' as const,
     },
@@ -117,7 +126,7 @@ export function ClientSummaryStrip({ totalClients, totalProjects, clientsWithout
 
   if (topRevenueClient && topRevenueClient.received > 0) {
     items.push({
-      value: `R$ ${animTopRevenue.toLocaleString('pt-BR')}k`,
+      value: formatCompactCurrency(topRevenueClient.received),
       label: 'Top receita',
       interpretation: topRevenueClient.company,
       icon: Trophy,

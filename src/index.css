@@ -407,6 +407,22 @@
     @apply text-[13px] text-muted-foreground/70 mt-1;
   }
 
+  .internal-page {
+    @apply space-y-5 p-5 md:p-7;
+  }
+
+  .internal-toolbar {
+    @apply panel flex flex-col gap-3 p-3 sm:flex-row sm:items-center;
+  }
+
+  .internal-chip {
+    @apply inline-flex h-7 items-center gap-1.5 rounded-[6px] border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition-colors;
+  }
+
+  .internal-chip-active {
+    @apply border-foreground bg-foreground text-background;
+  }
+
   /* ── Typography Scale (client portal pilot) ───────────────
    * Semantic text tokens. Encapsulate font-size + line-height
    * (+ letter-spacing where it matters). Weight & color stay

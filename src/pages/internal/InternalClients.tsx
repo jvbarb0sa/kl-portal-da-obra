@@ -19,8 +19,10 @@ import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, 
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
 import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
+import { ClientSummaryStrip } from '@/components/clients/ClientSummaryStrip';
 import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
 import { ClientHealthBadge } from '@/components/clients/ClientHealthBadge';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
 import { useClientHealthSignals } from '@/hooks/useClientHealthSignals';
 import { useClientFinancialSignals } from '@/hooks/useClientFinancialSignals';
 import { useClientRelationshipSignals } from '@/hooks/useClientRelationshipSignals';
@@ -373,34 +375,37 @@ export default function InternalClients() {
   ];
 
   return (
-    <div className="p-5 md:p-7 space-y-6">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
-        <div>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Empresas</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
-            <span className="tabular-nums text-foreground">{clients.length}</span> empresas
-            <span className="text-muted-foreground/60"> · </span>
-            <span className="tabular-nums text-foreground">{totalProjects}</span> obras
-            {riskClients > 0 && (
-              <>
-                <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-status-risk">{riskClients}</span> com risco
-              </>
-            )}
-            {clientsWithoutProject > 0 && (
-              <>
-                <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-muted-foreground">{clientsWithoutProject}</span> sem obra
-              </>
-            )}
-          </p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)} size="sm" className="h-8 gap-1.5">
-          <Plus className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Nova empresa</span>
-          <span className="sm:hidden">Nova</span>
-        </Button>
+    <div className="internal-page">
+      <motion.div {...fadeUp}>
+        <InternalPageHeader
+          eyebrow="Administração"
+          title="Empresas"
+          description="Relacionamento, saúde comercial, convites e carteira por cliente."
+          stats={[
+            { label: 'empresas', value: clients.length },
+            { label: 'obras', value: totalProjects, tone: 'success' },
+            ...(riskClients > 0 ? [{ label: 'com risco', value: riskClients, tone: 'danger' as const }] : []),
+            ...(clientsWithoutProject > 0 ? [{ label: 'sem obra', value: clientsWithoutProject, tone: 'warning' as const }] : []),
+          ]}
+          actions={(
+            <Button onClick={() => setCreateOpen(true)} size="sm" className="h-8 gap-1.5">
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Nova empresa</span>
+              <span className="sm:hidden">Nova</span>
+            </Button>
+          )}
+        />
       </motion.div>
+
+      <ClientSummaryStrip
+        totalClients={clients.length}
+        totalProjects={totalProjects}
+        clientsWithoutProject={clientsWithoutProject}
+        totalBudget={totalBudget}
+        avgTicket={avgTicket}
+        riskClients={riskClients}
+        topRevenueClient={topRevenueClient}
+      />
 
       {/* Revenue Chart */}
       <ClientRevenueChart clients={clients} projects={projects} />

@@ -11,8 +11,10 @@ import { ProjectTableRow } from '@/components/projects/ProjectTableRow';
 import { ProjectMobileCard } from '@/components/projects/ProjectMobileCard';
 import { EditProjectDialog } from '@/components/projects/EditProjectDialog';
 import { DeleteProjectDialog } from '@/components/projects/DeleteProjectDialog';
+import { InternalMetricCard } from '@/components/internal/InternalMetricCard';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
 import { getClient } from '@/stores/clientStore';
-import { cn, formatCurrency } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -159,30 +161,24 @@ const InternalProjects = () => {
   ] as const;
 
   return (
-    <div className="p-5 md:p-7 space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="text-[18px] font-semibold text-foreground tracking-tight">Projetos</h1>
-            {riskCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-[6px] border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700 dark:border-amber-800/50 dark:bg-amber-950/20 dark:text-amber-400">
-                <AlertTriangle className="h-3 w-3" />
-                revisar carteira
-              </span>
-            )}
-          </div>
-          <p className="text-[12px] text-muted-foreground mt-1">
-            <span className="font-mono-data text-foreground font-semibold">{projects.length}</span> obra{projects.length !== 1 ? 's' : ''}
-            {activeOrCooling > 0 && <> · <span className="font-mono-data text-foreground font-semibold">{activeOrCooling}</span> em andamento</>}
-            {riskCount > 0 && <> · <span className="font-mono-data text-status-warning font-semibold">{riskCount}</span> exige{riskCount > 1 ? 'm' : ''} atenção</>}
-          </p>
-        </div>
-        <Button className="gap-1.5 h-[36px] w-full sm:w-auto" size="sm" onClick={() => setWizardOpen(true)}>
+    <div className="internal-page">
+      <InternalPageHeader
+        eyebrow="Operação"
+        title="Projetos"
+        description="Carteira de obras, progresso, orçamento e prazos críticos."
+        stats={[
+          { label: `obra${projects.length !== 1 ? 's' : ''}`, value: projects.length },
+          { label: 'em andamento', value: activeOrCooling, tone: 'success' },
+          ...(riskCount > 0 ? [{ label: 'exigem atenção', value: riskCount, tone: 'warning' as const }] : []),
+        ]}
+        actions={(
+          <Button className="h-[36px] w-full gap-1.5 sm:w-auto" size="sm" onClick={() => setWizardOpen(true)}>
           <Plus className="h-4 w-4" />
           <span className="hidden sm:inline">Nova obra</span>
           <span className="sm:hidden">Nova</span>
-        </Button>
-      </div>
+          </Button>
+        )}
+      />
 
       {projects.length === 0 ? (
         <div className="rounded-[6px] border border-border bg-card px-6 py-10 text-center">
@@ -195,24 +191,7 @@ const InternalProjects = () => {
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {kpis.map(({ label, value, detail, icon: Icon, tone }) => (
-              <div key={label} className="panel px-4 py-3.5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{label}</p>
-                    <p className="mt-1 text-[20px] font-semibold text-foreground tabular-nums">{value}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{detail}</p>
-                  </div>
-                  <div className={cn(
-                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border',
-                    tone === 'danger' && 'border-red-200 bg-red-50 text-red-600 dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-400',
-                    tone === 'warning' && 'border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-400',
-                    tone === 'success' && 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-400',
-                    tone === 'neutral' && 'border-border bg-secondary/40 text-muted-foreground',
-                  )}>
-                    <Icon className="h-4 w-4" />
-                  </div>
-                </div>
-              </div>
+              <InternalMetricCard key={label} label={label} value={value} detail={detail} icon={Icon} tone={tone} />
             ))}
           </div>
 

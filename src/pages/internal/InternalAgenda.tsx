@@ -6,6 +6,7 @@ import {
   Calendar as CalendarIcon, CalendarDays, List,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -308,26 +309,28 @@ export default function InternalAgenda() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="px-5 md:px-8 pt-4 pb-3 border-b border-border bg-background"
+        className="px-5 md:px-7 pt-5 pb-4 bg-background"
       >
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
-            <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Agenda</h1>
-            <Button variant="outline" size="sm" onClick={goToToday} className="h-8 px-2.5 text-[12px]">Hoje</Button>
-            <div className="flex items-center">
-              <button onClick={goPrevious} className="h-8 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Anterior">
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button onClick={goNext} className="h-8 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Próximo">
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-            <span className="font-mono-data text-[13px] text-foreground capitalize tracking-tight truncate">
-              {periodLabel}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
+        <InternalPageHeader
+          eyebrow="Operação"
+          title="Agenda"
+          description="Compromissos, tarefas internas e prazos conectados aos módulos."
+          stats={[
+            { label: 'visíveis', value: visibleEvents.length },
+            ...(activeFilterCount > 0 ? [{ label: 'filtros ativos', value: activeFilterCount, tone: 'warning' as const }] : []),
+            { label: 'período', value: periodLabel },
+          ]}
+          actions={(
+            <>
+              <Button variant="outline" size="sm" onClick={goToToday} className="h-8 px-2.5 text-[12px]">Hoje</Button>
+              <div className="flex items-center">
+                <button onClick={goPrevious} className="flex h-8 w-7 items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" aria-label="Anterior">
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button onClick={goNext} className="flex h-8 w-7 items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" aria-label="Próximo">
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             <ViewSwitcher value={viewMode} onChange={setViewMode} />
             <Button
               size="sm"
@@ -337,8 +340,9 @@ export default function InternalAgenda() {
               <Plus className="h-3.5 w-3.5" />
               Novo evento
             </Button>
-          </div>
-        </div>
+            </>
+          )}
+        />
       </motion.header>
 
       {/* ═══ BODY: SIDEBAR + VIEW ═══ */}

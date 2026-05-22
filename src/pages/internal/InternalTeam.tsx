@@ -7,8 +7,10 @@ import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { EmptyState } from '@/components/EmptyState';
 import { TeamMemberCard } from '@/components/team/TeamMemberCard';
+import { TeamSummaryStrip } from '@/components/team/TeamSummaryStrip';
 import { TeamSpotlightDrawer } from '@/components/team/TeamSpotlightDrawer';
 import { TeamWorkloadChart } from '@/components/team/TeamWorkloadChart';
+import { InternalPageHeader } from '@/components/internal/InternalPageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -120,40 +122,33 @@ const InternalTeam = () => {
   const spotlightStages = spotlightMember ? (memberStagesMap[spotlightMember.id] || []) : [];
 
   return (
-    <div className="p-5 md:p-7 space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28 }}
-        className="flex items-end justify-between border-b border-border pb-3"
-      >
-        <div>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Equipe</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
-            <span className="tabular-nums text-foreground">{teamMembers.length}</span> total
-            <span className="text-muted-foreground/60"> · </span>
-            <span className="tabular-nums text-foreground">{activeCount}</span> ativos
-            {overloadedCount > 0 && (
-              <>
-                <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-status-warning">{overloadedCount}</span> sobrecarga
-              </>
-            )}
-            {idleCount > 0 && (
-              <>
-                <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-muted-foreground">{idleCount}</span> ociosos
-              </>
-            )}
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setOpen(true)} className="h-8 gap-1.5">
-          <Plus className="h-3.5 w-3.5" /> Novo membro
-        </Button>
-      </motion.div>
+    <div className="internal-page">
+      <InternalPageHeader
+        eyebrow="Operação"
+        title="Equipe"
+        description="Carga de trabalho, disponibilidade e responsáveis por etapa."
+        stats={[
+          { label: 'total', value: teamMembers.length },
+          { label: 'ativos', value: activeCount, tone: 'success' },
+          ...(overloadedCount > 0 ? [{ label: 'sobrecarga', value: overloadedCount, tone: 'warning' as const }] : []),
+          ...(idleCount > 0 ? [{ label: 'sem etapas', value: idleCount }] : []),
+        ]}
+        actions={(
+          <Button size="sm" onClick={() => setOpen(true)} className="h-8 gap-1.5">
+            <Plus className="h-3.5 w-3.5" /> Novo membro
+          </Button>
+        )}
+      />
 
       {teamMembers.length > 0 && (
         <>
+          <TeamSummaryStrip
+            totalMembers={teamMembers.length}
+            activeMembers={activeCount}
+            overloadedCount={overloadedCount}
+            idleCount={idleCount}
+          />
+
           {/* Workload Distribution Chart */}
           <TeamWorkloadChart members={teamMembers} stages={stages} overloadThreshold={OVERLOAD_THRESHOLD} />
 
