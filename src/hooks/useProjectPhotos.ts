@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
+
+type ProjectPhotoRow = Tables<'project_photos'>;
 
 export interface ProjectPhoto {
   id: string;
@@ -21,7 +24,7 @@ export function useProjectPhotos(projectId: string) {
         .eq('project_id', projectId)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return (data || []).map((p: any) => ({
+      return (data || []).map((p: ProjectPhotoRow) => ({
         id: p.id,
         projectId: p.project_id,
         stageId: p.stage_id,

@@ -14,17 +14,23 @@ import { Plus, Trash2, CreditCard, AlertTriangle, CheckCircle2, Clock, Ban, Uplo
 import { EditInstallmentDialog } from './EditInstallmentDialog';
 import { NewInstallmentWizard } from './NewInstallmentWizard';
 import { ImportInstallmentsWizard } from './ImportInstallmentsWizard';
-import type { Installment, Payment } from '@/hooks/useProjectFinancial';
+import type {
+  AddInstallmentPayload,
+  AddPaymentPayload,
+  Installment,
+  Payment,
+  UpdateInstallmentPayload,
+} from '@/hooks/useProjectFinancial';
 
 interface Props {
   installments: Installment[];
   payments: Payment[];
   projectId: string;
   budget?: number;
-  onAddInstallment: (data: any) => void;
+  onAddInstallment: (data: AddInstallmentPayload) => void;
   onDeleteInstallment: (data: { id: string; projectId: string }) => void;
-  onAddPayment: (data: any) => void;
-  onUpdateInstallment: (data: { id: string; projectId: string; [key: string]: any }) => void;
+  onAddPayment: (data: AddPaymentPayload) => void;
+  onUpdateInstallment: (data: UpdateInstallmentPayload) => void;
   isAdding: boolean;
   isUpdating?: boolean;
   externalAddOpen?: boolean;
@@ -90,7 +96,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
     return inst.status;
   };
 
-  const handleSubmit = (data: any) => {
+  const handleSubmit = (data: AddInstallmentPayload) => {
     onAddInstallment(data);
     setAddOpen(false);
   };

@@ -11,7 +11,7 @@ import {
   Upload, FileSpreadsheet, CheckCircle2, AlertTriangle, X,
   ChevronRight, ChevronLeft, Download, Info, Trash2
 } from 'lucide-react';
-import type { Installment } from '@/hooks/useProjectFinancial';
+import type { AddInstallmentPayload, Installment } from '@/hooks/useProjectFinancial';
 
 interface Props {
   open: boolean;
@@ -19,9 +19,12 @@ interface Props {
   existingInstallments: Installment[];
   projectId: string;
   budget: number;
-  onAdd: (data: any) => void;
+  onAdd: (data: AddInstallmentPayload) => void;
   isAdding: boolean;
 }
+
+type SpreadsheetCell = string | number | boolean | Date | null | undefined;
+type SpreadsheetRow = SpreadsheetCell[];
 
 interface ParsedRow {
   rowNum: number;
@@ -38,7 +41,7 @@ interface ParsedRow {
 
 type Step = 'upload' | 'preview' | 'confirm';
 
-function tryParseDate(raw: any): string | null {
+function tryParseDate(raw: unknown): string | null {
   if (!raw) return null;
 
   // Excel serial number
@@ -64,7 +67,7 @@ function tryParseDate(raw: any): string | null {
   return null;
 }
 
-function tryParseAmount(raw: any): number | null {
+function tryParseAmount(raw: unknown): number | null {
   if (typeof raw === 'number') return raw > 0 ? raw : null;
   if (!raw) return null;
   const str = String(raw).replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
@@ -72,7 +75,7 @@ function tryParseAmount(raw: any): number | null {
   return !isNaN(n) && n > 0 ? n : null;
 }
 
-function parseBool(raw: any): boolean {
+function parseBool(raw: unknown): boolean {
   if (typeof raw === 'boolean') return raw;
   if (typeof raw === 'number') return raw === 1;
   const str = String(raw).toLowerCase().trim();
@@ -115,7 +118,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array', cellDates: false });
     const sheet = wb.Sheets[wb.SheetNames[0]];
-    const json = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1 });
+    const json = XLSX.utils.sheet_to_json<SpreadsheetRow>(sheet, { header: 1 });
 
     if (json.length < 2) {
       setRows([]);
@@ -124,7 +127,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
       return;
     }
 
-    const headers = (json[0] as any[]).map(h => String(h || ''));
+    const headers = (json[0] ?? []).map(h => String(h || ''));
     const descCol = findColumn(headers, 'descri', 'parcela', 'nome', 'description');
     const amtCol = findColumn(headers, 'valor', 'amount', 'montante', 'value');
     const dateCol = findColumn(headers, 'vencimento', 'due', 'data', 'date');
@@ -140,7 +143,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
     );
 
     for (let i = 1; i < json.length; i++) {
-      const row = json[i] as any[];
+      const row = json[i];
       if (!row || row.every(c => c === undefined || c === null || String(c).trim() === '')) continue;
 
       const errors: string[] = [];

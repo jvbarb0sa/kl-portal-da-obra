@@ -16,7 +16,7 @@ import {
   CalendarIcon, X, CreditCard, Ban, AlertTriangle, Info,
   Plus, Copy, Layers, Zap, ChevronDown, ChevronUp
 } from 'lucide-react';
-import type { Installment } from '@/hooks/useProjectFinancial';
+import type { AddInstallmentPayload, Installment } from '@/hooks/useProjectFinancial';
 
 interface Props {
   open: boolean;
@@ -24,7 +24,7 @@ interface Props {
   existingInstallments: Installment[];
   projectId: string;
   budget: number;
-  onAdd: (data: any) => void;
+  onAdd: (data: AddInstallmentPayload) => void;
   isAdding: boolean;
 }
 

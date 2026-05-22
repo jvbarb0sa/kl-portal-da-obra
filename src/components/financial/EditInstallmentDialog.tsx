@@ -16,7 +16,7 @@ import {
   TrendingUp, ChevronDown, FileText, ShieldAlert, Loader2, Info,
   DollarSign, Ban
 } from 'lucide-react';
-import type { Installment, Payment } from '@/hooks/useProjectFinancial';
+import type { Installment, Payment, UpdateInstallmentPayload } from '@/hooks/useProjectFinancial';
 
 interface EditInstallmentDialogProps {
   installment: Installment | null;
@@ -25,7 +25,7 @@ interface EditInstallmentDialogProps {
   budget: number;
   isUpdating?: boolean;
   onClose: () => void;
-  onSave: (data: { id: string; projectId: string; [key: string]: any }) => void;
+  onSave: (data: UpdateInstallmentPayload) => void;
 }
 
 const statusConfig: Record<string, { label: string; icon: React.ReactNode; className: string; dotColor: string }> = {

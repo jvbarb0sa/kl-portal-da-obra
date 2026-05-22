@@ -1,33 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import type { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 
-export interface Installment {
-  id: string;
-  project_id: string;
-  description: string;
-  amount: number;
-  due_date: string;
-  status: 'pending' | 'partial' | 'paid' | 'overdue';
-  order: number;
-  blocks_production: boolean;
-  blocks_delivery: boolean;
-  notes: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface Payment {
-  id: string;
-  installment_id: string;
-  project_id: string;
-  amount: number;
-  date: string;
-  proof_url: string | null;
-  notes: string | null;
-  registered_by: string | null;
-  created_at: string;
-}
+export type Installment = Tables<'installments'>;
+export type Payment = Tables<'payments'>;
+export type AddInstallmentPayload = TablesInsert<'installments'>;
+export type AddPaymentPayload = TablesInsert<'payments'>;
+export type UpdateInstallmentPayload = { id: string; projectId: string } & TablesUpdate<'installments'>;
 
 export function useInstallments(projectId: string) {
   return useQuery({
@@ -39,7 +19,7 @@ export function useInstallments(projectId: string) {
         .eq('project_id', projectId)
         .order('order', { ascending: true });
       if (error) throw error;
-      return (data || []) as Installment[];
+      return data || [];
     },
     enabled: !!projectId,
   });
@@ -55,7 +35,7 @@ export function usePayments(projectId: string) {
         .eq('project_id', projectId)
         .order('date', { ascending: false });
       if (error) throw error;
-      return (data || []) as Payment[];
+      return data || [];
     },
     enabled: !!projectId,
   });
@@ -65,8 +45,8 @@ export function useAddInstallment() {
   const qc = useQueryClient();
   const { toast } = useToast();
   return useMutation({
-    mutationFn: async (data: Omit<Installment, 'id' | 'created_at' | 'updated_at'>) => {
-      const { error } = await supabase.from('installments').insert(data as any);
+    mutationFn: async (data: AddInstallmentPayload) => {
+      const { error } = await supabase.from('installments').insert(data);
       if (error) throw error;
     },
     onSuccess: (_, vars) => {
@@ -81,8 +61,8 @@ export function useUpdateInstallment() {
   const qc = useQueryClient();
   const { toast } = useToast();
   return useMutation({
-    mutationFn: async ({ id, projectId, ...data }: { id: string; projectId: string; [key: string]: any }) => {
-      const { error } = await supabase.from('installments').update(data as any).eq('id', id);
+    mutationFn: async ({ id, projectId: _projectId, ...data }: UpdateInstallmentPayload) => {
+      const { error } = await supabase.from('installments').update(data).eq('id', id);
       if (error) throw error;
     },
     onSuccess: (_, vars) => {
@@ -113,8 +93,8 @@ export function useAddPayment() {
   const qc = useQueryClient();
   const { toast } = useToast();
   return useMutation({
-    mutationFn: async (data: Omit<Payment, 'id' | 'created_at'>) => {
-      const { error } = await supabase.from('payments').insert(data as any);
+    mutationFn: async (data: AddPaymentPayload) => {
+      const { error } = await supabase.from('payments').insert(data);
       if (error) throw error;
     },
     onSuccess: (_, vars) => {

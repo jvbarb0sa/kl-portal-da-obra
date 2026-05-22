@@ -2,19 +2,12 @@ import { useEffect, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { playNotificationSound } from '@/lib/notificationSound';
+import type { Tables, TablesUpdate } from '@/integrations/supabase/types';
 
-export interface DbNotification {
-  id: string;
-  user_id: string;
-  type: string;
-  priority: string;
-  title: string;
-  body: string;
-  deep_link: string | null;
-  project_id: string | null;
-  read: boolean;
-  created_at: string;
-  metadata: Record<string, unknown>;
+export type DbNotification = Tables<'notifications'>;
+
+interface NotificationChangePayload {
+  new: DbNotification;
 }
 
 export function useNotifications(userId: string | null) {
@@ -33,7 +26,7 @@ export function useNotifications(userId: string | null) {
         .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw error;
-      return (data || []) as unknown as DbNotification[];
+      return data || [];
     },
     enabled: !!userId,
     staleTime: 30_000,
@@ -52,8 +45,8 @@ export function useNotifications(userId: string | null) {
 
     const channelName = `notif-${userId}-${Math.random().toString(36).slice(2, 8)}`;
 
-    const handleInsert = (payload: any) => {
-      const newNotif = payload.new as unknown as DbNotification;
+    const handleInsert = (payload: NotificationChangePayload) => {
+      const newNotif = payload.new;
       queryClient.setQueryData<DbNotification[]>(
         ['db-notifications', userId],
         (old = []) => [newNotif, ...old].slice(0, 50)
@@ -63,8 +56,8 @@ export function useNotifications(userId: string | null) {
       }
     };
 
-    const handleUpdate = (payload: any) => {
-      const updated = payload.new as unknown as DbNotification;
+    const handleUpdate = (payload: NotificationChangePayload) => {
+      const updated = payload.new;
       queryClient.setQueryData<DbNotification[]>(
         ['db-notifications', userId],
         (old = []) => old.map((n) => (n.id === updated.id ? updated : n))
@@ -98,7 +91,7 @@ export function useNotifications(userId: string | null) {
     mutationFn: async (notifId: string) => {
       const { error } = await supabase
         .from('notifications')
-        .update({ read: true } as any)
+        .update({ read: true } satisfies TablesUpdate<'notifications'>)
         .eq('id', notifId);
       if (error) throw error;
     },
@@ -115,7 +108,7 @@ export function useNotifications(userId: string | null) {
       if (!userId) return;
       const { error } = await supabase
         .from('notifications')
-        .update({ read: true } as any)
+        .update({ read: true } satisfies TablesUpdate<'notifications'>)
         .eq('user_id', userId)
         .eq('read', false);
       if (error) throw error;

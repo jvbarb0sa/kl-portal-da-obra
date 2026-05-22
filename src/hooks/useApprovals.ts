@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import type { Tables } from '@/integrations/supabase/types';
 
 export interface Approval {
   id: string;
@@ -17,7 +18,7 @@ export interface Approval {
   respondedAt: string | null;
 }
 
-function mapApproval(a: any): Approval {
+function mapApproval(a: Tables<'approvals'>): Approval {
   return {
     id: a.id,
     projectId: a.project_id,
