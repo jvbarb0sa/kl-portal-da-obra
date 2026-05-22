@@ -150,14 +150,14 @@ const Login = () => {
 
   // Force light theme
   useEffect(() => {
-    previousTheme.current = theme;
-    if (theme !== 'light') setTheme('light');
+    const originalTheme = previousTheme.current;
+    setTheme('light');
     return () => {
-      if (previousTheme.current && previousTheme.current !== 'light') {
-        setTheme(previousTheme.current);
+      if (originalTheme && originalTheme !== 'light') {
+        setTheme(originalTheme);
       }
     };
-  }, []);
+  }, [setTheme]);
 
   // Clear errors on input change
   useEffect(() => {

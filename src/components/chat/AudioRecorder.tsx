@@ -26,7 +26,7 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
   const rafRef = useRef<number>(0);
 
   // Visualizer loop
-  const updateBars = useCallback(() => {
+  const updateBars = useCallback(function updateBars() {
     const analyser = analyserRef.current;
     if (!analyser) return;
 
@@ -98,7 +98,7 @@ export function AudioRecorder({ onRecorded, onCancel }: AudioRecorderProps) {
       streamRef.current?.getTracks().forEach(t => t.stop());
       audioCtxRef.current?.close();
     };
-  }, []);
+  }, [onCancel, updateBars]);
 
   const buildBlob = () => new Blob(chunks.current, { type: 'audio/webm' });
 

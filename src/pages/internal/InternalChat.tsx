@@ -36,7 +36,7 @@ export default function InternalChat() {
       setActiveId(conversationId);
       if (isMobile) setMobileView('chat');
     }
-  }, [conversationId]);
+  }, [conversationId, activeId, isMobile]);
 
   // Auto-select first conversation on desktop
   useEffect(() => {

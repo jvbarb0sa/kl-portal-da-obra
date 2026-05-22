@@ -69,7 +69,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
         return next;
       });
     });
-  }, [messages, currentUserId]);
+  }, [messages, currentUserId, readByProfiles]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages.length]);
   useEffect(() => { messageIdsRef.current = messages.map((m) => m.id); }, [messages]);

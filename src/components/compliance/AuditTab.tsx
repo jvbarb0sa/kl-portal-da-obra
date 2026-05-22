@@ -196,7 +196,7 @@ export default function AuditTab() {
 
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
 
-  const allEntries = data?.entries || [];
+  const allEntries = useMemo(() => data?.entries || [], [data?.entries]);
   const counts = data?.counts || { total: 0, inserts: 0, updates: 0, deletes: 0 };
   const availableTables = data?.tables || [];
 

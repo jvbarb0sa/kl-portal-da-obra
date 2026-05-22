@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { Project } from '@/types';
 import { MapPin } from 'lucide-react';
 import L from 'leaflet';
@@ -28,7 +28,14 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
 
-  const geoProjects = projects.filter(p => p.latitude != null && p.longitude != null);
+  const geoProjects = useMemo(
+    () => projects.filter(p => p.latitude != null && p.longitude != null),
+    [projects],
+  );
+  const geoProjectKey = useMemo(
+    () => geoProjects.map(p => `${p.id}-${p.latitude}-${p.longitude}`).join(','),
+    [geoProjects],
+  );
 
   useEffect(() => {
     if (!mapRef.current || geoProjects.length === 0) return;
@@ -107,7 +114,7 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
         mapInstanceRef.current = null;
       }
     };
-  }, [geoProjects.map(p => `${p.id}-${p.latitude}-${p.longitude}`).join(',')]);
+  }, [geoProjectKey, geoProjects, onProjectClick]);
 
   if (geoProjects.length === 0) {
     return (

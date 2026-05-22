@@ -65,7 +65,16 @@ export function ProjectLocationMap({ project, height = 280 }: Props) {
       .openPopup();
 
     return () => { map.remove(); mapInstanceRef.current = null; };
-  }, [project.id, project.latitude, project.longitude]);
+  }, [
+    project.id,
+    project.name,
+    project.address,
+    project.neighborhood,
+    project.city,
+    project.state,
+    project.latitude,
+    project.longitude,
+  ]);
 
   if (project.latitude == null || project.longitude == null) return null;
 

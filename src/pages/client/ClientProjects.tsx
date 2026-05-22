@@ -85,13 +85,16 @@ const ClientProjects = () => {
     return () => clearTimeout(t);
   }, []);
 
-  const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
+  const activeProjects = useMemo(
+    () => projects.filter(p => !['completed', 'lost'].includes(p.status)),
+    [projects],
+  );
   const riskProjects = projects.filter(p => p.status === 'risk');
   const avgProgress = activeProjects.length > 0
     ? Math.round(activeProjects.reduce((sum, p) => sum + getProjectProgressWithChecklist(p.id), 0) / activeProjects.length)
     : 0;
 
-  const today = new Date();
+  const today = useMemo(() => new Date(), []);
   const nearestDeadline = activeProjects
     .map(p => differenceInCalendarDays(new Date(p.deadline), today))
     .sort((a, b) => a - b)[0];
@@ -102,7 +105,7 @@ const ClientProjects = () => {
     const hasBlocked = stages.some(s => s.status === 'blocked');
     const isOverdue = differenceInCalendarDays(new Date(p.deadline), today) < 0;
     return hasBlocked || isOverdue || p.status === 'risk';
-  }), [projects]);
+  }), [projects, today]);
 
   const tabCounts: Record<string, number> = {
     all: projects.length,
@@ -137,7 +140,7 @@ const ClientProjects = () => {
 
       return dA - dB;
     });
-  }, [projects, tab, search, pendingProjects]);
+  }, [projects, tab, search, pendingProjects, today]);
 
   /* ── Gantt items ── */
   const ganttItems = useMemo(() => activeProjects.map(p => ({

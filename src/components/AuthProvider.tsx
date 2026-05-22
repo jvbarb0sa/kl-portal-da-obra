@@ -97,7 +97,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // 2) Fetch roles + profile whenever user changes (with retry and error safety)
   useEffect(() => {
-    if (!user?.id) {
+    const userId = user?.id;
+    if (!userId) {
       setRolesLoaded(true);
       return;
     }
@@ -108,8 +109,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function fetchRolesAndProfile(attempt = 0): Promise<void> {
       try {
         const [{ data: roleData, error: roleErr }, { data: profileData }] = await Promise.all([
-          supabase.from('user_roles').select('role').eq('user_id', user!.id),
-          supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle(),
+          supabase.from('user_roles').select('role').eq('user_id', userId),
+          supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
         ]);
 
         if (cancelled) return;

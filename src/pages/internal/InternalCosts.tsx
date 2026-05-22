@@ -86,13 +86,13 @@ const InternalCosts = () => {
   useEffect(() => {
     if (projectsWithCosts.length > 0) {
       const firstWithCosts = projectsWithCosts.find((p) => p.costs.length > 0);
-      if (projectFilter) {
-        setExpandedProjects(new Set(projectsWithCosts.map((p) => p.project.id)));
-      } else if (firstWithCosts && expandedProjects.size === 0) {
-        setExpandedProjects(new Set([firstWithCosts.project.id]));
-      }
+      setExpandedProjects((prev) => {
+        if (projectFilter) return new Set(projectsWithCosts.map((p) => p.project.id));
+        if (firstWithCosts && prev.size === 0) return new Set([firstWithCosts.project.id]);
+        return prev;
+      });
     }
-  }, [projectsWithCosts.length, projectFilter]);
+  }, [projectsWithCosts, projectFilter]);
 
   const totalFilteredCosts = filteredCosts.length;
   const totalProjectsWithCosts = projectsWithCosts.length;

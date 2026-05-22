@@ -32,19 +32,23 @@ const ClientTeam = () => {
     return () => clearTimeout(t);
   }, []);
 
-  const clientProjectIds = projects.map(p => p.id);
-  const clientStages = stages.filter(s => clientProjectIds.includes(s.projectId));
+  const { clientTeam, activeLeaderIds } = useMemo(() => {
+    const clientProjectIds = projects.map(p => p.id);
+    const clientStages = stages.filter(s => clientProjectIds.includes(s.projectId));
+    const activeStages = clientStages.filter(s => s.status === 'in_progress');
+    const activeLeaderIds = new Set(activeStages.map(s => s.leaderId));
+    const involvedMemberIds = new Set<string>();
 
-  const activeStages = clientStages.filter(s => s.status === 'in_progress');
-  const activeLeaderIds = new Set(activeStages.map(s => s.leaderId));
+    clientStages.forEach(s => {
+      involvedMemberIds.add(s.leaderId);
+      s.memberIds.forEach(id => involvedMemberIds.add(id));
+    });
 
-  const involvedMemberIds = new Set<string>();
-  clientStages.forEach(s => {
-    involvedMemberIds.add(s.leaderId);
-    s.memberIds.forEach(id => involvedMemberIds.add(id));
-  });
-
-  const clientTeam = members.filter(m => involvedMemberIds.has(m.id));
+    return {
+      clientTeam: members.filter(m => involvedMemberIds.has(m.id)),
+      activeLeaderIds,
+    };
+  }, [members, projects, stages]);
   const onlineCount = clientTeam.filter(m => onlineUsers.has(m.id)).length;
 
   const { activeMembers, otherMembers } = useMemo(() => {

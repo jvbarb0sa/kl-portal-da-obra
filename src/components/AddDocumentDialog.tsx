@@ -51,14 +51,14 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
     onOpenChange(false);
   }
 
-  function handleFileSelect(f: File) {
+  const handleFileSelect = useCallback((f: File) => {
     if (f.size > 15 * 1024 * 1024) {
       toast({ title: 'Arquivo muito grande', description: 'O tamanho máximo é 15MB.', variant: 'destructive' });
       return;
     }
     setFile(f);
     if (!uploadName) setUploadName(f.name.replace(/\.[^/.]+$/, ''));
-  }
+  }, [toast, uploadName]);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -70,7 +70,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
     setDragging(false);
     const f = e.dataTransfer.files?.[0];
     if (f) handleFileSelect(f);
-  }, [uploadName]);
+  }, [handleFileSelect]);
 
   function handleSubmitUpload() {
     if (!file || !uploadName || !projectId) return;

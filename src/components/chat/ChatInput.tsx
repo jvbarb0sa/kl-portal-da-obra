@@ -79,7 +79,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     typingTimeoutRef.current = setTimeout(() => {
       typingTimeoutRef.current = undefined;
     }, 2000);
-  }, [conversationId, currentUserId]);
+  }, [conversationId, currentUserId, currentUserName]);
 
   const charCount = text.length;
   const showCounter = charCount >= 900;
