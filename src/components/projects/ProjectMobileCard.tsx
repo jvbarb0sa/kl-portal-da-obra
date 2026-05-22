@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { format } from 'date-fns';
-import { MoreHorizontal, LayoutGrid, Pencil, Trash2 } from 'lucide-react';
+import { differenceInCalendarDays, format } from 'date-fns';
+import { CalendarClock, LayoutGrid, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/StatusBadge';
-import { formatCurrency } from '@/lib/utils';
+import { cn, formatCurrency } from '@/lib/utils';
 import { getProjectStages } from '@/stores/projectStore';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getClient } from '@/stores/clientStore';
@@ -20,11 +20,25 @@ interface Props {
   onDelete: (p: Project) => void;
 }
 
+function formatCompactCurrency(value: number) {
+  if (value >= 1_000_000) {
+    return `R$ ${(value / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
+  }
+
+  if (value >= 1_000) {
+    return `R$ ${(value / 1_000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`;
+  }
+
+  return formatCurrency(value);
+}
+
 export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
   const client = getClient(project.clientId);
   const progress = getProjectProgressWithChecklist(project.id);
   const stages = getProjectStages(project.id);
   const currentStage = stages.find(s => s.id === project.currentStageId);
+  const daysToDeadline = differenceInCalendarDays(new Date(project.deadline), new Date());
+  const completedStages = stages.filter(s => s.status === 'completed').length;
 
   return (
     <motion.div
@@ -48,16 +62,15 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
         />
       </div>
 
-      <Link
-        to={`/internal/projects/${project.id}`}
-        className="block px-4 py-3.5 active:bg-accent/40 transition-colors"
-      >
-        <div className="flex items-start justify-between mb-2.5">
-          <div className="min-w-0 flex-1 pr-8">
+      <Link to={`/internal/projects/${project.id}`} className="block px-4 py-3.5 active:bg-accent/40 transition-colors">
+        <div className="flex items-start justify-between gap-2 pr-7 mb-2.5">
+          <div className="min-w-0 flex-1">
             <h3 className="text-[13px] font-semibold text-foreground truncate">{project.name}</h3>
-            <p className="text-[11px] text-muted-foreground mt-0.5">{client?.company}</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{client?.company || 'Cliente não informado'}</p>
           </div>
-          <StatusBadge status={project.status} />
+          <div className="shrink-0">
+            <StatusBadge status={project.status} />
+          </div>
         </div>
 
         {/* Mini stage segments */}
@@ -83,12 +96,32 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
           </div>
         )}
 
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-          <span className="tabular-nums">{format(new Date(project.deadline), 'dd/MM/yy')}</span>
-          {currentStage && (
-            <span className="truncate max-w-[120px] text-foreground/60">{currentStage.name}</span>
-          )}
-          <span className="tabular-nums font-medium text-foreground">{formatCurrency(project.budget)}</span>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-medium text-foreground">{currentStage?.name || 'Sem etapa ativa'}</p>
+            <p className="text-[10px] text-muted-foreground">
+              {stages.length > 0 ? `${completedStages}/${stages.length} etapas` : 'Etapas não cadastradas'}
+            </p>
+          </div>
+          <span className="tabular-nums text-[12px] font-semibold text-foreground">{progress}%</span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 text-[10.5px]">
+          <div className="rounded-[6px] bg-secondary/45 px-2 py-1.5">
+            <p className="text-muted-foreground">Prazo</p>
+            <p className={cn('mt-0.5 flex items-center gap-1 font-semibold tabular-nums', daysToDeadline < 0 ? 'text-destructive' : daysToDeadline <= 30 ? 'text-amber-600' : 'text-foreground')}>
+              <CalendarClock className="h-3 w-3" />
+              {daysToDeadline < 0 ? `${Math.abs(daysToDeadline)}d` : `${daysToDeadline}d`}
+            </p>
+          </div>
+          <div className="rounded-[6px] bg-secondary/45 px-2 py-1.5">
+            <p className="text-muted-foreground">Entrega</p>
+            <p className="mt-0.5 font-semibold text-foreground tabular-nums">{format(new Date(project.deadline), 'dd/MM/yy')}</p>
+          </div>
+          <div className="rounded-[6px] bg-secondary/45 px-2 py-1.5">
+            <p className="text-muted-foreground">Contrato</p>
+            <p className="mt-0.5 font-semibold text-foreground tabular-nums">{formatCompactCurrency(project.budget)}</p>
+          </div>
         </div>
       </Link>
 

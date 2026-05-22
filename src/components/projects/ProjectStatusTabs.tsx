@@ -1,3 +1,5 @@
+import { AlertTriangle, CheckCircle2, CirclePause, Layers3, TimerReset } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { Project } from '@/types';
 
 export type StatusFilter = 'all' | 'active' | 'risk' | 'paused' | 'completed';
@@ -8,12 +10,12 @@ interface Props {
   onChange: (v: StatusFilter) => void;
 }
 
-const tabs: { key: StatusFilter; label: string }[] = [
-  { key: 'all', label: 'Todos' },
-  { key: 'active', label: 'Em andamento' },
-  { key: 'risk', label: 'Atenção' },
-  { key: 'paused', label: 'Pausados' },
-  { key: 'completed', label: 'Concluídos' },
+const tabs: { key: StatusFilter; label: string; icon: typeof Layers3 }[] = [
+  { key: 'all', label: 'Todos', icon: Layers3 },
+  { key: 'active', label: 'Em andamento', icon: TimerReset },
+  { key: 'risk', label: 'Atenção', icon: AlertTriangle },
+  { key: 'paused', label: 'Pausados', icon: CirclePause },
+  { key: 'completed', label: 'Concluídos', icon: CheckCircle2 },
 ];
 
 export function ProjectStatusTabs({ projects, value, onChange }: Props) {
@@ -26,21 +28,24 @@ export function ProjectStatusTabs({ projects, value, onChange }: Props) {
   };
 
   return (
-    <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none">
+    <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
       {tabs.map(t => {
         const isActive = value === t.key;
         const count = counts[t.key];
         if (t.key !== 'all' && count === 0) return null;
+        const Icon = t.icon;
         return (
           <button
             key={t.key}
             onClick={() => onChange(t.key)}
-            className={`flex items-center gap-1.5 px-2.5 h-[28px] rounded-[6px] text-[12px] whitespace-nowrap transition-colors ${
+            className={cn(
+              'flex h-[32px] items-center gap-1.5 rounded-[6px] px-2.5 text-[12px] whitespace-nowrap transition-colors',
               isActive
                 ? 'bg-foreground text-background font-medium'
-                : 'text-muted-foreground hover:text-foreground font-normal'
-            }`}
+                : 'text-muted-foreground hover:bg-secondary/70 hover:text-foreground font-normal'
+            )}
           >
+            <Icon className="h-3.5 w-3.5" />
             {t.label}
             <span className={`tabular-nums text-[10.5px] font-mono-data ${
               isActive ? 'text-background/70' : 'text-muted-foreground/60'
