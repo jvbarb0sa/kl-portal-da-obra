@@ -10,8 +10,9 @@ import { test, expect } from '@playwright/test';
  */
 
 // ─── Helpers ───
-const INTERNAL_EMAIL = 'joao@kl-construtora.com.br';
-const INTERNAL_PASSWORD = 'Joao@2026!';
+const INTERNAL_EMAIL = process.env.E2E_INTERNAL_EMAIL ?? '';
+const INTERNAL_PASSWORD = process.env.E2E_INTERNAL_PASSWORD ?? '';
+const HAS_INTERNAL_CREDS = Boolean(INTERNAL_EMAIL && INTERNAL_PASSWORD);
 
 async function login(page, email: string, password: string, portal: 'client' | 'internal' = 'internal') {
   await page.goto('/login');
@@ -51,7 +52,7 @@ test.describe('Login Flow', () => {
     await page.getByRole('button', { name: /acessar painel|entrar na minha obra/i }).click();
 
     // Should show validation toast
-    await expect(page.getByText(/preencha todos os campos/i)).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText('Preencha todos os campos', { exact: true })).toBeVisible({ timeout: 5000 });
   });
 
   test('portal toggle switches between Cliente and Equipe', async ({ page }) => {
@@ -71,6 +72,8 @@ test.describe('Login Flow', () => {
   });
 
   test('successful internal login redirects to dashboard', async ({ page }) => {
+    test.skip(!HAS_INTERNAL_CREDS, 'requires E2E_INTERNAL_EMAIL and E2E_INTERNAL_PASSWORD');
+
     await login(page, INTERNAL_EMAIL, INTERNAL_PASSWORD, 'internal');
 
     // Should navigate to internal dashboard
@@ -81,6 +84,8 @@ test.describe('Login Flow', () => {
 
 // ─── Test 2: Create Project Flow ───
 test.describe('Create Project Flow', () => {
+  test.skip(!HAS_INTERNAL_CREDS, 'requires E2E_INTERNAL_EMAIL and E2E_INTERNAL_PASSWORD');
+
   test.beforeEach(async ({ page }) => {
     await login(page, INTERNAL_EMAIL, INTERNAL_PASSWORD, 'internal');
     await page.waitForURL('**/internal/dashboard', { timeout: 20000 });
@@ -131,6 +136,8 @@ test.describe('Create Project Flow', () => {
 
 // ─── Test 3: Add Cost Flow ───
 test.describe('Add Cost Flow', () => {
+  test.skip(!HAS_INTERNAL_CREDS, 'requires E2E_INTERNAL_EMAIL and E2E_INTERNAL_PASSWORD');
+
   test.beforeEach(async ({ page }) => {
     await login(page, INTERNAL_EMAIL, INTERNAL_PASSWORD, 'internal');
     await page.waitForURL('**/internal/dashboard', { timeout: 20000 });
@@ -190,6 +197,8 @@ test.describe('Add Cost Flow', () => {
 
 // ─── Test 4: Navigation Stress Test ───
 test.describe('Navigation Stress', () => {
+  test.skip(!HAS_INTERNAL_CREDS, 'requires E2E_INTERNAL_EMAIL and E2E_INTERNAL_PASSWORD');
+
   test.beforeEach(async ({ page }) => {
     await login(page, INTERNAL_EMAIL, INTERNAL_PASSWORD, 'internal');
     await page.waitForURL('**/internal/dashboard', { timeout: 20000 });

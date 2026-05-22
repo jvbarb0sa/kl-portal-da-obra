@@ -50,6 +50,9 @@ const InternalProjectDetail = () => {
   const [uploadOpen, setUploadOpen] = useState(false);
 
   const project = projects.find((p) => p.id === id);
+  const projectId = id ?? '';
+  const { data: installments = [] } = useInstallments(projectId);
+  const { data: financialPayments = [] } = usePayments(projectId);
 
   if (!project) {
     return (
@@ -75,8 +78,6 @@ const InternalProjectDetail = () => {
   // document upload handled by AddDocumentDialog
 
   // Financial data for discovery
-  const { data: installments = [] } = useInstallments(project.id);
-  const { data: financialPayments = [] } = usePayments(project.id);
   const blocksProduction = installments.some(i => i.blocks_production && i.status !== 'paid' && financialPayments.filter(p => p.installment_id === i.id).reduce((s, p) => s + Number(p.amount), 0) < Number(i.amount));
   const blocksDelivery = installments.some(i => i.blocks_delivery && i.status !== 'paid' && financialPayments.filter(p => p.installment_id === i.id).reduce((s, p) => s + Number(p.amount), 0) < Number(i.amount));
   const overdueCount = installments.filter(i => {

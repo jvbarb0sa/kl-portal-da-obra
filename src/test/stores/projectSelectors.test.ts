@@ -111,7 +111,10 @@ describe('projectSelectors', () => {
       hydrateStages([makeStage('s1', 'p1', 1, 100, 'completed')]);
 
       const timeline = getProjectTimeline('p1');
-      expect(timeline).toHaveLength(4);
+      expect(timeline).toHaveLength(5);
+      expect(timeline.map(entry => entry.type)).toEqual(
+        expect.arrayContaining(['update', 'document', 'call', 'stage_change']),
+      );
       // Should be sorted newest first
       expect(new Date(timeline[0].createdAt).getTime())
         .toBeGreaterThanOrEqual(new Date(timeline[timeline.length - 1].createdAt).getTime());

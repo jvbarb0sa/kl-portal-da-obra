@@ -120,20 +120,6 @@ const InternalDashboard = () => {
   const [todayCallsLimit, setTodayCallsLimit] = useState(5);
   const [decisionsLimit, setDecisionsLimit] = useState(5);
 
-  if (projects.length === 0) {
-    return (
-      <div className="p-7">
-        <EmptyState
-          icon={LayoutGrid}
-          title="Nenhum projeto ainda"
-          description="Comece criando seu primeiro projeto para visualizar o dashboard."
-          actionLabel="Criar primeiro projeto"
-          onAction={() => navigate('/internal/projects')}
-        />
-      </div>
-    );
-  }
-
   // ── Data calculations (memoizadas: re-rodam só quando store muda) ──
   const {
     activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
@@ -265,6 +251,20 @@ const InternalDashboard = () => {
       decisionItems, ganttItems, heatmapItems,
     };
   }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount]);
+
+  if (projects.length === 0) {
+    return (
+      <div className="p-7">
+        <EmptyState
+          icon={LayoutGrid}
+          title="Nenhum projeto ainda"
+          description="Comece criando seu primeiro projeto para visualizar o dashboard."
+          actionLabel="Criar primeiro projeto"
+          onAction={() => navigate('/internal/projects')}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="p-5 md:p-7 space-y-5">

@@ -51,14 +51,14 @@ describe('normalizeEmail', () => {
 });
 
 describe('Social HUB menu visibility (InternalLayout)', () => {
-  it('declares Social HUB inside the gestao menu items', () => {
+  it('declares Social Hub inside the communication menu items', () => {
     // Item is statically declared so it is rendered for every internal user
-    expect(layoutSource).toMatch(/gestaoItems\s*=\s*\[[\s\S]*?title:\s*'Social HUB'[\s\S]*?\]/);
+    expect(layoutSource).toMatch(/comunicacaoItems\s*=\s*\[[\s\S]*?title:\s*'Social Hub'[\s\S]*?\]/);
   });
 
-  it('does not filter the gestao menu by canAccessSocialHub', () => {
+  it('does not filter the communication menu by canAccessSocialHub', () => {
     // A previous version filtered the array — guard against regressing to that behavior
-    const filterRegex = /gestaoItems[\s\S]{0,200}\.filter\([^)]*canAccessSocialHub/;
+    const filterRegex = /comunicacaoItems[\s\S]{0,200}\.filter\([^)]*canAccessSocialHub/;
     expect(filterRegex.test(layoutSource)).toBe(false);
   });
 

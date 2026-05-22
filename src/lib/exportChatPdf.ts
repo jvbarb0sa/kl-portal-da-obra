@@ -9,7 +9,13 @@ const formatDateTime = (iso: string) => {
   });
 };
 
-const sanitize = (s: string) => s.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+const sanitize = (s: string) => Array.from(s)
+  .filter((char) => {
+    const code = char.charCodeAt(0);
+    return code >= 32 && code !== 127;
+  })
+  .join('')
+  .trim();
 
 export function exportChatToPdf(opts: {
   conversationName: string;
@@ -114,7 +120,7 @@ export function exportChatToPdf(opts: {
     doc.text('KL Control System', marginX, pageH - 20);
   }
 
-  const safeName = conversationName.replace(/[^\w\-]+/g, '_').slice(0, 60);
+  const safeName = conversationName.replace(/[^\w-]+/g, '_').slice(0, 60);
   const stamp = new Date().toISOString().slice(0, 10);
   doc.save(`chat_${safeName}_${stamp}.pdf`);
 }
