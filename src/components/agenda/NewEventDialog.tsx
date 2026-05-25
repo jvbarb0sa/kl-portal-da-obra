@@ -236,41 +236,56 @@ export function NewEventDialog({
               </div>
             </div>
 
-            {/* ── Event type (low-weight chips) ─────── */}
-            <div className="space-y-1.5">
+            {/* ── Event type (grouped compact chips) ─────── */}
+            <div className="space-y-2">
               <Label className="text-[11px] text-muted-foreground">Tipo</Label>
               <Controller
                 control={control}
                 name="eventType"
                 render={({ field }) => (
-                  <div className="flex flex-wrap gap-1">
-                    {CREATABLE_EVENT_TYPES.map((type) => {
-                      const token = EVENT_TYPE_TOKENS[type];
-                      const Icon = token.icon;
-                      const active = field.value === type;
-                      return (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => field.onChange(type)}
-                          title={token.label}
-                          aria-pressed={active}
-                          className={cn(
-                            'inline-flex items-center gap-1.5 h-7 px-2 rounded-[6px] border transition-colors text-[11.5px]',
-                            active
-                              ? 'bg-foreground/[0.04] border-foreground text-foreground font-medium'
-                              : 'bg-transparent border-border text-muted-foreground hover:text-foreground hover:bg-muted/60'
-                          )}
-                        >
-                          <span
-                            className={cn('h-1.5 w-1.5 rounded-full', token.accentClass)}
-                            aria-hidden="true"
-                          />
-                          <Icon className="h-3 w-3" />
-                          <span>{token.label}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="space-y-2">
+                    {/* Mais usados */}
+                    <div className="space-y-1">
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground/50 font-medium">Mais usados</span>
+                      <div className="flex flex-wrap gap-1">
+                        {(['meeting', 'site_visit', 'internal_task'] as ManualEventType[]).map((type) => {
+                          const token = EVENT_TYPE_TOKENS[type];
+                          const Icon = token.icon;
+                          const active = field.value === type;
+                          return (
+                            <TypeChip
+                              key={type}
+                              type={type}
+                              token={token}
+                              Icon={Icon}
+                              active={active}
+                              onClick={() => field.onChange(type)}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                    {/* Outros */}
+                    <div className="space-y-1">
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground/50 font-medium">Outros</span>
+                      <div className="flex flex-wrap gap-1">
+                        {(['focus_block', 'training', 'time_off', 'other'] as ManualEventType[]).map((type) => {
+                          const token = EVENT_TYPE_TOKENS[type];
+                          const Icon = token.icon;
+                          const active = field.value === type;
+                          return (
+                            <TypeChip
+                              key={type}
+                              type={type}
+                              token={token}
+                              Icon={Icon}
+                              active={active}
+                              onClick={() => field.onChange(type)}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 )}
               />
