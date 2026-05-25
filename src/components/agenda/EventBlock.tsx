@@ -88,8 +88,9 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
           'group relative w-full h-full text-left',
           'rounded-[6px] overflow-hidden',
           'transition-all duration-150',
-          // Stronger categorical background (override token opacity)
-          token.bgClass.replace('/0.12)', '/0.18)'),
+          // Soft base + categorical tint for presence on muted-token types
+          'bg-foreground/[0.03]',
+          token.bgClass.replace('/0.12)', '/0.22)'),
           'border border-border/40',
           'border-l-[4px]',
           token.borderClass.replace('border-', 'border-l-'),
