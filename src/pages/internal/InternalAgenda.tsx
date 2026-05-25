@@ -1,5 +1,6 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, Plus, SlidersHorizontal,
@@ -72,6 +73,8 @@ export default function InternalAgenda() {
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [anchorDate, setAnchorDate] = useState<Date>(new Date());
   const [viewMode, setViewMode] = useState<CalendarViewMode>(
@@ -126,6 +129,59 @@ export default function InternalAgenda() {
   const visibleEvents = useMemo(() => {
     return rawEvents.filter((ev) => !hiddenTypes.has(ev.eventType));
   }, [rawEvents, hiddenTypes]);
+
+  // Deep-link: ?event=ID opens the event popover (centered, no anchor)
+  useEffect(() => {
+    const eventId = searchParams.get('event');
+    if (!eventId || rawEvents.length === 0) return;
+    const match = rawEvents.find((e) => e.id === eventId);
+    if (match) {
+      setSelectedEventId(match.id);
+      setEventDetail({ open: true, anchor: null, event: match });
+      // clear param so closing/reopening doesn't loop
+      const next = new URLSearchParams(searchParams);
+      next.delete('event');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, rawEvents, setSearchParams]);
+
+  const copyEventLink = useCallback(async (ev: CalendarEvent) => {
+    const url = `${window.location.origin}/internal/agenda?event=${ev.id}`;
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      // Fallback for iframes / insecure contexts where Clipboard API is blocked
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        ok = false;
+      }
+    }
+    if (ok) {
+      toast({ title: 'Link copiado', description: 'Cole para abrir direto neste evento.' });
+    } else {
+      toast({
+        title: 'Não foi possível copiar',
+        description: url,
+        variant: 'destructive',
+      });
+    }
+  }, [toast]);
 
   const createEventMutation = useMutation({
     mutationFn: async (payload: NewEventPayload) => {
@@ -493,8 +549,9 @@ export default function InternalAgenda() {
           });
         }}
         onCopyLink={(ev) => {
-          navigator.clipboard.writeText(`${window.location.origin}/internal/agenda?event=${ev.id}`);
-          toast({ title: 'Link copiado' });
+          void copyEventLink(ev);
+          setEventDetail({ open: false, anchor: null, event: null });
+          setSelectedEventId(undefined);
         }}
         onDelete={(ev) => deleteEventMutation.mutate(ev.id)}
         onNavigateToSource={(ev) => {
@@ -507,7 +564,7 @@ export default function InternalAgenda() {
             approval: `/internal/projects/${ev.relatedEntity.id}`,
           };
           const target = routes[ev.relatedEntity.type];
-          if (target) window.location.href = target;
+          if (target) navigate(target);
         }}
       />
 

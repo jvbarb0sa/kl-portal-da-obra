@@ -36,10 +36,17 @@ export function EventDetailPopover({
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open || !anchor) { setPosition(null); return; }
-    const rect = anchor.getBoundingClientRect();
+    if (!open) { setPosition(null); return; }
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    if (!anchor) {
+      // Fallback: center on screen (used for deep-link opens without anchor)
+      const left = Math.max(16, Math.round((vw - POPOVER_WIDTH) / 2));
+      const top = Math.max(16, Math.round((vh - POPOVER_ESTIMATED_HEIGHT) / 2));
+      setPosition({ top, left });
+      return;
+    }
+    const rect = anchor.getBoundingClientRect();
     let left = rect.right + POPOVER_GAP;
     if (left + POPOVER_WIDTH > vw - 16) left = rect.left - POPOVER_WIDTH - POPOVER_GAP;
     if (left < 16) left = 16;
