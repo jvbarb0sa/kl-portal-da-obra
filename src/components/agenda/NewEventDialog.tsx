@@ -236,14 +236,14 @@ export function NewEventDialog({
               </div>
             </div>
 
-            {/* ── Event type (compact grid) ─────────── */}
+            {/* ── Event type (low-weight chips) ─────── */}
             <div className="space-y-1.5">
-              <Label className="text-[12px] font-medium">Tipo</Label>
+              <Label className="text-[11px] text-muted-foreground">Tipo</Label>
               <Controller
                 control={control}
                 name="eventType"
                 render={({ field }) => (
-                  <div className="grid grid-cols-4 gap-1">
+                  <div className="flex flex-wrap gap-1">
                     {CREATABLE_EVENT_TYPES.map((type) => {
                       const token = EVENT_TYPE_TOKENS[type];
                       const Icon = token.icon;
@@ -254,16 +254,20 @@ export function NewEventDialog({
                           type="button"
                           onClick={() => field.onChange(type)}
                           title={token.label}
+                          aria-pressed={active}
                           className={cn(
-                            'flex flex-col items-center justify-center gap-0.5 h-[44px] rounded-[6px] border transition-all',
-                            'text-[10px] font-medium',
+                            'inline-flex items-center gap-1.5 h-7 px-2 rounded-[6px] border transition-colors text-[11.5px]',
                             active
-                              ? `${token.pillClass} border-current`
-                              : 'bg-muted/30 border-transparent text-muted-foreground hover:bg-muted'
+                              ? 'bg-foreground/[0.04] border-foreground text-foreground font-medium'
+                              : 'bg-transparent border-border text-muted-foreground hover:text-foreground hover:bg-muted/60'
                           )}
                         >
-                          <Icon className="h-3.5 w-3.5" />
-                          <span className="truncate max-w-full px-1">{token.label}</span>
+                          <span
+                            className={cn('h-1.5 w-1.5 rounded-full', token.accentClass)}
+                            aria-hidden="true"
+                          />
+                          <Icon className="h-3 w-3" />
+                          <span>{token.label}</span>
                         </button>
                       );
                     })}
@@ -272,9 +276,27 @@ export function NewEventDialog({
               />
             </div>
 
+            {/* ── Participantes (inline) ────────────── */}
+            <div className="space-y-1.5">
+              <Label className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                <Users className="h-3 w-3" /> Participantes
+              </Label>
+              <Controller
+                control={control}
+                name="attendeeIds"
+                render={({ field }) => (
+                  <AttendeeSelector
+                    selected={field.value}
+                    onChange={field.onChange}
+                    className="border border-border/40 rounded-[6px] p-2"
+                  />
+                )}
+              />
+            </div>
+
             <Separator />
 
-            {/* ── Collapsible: Detalhes ─────────────── */}
+            {/* ── Collapsible: Detalhes (Local + Descrição) ───── */}
             <CollapsibleSection icon={AlignLeft} label="Detalhes" hint="Local e descrição">
               <div className="space-y-3 pt-2">
                 <div className="space-y-1.5">
@@ -301,22 +323,9 @@ export function NewEventDialog({
               </div>
             </CollapsibleSection>
 
-            <Separator />
-
-            {/* ── Collapsible: Pessoas e acesso ─────── */}
-            <CollapsibleSection icon={Users} label="Pessoas e acesso" hint="Participantes e visibilidade">
+            {/* ── Collapsible: Mais opções (Visibilidade + Recorrência) ─ */}
+            <CollapsibleSection icon={Eye} label="Mais opções" hint="Visibilidade e recorrência">
               <div className="space-y-3 pt-2">
-                <Controller
-                  control={control}
-                  name="attendeeIds"
-                  render={({ field }) => (
-                    <AttendeeSelector
-                      selected={field.value}
-                      onChange={field.onChange}
-                      className="border border-border/40 rounded-[6px] p-2"
-                    />
-                  )}
-                />
                 <div className="flex items-center justify-between">
                   <Label className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                     <Eye className="h-3 w-3" /> Visibilidade
@@ -337,24 +346,21 @@ export function NewEventDialog({
                     )}
                   />
                 </div>
-              </div>
-            </CollapsibleSection>
-
-            <Separator />
-
-            {/* ── Collapsible: Recorrência ──────────── */}
-            <CollapsibleSection icon={Repeat} label="Recorrência" hint="Repetir este evento">
-              <div className="pt-2">
-                <Controller
-                  control={control}
-                  name="recurrenceRule"
-                  render={({ field }) => (
-                    <RecurrenceEditor
-                      value={field.value || undefined}
-                      onChange={(v) => field.onChange(v || '')}
-                    />
-                  )}
-                />
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <Repeat className="h-3 w-3" /> Recorrência
+                  </Label>
+                  <Controller
+                    control={control}
+                    name="recurrenceRule"
+                    render={({ field }) => (
+                      <RecurrenceEditor
+                        value={field.value || undefined}
+                        onChange={(v) => field.onChange(v || '')}
+                      />
+                    )}
+                  />
+                </div>
               </div>
             </CollapsibleSection>
           </form>
