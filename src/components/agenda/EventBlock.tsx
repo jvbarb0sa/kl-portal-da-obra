@@ -6,7 +6,7 @@ import {
   EVENT_TYPE_TOKENS,
   isRecurringEvent,
 } from './types';
-import { format, isPast } from 'date-fns';
+import { format, isPast, isWithinInterval } from 'date-fns';
 
 interface EventBlockProps {
   event: CalendarEvent;
@@ -39,6 +39,10 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
     const isProjected = event.source === 'projected';
     const isExternal = event.source === 'external';
     const recurring = isRecurringEvent(event);
+    const isHappeningNow = isWithinInterval(new Date(), {
+      start: event.startsAt,
+      end: event.endsAt,
+    });
 
     const startStr = format(event.startsAt, 'HH:mm');
     const endStr = format(event.endsAt, 'HH:mm');
@@ -84,27 +88,38 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
         onDragEnd={handleDragEnd}
         className={cn(
           'group relative w-full h-full text-left',
-          'rounded-[4px] overflow-hidden',
+          'rounded-[6px] overflow-hidden',
           'transition-all duration-150',
-          token.bgClass,
-          'border-l-[3px]',
+          // Stronger categorical background (override token opacity)
+          token.bgClass.replace('/0.12)', '/0.18)'),
+          'border border-border/40',
+          'border-l-[4px]',
           token.borderClass.replace('border-', 'border-l-'),
           // Hover: subtle brightness lift
           'hover:brightness-[0.96] dark:hover:brightness-110',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card',
           isProjected && 'opacity-75 border-l-dashed',
+          isHappeningNow && 'ring-1 ring-primary/60 shadow-[0_0_0_1px_hsl(var(--primary)/0.2)]',
           isSelected && 'ring-2 ring-primary ring-offset-1 ring-offset-card brightness-95',
           isDraggable && 'cursor-grab active:cursor-grabbing',
         )}
         aria-label={`${token.label}: ${event.title}, ${startStr} até ${endStr}`}
       >
-        <div className={cn('px-2', compact ? 'py-[2px]' : 'py-1.5')}>
+        <div className={cn('px-2', compact ? 'py-[3px]' : 'py-1.5')}>
           {/* Title row */}
-          <div className="flex items-center gap-1 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Icon
+              className={cn(
+                'shrink-0',
+                compact ? 'h-3 w-3' : 'h-3.5 w-3.5',
+                token.textClass,
+              )}
+              aria-hidden="true"
+            />
             <span
               className={cn(
-                'font-semibold truncate leading-tight',
-                compact ? 'text-[10px]' : 'text-[11px]',
+                'font-semibold truncate leading-tight tracking-tight',
+                compact ? 'text-[11px]' : 'text-[12px]',
                 token.textClass,
               )}
             >
@@ -114,16 +129,16 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
             {/* Inline badges */}
             <div className="flex items-center gap-0.5 shrink-0 ml-auto">
               {recurring && (
-                <Repeat className="h-2.5 w-2.5 text-muted-foreground/40" aria-label="Recorrente" />
+                <Repeat className="h-2.5 w-2.5 text-muted-foreground/60" aria-label="Recorrente" />
               )}
               {isProjected && (
-                <Link2 className="h-2.5 w-2.5 text-muted-foreground/40" aria-label="Projetado" />
+                <Link2 className="h-2.5 w-2.5 text-muted-foreground/60" aria-label="Projetado" />
               )}
               {isExternal && (
-                <Cloud className="h-2.5 w-2.5 text-muted-foreground/40" aria-label="Sincronizado" />
+                <Cloud className="h-2.5 w-2.5 text-muted-foreground/60" aria-label="Sincronizado" />
               )}
               {event.visibility === 'private' && (
-                <Lock className="h-2.5 w-2.5 text-muted-foreground/40" aria-label="Privado" />
+                <Lock className="h-2.5 w-2.5 text-muted-foreground/60" aria-label="Privado" />
               )}
             </div>
           </div>
@@ -131,12 +146,12 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
           {/* Time + location (non-compact) */}
           {!compact && (
             <div className={cn(
-              'text-[10px] mt-0.5 leading-tight truncate tabular-nums',
-              token.textClass, 'opacity-65',
+              'text-[10.5px] mt-0.5 leading-tight truncate tabular-nums font-medium',
+              token.textClass, 'opacity-80',
             )}>
               {startStr} – {endStr}
               {event.location && (
-                <span className="opacity-80"> · {event.location}</span>
+                <span className="opacity-75"> · {event.location}</span>
               )}
             </div>
           )}
