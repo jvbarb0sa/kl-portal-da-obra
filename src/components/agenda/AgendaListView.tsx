@@ -3,8 +3,8 @@ import { cn } from '@/lib/utils';
 import {
   CalendarEvent,
   EVENT_TYPE_TOKENS,
-  isRecurringEvent,
 } from './types';
+import { EventStateBadges } from './EventStateBadges';
 import {
   format,
   isToday,
@@ -12,9 +12,10 @@ import {
   isYesterday,
   isSameDay,
   differenceInMinutes,
+  isWithinInterval,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { MapPin, Repeat, Clock, Users, CalendarX, Lock, Link2, Cloud } from 'lucide-react';
+import { MapPin, Clock, Users, CalendarX } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface AgendaListViewProps {
@@ -62,6 +63,25 @@ export function AgendaListView({
 
     return result;
   }, [events]);
+
+  // Map of eventId -> true when overlapping with another event on the same day.
+  const conflictMap = useMemo(() => {
+    const map = new Map<string, boolean>();
+    groups.forEach((g) => {
+      const timed = g.events.filter((e) => !e.allDay);
+      for (let i = 0; i < timed.length; i++) {
+        for (let j = i + 1; j < timed.length; j++) {
+          const a = timed[i];
+          const b = timed[j];
+          if (a.startsAt < b.endsAt && b.startsAt < a.endsAt) {
+            map.set(a.id, true);
+            map.set(b.id, true);
+          }
+        }
+      }
+    });
+    return map;
+  }, [groups]);
 
   if (events.length === 0) {
     return (
@@ -125,11 +145,11 @@ export function AgendaListView({
                     const durationStr = duration >= 60
                       ? `${Math.floor(duration / 60)}h${duration % 60 > 0 ? `${duration % 60}min` : ''}`
                       : `${duration}min`;
-                    const recurring = isRecurringEvent(ev);
-                    const isPrivate = ev.visibility === 'private';
-                    const isProjected = ev.source === 'projected';
-                    const isExternal = ev.source === 'external';
                     const originLabel = ev.relatedEntity?.label;
+                    const hasConflict = conflictMap.get(ev.id) === true;
+                    const isHappeningNow =
+                      !ev.allDay &&
+                      isWithinInterval(new Date(), { start: ev.startsAt, end: ev.endsAt });
 
                     return (
                       <button
@@ -140,7 +160,8 @@ export function AgendaListView({
                           'group w-full text-left grid grid-cols-[68px_1fr_auto] items-center gap-3 px-3 py-1.5 rounded-[6px] transition-colors',
                           'hover:bg-muted/40',
                           'border border-transparent',
-                          ev.id === selectedEventId && 'bg-primary/5 border-primary/20'
+                          hasConflict && 'border-[hsl(var(--status-warning)/0.35)]',
+                          ev.id === selectedEventId && 'bg-primary/5 border-primary/20',
                         )}
                       >
                         {/* Time column */}
@@ -164,17 +185,23 @@ export function AgendaListView({
                             <span className="text-[13px] font-semibold text-foreground truncate">
                               {ev.title}
                             </span>
-                            {recurring && (
-                              <Repeat className="h-3 w-3 text-muted-foreground/60 shrink-0" aria-label="Recorrente" />
+                            <EventStateBadges event={ev} hasConflict={hasConflict} size="sm" />
+                            {isHappeningNow && (
+                              <span
+                                className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wide text-[hsl(var(--status-error))]"
+                                aria-label="Em andamento"
+                              >
+                                <span className="relative flex h-1.5 w-1.5">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(var(--status-error))] opacity-75" />
+                                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[hsl(var(--status-error))]" />
+                                </span>
+                                Ao vivo
+                              </span>
                             )}
-                            {isPrivate && (
-                              <Lock className="h-3 w-3 text-muted-foreground/60 shrink-0" aria-label="Privado" />
-                            )}
-                            {isProjected && (
-                              <Link2 className="h-3 w-3 text-muted-foreground/60 shrink-0" aria-label="De outro módulo" />
-                            )}
-                            {isExternal && (
-                              <Cloud className="h-3 w-3 text-muted-foreground/60 shrink-0" aria-label="Sincronizado" />
+                            {ev.allDay && (
+                              <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground/70 px-1 py-px rounded-[3px] bg-muted/60">
+                                Dia inteiro
+                              </span>
                             )}
                           </div>
 
@@ -201,6 +228,16 @@ export function AgendaListView({
                             {originLabel && (
                               <span className="inline-flex items-center gap-1 px-1.5 py-px rounded-[3px] bg-muted/60 text-[10px] font-medium text-muted-foreground truncate max-w-[180px]">
                                 {originLabel}
+                              </span>
+                            )}
+                            {ev.source === 'external' && ev.externalSource === 'google' && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-px rounded-[3px] bg-muted/60 text-[10px] font-medium text-muted-foreground">
+                                Google
+                              </span>
+                            )}
+                            {hasConflict && (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-px rounded-[3px] bg-[hsl(var(--status-warning)/0.15)] text-[10px] font-semibold text-[hsl(var(--status-warning))]">
+                                Conflito
                               </span>
                             )}
                           </div>
