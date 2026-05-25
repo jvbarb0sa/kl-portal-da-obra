@@ -142,7 +142,7 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
   const completedCount = stages.filter(s => s.status === 'completed' || getStageProgressWithChecklist(s) === 100).length;
 
   return (
-    <div className="bg-card overflow-hidden w-full rounded-[6px] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.08)] ring-1 ring-border/40">
+    <div className="w-full overflow-hidden rounded-[6px] border border-border bg-card shadow-card">
       {/* Header - project name + status + progress */}
       <div className="flex items-center justify-between px-6 pt-7 pb-6">
         <div className="min-w-0 flex-1">
@@ -294,13 +294,13 @@ export function DashboardProjectSpotlight({ project, otherProjects, now, pending
   return (
     <section className="space-y-2 w-full">
       <div className="flex items-center justify-between w-full">
-        <h2 className="t-body-lg font-semibold text-foreground">
+        <h2 className="text-[13px] font-semibold text-foreground">
           {otherProjects.length > 0 ? 'Obra em destaque' : 'Sua obra'}
         </h2>
         {otherProjects.length > 0 && (
           <Link
             to="/client/projects"
-            className="flex items-center gap-1 t-caption font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Ver todas <ArrowRight className="h-3 w-3" />
           </Link>

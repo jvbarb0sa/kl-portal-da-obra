@@ -69,9 +69,9 @@ function MenuBadge({ count }: { count: number; accent?: boolean }) {
       className="ml-auto flex items-center justify-center text-[10px] font-semibold leading-none tabular-nums"
       style={{
         height: 20, minWidth: 24, borderRadius: 10, padding: '0 6px',
-        backgroundColor: 'rgba(232,71,42,0.85)',
+        backgroundColor: 'rgba(255,255,255,0.08)',
         color: '#fff',
-        border: '1px solid rgba(232,71,42,0.4)',
+        border: '1px solid rgba(255,255,255,0.08)',
       }}
     >
       {count > 99 ? '99+' : count}
@@ -93,11 +93,11 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
       <SidebarMenuButton asChild>
         <NavLink
           to={item.url}
-          className="relative flex items-center gap-[10px] px-3 py-[7px] rounded-md text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white overflow-hidden"
+          className="relative flex items-center gap-[10px] px-3 py-[7px] rounded-md text-[13px] font-medium hover:!bg-[rgba(255,255,255,0.055)] hover:!text-white overflow-hidden"
           activeClassName=""
           style={{
-            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.82)',
-            background: isActive ? 'rgba(255,255,255,0.08)' : 'transparent',
+            color: isActive ? '#ffffff' : 'rgba(255,255,255,0.72)',
+            background: isActive ? 'rgba(255,255,255,0.065)' : 'transparent',
             fontWeight: isActive ? 600 : 500,
             transition: 'all 180ms ease',
           }}
@@ -108,7 +108,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
             <Lock className="h-3 w-3 shrink-0" style={{ color: 'rgba(255,255,255,0.45)' }} aria-label="Acesso restrito" />
           )}
           {!collapsed && showSocialHubNewTag && (
-            <span className="rounded-[6px] border border-primary/70 bg-primary/25 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none text-primary">
+            <span className="rounded-[6px] border border-primary/45 bg-primary/15 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-primary">
               new
             </span>
           )}
@@ -150,7 +150,7 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
 function NavSection({ label, items, collapsed, badgeCounts }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }> }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
+      <SidebarGroupLabel className="px-5 pb-2 pt-5 text-[11px] font-medium tracking-[0.02em]" style={{ color: 'rgba(255,255,255,0.42)' }}>
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
@@ -255,21 +255,21 @@ function InternalSidebar() {
       {/* Footer / área de conta (fixo) */}
       <div className="shrink-0 px-3 pb-3 pt-3 border-t" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
         <div
-          className="rounded-[8px] overflow-hidden"
+          className="rounded-[6px] overflow-hidden"
           style={{
-            background: 'rgba(255,255,255,0.03)',
-            border: '1px solid rgba(255,255,255,0.06)',
+            background: 'rgba(255,255,255,0.02)',
+            border: '1px solid rgba(255,255,255,0.05)',
           }}
         >
           {/* Profile */}
           <Link
             to="/internal/profile"
-            className={`flex items-center gap-3 px-2.5 py-2.5 transition-colors hover:bg-[rgba(255,255,255,0.04)] ${collapsed ? 'justify-center px-2' : ''}`}
+            className={`flex items-center gap-3 px-2.5 py-2 transition-colors hover:bg-[rgba(255,255,255,0.035)] ${collapsed ? 'justify-center px-2' : ''}`}
           >
-            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-8 w-8 rounded-md" initialsClassName="text-[11px]" />
+            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-7 w-7 rounded-md" initialsClassName="text-[10px]" />
             {!collapsed && (
               <div className="min-w-0 text-left flex-1">
-                <p className="text-[12.5px] font-semibold text-white truncate leading-tight">{profile?.full_name || 'Usuário'}</p>
+                <p className="text-[12px] font-semibold text-white truncate leading-tight">{profile?.full_name || 'Usuário'}</p>
                 <p className="text-[10.5px] truncate leading-tight mt-0.5" style={{ color: 'rgba(255,255,255,0.45)' }}>{profile?.title || 'Conta'}</p>
               </div>
             )}
@@ -285,7 +285,7 @@ function InternalSidebar() {
               <SidebarMenuButton asChild>
                 <NavLink
                   to="/internal/settings"
-                  className="flex items-center gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white"
+                  className="flex items-center gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.04)] hover:!text-white"
                   activeClassName=""
                   style={{ color: 'rgba(255,255,255,0.55)' }}
                 >
@@ -301,7 +301,7 @@ function InternalSidebar() {
                     await signOut();
                     window.location.href = '/login';
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.04)] hover:!text-white"
                   style={{ color: 'rgba(255,255,255,0.55)' }}
                 >
                   <LogOut className="h-[15px] w-[15px]" style={{ opacity: 0.8 }} />
@@ -313,7 +313,7 @@ function InternalSidebar() {
           </div>
         </div>
         {!collapsed && (
-          <div className="text-[10px] text-left pt-2 px-1 tracking-wide" style={{ color: 'rgba(255,255,255,0.3)' }}>
+          <div className="px-1 pt-2 text-left text-[10px]" style={{ color: 'rgba(255,255,255,0.28)' }}>
             Desenvolvido por FCS-STUDIO
           </div>
         )}

@@ -58,7 +58,7 @@ export function RadialGauge({
           {animatedValue}%
         </span>
         {label && (
-          <span className="text-[8px] font-semibold uppercase tracking-wider text-muted-foreground mt-0.5">
+          <span className="mt-0.5 text-[9px] font-medium text-muted-foreground">
             {label}
           </span>
         )}

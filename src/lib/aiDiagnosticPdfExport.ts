@@ -97,11 +97,11 @@ export function exportAIDiagnosticPDF(diagnostico: Diagnostico, generatedAt: Dat
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(16);
     pdf.setTextColor(255, 255, 255);
-    pdf.text('Diagnostico com Inteligencia Artificial', margin + 8, y + 12);
+    pdf.text('Diagnostico operacional', margin + 8, y + 12);
 
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(9);
-    pdf.text('Powered by KLia', margin + 8, y + 20);
+    pdf.text('Relatorio KL Engenharia', margin + 8, y + 20);
 
     // Date on right
     if (generatedAt) {
@@ -146,10 +146,6 @@ export function exportAIDiagnosticPDF(diagnostico: Diagnostico, generatedAt: Dat
       // Card background
       setFillColor(pdf, LIGHT_BG);
       pdf.roundedRect(margin, y, contentW, 48, 2, 2, 'F');
-
-      // Left accent bar
-      setFillColor(pdf, rc);
-      pdf.rect(margin, y, 2, 48, 'F');
 
       // Project name
       pdf.setFont('helvetica', 'bold');

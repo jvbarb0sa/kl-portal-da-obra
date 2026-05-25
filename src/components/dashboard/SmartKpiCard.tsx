@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useCountUp } from '@/hooks/useCountUp';
+import { MetricTile } from '@/components/operational/OperationalPrimitives';
 
 interface SmartKpiCardProps {
   label: string;
@@ -36,50 +37,17 @@ export function SmartKpiCard({
   const displayValue = rawValue !== undefined
     ? `${prefix}${isCurrency ? animated.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : animated.toLocaleString('pt-BR')}${suffix}`
     : value;
-  const toneStyles = {
-    neutral: {
-      text: 'text-muted-foreground',
-      dot: 'bg-muted-foreground/40',
-    },
-    warning: {
-      text: 'text-status-warning',
-      dot: 'bg-status-warning',
-    },
-    positive: {
-      text: 'text-status-success',
-      dot: 'bg-status-success',
-    },
-  }[interpretationTone];
+  const tone = alert ? 'warning' : interpretationTone === 'positive' ? 'success' : interpretationTone === 'warning' ? 'warning' : 'neutral';
 
   const content = (
-    <div
-      className={cn(
-        'relative rounded-[6px] border border-border bg-card px-4 py-3.5 min-w-0',
-        'transition-colors duration-150',
-        href && 'hover:border-foreground/20',
-        alert && 'border-status-warning/35 bg-status-warning/5',
-      )}
-    >
-      <div className="flex items-center gap-2 mb-2">
-        {icon && (
-          <span className="text-muted-foreground/50 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>
-        )}
-        <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/70">
-          {label}
-        </p>
-      </div>
-
-      <p className="text-[22px] font-semibold text-foreground tracking-tight font-mono-data leading-none truncate" title={value}>
-        {displayValue}
-      </p>
-
-      <div className="flex items-center gap-1.5 mt-2.5">
-        <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', toneStyles.dot)} />
-        <p className={cn('text-[11px] font-medium leading-snug', toneStyles.text)}>
-          {interpretation}
-        </p>
-      </div>
-    </div>
+    <MetricTile
+      label={label}
+      value={displayValue}
+      detail={interpretation}
+      icon={icon}
+      tone={tone}
+      className={cn(alert && 'border-status-warning/35 bg-status-warning/5')}
+    />
   );
 
   return href ? <Link to={href}>{content}</Link> : content;

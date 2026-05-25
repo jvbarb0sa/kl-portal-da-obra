@@ -183,7 +183,7 @@ const InternalAnalytics = () => {
 
       {/* Period presets + custom date */}
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground mr-1">Período</span>
+        <span className="mr-1 text-[11px] font-medium text-muted-foreground">Período</span>
         {PERIOD_PRESETS.map(p => (
           <button
             key={p.value}
@@ -248,7 +248,7 @@ const InternalAnalytics = () => {
           </TabsTrigger>
           <TabsTrigger value="ai" className="text-[12px] gap-1.5 px-4">
             <Sparkles className="h-3.5 w-3.5" />
-            Análise IA
+            Diagnóstico
           </TabsTrigger>
         </TabsList>
 

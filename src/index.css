@@ -295,7 +295,7 @@
   /* Opt-in transitions — avoid flash on page load */
   button, a, input, textarea, select,
   [role="button"], [role="tab"], [role="menuitem"],
-  .panel, .surface-hero, .surface-primary, .surface-support, .surface-stream {
+  .panel, .surface-primary, .surface-support, .surface-stream {
     transition: background-color 0.15s ease, color 0.12s ease, border-color 0.15s ease, box-shadow 0.2s ease, opacity 0.15s ease, transform 0.15s ease;
   }
 
@@ -338,7 +338,7 @@
     box-shadow: var(--shadow-card);
   }
   .panel:hover {
-    box-shadow: var(--shadow-card-hover);
+    box-shadow: var(--shadow-card);
   }
 
   /* Light: Panel inputs with refined presence */
@@ -360,13 +360,6 @@
   .panel select:focus {
     background: hsl(var(--surface-1));
     border-color: hsl(var(--primary));
-  }
-
-  /* Surface: Hero — strong identity block at top of page */
-  .surface-hero {
-    @apply bg-card border border-border/80;
-    border-radius: 6px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.01);
   }
 
   /* Surface: Primary — dominant content block */
@@ -392,7 +385,7 @@
 
   /* Section label — consistent section headers */
   .section-label {
-    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/45;
+    @apply text-[11px] font-medium text-muted-foreground;
   }
 
   /* Page hero title */
@@ -581,9 +574,6 @@
     border-color: hsl(var(--border) / 0.8);
   }
 
-  :is(.dark) .surface-hero {
-    box-shadow: 0 2px 12px hsla(228, 40%, 2%, 0.5), 0 0 0 1px hsla(226, 20%, 24%, 0.2);
-  }
   :is(.dark) .surface-primary {
     box-shadow: 0 1px 6px hsla(228, 40%, 2%, 0.4);
   }

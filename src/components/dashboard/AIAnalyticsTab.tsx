@@ -161,7 +161,7 @@ function HeroKpi({ icon: Icon, label, value, delay }: { icon: any; label: string
       </div>
       <div className="min-w-0">
         <p className="text-[18px] font-bold font-mono-data text-foreground leading-none tracking-tight truncate">{value}</p>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55 mt-0.5">{label}</p>
+        <p className="mt-0.5 text-[10.5px] font-medium text-muted-foreground/70">{label}</p>
       </div>
     </motion.div>
   );
@@ -227,25 +227,19 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
 
   return (
     <div className="space-y-5">
-      {/* ─── HERO CTA ─── */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="surface-hero p-6 relative overflow-hidden"
+        className="panel relative overflow-hidden p-5"
       >
 
         <div className="relative z-10">
-          <div className="flex items-start gap-4 mb-5">
-            <div className="h-11 w-11 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 ring-1 ring-primary/20">
-              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+          <div className="mb-5 flex items-start gap-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] border border-border bg-muted/45">
+              <Sparkles className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2.5 mb-1">
-                <h3 className="text-[16px] font-semibold text-foreground tracking-tight">Diagnóstico com Inteligência Artificial</h3>
-                <span className="glass text-[9px] font-semibold uppercase tracking-wider text-primary px-2 py-0.5 rounded-full border border-primary/20">
-                  Powered by KLia
-                </span>
-              </div>
+              <h3 className="mb-1 text-[14px] font-semibold text-foreground">Diagnóstico operacional</h3>
               <p className="text-[12px] text-muted-foreground leading-relaxed">
                 Análise completa de {activeProjects.length} projeto{activeProjects.length !== 1 ? 's' : ''} com
                 {' '}{costs.length} registro{costs.length !== 1 ? 's' : ''} de custo - IDP, IDC, alertas de risco e recomendações priorizadas.
@@ -266,17 +260,14 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               onClick={generate}
               disabled={loading || activeProjects.length === 0}
               size="lg"
-              className="gap-2.5 shadow-md hover:shadow-lg transition-shadow text-white"
-              style={{
-                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.85))',
-              }}
+              className="gap-2.5"
             >
               {loading ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {loading ? 'Analisando portfólio…' : diagnostico ? 'Regenerar Diagnóstico' : 'Gerar Diagnóstico com IA'}
+              {loading ? 'Analisando portfólio…' : diagnostico ? 'Regenerar diagnóstico' : 'Gerar diagnóstico'}
             </Button>
             {!diagnostico && !loading && (
               <span className="text-[11px] text-muted-foreground/50 hidden md:block">~ 15-30 segundos de análise</span>
@@ -297,8 +288,8 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
               { icon: BarChart3, title: 'IDP & IDC', desc: 'Índices de desempenho de prazo e custo por projeto' },
-              { icon: ShieldAlert, title: 'Alertas de Risco', desc: 'Identificação automática de projetos em risco' },
-              { icon: Lightbulb, title: 'Recomendações', desc: 'Ações priorizadas com prazos sugeridos pela IA' },
+              { icon: ShieldAlert, title: 'Alertas de Risco', desc: 'Identificação de projetos em risco' },
+              { icon: Lightbulb, title: 'Recomendações', desc: 'Ações priorizadas com prazos sugeridos' },
               { icon: TrendingUp, title: 'Tendências', desc: 'Análise preditiva da evolução do portfólio' },
             ].map((feat, i) => (
               <motion.div
@@ -467,7 +458,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                     <div className="h-7 w-7 rounded-md bg-primary/10 flex items-center justify-center">
                       <Brain className="h-4 w-4 text-primary" />
                     </div>
-                    <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Resumo Executivo</h3>
+                    <h3 className="text-[12px] font-semibold text-foreground">Resumo executivo</h3>
                   </div>
                   <p className="text-[13px] text-muted-foreground leading-[1.7]">
                     {diagnostico.resumoExecutivo}
@@ -509,7 +500,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
             >
               <div className="flex items-center gap-2 mb-3 px-1">
                 <BarChart3 className="h-4 w-4 text-foreground/40" />
-                <h3 className="text-[11px] font-semibold text-foreground uppercase tracking-wider">Diagnóstico por Projeto</h3>
+                <h3 className="text-[12px] font-semibold text-foreground">Diagnóstico por projeto</h3>
                 <span className="text-[10px] font-mono-data text-muted-foreground/50">{diagnostico.projetos.length} projeto{diagnostico.projetos.length !== 1 ? 's' : ''}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -526,11 +517,8 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       transition={{ delay: 0.15 + i * 0.06 }}
  className="panel p-5 hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-150 ease-out space-y-4 relative overflow-hidden group"
                     >
-                      {/* Risk dot accent */}
-                      <div className={`absolute top-0 left-0 w-1 h-full ${risk.dot} opacity-60`} />
-
                       {/* Header with ProgressRing */}
-                      <div className="flex items-start justify-between gap-2 pl-2">
+                      <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <h4 className="text-[13px] font-semibold text-foreground leading-tight truncate">{proj.nome}</h4>
                           <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full mt-1.5 ${risk.bg} ${risk.color}`}>
@@ -544,7 +532,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       {/* IDP & IDC pills */}
                       <div className="grid grid-cols-2 gap-2 pl-2">
                         <div className={`rounded-md px-3 py-2.5 ${metricBg(proj.idp)}`}>
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55 block">IDP</span>
+                          <span className="block text-[10px] font-medium text-muted-foreground/70">IDP</span>
                           <div className="flex items-end gap-1 mt-0.5">
                             <span className={`text-[20px] font-bold font-mono-data leading-none tracking-tight ${metricColor(proj.idp)}`}>
                               {proj.idp.toFixed(2)}
@@ -556,7 +544,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                           </span>
                         </div>
                         <div className={`rounded-md px-3 py-2.5 ${metricBg(proj.idc)}`}>
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55 block">IDC</span>
+                          <span className="block text-[10px] font-medium text-muted-foreground/70">IDC</span>
                           <div className="flex items-end gap-1 mt-0.5">
                             <span className={`text-[20px] font-bold font-mono-data leading-none tracking-tight ${metricColor(proj.idc)}`}>
                               {proj.idc.toFixed(2)}
@@ -570,7 +558,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       </div>
 
                       {/* Comparative bars */}
-                      <div className="pl-2 space-y-2">
+                      <div className="space-y-2">
                         <div className="space-y-0.5">
                           <div className="flex justify-between items-center">
                             <span className="text-[10px] text-muted-foreground flex items-center gap-1">
@@ -607,7 +595,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       </div>
 
                       {/* Analysis */}
-                      <p className="text-[11px] text-muted-foreground leading-relaxed border-t border-border pt-3 pl-2">
+                      <p className="border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
                         {proj.analise}
                       </p>
                     </motion.div>
@@ -625,7 +613,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               >
                 <div className="flex items-center gap-2 mb-3 px-1">
                   <ShieldAlert className="h-4 w-4 text-destructive/60" />
-                  <h3 className="text-[11px] font-semibold text-foreground uppercase tracking-wider">Alertas Críticos</h3>
+                  <h3 className="text-[12px] font-semibold text-foreground">Alertas críticos</h3>
                   <span className="text-[10px] font-mono-data font-semibold text-destructive bg-destructive/10 px-1.5 py-0.5 rounded">
                     {diagnostico.alertasCriticos.length}
                   </span>
@@ -674,7 +662,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                     <Lightbulb className="h-4 w-4 text-[hsl(var(--status-warning))]" />
                   </div>
                   <div>
-                    <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Recomendações Prioritárias</h3>
+                    <h3 className="text-[12px] font-semibold text-foreground">Recomendações prioritárias</h3>
                     <p className="text-[10px] text-muted-foreground/50">{diagnostico.recomendacoes.length} ações identificadas</p>
                   </div>
                 </div>
@@ -687,7 +675,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.4 + i * 0.06 }}
- className={`group relative rounded-xl border border-border bg-card overflow-hidden hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-150 ease-out`}
+ className="group relative overflow-hidden rounded-[6px] border border-border bg-card transition-[border-color,background-color] duration-150 ease-out hover:border-border/80 hover:bg-muted/40"
                       >
                         <div className="p-5">
                           <div className="flex items-start gap-4">
@@ -725,12 +713,6 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                           </div>
                         </div>
 
-                        {/* Subtle hover glow */}
-                        <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${
-                          rec.prioridade === 'alta' ? 'bg-gradient-to-br from-destructive/[0.02] to-transparent' :
-                          rec.prioridade === 'media' ? 'bg-gradient-to-br from-[hsl(var(--status-warning))]/[0.02] to-transparent' :
-                          'bg-gradient-to-br from-[hsl(var(--status-success))]/[0.02] to-transparent'
-                        }`} />
                       </motion.div>
                     );
                   })}
@@ -743,15 +725,12 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.45 }}
-              className="rounded-xl border border-border bg-card overflow-hidden relative"
+              className="relative overflow-hidden rounded-[6px] border border-border bg-card"
             >
-              {/* Top gradient accent */}
-              <div className="h-[2px] w-full bg-gradient-to-r from-primary via-primary/50 to-primary/10" />
-
               <div className="p-6">
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center ring-1 ring-primary/10">
-                    <TrendingUp className="h-4.5 w-4.5 text-primary" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-border bg-muted/45">
+                    <TrendingUp className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <div>
                     <h3 className="text-[13px] font-semibold text-foreground tracking-tight">Tendências do Portfólio</h3>

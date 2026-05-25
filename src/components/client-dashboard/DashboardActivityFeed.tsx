@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { relativeTime } from '@/lib/relativeTime';
 import { CheckCircle2, Phone, Layers, Activity, ArrowUpRight } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { OperationalSurface, SectionBar } from '@/components/operational/OperationalPrimitives';
 
 interface ActivityItem {
   id: string;
@@ -36,20 +37,19 @@ const itemVariants = {
 
 export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
   return (
-    <section className="flex flex-col gap-2 min-h-0">
-      <h2 className="text-[15px] font-semibold text-foreground pl-0.5">
-        Atividade recente
-      </h2>
-      <div className="bg-card border border-border overflow-hidden w-full rounded-[6px]">
-        <div className="flex items-center justify-between border-b border-border/60 px-5 py-3">
-          <p className="text-[13px] font-semibold text-foreground">Feed</p>
+    <OperationalSurface>
+      <SectionBar
+        title="Atividade recente"
+        meta={items.length > 0 ? `${items.length} atualizações` : 'sem novidade'}
+        action={
           <Link
             to="/client/timeline"
-            className="group flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="group flex items-center gap-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Ver tudo <ArrowUpRight className="h-3 w-3 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
-        </div>
+        }
+      />
 
         {items.length === 0 ? (
           <div className="px-5 py-10 text-center">
@@ -86,7 +86,6 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
             })}
           </ul>
         )}
-      </div>
-    </section>
+    </OperationalSurface>
   );
 }

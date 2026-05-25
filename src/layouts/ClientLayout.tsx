@@ -68,7 +68,7 @@ function MenuBadge({ count }: { count: number }) {
   if (count <= 0) return null;
 
   return (
-    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-[6px] border border-sidebar-primary/20 bg-sidebar-primary/10 px-1.5 font-mono-data text-[10px] font-semibold leading-none tabular-nums text-sidebar-primary">
+    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-[6px] border border-white/10 bg-white/10 px-1.5 font-mono-data text-[10px] font-semibold leading-none tabular-nums text-white">
       {count > 99 ? '99+' : count}
     </span>
   );
@@ -94,8 +94,8 @@ function SidebarNavItem({
           className={cn(
             'relative flex items-center gap-2.5 overflow-hidden rounded-[6px] px-3 py-2 text-[12px] font-medium transition-colors duration-150',
             isActive
-              ? 'bg-[rgba(255,255,255,0.08)] !text-white font-semibold'
-              : 'text-sidebar-foreground/82 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white'
+              ? 'bg-[rgba(255,255,255,0.065)] !text-white font-semibold'
+              : 'text-sidebar-foreground/72 hover:!bg-[rgba(255,255,255,0.055)] hover:!text-white'
           )}
         >
           <item.icon className="h-4 w-4 shrink-0" />
@@ -126,7 +126,7 @@ function NavSection({
 }) {
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="px-5 pb-2 pt-5 font-mono-data text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/38">
+      <SidebarGroupLabel className="px-5 pb-2 pt-5 text-[11px] font-medium tracking-[0.02em] text-sidebar-foreground/42">
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
@@ -163,7 +163,7 @@ function SidebarActionLink({
         <NavLink
           to={to}
           activeClassName=""
-          className="flex items-center gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/82 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
+          className="flex items-center gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/72 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.055)] hover:!text-white"
         >
           <Icon className="h-4 w-4 shrink-0" />
           {!collapsed && <span className="truncate">{children}</span>}
@@ -189,7 +189,7 @@ function SidebarActionButton({
       <SidebarMenuButton asChild>
         <button
           onClick={onClick}
-          className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/82 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white"
+          className="flex w-full items-center gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/72 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.055)] hover:!text-white"
         >
           <Icon className="h-4 w-4 shrink-0" />
           {!collapsed && <span className="truncate">{children}</span>}
@@ -246,15 +246,15 @@ function ClientSidebar() {
           <UserAvatar
             avatarUrl={profile?.avatar_url}
             name={profile?.full_name}
-            className="h-9 w-9 rounded-[6px]"
-            initialsClassName="text-[11px]"
+            className="h-8 w-8 rounded-[6px]"
+            initialsClassName="text-[10px]"
           />
           {!collapsed && (
             <div className="min-w-0 text-left">
               <p className="truncate text-[12px] font-semibold leading-tight text-sidebar-accent-foreground">
                 {profile?.full_name || 'Usuário'}
               </p>
-              <p className="mt-0.5 truncate font-mono-data text-[10px] leading-tight text-sidebar-foreground/50">
+              <p className="mt-0.5 truncate text-[10.5px] leading-tight text-sidebar-foreground/50">
                 {profile?.title || ''}
               </p>
             </div>
@@ -306,8 +306,7 @@ export default function ClientLayout() {
           </MobileHeader>
 
           <header
-            className="hidden h-[52px] shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-7 md:flex"
-            style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
+            className="hidden h-[52px] shrink-0 items-center justify-between gap-4 border-b border-border bg-background/92 px-7 backdrop-blur-xl md:flex"
           >
             <div className="flex-1" />
 

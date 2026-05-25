@@ -10,15 +10,20 @@ import { getTeamMembers } from '@/stores/teamStore';
 import { getClient } from '@/stores/clientStore';
 import { getOperationalInsight } from '@/components/OperationalInsight';
 import { EmptyState } from '@/components/EmptyState';
-import { SmartKpiCard } from '@/components/dashboard/SmartKpiCard';
 import { ProgressRing } from '@/components/dashboard/ProgressRing';
 import { RadialGauge } from '@/components/dashboard/RadialGauge';
 import { StageMiniBars } from '@/components/dashboard/StageMiniBars';
 import { DeadlineHeatmap } from '@/components/dashboard/DeadlineHeatmap';
-import { AIDiagnosticBlock } from '@/components/dashboard/AIDiagnosticBlock';
-import { PendingDecisions, type DecisionItem } from '@/components/dashboard/PendingDecisions';
+import type { DecisionItem } from '@/components/dashboard/PendingDecisions';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { InternalCommandCenter } from '@/components/internal/InternalCommandCenter';
+import {
+  ActionList,
+  MetricTile,
+  OperationalSurface,
+  SectionBar,
+  type ActionListItem,
+} from '@/components/operational/OperationalPrimitives';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
@@ -26,12 +31,11 @@ import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { relativeTime } from '@/lib/relativeTime';
 import type { Project, Stage } from '@/types';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import {
-  ArrowRight, AlertTriangle, Calendar, ChevronRight, LayoutGrid,
+  ArrowRight, AlertTriangle, Calendar, LayoutGrid,
   Activity, Users, DollarSign, TrendingUp, Target, Zap, CheckCircle2,
   Briefcase, Shield, Clock, Wallet, BarChart3,
-  FileCheck, Brain, GanttChart, MapPin,
+  FileCheck, GanttChart, MapPin,
 } from 'lucide-react';
 
 /* Lazy: Leaflet (~83KB) só carrega quando o bloco do mapa entra em view. */
@@ -76,27 +80,12 @@ function getNextStep(project: Project, stages: Stage[], progress: number): strin
 /* ── Priority Badge ── */
 function PriorityBadge({ priority }: { priority: Priority }) {
   if (priority === 'risk') {
-    return <Badge variant="destructive" className="text-[9px] font-bold uppercase tracking-wider">Risco</Badge>;
+    return <Badge variant="destructive" className="text-[10px] font-semibold">Risco</Badge>;
   }
   if (priority === 'attention') {
-    return <Badge className="text-[9px] font-bold uppercase tracking-wider bg-status-warning/10 text-status-warning border-status-warning/20 hover:bg-status-warning/15">Atenção</Badge>;
+    return <Badge className="bg-status-warning/10 text-[10px] font-semibold text-status-warning border-status-warning/20 hover:bg-status-warning/15">Atenção</Badge>;
   }
-  return <Badge variant="secondary" className="text-[9px] font-bold uppercase tracking-wider bg-status-success/10 text-status-success border-status-success/20">OK</Badge>;
-}
-
-/* ── Section Header ── */
-function SectionHeader({ icon: Icon, title, action }: { icon: React.ElementType; title: string; action?: React.ReactNode }) {
-  return (
-    <div className="px-5 py-3.5 flex items-center justify-between">
-      <div className="flex items-center gap-2.5">
-        <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
-          <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-        </div>
-        <h3 className="text-[13px] font-semibold text-foreground">{title}</h3>
-      </div>
-      {action}
-    </div>
-  );
+  return <Badge variant="secondary" className="bg-status-success/10 text-[10px] font-semibold text-status-success border-status-success/20">OK</Badge>;
 }
 
 /* ── Main ── */
@@ -314,12 +303,6 @@ const InternalDashboard = () => {
       tone: todayCalls.length > 0 ? 'info' as const : 'neutral' as const,
     },
   ];
-  const commandLanes = [
-    { label: 'No prazo', value: onTimeCount, tone: 'success' as const },
-    { label: 'Atenção', value: belowExpected, tone: belowExpected > 0 ? 'warning' as const : 'neutral' as const },
-    { label: 'Risco', value: totalRiskSignals, tone: totalRiskSignals > 0 ? 'danger' as const : 'neutral' as const },
-    { label: 'Pendências', value: pendingCosts.length + decisionItems.length, tone: pendingCosts.length + decisionItems.length > 0 ? 'warning' as const : 'neutral' as const },
-  ];
   const fallbackFocusProject = enrichedProjects[0];
   const commandFocus = commandSignals[0] ?? (fallbackFocusProject ? {
     label: fallbackFocusProject.nextStep,
@@ -357,6 +340,18 @@ const InternalDashboard = () => {
       tone: overloadedMembers.length > 0 || unassignedStages.length > 0 ? 'warning' as const : 'neutral' as const,
     },
   ];
+  const attentionListItems: ActionListItem[] = attentionItems.slice(0, attentionLimit).map((item) => ({
+    label: item.label,
+    context: item.context,
+    href: item.href,
+    tone: item.type === 'risk' ? 'danger' : item.type === 'warning' ? 'warning' : 'info',
+  }));
+  const decisionListItems: ActionListItem[] = decisionItems.slice(0, decisionsLimit).map((item) => ({
+    label: item.label,
+    context: item.context,
+    href: item.href,
+    tone: item.type === 'blocked' ? 'danger' : item.type === 'cost' ? 'warning' : 'info',
+  }));
 
   if (projects.length === 0) {
     return (
@@ -374,610 +369,269 @@ const InternalDashboard = () => {
 
   return (
     <div className="internal-page">
-
-      {/* ═══════════ 1. COMMAND CENTER ═══════════ */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
-      >
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
         <InternalCommandCenter
           score={operationalScore}
           scoreLabel="Pulso da operação"
           scoreTone={commandScoreTone}
-          stats={commandStats}
+          metrics={commandStats}
           signals={commandSignals}
-          lanes={commandLanes}
-          focus={commandFocus}
+          primaryFocus={commandFocus}
           actions={commandActions}
         />
       </motion.div>
 
-      {/* ═══════════ 2. SMART KPI CARDS ═══════════ */}
-      <motion.div
-        className="grid grid-cols-2 lg:grid-cols-4 gap-3"
-        variants={stagger}
-        initial="hidden"
-        animate="visible"
-      >
+      <motion.div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)]" variants={stagger} initial="hidden" animate="visible">
         <motion.div variants={fadeUp}>
-          <SmartKpiCard
-            label="Obras Ativas"
-            value={String(activeProjects.length)}
-            rawValue={activeProjects.length}
-            interpretation={onTimeCount === activeProjects.length ? 'Todas no prazo' : `${onTimeCount} no prazo`}
-            interpretationTone={onTimeCount === activeProjects.length ? 'positive' : 'neutral'}
-            href="/internal/projects"
-            icon={<Briefcase />}
-          />
-        </motion.div>
-        <motion.div variants={fadeUp}>
-          <SmartKpiCard
-            label="Em Risco"
-            value={String(riskProjects.length)}
-            rawValue={riskProjects.length}
-            interpretation={riskProjects.length === 0 ? 'Nenhuma obra crítica' : 'Requer ação imediata'}
-            interpretationTone={riskProjects.length === 0 ? 'positive' : 'warning'}
-            alert={riskProjects.length > 0}
-            icon={<Shield />}
-          />
-        </motion.div>
-        <motion.div variants={fadeUp}>
-          <SmartKpiCard
-            label="Progresso Médio"
-            value={`${Math.round(avgProgress)}%`}
-            rawValue={Math.round(avgProgress)}
-            suffix="%"
-            interpretation={progressInterpretation}
-            interpretationTone={avgProgress >= 50 ? 'positive' : avgProgress > 0 ? 'neutral' : 'warning'}
-            icon={<BarChart3 />}
-          />
-        </motion.div>
-        <motion.div variants={fadeUp}>
-          <SmartKpiCard
-            label="Orçamento"
-            value={`${budgetPercent}%`}
-            rawValue={budgetPercent}
-            suffix="%"
-            interpretation={budgetInterpretation}
-            interpretationTone={budgetPercent > 90 ? 'warning' : 'positive'}
-            href="/internal/costs"
-            icon={<Wallet />}
-          />
-        </motion.div>
-      </motion.div>
-
-      {/* ═══════════ 3. ATTENTION TODAY ═══════════ */}
-      <motion.div variants={fadeUp} initial="hidden" animate="visible">
-        {attentionItems.length > 0 ? (
-          <div className="rounded-[6px] border border-border bg-card overflow-hidden">
-            <SectionHeader
-              icon={Zap}
-              title="Atenção Hoje"
+          <OperationalSurface>
+            <SectionBar
+              icon={<Zap />}
+              title="Agora"
+              meta={attentionItems.length > 0 ? `${attentionItems.length} pendência${attentionItems.length === 1 ? '' : 's'} para tratar` : 'sem bloqueio crítico'}
               action={
-                <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-                  {attentionItems.length} {attentionItems.length === 1 ? 'item' : 'itens'}
-                </Badge>
+                attentionItems.length > attentionLimit ? (
+                  <button type="button" onClick={() => setAttentionLimit(l => l + 5)} className="text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
+                    Mostrar mais
+                  </button>
+                ) : null
               }
             />
-            <Separator />
-            <div>
-              {attentionItems.slice(0, attentionLimit).map((item, i) => (
-                <Link
-                  key={i}
-                  to={item.href}
-                  className="group flex items-center gap-3.5 px-5 py-3 hover:bg-accent/50 active:scale-[0.998] transition-all border-b border-border/40 last:border-b-0"
-                >
-                  <div className={`w-2 h-2 rounded-full shrink-0 ${
-                    item.type === 'risk' ? 'bg-destructive animate-pulse' : item.type === 'warning' ? 'bg-status-warning' : 'bg-primary'
-                  }`} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-foreground truncate">{item.label}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{item.context}</p>
-                  </div>
-                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+            <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <ActionList
+                items={attentionListItems}
+                emptyLabel="Sem pendência crítica"
+                emptyContext="A operação não exige resposta imediata."
+              />
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <MetricTile label="Decisões" value={decisionItems.length} detail="aguardando resposta" icon={<FileCheck />} tone={decisionItems.length > 0 ? 'warning' : 'success'} density="compact" />
+                  <MetricTile label="Hoje" value={todayCalls.length} detail="agenda do dia" icon={<Calendar />} tone={todayCalls.length > 0 ? 'info' : 'neutral'} density="compact" />
+                </div>
+                <ActionList
+                  items={decisionListItems}
+                  emptyLabel="Nenhuma decisão pendente"
+                  emptyContext="Aprovações e custos estão sob controle."
+                />
+                {decisionItems.length > decisionsLimit && (
+                  <button type="button" onClick={() => setDecisionsLimit(l => l + 5)} className="w-full rounded-[6px] border border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground">
+                    Mostrar mais decisões (+{Math.min(5, decisionItems.length - decisionsLimit)})
+                  </button>
+                )}
+              </div>
+            </div>
+          </OperationalSurface>
+        </motion.div>
+
+        <motion.div variants={fadeUp}>
+          <OperationalSurface>
+            <SectionBar
+              icon={<Target />}
+              title="Carteira"
+              meta={`${activeProjects.length} obras ativas · ${onTimeCount} no prazo`}
+              action={
+                <Link to="/internal/projects" className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
+                  Projetos <ArrowRight className="h-3 w-3" />
                 </Link>
-              ))}
-              {attentionItems.length > attentionLimit && (
-                <button
-                  type="button"
-                  onClick={() => setAttentionLimit(l => l + 5)}
-                  className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/40"
-                >
-                  Mostrar mais (+{Math.min(5, attentionItems.length - attentionLimit)})
+              }
+            />
+            <div className="grid grid-cols-2 gap-2 border-b border-border p-4 lg:grid-cols-4">
+              <MetricTile label="Ativas" value={activeProjects.length} detail={`${onTimeCount} no prazo`} icon={<Briefcase />} tone="success" density="compact" />
+              <MetricTile label="Risco" value={totalRiskSignals} detail={totalRiskSignals > 0 ? 'requer ação' : 'sem crítico'} icon={<Shield />} tone={totalRiskSignals > 0 ? 'danger' : 'success'} density="compact" />
+              <MetricTile label="Progresso" value={`${Math.round(avgProgress)}%`} detail={progressInterpretation} icon={<BarChart3 />} tone={avgProgress >= 50 ? 'success' : avgProgress > 0 ? 'neutral' : 'warning'} density="compact" />
+              <MetricTile label="Prazo" value={overdueProjectsCount} detail="obras atrasadas" icon={<Clock />} tone={overdueProjectsCount > 0 ? 'danger' : 'success'} density="compact" />
+            </div>
+            <div className="divide-y divide-border">
+              {enrichedProjects.slice(0, projectsLimit).map((p) => {
+                const ringColor = p.priority === 'risk'
+                  ? 'hsl(var(--destructive))'
+                  : p.priority === 'attention'
+                    ? 'hsl(var(--status-warning))'
+                    : 'hsl(var(--status-success))';
+
+                return (
+                  <Link key={p.id} to={`/internal/projects/${p.id}`} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-accent/40">
+                    <ProgressRing value={p.progress} color={ringColor} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-[13px] font-semibold text-foreground">{p.name}</p>
+                        <PriorityBadge priority={p.priority} />
+                      </div>
+                      <div className="mt-0.5 flex min-w-0 items-center gap-2">
+                        <p className="truncate text-[11px] text-muted-foreground">{p.client?.company}</p>
+                        {p.insight && <p className="hidden truncate text-[11px] font-medium text-muted-foreground md:block">{p.insight.text}</p>}
+                      </div>
+                      <StageMiniBars stages={p.stages} className="mt-2 max-w-[220px]" />
+                    </div>
+                    <div className="hidden min-w-0 max-w-[190px] lg:block">
+                      <p className="text-[10.5px] font-medium text-muted-foreground">Próximo passo</p>
+                      <p className="mt-0.5 truncate text-[11.5px] font-semibold text-foreground">{p.nextStep}</p>
+                    </div>
+                    <div className="hidden items-center gap-1.5 xl:flex">
+                      <Clock className="h-3 w-3 text-muted-foreground/45" />
+                      <span className={p.daysLeft < 0 ? 'text-[11px] font-semibold tabular-nums text-destructive' : p.daysLeft < 14 ? 'text-[11px] font-semibold tabular-nums text-status-warning' : 'text-[11px] font-semibold tabular-nums text-muted-foreground'}>
+                        {p.daysLeft < 0 ? `${Math.abs(p.daysLeft)}d atraso` : `${p.daysLeft}d`}
+                      </span>
+                    </div>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/25 transition-transform group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
+                  </Link>
+                );
+              })}
+              {enrichedProjects.length > projectsLimit && (
+                <button type="button" onClick={() => setProjectsLimit(l => l + 6)} className="w-full px-4 py-2.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground">
+                  Mostrar mais obras (+{Math.min(6, enrichedProjects.length - projectsLimit)})
                 </button>
               )}
             </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-[6px] border border-border bg-card">
-            <CheckCircle2 className="h-3.5 w-3.5 text-status-success shrink-0" />
-            <p className="text-[12px] text-muted-foreground flex-1">
-              Sem pendências críticas no momento.
-            </p>
-          </div>
-        )}
-      </motion.div>
-
-      {/* ═══════════ 4. OBRAS QUE EXIGEM AÇÃO ═══════════ */}
-      <motion.div
-        className="rounded-[6px] border border-border bg-card overflow-hidden"
-        variants={fadeUp}
-        initial="hidden"
-        animate="visible"
-      >
-        <SectionHeader
-          icon={Target}
-          title="Obras que Exigem Ação"
-          action={
-            <Link
-              to="/internal/projects"
-              className="text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group"
-            >
-              Todos os projetos
-              <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          }
-        />
-        <Separator />
-        <motion.div variants={stagger} initial="hidden" animate="visible">
-          {enrichedProjects.slice(0, projectsLimit).map((p) => {
-            const ringColor = p.priority === 'risk'
-              ? 'hsl(var(--destructive))'
-              : p.priority === 'attention'
-              ? 'hsl(var(--status-warning))'
-              : 'hsl(var(--status-success))';
-
-            return (
-              <motion.div key={p.id} variants={fadeUp}>
-                <Link
-                  to={`/internal/projects/${p.id}`}
-                  className="group flex items-center gap-4 px-5 py-4 hover:bg-accent/40 active:scale-[0.998] transition-all border-b border-border/30 last:border-b-0"
-                >
-                  {/* Progress ring */}
-                  <ProgressRing value={p.progress} color={ringColor} />
-
-                  {/* Name + Client + Insight + Stage bars */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
-                      <PriorityBadge priority={p.priority} />
-                    </div>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-[11px] text-muted-foreground">{p.client?.company}</p>
-                      {p.insight && (
-                        <>
-                          <span className="text-muted-foreground/30">·</span>
-                          <p className={`text-[10px] font-medium ${
-                            p.insight.tone === 'warning' ? 'text-status-warning'
-                            : p.insight.tone === 'positive' ? 'text-status-success'
-                            : 'text-muted-foreground'
-                          }`}>
-                            {p.insight.text}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                    <StageMiniBars stages={p.stages} className="mt-2 max-w-[200px]" />
-                  </div>
-
-                  {/* Next step */}
-                  <div className="hidden lg:block min-w-0 max-w-[180px]">
-                    <p className="text-[9px] text-muted-foreground uppercase tracking-wider font-bold">Próximo</p>
-                    <p className="text-[11px] text-foreground font-medium truncate mt-0.5">{p.nextStep}</p>
-                  </div>
-
-                  {/* Deadline */}
-                  <div className="hidden xl:flex items-center gap-1.5 shrink-0">
-                    <Clock className="h-3 w-3 text-muted-foreground/40" />
-                    <span className={`text-[11px] font-semibold tabular-nums ${
-                      p.daysLeft < 0 ? 'text-destructive' : p.daysLeft < 14 ? 'text-status-warning' : 'text-muted-foreground'
-                    }`}>
-                      {p.daysLeft < 0 ? `${Math.abs(p.daysLeft)}d atraso` : `${p.daysLeft}d`}
-                    </span>
-                  </div>
-
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/20 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
-                </Link>
-              </motion.div>
-            );
-          })}
-          {enrichedProjects.length > projectsLimit && (
-            <button
-              type="button"
-              onClick={() => setProjectsLimit(l => l + 6)}
-              className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/30"
-            >
-              Mostrar mais (+{Math.min(6, enrichedProjects.length - projectsLimit)})
-            </button>
-          )}
+          </OperationalSurface>
         </motion.div>
       </motion.div>
 
-      {/* ═══════════ 5. DECISÃO + DIAGNÓSTICO + PRAZOS ═══════════ */}
-      <motion.div
-        className="grid grid-cols-1 lg:grid-cols-2 gap-4"
-        variants={stagger}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* ── DEADLINE HEATMAP ── */}
-        <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden"
-          variants={fadeUp}
-        >
-          <SectionHeader
-            icon={Clock}
-            title="Prazos Críticos"
-            action={
-              <Link to="/internal/projects" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
-                Ver todos <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            }
-          />
-          <Separator />
-          <div className="px-4 py-3">
-            <DeadlineHeatmap items={heatmapItems} />
-          </div>
-        </motion.div>
-
-        {/* ── AI DIAGNOSTIC ── */}
-        <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden"
-          variants={fadeUp}
-        >
-          <SectionHeader
-            icon={Brain}
-            title="Diagnóstico do Dia"
-            action={
-              <Badge variant="outline" className="text-[9px] font-semibold text-muted-foreground">
-                Auto
-              </Badge>
-            }
-          />
-          <Separator />
-          <div className="px-4 py-3">
-            <AIDiagnosticBlock
-              projects={activeProjects}
-              stages={activeProjects.flatMap(p => getProjectStages(p.id))}
-              avgProgress={avgProgress}
-              totalBudget={totalBudget}
-              totalSpent={totalSpent}
-            />
-          </div>
-        </motion.div>
-
-        {/* ── PENDING DECISIONS ── */}
-        <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden lg:col-span-2"
-          variants={fadeUp}
-        >
-          <SectionHeader
-            icon={FileCheck}
-            title="Decisões Pendentes"
-            action={
-              <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-                {decisionItems.length}
-              </Badge>
-            }
-          />
-          <Separator />
-          <div className="px-4 py-2">
-            <PendingDecisions items={decisionItems.slice(0, decisionsLimit)} />
-            {decisionItems.length > decisionsLimit && (
-              <button
-                type="button"
-                onClick={() => setDecisionsLimit(l => l + 5)}
-                className="w-full px-1 py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Mostrar mais (+{Math.min(5, decisionItems.length - decisionsLimit)})
-              </button>
-            )}
-            {pendingApprovalsCount === 0 && pendingCosts.length === 0 && (
-              <div className="py-4 text-center">
-                <CheckCircle2 className="h-5 w-5 text-status-success/40 mx-auto mb-1.5" />
-                <p className="text-[11px] text-muted-foreground">Nenhuma decisão pendente</p>
-              </div>
-            )}
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/* ═══════════ MINI-GANTT ═══════════ */}
-      <motion.div
-        className="rounded-[6px] border border-border bg-card overflow-hidden"
-        variants={fadeUp}
-        initial="hidden"
-        animate="visible"
-      >
-        <SectionHeader
-          icon={GanttChart}
-          title="Timeline das Obras"
-          action={
-            <Link to="/internal/projects" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
-              Ver Gantt <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-            </Link>
-          }
-        />
-        <Separator />
-        <div className="px-5 py-4 pb-6">
-          <MiniGantt items={ganttItems} />
-        </div>
-      </motion.div>
-
-      {/* ═══════════ MAPA DAS OBRAS ═══════════ */}
-      <motion.div
-        className="rounded-[6px] border border-border bg-card overflow-hidden"
-        variants={fadeUp}
-        initial="hidden"
-        animate="visible"
-      >
-        <SectionHeader
-          icon={MapPin}
-          title="Localização das Obras"
-          action={
-            <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-              {projects.filter(p => p.latitude != null).length} localizadas
-            </Badge>
-          }
-        />
-        <Separator />
-        <div className="p-0">
-          <Suspense fallback={<div className="h-[340px] w-full bg-muted/30" aria-hidden />}>
-            <ProjectMap
-              projects={projects}
-              height={340}
-              onProjectClick={(id) => navigate(`/internal/projects/${id}`)}
-            />
-          </Suspense>
-        </div>
-      </motion.div>
-
-      {/* ═══════════ GRID: Financial + Agenda ═══════════ */}
-      <motion.div
-        className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-4"
-        variants={stagger}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* ── FINANCIAL COMMAND ── */}
-        <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden"
-          variants={fadeUp}
-        >
-          <SectionHeader
-            icon={DollarSign}
-            title="Resumo Financeiro"
-            action={
-              <Link to="/internal/costs" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
-                Detalhes <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            }
-          />
-          <Separator />
-          <div className="px-5 py-5">
-            <div className="flex items-center gap-5">
-              <RadialGauge
-                value={budgetPercent}
-                size={90}
-                strokeWidth={7}
-                tone={budgetPercent > 90 ? 'danger' : budgetPercent > 70 ? 'warning' : 'default'}
-              />
-              <div className="flex-1 space-y-2.5">
-                <div>
-                  <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground">Orçamento total</p>
-                  <p className="text-[15px] font-bold tabular-nums text-foreground mt-0.5">{formatCurrency(totalBudget)}</p>
-                </div>
-                <div>
-                  <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground">Realizado</p>
-                  <p className={`text-[15px] font-bold tabular-nums mt-0.5 ${totalSpent > totalBudget ? 'text-destructive' : 'text-foreground'}`}>
-                    {formatCurrency(totalSpent)}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {pendingCosts.length > 0 && (
-              <Link
-                to="/internal/costs"
-                className="block rounded-[6px] border border-status-warning/20 bg-status-warning/5 px-3 py-2.5 mt-4 hover:bg-status-warning/10 active:scale-[0.985] transition-all"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[11px] font-semibold text-status-warning">
-                      {pendingCosts.length} custos pendentes
-                    </p>
-                    <p className="text-[10px] text-muted-foreground tabular-nums">
-                      {formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0))}
-                    </p>
-                  </div>
-                  <span className="text-[10px] font-semibold text-status-warning">
-                    Aprovar →
-                  </span>
-                </div>
-              </Link>
-            )}
-          </div>
-        </motion.div>
-
-        {/* ── AGENDA + ACTIVITY ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Agenda */}
-          <motion.div
-            className="rounded-[6px] border border-border bg-card overflow-hidden"
-            variants={fadeUp}
-          >
-            <SectionHeader icon={Calendar} title="Agenda" />
-            <Separator />
-            <div className="px-5 py-3 space-y-2.5">
-              {todayCalls.length > 0 && (
-                <div>
-                  <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Hoje</p>
-                  {todayCalls.slice(0, todayCallsLimit).map(c => (
-                    <div key={c.id} className="flex items-center gap-2.5 py-1.5">
-                      <div className="h-6 w-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-                        <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                      </div>
-                      <p className="text-[12px] font-medium text-foreground truncate flex-1">{c.title}</p>
-                      <Badge variant="outline" className="text-[10px] tabular-nums px-1.5 py-0">
-                        {format(new Date(c.date), 'HH:mm')}
-                      </Badge>
-                    </div>
-                  ))}
-                  {todayCalls.length > todayCallsLimit && (
-                    <button
-                      type="button"
-                      onClick={() => setTodayCallsLimit(l => l + 5)}
-                      className="w-full mt-1 py-1 text-[10.5px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Mostrar mais (+{Math.min(5, todayCalls.length - todayCallsLimit)})
-                    </button>
-                  )}
-                </div>
-              )}
-              {upcomingCalls.length > 0 && (
-                <div>
-                  <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Próximos</p>
-                  {upcomingCalls.map(c => (
-                    <div key={c.id} className="flex items-center gap-2.5 py-1.5">
-                      <div className="h-6 w-6 rounded-md bg-secondary flex items-center justify-center shrink-0">
-                        <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" />
-                      </div>
-                      <p className="text-[12px] text-foreground truncate flex-1">{c.title}</p>
-                      <Badge variant="outline" className="text-[10px] tabular-nums px-1.5 py-0">
-                        {format(new Date(c.date), "dd MMM", { locale: ptBR })}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {todayCalls.length === 0 && upcomingCalls.length === 0 && (
-                <div className="py-6 text-center">
-                  <Calendar className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
-                  <p className="text-[12px] text-muted-foreground">Nenhum compromisso</p>
-                </div>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Recent Activity */}
-          <motion.div
-            className="rounded-[6px] border border-border bg-card overflow-hidden"
-            variants={fadeUp}
-          >
-            <SectionHeader
-              icon={Activity}
-              title="Atividade Recente"
+      <motion.div className="grid grid-cols-1 gap-4 xl:grid-cols-[420px_minmax(0,1fr)]" variants={stagger} initial="hidden" animate="visible">
+        <motion.div variants={fadeUp}>
+          <OperationalSurface>
+            <SectionBar
+              icon={<DollarSign />}
+              title="Financeiro"
+              meta={budgetInterpretation}
               action={
-                <Link
-                  to="/internal/timeline"
-                  className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group"
-                >
-                  Tudo <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                <Link to="/internal/costs" className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
+                  Custos <ArrowRight className="h-3 w-3" />
                 </Link>
               }
             />
-            <Separator />
-            <div>
-              {recentUpdates.length === 0 ? (
-                <div className="px-5 py-6 text-center">
-                  <Activity className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
-                  <p className="text-[12px] text-muted-foreground">Nenhuma atividade</p>
+            <div className="space-y-4 p-4">
+              <div className="flex items-center gap-5">
+                <RadialGauge
+                  value={budgetPercent}
+                  size={92}
+                  strokeWidth={7}
+                  tone={budgetPercent > 90 ? 'danger' : budgetPercent > 70 ? 'warning' : 'default'}
+                />
+                <div className="grid flex-1 gap-2">
+                  <MetricTile label="Orçamento" value={formatCurrency(totalBudget)} detail="total contratado" tone="neutral" density="compact" />
+                  <MetricTile label="Realizado" value={formatCurrency(totalSpent)} detail={`${budgetPercent}% consumido`} tone={budgetPercent > 90 ? 'danger' : budgetPercent > 70 ? 'warning' : 'success'} density="compact" />
                 </div>
-              ) : (
-                <div>
-                  {recentUpdates.slice(0, updatesLimit).map((u, i) => (
-                    <div
-                      key={u.id}
-                      className={`flex items-start gap-3 px-5 py-2.5 ${i < Math.min(recentUpdates.length, updatesLimit) - 1 ? 'border-b border-border/30' : ''}`}
-                    >
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary mt-2 shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[12px] font-medium text-foreground truncate">{u.title}</p>
-                        <p className="text-[10.5px] text-muted-foreground mt-0.5">
-                          {projectMap.get(u.projectId) || 'Projeto'}
-                        </p>
-                      </div>
-                      <Badge variant="outline" className="text-[9px] tabular-nums px-1.5 py-0 shrink-0 mt-0.5">
-                        {relativeTime(u.createdAt)}
-                      </Badge>
-                    </div>
-                  ))}
-                  {recentUpdates.length > updatesLimit && (
-                    <button
-                      type="button"
-                      onClick={() => setUpdatesLimit(l => l + 5)}
-                      className="w-full px-5 py-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/30"
-                    >
-                      Mostrar mais (+{Math.min(5, recentUpdates.length - updatesLimit)})
-                    </button>
-                  )}
-                </div>
-              )}
+              </div>
+              <ActionList
+                items={pendingCosts.length > 0 ? [{
+                  label: `${pendingCosts.length} custos pendentes`,
+                  context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)),
+                  href: '/internal/costs',
+                  tone: 'warning',
+                }] : []}
+                emptyLabel="Fluxo financeiro sob controle"
+                emptyContext="Sem custo aguardando aprovação."
+              />
             </div>
-          </motion.div>
-        </div>
-      </motion.div>
-
-      {/* ═══════════ GRID: Health + Team ═══════════ */}
-      <motion.div
-        className="grid grid-cols-1 md:grid-cols-2 gap-4"
-        variants={stagger}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* ── OPERATIONS HEALTH ── */}
-        <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden"
-          variants={fadeUp}
-        >
-          <SectionHeader icon={TrendingUp} title="Saúde Operacional" />
-          <Separator />
-          <div className="px-5 py-4 space-y-1">
-            <HealthMetric label="Obras ativas" value={String(activeProjects.length)} icon={<Briefcase className="h-3 w-3" />} />
-            <HealthMetric label="No prazo" value={String(onTimeCount)} tone="positive" icon={<CheckCircle2 className="h-3 w-3" />} />
-            <HealthMetric label="Atenção" value={String(belowExpected)} tone={belowExpected > 0 ? 'warning' : 'positive'} icon={<AlertTriangle className="h-3 w-3" />} />
-            <HealthMetric label="Em risco" value={String(riskProjects.length)} tone={riskProjects.length > 0 ? 'risk' : 'positive'} icon={<Shield className="h-3 w-3" />} />
-            <HealthMetric label="Progresso médio" value={`${Math.round(avgProgress)}%`} icon={<BarChart3 className="h-3 w-3" />} />
-            {pendingCosts.length > 0 && (
-              <HealthMetric label="Bloqueio financeiro" value={`${pendingCosts.length} pendentes`} tone="warning" icon={<Wallet className="h-3 w-3" />} />
-            )}
-          </div>
+          </OperationalSurface>
         </motion.div>
 
-        {/* ── TEAM & LOAD ── */}
-        <motion.div
-          className="rounded-[6px] border border-border bg-card overflow-hidden"
-          variants={fadeUp}
-        >
-          <SectionHeader
-            icon={Users}
-            title="Equipe"
-            action={
-              <Link to="/internal/team" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
-                Gerenciar <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            }
-          />
-          <Separator />
-          <div className="px-5 py-4 space-y-1">
-            <HealthMetric label="Profissionais cadastrados" value={String(teamMembers.length)} icon={<Users className="h-3 w-3" />} />
-            <HealthMetric label="Online agora" value={String(onlineUsers.size)} tone="positive" icon={<Activity className="h-3 w-3" />} />
-            {overloadedMembers.length > 0 && (
-              <HealthMetric label="Sobrecarga" value={`${overloadedMembers.length} membros`} tone="warning" icon={<AlertTriangle className="h-3 w-3" />} />
-            )}
-            {unassignedStages.length > 0 && (
-              <HealthMetric label="Etapas sem líder" value={String(unassignedStages.length)} tone="risk" icon={<Target className="h-3 w-3" />} />
-            )}
-            {overloadedMembers.length === 0 && unassignedStages.length === 0 && (
-              <div className="flex items-center gap-2 pt-2">
-                <div className="h-6 w-6 rounded-md bg-status-success/10 flex items-center justify-center">
-                  <CheckCircle2 className="h-3 w-3 text-status-success" />
-                </div>
-                <p className="text-[11px] text-muted-foreground font-medium">Sem alertas de carga</p>
+        <motion.div variants={fadeUp}>
+          <OperationalSurface>
+            <SectionBar
+              icon={<TrendingUp />}
+              title="Operação"
+              meta={`${teamMembers.length} profissionais · ${onlineUsers.size} online`}
+              action={
+                <Link to="/internal/timeline" className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
+                  Timeline <ArrowRight className="h-3 w-3" />
+                </Link>
+              }
+            />
+            <div className="grid gap-4 p-4 lg:grid-cols-3">
+              <div className="space-y-3">
+                <p className="text-[11px] font-medium text-muted-foreground">Agenda</p>
+                <ActionList
+                  items={[
+                    ...todayCalls.slice(0, todayCallsLimit).map((c) => ({
+                      label: c.title,
+                      context: format(new Date(c.date), 'HH:mm'),
+                      tone: 'info' as const,
+                    })),
+                    ...upcomingCalls.map((c) => ({
+                      label: c.title,
+                      context: format(new Date(c.date), "dd MMM", { locale: ptBR }),
+                      tone: 'neutral' as const,
+                    })),
+                  ]}
+                  emptyLabel="Agenda livre"
+                  emptyContext="Nenhum compromisso no radar."
+                />
+                {todayCalls.length > todayCallsLimit && (
+                  <button type="button" onClick={() => setTodayCallsLimit(l => l + 5)} className="w-full rounded-[6px] border border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground">
+                    Mostrar mais agenda
+                  </button>
+                )}
               </div>
-            )}
-          </div>
+
+              <div className="space-y-3">
+                <p className="text-[11px] font-medium text-muted-foreground">Atividade</p>
+                <ActionList
+                  items={recentUpdates.slice(0, updatesLimit).map((u) => ({
+                    label: u.title,
+                    context: projectMap.get(u.projectId) || 'Projeto',
+                    meta: relativeTime(u.createdAt),
+                    tone: 'neutral',
+                  }))}
+                  emptyLabel="Sem atividade recente"
+                  emptyContext="As atualizações aparecerão aqui."
+                />
+                {recentUpdates.length > updatesLimit && (
+                  <button type="button" onClick={() => setUpdatesLimit(l => l + 5)} className="w-full rounded-[6px] border border-border px-3 py-2 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground">
+                    Mostrar mais atividade
+                  </button>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-[11px] font-medium text-muted-foreground">Equipe</p>
+                <div className="rounded-[6px] border border-border bg-background px-3 py-2.5">
+                  <HealthMetric label="Cadastrados" value={String(teamMembers.length)} icon={<Users className="h-3 w-3" />} />
+                  <HealthMetric label="Online agora" value={String(onlineUsers.size)} tone="positive" icon={<Activity className="h-3 w-3" />} />
+                  <HealthMetric label="Sobrecarga" value={String(overloadedMembers.length)} tone={overloadedMembers.length > 0 ? 'warning' : 'positive'} icon={<AlertTriangle className="h-3 w-3" />} />
+                  <HealthMetric label="Sem líder" value={String(unassignedStages.length)} tone={unassignedStages.length > 0 ? 'risk' : 'positive'} icon={<Target className="h-3 w-3" />} />
+                </div>
+              </div>
+            </div>
+          </OperationalSurface>
+        </motion.div>
+      </motion.div>
+
+      <motion.div className="grid grid-cols-1 gap-4 xl:grid-cols-2" variants={stagger} initial="hidden" animate="visible">
+        <motion.div variants={fadeUp}>
+          <OperationalSurface>
+            <SectionBar
+              icon={<Clock />}
+              title="Prazos e cronograma"
+              meta="visão consolidada da carteira"
+              action={
+                <Link to="/internal/projects" className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground">
+                  Ver todos <ArrowRight className="h-3 w-3" />
+                </Link>
+              }
+            />
+            <div className="grid gap-4 p-4 lg:grid-cols-2">
+              <DeadlineHeatmap items={heatmapItems} />
+              <MiniGantt items={ganttItems} />
+            </div>
+          </OperationalSurface>
+        </motion.div>
+
+        <motion.div variants={fadeUp}>
+          <OperationalSurface>
+            <SectionBar
+              icon={<MapPin />}
+              title="Localização das obras"
+              meta={`${projects.filter(p => p.latitude != null).length} localizadas`}
+            />
+            <Suspense fallback={<div className="h-[340px] w-full bg-muted/30" aria-hidden />}>
+              <ProjectMap
+                projects={projects}
+                height={340}
+                onProjectClick={(id) => navigate(`/internal/projects/${id}`)}
+              />
+            </Suspense>
+          </OperationalSurface>
         </motion.div>
       </motion.div>
     </div>

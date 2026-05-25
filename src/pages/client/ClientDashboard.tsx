@@ -6,13 +6,12 @@ import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/che
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
-import { DashboardHeroCard } from '@/components/client-dashboard/DashboardHeroCard';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardResponsibleCard } from '@/components/client-dashboard/DashboardResponsibleCard';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { PageControls } from '@/components/PageControls';
-import { Separator } from '@/components/ui/separator';
+import { OperationalSurface, SectionBar } from '@/components/operational/OperationalPrimitives';
 import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
@@ -162,17 +161,14 @@ const ClientDashboard = () => {
         </motion.div>
 
         {spotlightProject ? (
-          <motion.div {...pageMotion} className="w-full space-y-5">
-            <DashboardHeroCard project={spotlightProject} />
-            <div className="hidden md:block">
-              <DashboardProjectSpotlight
-                project={spotlightProject}
-                otherProjects={otherProjects}
-                now={now}
-                pendingApprovals={totalPendingApprovals}
-                approvalsHref={approvalsHref}
-              />
-            </div>
+          <motion.div {...pageMotion} className="w-full">
+            <DashboardProjectSpotlight
+              project={spotlightProject}
+              otherProjects={otherProjects}
+              now={now}
+              pendingApprovals={totalPendingApprovals}
+              approvalsHref={approvalsHref}
+            />
           </motion.div>
         ) : (
           <motion.section {...pageMotion} className="w-full space-y-2">
@@ -228,20 +224,19 @@ const ClientDashboard = () => {
         </motion.div>
 
         <motion.div {...pageMotion} className="w-full">
-          <div className="overflow-hidden rounded-[6px] border border-border bg-card">
-            <div className="flex items-center justify-between px-5 pb-3 pt-4 md:pb-3 md:pt-4">
-              <div className="flex items-center gap-2">
-                <GanttChart className="h-3.5 w-3.5 text-muted-foreground" />
-                <h3 className="text-[14px] font-semibold text-foreground md:text-[15px]">Cronograma</h3>
-              </div>
+          <OperationalSurface>
+            <SectionBar
+              icon={<GanttChart />}
+              title="Cronograma"
+              action={
               <Link
                 to="/client/timeline"
                 className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 Ver tudo <ArrowRight className="h-3 w-3" />
               </Link>
-            </div>
-            <Separator />
+              }
+            />
             <div className="px-5 py-4 md:py-5">
               {activeProjects.length > 0 ? (
                 <MiniGantt
@@ -271,7 +266,7 @@ const ClientDashboard = () => {
                 </div>
               )}
             </div>
-          </div>
+          </OperationalSurface>
         </motion.div>
 
         {spotlightProject && (

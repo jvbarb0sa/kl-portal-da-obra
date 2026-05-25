@@ -11,7 +11,9 @@ export interface PageControlStat {
 
 interface PageControlsProps {
   stats?: PageControlStat[];
+  filters?: ReactNode;
   actions?: ReactNode;
+  density?: 'compact' | 'normal';
   className?: string;
 }
 
@@ -23,8 +25,8 @@ const statToneClasses: Record<PageControlTone, string> = {
   danger: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-400',
 };
 
-export function PageControls({ stats = [], actions, className }: PageControlsProps) {
-  if (stats.length === 0 && !actions) return null;
+export function PageControls({ stats = [], filters, actions, density = 'compact', className }: PageControlsProps) {
+  if (stats.length === 0 && !filters && !actions) return null;
 
   return (
     <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between', className)}>
@@ -34,7 +36,8 @@ export function PageControls({ stats = [], actions, className }: PageControlsPro
             <span
               key={`${stat.label}-${stat.value}`}
               className={cn(
-                'inline-flex h-8 items-center gap-1.5 rounded-[6px] border px-2.5 text-[11px] font-medium',
+                'inline-flex items-center gap-1.5 rounded-[6px] border text-[11px] font-medium',
+                density === 'compact' ? 'h-7 px-2.5' : 'h-8 px-3',
                 statToneClasses[stat.tone || 'neutral'],
               )}
             >
@@ -47,7 +50,12 @@ export function PageControls({ stats = [], actions, className }: PageControlsPro
         <div className="hidden sm:block" />
       )}
 
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div>}
+      {(filters || actions) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
+          {filters}
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
