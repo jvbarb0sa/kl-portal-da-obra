@@ -18,6 +18,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
 import { RecurrenceEditor } from './RecurrenceEditor';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   ManualEventType, EventVisibility,
   CREATABLE_EVENT_TYPES, EVENT_TYPE_TOKENS,
@@ -27,6 +28,7 @@ import {
 import { cn } from '@/lib/utils';
 import {
   MapPin, AlignLeft, Users, Eye, Clock, Calendar as CalendarIcon,
+  Repeat, ChevronDown,
 } from 'lucide-react';
 
 /* ─── Schema ───────────────────────────────────────────────── */
@@ -173,7 +175,7 @@ export function NewEventDialog({
         </DialogHeader>
 
         <ScrollArea className="max-h-[70vh]">
-          <form id="new-event-form" onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-5">
+          <form id="new-event-form" onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-4">
 
             {/* ── Title ───────────────────────────────── */}
             <div className="space-y-1.5">
@@ -189,42 +191,6 @@ export function NewEventDialog({
                 <p className="text-[11px] text-destructive">{errors.title.message}</p>
               )}
             </div>
-
-            {/* ── Event type ──────────────────────────── */}
-            <div className="space-y-1.5">
-              <Label className="text-[12px] font-medium">Tipo</Label>
-              <Controller
-                control={control}
-                name="eventType"
-                render={({ field }) => (
-                  <div className="flex flex-wrap gap-1.5">
-                    {CREATABLE_EVENT_TYPES.map((type) => {
-                      const token = EVENT_TYPE_TOKENS[type];
-                      const Icon = token.icon;
-                      const active = field.value === type;
-                      return (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => field.onChange(type)}
-                          className={cn(
-                            'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium border transition-all',
-                            active
-                              ? `${token.pillClass} border-current shadow-sm`
-                              : 'bg-muted/40 border-transparent text-muted-foreground hover:bg-muted'
-                          )}
-                        >
-                          <Icon className="h-3 w-3" />
-                          {token.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              />
-            </div>
-
-            <Separator />
 
             {/* ── Date / Time ─────────────────────────── */}
             <div className="space-y-3">
@@ -270,94 +236,127 @@ export function NewEventDialog({
               </div>
             </div>
 
-            <Separator />
-
-            {/* ── Location ────────────────────────────── */}
+            {/* ── Event type (compact grid) ─────────── */}
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                <Label htmlFor="ev-location" className="text-[12px] font-medium">Local</Label>
-              </div>
-              <Input
-                id="ev-location"
-                placeholder="Endereço, sala ou link de videoconferência"
-                {...register('location')}
-                className="h-9 text-[13px]"
-              />
-            </div>
-
-            {/* ── Description ─────────────────────────── */}
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <AlignLeft className="h-3.5 w-3.5 text-muted-foreground" />
-                <Label htmlFor="ev-desc" className="text-[12px] font-medium">Descrição</Label>
-              </div>
-              <Textarea
-                id="ev-desc"
-                placeholder="Pauta, observações, links úteis…"
-                {...register('description')}
-                rows={3}
-                className="text-[13px] resize-none"
-              />
-            </div>
-
-            <Separator />
-
-            {/* ── Attendees ───────────────────────────── */}
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                <Label className="text-[12px] font-medium">Participantes</Label>
-              </div>
+              <Label className="text-[12px] font-medium">Tipo</Label>
               <Controller
                 control={control}
-                name="attendeeIds"
+                name="eventType"
                 render={({ field }) => (
-                  <AttendeeSelector
-                    selected={field.value}
-                    onChange={field.onChange}
-                    className="border border-border/40 rounded-md p-2"
+                  <div className="grid grid-cols-4 gap-1">
+                    {CREATABLE_EVENT_TYPES.map((type) => {
+                      const token = EVENT_TYPE_TOKENS[type];
+                      const Icon = token.icon;
+                      const active = field.value === type;
+                      return (
+                        <button
+                          key={type}
+                          type="button"
+                          onClick={() => field.onChange(type)}
+                          title={token.label}
+                          className={cn(
+                            'flex flex-col items-center justify-center gap-0.5 h-[44px] rounded-[6px] border transition-all',
+                            'text-[10px] font-medium',
+                            active
+                              ? `${token.pillClass} border-current`
+                              : 'bg-muted/30 border-transparent text-muted-foreground hover:bg-muted'
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          <span className="truncate max-w-full px-1">{token.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              />
+            </div>
+
+            <Separator />
+
+            {/* ── Collapsible: Detalhes ─────────────── */}
+            <CollapsibleSection icon={AlignLeft} label="Detalhes" hint="Local e descrição">
+              <div className="space-y-3 pt-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="ev-location" className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <MapPin className="h-3 w-3" /> Local
+                  </Label>
+                  <Input
+                    id="ev-location"
+                    placeholder="Endereço, sala ou link de videoconferência"
+                    {...register('location')}
+                    className="h-9 text-[13px]"
                   />
-                )}
-              />
-            </div>
-
-            {/* ── Visibility ──────────────────────────── */}
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <Eye className="h-3.5 w-3.5 text-muted-foreground" />
-                <Label className="text-[12px] font-medium">Visibilidade</Label>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ev-desc" className="text-[11px] text-muted-foreground">Descrição</Label>
+                  <Textarea
+                    id="ev-desc"
+                    placeholder="Pauta, observações, links úteis…"
+                    {...register('description')}
+                    rows={3}
+                    className="text-[13px] resize-none"
+                  />
+                </div>
               </div>
-              <Controller
-                control={control}
-                name="visibility"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className="h-8 text-[12px] w-[200px]">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="private" className="text-[12px]">Privado (só eu)</SelectItem>
-                      <SelectItem value="team" className="text-[12px]">Equipe</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
+            </CollapsibleSection>
 
             <Separator />
 
-            {/* ── Recurrence ──────────────────────────── */}
-            <Controller
-              control={control}
-              name="recurrenceRule"
-              render={({ field }) => (
-                <RecurrenceEditor
-                  value={field.value || undefined}
-                  onChange={(v) => field.onChange(v || '')}
+            {/* ── Collapsible: Pessoas e acesso ─────── */}
+            <CollapsibleSection icon={Users} label="Pessoas e acesso" hint="Participantes e visibilidade">
+              <div className="space-y-3 pt-2">
+                <Controller
+                  control={control}
+                  name="attendeeIds"
+                  render={({ field }) => (
+                    <AttendeeSelector
+                      selected={field.value}
+                      onChange={field.onChange}
+                      className="border border-border/40 rounded-[6px] p-2"
+                    />
+                  )}
                 />
-              )}
-            />
+                <div className="flex items-center justify-between">
+                  <Label className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <Eye className="h-3 w-3" /> Visibilidade
+                  </Label>
+                  <Controller
+                    control={control}
+                    name="visibility"
+                    render={({ field }) => (
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <SelectTrigger className="h-8 text-[12px] w-[180px]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="private" className="text-[12px]">Privado (só eu)</SelectItem>
+                          <SelectItem value="team" className="text-[12px]">Equipe</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+              </div>
+            </CollapsibleSection>
+
+            <Separator />
+
+            {/* ── Collapsible: Recorrência ──────────── */}
+            <CollapsibleSection icon={Repeat} label="Recorrência" hint="Repetir este evento">
+              <div className="pt-2">
+                <Controller
+                  control={control}
+                  name="recurrenceRule"
+                  render={({ field }) => (
+                    <RecurrenceEditor
+                      value={field.value || undefined}
+                      onChange={(v) => field.onChange(v || '')}
+                    />
+                  )}
+                />
+              </div>
+            </CollapsibleSection>
           </form>
         </ScrollArea>
 
@@ -372,5 +371,36 @@ export function NewEventDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function CollapsibleSection({
+  icon: Icon,
+  label,
+  hint,
+  children,
+}: {
+  icon: typeof MapPin;
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Collapsible>
+      <CollapsibleTrigger asChild>
+        <button
+          type="button"
+          className="group w-full flex items-center gap-2 text-left hover:bg-muted/40 rounded-[6px] px-1 py-1 -mx-1 transition-colors"
+        >
+          <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="text-[12px] font-medium text-foreground">{label}</span>
+          {hint && (
+            <span className="text-[11px] text-muted-foreground/60 truncate">· {hint}</span>
+          )}
+          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground ml-auto transition-transform group-data-[state=open]:rotate-180" />
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>{children}</CollapsibleContent>
+    </Collapsible>
   );
 }

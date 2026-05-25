@@ -14,7 +14,7 @@ import {
   differenceInMinutes,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { MapPin, Repeat, Clock, Users, CalendarX } from 'lucide-react';
+import { MapPin, Repeat, Clock, Users, CalendarX, Lock, Link2, Cloud } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface AgendaListViewProps {
@@ -114,6 +114,9 @@ export function AgendaListView({
                         {format(group.date, "MMMM yyyy", { locale: ptBR })}
                       </span>
                     )}
+                    <span className="ml-auto text-[11px] text-muted-foreground tabular-nums font-mono-data">
+                      {group.events.length} {group.events.length === 1 ? 'evento' : 'eventos'}
+                    </span>
                   </div>
                 </div>
 
@@ -127,6 +130,9 @@ export function AgendaListView({
                       ? `${Math.floor(duration / 60)}h${duration % 60 > 0 ? `${duration % 60}min` : ''}`
                       : `${duration}min`;
                     const recurring = isRecurringEvent(ev);
+                    const isPrivate = ev.visibility === 'private';
+                    const isProjected = ev.source === 'projected';
+                    const isExternal = ev.source === 'external';
 
                     return (
                       <button
@@ -134,7 +140,7 @@ export function AgendaListView({
                         type="button"
                         onClick={(e) => onEventClick(ev, e.currentTarget)}
                         className={cn(
-                          'w-full text-left flex items-start gap-3 px-3 py-2.5 rounded-lg transition-all',
+                          'w-full text-left flex items-start gap-3 px-3 py-2 rounded-[6px] transition-all',
                           'hover:bg-muted/50',
                           'border border-transparent',
                           ev.id === selectedEventId && 'bg-primary/5 border-primary/15'
@@ -148,7 +154,16 @@ export function AgendaListView({
                               {ev.title}
                             </span>
                             {recurring && (
-                              <Repeat className="h-3 w-3 text-muted-foreground/40 shrink-0" />
+                              <Repeat className="h-3 w-3 text-muted-foreground/50 shrink-0" aria-label="Recorrente" />
+                            )}
+                            {isPrivate && (
+                              <Lock className="h-3 w-3 text-muted-foreground/50 shrink-0" aria-label="Privado" />
+                            )}
+                            {isProjected && (
+                              <Link2 className="h-3 w-3 text-muted-foreground/50 shrink-0" aria-label="De outro módulo" />
+                            )}
+                            {isExternal && (
+                              <Cloud className="h-3 w-3 text-muted-foreground/50 shrink-0" aria-label="Sincronizado" />
                             )}
                           </div>
 

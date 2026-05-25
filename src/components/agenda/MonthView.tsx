@@ -31,7 +31,7 @@ interface MonthViewProps {
 }
 
 const WEEKDAY_LABELS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
-const MAX_VISIBLE_EVENTS = 3;
+const MAX_VISIBLE_EVENTS = 4;
 
 export function MonthView({
   anchorDate,
@@ -138,6 +138,8 @@ export function MonthView({
           const inMonth = isSameMonth(day, anchorDate);
           const today = isToday(day);
           const isDrop = dropTargetKey === format(day, 'yyyy-MM-dd');
+          const density = Math.min(dayEvents.length, 6);
+          const densityOpacity = density === 0 ? 0 : Math.min(0.15 + density * 0.12, 0.7);
 
           const col = idx % 7;
           const row = Math.floor(idx / 7);
@@ -164,6 +166,10 @@ export function MonthView({
               onDragLeave={handleDragLeave}
               onDrop={handleDrop(day)}
             >
+              {/* Today top accent */}
+              {today && (
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-primary" aria-hidden="true" />
+              )}
               {/* Day number */}
               <div className="flex items-center justify-between px-2 pt-1.5 pb-1">
                 <span
@@ -178,7 +184,7 @@ export function MonthView({
                 </span>
 
                 {hiddenCount > 0 && (
-                  <span className="text-[10px] text-muted-foreground/50 tabular-nums font-medium">
+                  <span className="text-[10px] text-muted-foreground tabular-nums font-medium">
                     +{hiddenCount}
                   </span>
                 )}
@@ -188,6 +194,7 @@ export function MonthView({
               <div className="flex-1 flex flex-col gap-[2px] px-1 pb-1 min-h-0 overflow-hidden">
                 {visibleEvents.map((ev) => {
                   const token = EVENT_TYPE_TOKENS[ev.eventType];
+                  const TypeIcon = token.icon;
                   const startStr = format(ev.startsAt, 'HH:mm');
 
                   return (
@@ -213,17 +220,20 @@ export function MonthView({
                       }}
                       className={cn(
                         'flex items-center gap-1 w-full',
-                        'h-[20px] px-1.5 rounded-[3px]',
+                        'h-[22px] pl-1 pr-1.5 rounded-[3px]',
+                        'border-l-[3px]',
                         'transition-colors duration-100',
                         token.bgClass,
+                        token.borderClass.replace('border-', 'border-l-'),
                         'hover:brightness-95 dark:hover:brightness-110',
                         'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
                         ev.id === selectedEventId && 'ring-1 ring-primary',
                       )}
                       aria-label={`${token.label}: ${ev.title} às ${startStr}`}
                     >
+                      <TypeIcon className={cn('h-2.5 w-2.5 shrink-0', token.textClass, 'opacity-80')} />
                       {!ev.allDay && (
-                        <span className={cn('text-[9px] tabular-nums shrink-0 font-medium', token.textClass, 'opacity-70')}>
+                        <span className={cn('text-[9px] tabular-nums shrink-0 font-semibold', token.textClass, 'opacity-75')}>
                           {startStr}
                         </span>
                       )}
@@ -234,6 +244,15 @@ export function MonthView({
                   );
                 })}
               </div>
+
+              {/* Density indicator */}
+              {density > 0 && (
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-foreground"
+                  style={{ opacity: densityOpacity }}
+                  aria-hidden="true"
+                />
+              )}
             </div>
           );
         })}
