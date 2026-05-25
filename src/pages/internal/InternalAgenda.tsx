@@ -636,10 +636,10 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'flex items-center gap-2 h-7 px-3.5 rounded-[6px]',
-              'text-[13px] font-medium transition-colors duration-150',
+              'flex items-center gap-1.5 h-7 px-3 rounded-[6px]',
+              'text-[12.5px] font-medium transition-all duration-150',
               active
-                ? 'bg-foreground text-background'
+                ? 'bg-background text-foreground shadow-sm border border-border'
                 : 'text-muted-foreground hover:text-foreground'
             )}
             aria-pressed={active}
