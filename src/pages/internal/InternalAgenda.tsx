@@ -25,6 +25,7 @@ import { AgendaListView } from '@/components/agenda/AgendaListView';
 import { QuickCreatePopover } from '@/components/agenda/QuickCreatePopover';
 import { EventDetailPopover } from '@/components/agenda/EventDetailPopover';
 import { NewEventDialog, NewEventPayload } from '@/components/agenda/NewEventDialog';
+import { AgendaDiagnosticsPanel } from '@/components/agenda/AgendaDiagnosticsPanel';
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
@@ -78,6 +79,9 @@ export default function InternalAgenda() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [anchorDate, setAnchorDate] = useState<Date>(new Date());
+  const [diagMode, setDiagMode] = useState<boolean>(
+    () => searchParams.get('diag') === '1',
+  );
   const [viewMode, setViewMode] = useState<CalendarViewMode>(
     isMobile ? 'agenda' : 'week'
   );
@@ -367,6 +371,19 @@ export default function InternalAgenda() {
   const projectedTypes: EventType[] = ['deadline', 'call', 'approval'];
 
   const activeFilterCount = hiddenTypes.size;
+
+  if (diagMode) {
+    return (
+      <AgendaDiagnosticsPanel
+        onContinue={() => {
+          const next = new URLSearchParams(searchParams);
+          next.delete('diag');
+          setSearchParams(next, { replace: true });
+          setDiagMode(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
