@@ -223,10 +223,10 @@ export function MonthView({
                       }}
                       className={cn(
                         'flex items-center gap-1 w-full',
-                        'h-[24px] pl-1.5 pr-1.5 rounded-[4px]',
-                        'border-l-[3px]',
+                        'h-[26px] pl-1.5 pr-1.5 rounded-[4px]',
+                        'border-l-[3px] bg-foreground/[0.025]',
                         'transition-colors duration-100',
-                        token.bgClass.replace('/0.12)', '/0.18)'),
+                        token.bgClass.replace('/0.12)', '/0.22)'),
                         token.borderClass.replace('border-', 'border-l-'),
                         'hover:brightness-95 dark:hover:brightness-110',
                         'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
@@ -236,11 +236,11 @@ export function MonthView({
                     >
                       <TypeIcon className={cn('h-3 w-3 shrink-0', token.textClass)} />
                       {!ev.allDay && (
-                        <span className={cn('text-[10px] tabular-nums shrink-0 font-semibold', token.textClass, 'opacity-80')}>
+                        <span className={cn('text-[10.5px] tabular-nums shrink-0 font-semibold leading-none', token.textClass, 'opacity-85')}>
                           {startStr}
                         </span>
                       )}
-                      <span className={cn('text-[11px] font-semibold truncate tracking-tight', token.textClass)}>
+                      <span className={cn('text-[11.5px] font-semibold truncate tracking-tight leading-none', token.textClass)}>
                         {ev.title}
                       </span>
                     </button>
