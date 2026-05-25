@@ -375,31 +375,44 @@ export default function InternalAgenda() {
         className="px-5 md:px-8 pt-4 pb-3 border-b border-border bg-background"
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
-            <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Agenda</h1>
-            <Button variant="outline" size="sm" onClick={goToToday} className="h-8 px-2.5 text-[12px]">Hoje</Button>
-            <div className="flex items-center">
-              <button onClick={goPrevious} className="h-8 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Anterior">
+          {/* LEFT: Temporal context + navigation */}
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="inline-flex items-center bg-muted rounded-[6px] border border-border p-0.5">
+              <button
+                onClick={goPrevious}
+                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                aria-label="Anterior"
+              >
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <button onClick={goNext} className="h-8 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Próximo">
+              <span className="px-2 min-w-[120px] md:min-w-[170px] text-center text-[15px] font-semibold text-foreground capitalize tracking-tight">
+                {periodLabel}
+              </span>
+              <button
+                onClick={goNext}
+                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                aria-label="Próximo"
+              >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
-            <span className="font-mono-data text-[13px] text-foreground capitalize tracking-tight truncate">
-              {periodLabel}
-            </span>
-            <span className="text-[11px] text-muted-foreground tabular-nums font-mono-data">
-              · {visibleEvents.length} {visibleEvents.length === 1 ? 'evento' : 'eventos'}
-            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={goToToday}
+              className="h-7 px-2 text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              Hoje
+            </Button>
           </div>
 
+          {/* RIGHT: View modes + primary action */}
           <div className="flex items-center gap-2">
             <ViewSwitcher value={viewMode} onChange={setViewMode} />
             <Button
               size="sm"
               onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
-              className="h-8 gap-1.5"
+              className="h-8 gap-1.5 bg-foreground text-background hover:bg-foreground/90"
             >
               <Plus className="h-3.5 w-3.5" />
               Novo evento
