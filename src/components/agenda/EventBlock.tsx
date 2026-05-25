@@ -1,11 +1,10 @@
 import { forwardRef, useRef } from 'react';
 import { cn } from '@/lib/utils';
-import { Lock, Repeat, Link2, Cloud } from 'lucide-react';
 import {
   CalendarEvent,
   EVENT_TYPE_TOKENS,
-  isRecurringEvent,
 } from './types';
+import { EventStateBadges } from './EventStateBadges';
 import { format, isPast, isWithinInterval } from 'date-fns';
 
 interface EventBlockProps {
@@ -13,11 +12,12 @@ interface EventBlockProps {
   isSelected?: boolean;
   compact?: boolean;
   draggable?: boolean;
+  hasConflict?: boolean;
   onClick?: (anchor: HTMLElement, event: CalendarEvent) => void;
 }
 
 export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
-  function EventBlock({ event, isSelected, compact, draggable = false, onClick }, forwardedRef) {
+  function EventBlock({ event, isSelected, compact, draggable = false, hasConflict, onClick }, forwardedRef) {
     const internalRef = useRef<HTMLButtonElement>(null);
     const buttonRef = (forwardedRef as React.RefObject<HTMLButtonElement>) || internalRef;
 
@@ -37,9 +37,7 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
 
     const Icon = token.icon;
     const isProjected = event.source === 'projected';
-    const isExternal = event.source === 'external';
-    const recurring = isRecurringEvent(event);
-    const isHappeningNow = isWithinInterval(new Date(), {
+    const isHappeningNow = !event.allDay && isWithinInterval(new Date(), {
       start: event.startsAt,
       end: event.endsAt,
     });
@@ -99,7 +97,9 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
           'hover:brightness-[0.96] dark:hover:brightness-110',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card',
           isProjected && 'opacity-75 border-l-dashed',
+          event.allDay && 'bg-[image:repeating-linear-gradient(135deg,transparent_0_6px,hsl(var(--foreground)/0.04)_6px_7px)]',
           isHappeningNow && 'ring-1 ring-primary/60 shadow-[0_0_0_1px_hsl(var(--primary)/0.2)]',
+          hasConflict && !isSelected && 'ring-1 ring-[hsl(var(--status-warning)/0.6)]',
           isSelected && 'ring-2 ring-primary ring-offset-1 ring-offset-card brightness-95',
           isDraggable && 'cursor-grab active:cursor-grabbing',
         )}
@@ -126,25 +126,40 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
               {event.title}
             </span>
 
-            {/* Inline badges */}
-            <div className="flex items-center gap-0.5 shrink-0 ml-auto">
-              {recurring && (
-                <Repeat className="h-2.5 w-2.5 text-muted-foreground/60" aria-label="Recorrente" />
+            {/* State badges */}
+            <div className="shrink-0 ml-auto flex items-center gap-1">
+              {isHappeningNow && (
+                <span
+                  className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wide text-[hsl(var(--status-error))]"
+                  aria-label="Em andamento"
+                >
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(var(--status-error))] opacity-75" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[hsl(var(--status-error))]" />
+                  </span>
+                  {!compact && 'Ao vivo'}
+                </span>
               )}
-              {isProjected && (
-                <Link2 className="h-2.5 w-2.5 text-muted-foreground/60" aria-label="Projetado" />
-              )}
-              {isExternal && (
-                <Cloud className="h-2.5 w-2.5 text-muted-foreground/60" aria-label="Sincronizado" />
-              )}
-              {event.visibility === 'private' && (
-                <Lock className="h-2.5 w-2.5 text-muted-foreground/60" aria-label="Privado" />
-              )}
+              <EventStateBadges event={event} hasConflict={hasConflict} size="xs" />
             </div>
           </div>
 
-          {/* Time + location (non-compact) */}
-          {!compact && (
+          {/* All-day pill or time + location (non-compact) */}
+          {!compact && event.allDay && (
+            <div
+              className={cn(
+                'mt-0.5 text-[10px] uppercase tracking-wider font-semibold leading-tight',
+                token.textClass,
+                'opacity-70',
+              )}
+            >
+              Dia inteiro
+              {event.location && (
+                <span className="opacity-80 normal-case tracking-normal font-medium"> · {event.location}</span>
+              )}
+            </div>
+          )}
+          {!compact && !event.allDay && (
             <div className={cn(
               'text-[10.5px] mt-0.5 leading-tight truncate tabular-nums font-medium',
               token.textClass, 'opacity-80',

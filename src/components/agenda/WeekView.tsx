@@ -257,7 +257,7 @@ export function WeekView({
 
                 {/* Positioned events */}
                 <div className="absolute inset-0 pointer-events-none px-0.5">
-                  {laidOut.map(({ event, column, totalColumns }) => {
+                  {laidOut.map(({ event, column, totalColumns, hasConflict }) => {
                     const top = pixelFromDate(event.startsAt);
                     const duration = Math.max(
                       15,
@@ -284,6 +284,7 @@ export function WeekView({
                           isSelected={event.id === selectedEventId}
                           compact={height < 36}
                           draggable={!!onEventMove}
+                          hasConflict={hasConflict}
                           onClick={(anchor, ev) => onEventClick(ev, anchor)}
                         />
                       </div>
@@ -303,6 +304,7 @@ function layoutDayEvents(events: CalendarEvent[]): Array<{
   event: CalendarEvent;
   column: number;
   totalColumns: number;
+  hasConflict: boolean;
 }> {
   const sorted = [...events].sort(
     (a, b) => a.startsAt.getTime() - b.startsAt.getTime()
@@ -327,15 +329,35 @@ function layoutDayEvents(events: CalendarEvent[]): Array<{
   });
 
   const totalColumns = Math.max(columns.length, 1);
+
+  // Conflict = any other event in the day overlapping in time.
+  const conflictIds = new Set<string>();
+  for (let i = 0; i < sorted.length; i++) {
+    for (let j = i + 1; j < sorted.length; j++) {
+      const a = sorted[i];
+      const b = sorted[j];
+      if (a.startsAt < b.endsAt && b.startsAt < a.endsAt) {
+        conflictIds.add(a.id);
+        conflictIds.add(b.id);
+      }
+    }
+  }
+
   const result: Array<{
     event: CalendarEvent;
     column: number;
     totalColumns: number;
+    hasConflict: boolean;
   }> = [];
 
   columns.forEach((col, colIndex) => {
     col.forEach((ev) => {
-      result.push({ event: ev, column: colIndex, totalColumns });
+      result.push({
+        event: ev,
+        column: colIndex,
+        totalColumns,
+        hasConflict: conflictIds.has(ev.id),
+      });
     });
   });
 
