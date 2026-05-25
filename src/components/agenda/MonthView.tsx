@@ -31,7 +31,7 @@ interface MonthViewProps {
 }
 
 const WEEKDAY_LABELS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
-const MAX_VISIBLE_EVENTS = 4;
+const MAX_VISIBLE_EVENTS = 3;
 
 export function MonthView({
   anchorDate,
@@ -155,9 +155,9 @@ export function MonthView({
                 col > 0 && 'border-l border-border/30',
                 row > 0 && 'border-t border-border/30',
 
-                inMonth ? 'bg-card' : 'bg-muted/20 dark:bg-muted/5',
-                today && 'bg-primary/[0.02]',
-                isDrop && 'bg-primary/[0.06]',
+                inMonth ? 'bg-card' : 'bg-muted/30 dark:bg-muted/10',
+                today && 'bg-primary/[0.045]',
+                isDrop && 'bg-primary/[0.08]',
 
                 'hover:bg-muted/30 dark:hover:bg-muted/15',
               )}
@@ -175,7 +175,7 @@ export function MonthView({
                 <span
                   className={cn(
                     'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums',
-                    !inMonth && 'text-muted-foreground/30',
+                    !inMonth && 'text-muted-foreground/25',
                     inMonth && !today && 'text-foreground/80',
                     today && 'bg-primary text-primary-foreground font-semibold text-[11px]',
                   )}
@@ -183,9 +183,12 @@ export function MonthView({
                   {format(day, 'd')}
                 </span>
 
-                {hiddenCount > 0 && (
-                  <span className="text-[10px] text-muted-foreground tabular-nums font-medium">
-                    +{hiddenCount}
+                {inMonth && dayEvents.length > 0 && (
+                  <span className={cn(
+                    'text-[10px] tabular-nums font-semibold',
+                    today ? 'text-primary' : 'text-muted-foreground/70',
+                  )}>
+                    {dayEvents.length}
                   </span>
                 )}
               </div>
@@ -220,10 +223,10 @@ export function MonthView({
                       }}
                       className={cn(
                         'flex items-center gap-1 w-full',
-                        'h-[22px] pl-1 pr-1.5 rounded-[3px]',
+                        'h-[24px] pl-1.5 pr-1.5 rounded-[4px]',
                         'border-l-[3px]',
                         'transition-colors duration-100',
-                        token.bgClass,
+                        token.bgClass.replace('/0.12)', '/0.18)'),
                         token.borderClass.replace('border-', 'border-l-'),
                         'hover:brightness-95 dark:hover:brightness-110',
                         'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
@@ -231,18 +234,37 @@ export function MonthView({
                       )}
                       aria-label={`${token.label}: ${ev.title} às ${startStr}`}
                     >
-                      <TypeIcon className={cn('h-2.5 w-2.5 shrink-0', token.textClass, 'opacity-80')} />
+                      <TypeIcon className={cn('h-3 w-3 shrink-0', token.textClass)} />
                       {!ev.allDay && (
-                        <span className={cn('text-[9px] tabular-nums shrink-0 font-semibold', token.textClass, 'opacity-75')}>
+                        <span className={cn('text-[10px] tabular-nums shrink-0 font-semibold', token.textClass, 'opacity-80')}>
                           {startStr}
                         </span>
                       )}
-                      <span className={cn('text-[10px] font-semibold truncate', token.textClass)}>
+                      <span className={cn('text-[11px] font-semibold truncate tracking-tight', token.textClass)}>
                         {ev.title}
                       </span>
                     </button>
                   );
                 })}
+
+                {hiddenCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDayClick?.(day);
+                    }}
+                    className={cn(
+                      'h-[18px] px-1.5 rounded-[4px] text-left',
+                      'text-[10px] font-semibold tabular-nums',
+                      'text-muted-foreground hover:text-foreground',
+                      'hover:bg-muted/40 transition-colors',
+                    )}
+                    aria-label={`Mais ${hiddenCount} eventos`}
+                  >
+                    + {hiddenCount} {hiddenCount === 1 ? 'evento' : 'eventos'}
+                  </button>
+                )}
               </div>
 
               {/* Density indicator */}
