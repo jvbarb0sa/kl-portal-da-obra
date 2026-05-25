@@ -257,7 +257,7 @@ export function WeekView({
 
                 {/* Positioned events */}
                 <div className="absolute inset-0 pointer-events-none px-0.5">
-                  {laidOut.map(({ event, column, totalColumns }) => {
+                  {laidOut.map(({ event, column, totalColumns, hasConflict }) => {
                     const top = pixelFromDate(event.startsAt);
                     const duration = Math.max(
                       15,
@@ -284,6 +284,7 @@ export function WeekView({
                           isSelected={event.id === selectedEventId}
                           compact={height < 36}
                           draggable={!!onEventMove}
+                          hasConflict={hasConflict}
                           onClick={(anchor, ev) => onEventClick(ev, anchor)}
                         />
                       </div>
