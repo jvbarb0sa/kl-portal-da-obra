@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, Plus, SlidersHorizontal,
   Calendar as CalendarIcon, CalendarDays, List,
+  ChevronDown, PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -82,6 +83,8 @@ export default function InternalAgenda() {
   );
 
   const [hiddenTypes, setHiddenTypes] = useState<Set<EventType>>(new Set());
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [quickCreate, setQuickCreate] = useState<QuickCreateState>({
     open: false, anchor: null, defaultStart: new Date(),
