@@ -120,6 +120,6 @@ Regras:
     return json({ summary });
   } catch (err) {
     console.error("chat-summary error:", err);
-    return json({ error: err instanceof Error ? err.message : "Unknown error" }, 500);
+    return json({ error: "Erro interno. Tente novamente." }, 500);
   }
 });

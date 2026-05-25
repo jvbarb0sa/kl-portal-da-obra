@@ -30,12 +30,38 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Auth: accept service role (manual/internal) OR project anon key (pg-cron pattern, matches send-weekly-reports).
+  // Auth: accept service role (cron/manual server invocation) OR an authenticated internal user JWT.
+  // The Supabase anon key is intentionally public (compiled into the frontend), so it MUST NOT
+  // be accepted as authorization for this endpoint.
   const authHeader = req.headers.get("Authorization") ?? "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-  if (token !== serviceKey && token !== anonKey) {
+  let authorized = false;
+  if (token && token === serviceKey) {
+    authorized = true;
+  } else if (token) {
+    try {
+      const authClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+      );
+      const { data: claimsData } = await authClient.auth.getClaims(token);
+      const userId = claimsData?.claims?.sub as string | undefined;
+      if (userId) {
+        const adminClient = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          serviceKey,
+          { auth: { persistSession: false } },
+        );
+        const { data: isInternal } = await adminClient.rpc("has_role", {
+          _user_id: userId,
+          _role: "internal",
+        });
+        if (isInternal === true) authorized = true;
+      }
+    } catch (_) { /* fall through to 401 */ }
+  }
+  if (!authorized) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
