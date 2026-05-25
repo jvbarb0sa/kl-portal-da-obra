@@ -754,50 +754,42 @@ function FilterToggle({ type, checked, count, onChange }: { type: EventType; che
       type="button"
       onClick={onChange}
       className={cn(
-        'group w-full flex items-center gap-2.5 px-2 py-2 rounded-[6px]',
-        'text-[12.5px] transition-colors duration-150',
-        'hover:bg-muted',
-        !checked && 'opacity-40'
+        'group w-full flex items-center gap-2 px-1.5 h-7 rounded-[6px]',
+        'text-[12px] transition-colors duration-150',
+        checked ? 'bg-muted/40 hover:bg-muted' : 'hover:bg-muted/60'
       )}
       aria-pressed={checked}
     >
-      {/* Neutral checkbox */}
+      {/* Color swatch (doubles as on/off indicator) */}
       <span
         className={cn(
-          'flex items-center justify-center h-[14px] w-[14px] shrink-0 rounded-[6px]',
-          'border transition-all duration-150',
-          checked
-            ? 'bg-foreground border-foreground'
-            : 'bg-transparent border-border group-hover:border-foreground'
+          'h-2 w-2 rounded-full shrink-0 transition-all',
+          checked ? token.accentClass : 'bg-transparent border border-border'
         )}
-      >
-        {checked && (
-          <svg
-            className="h-2.5 w-2.5 text-background"
-            viewBox="0 0 12 12"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M2 6.5L5 9.5L10 3" />
-          </svg>
-        )}
-      </span>
-
-      {/* Color swatch */}
-      <span
-        className={cn('h-2 w-2 rounded-full shrink-0', token.accentClass)}
         aria-hidden="true"
       />
 
-      {/* Icon */}
-      <Icon className="h-3 w-3 text-muted-foreground shrink-0" />
+      <Icon
+        className={cn(
+          'h-3 w-3 shrink-0 transition-colors',
+          checked ? 'text-foreground/70' : 'text-muted-foreground/50'
+        )}
+      />
 
-      {/* Label */}
-      <span className="text-foreground truncate flex-1">{token.label}</span>
-      <span className="text-[11px] text-muted-foreground tabular-nums font-mono-data shrink-0">
+      <span
+        className={cn(
+          'truncate flex-1 text-left transition-colors',
+          checked ? 'text-foreground font-medium' : 'text-muted-foreground line-through decoration-muted-foreground/40'
+        )}
+      >
+        {token.label}
+      </span>
+      <span
+        className={cn(
+          'text-[10.5px] tabular-nums font-mono-data shrink-0 transition-colors',
+          checked ? 'text-muted-foreground' : 'text-muted-foreground/40'
+        )}
+      >
         {count}
       </span>
     </button>
