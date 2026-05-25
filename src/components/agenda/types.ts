@@ -174,7 +174,7 @@ export const EVENT_TYPE_TOKENS: Record<EventType, EventTypeToken> = {
 
 export const WORKDAY_START_HOUR = 6;
 export const WORKDAY_END_HOUR = 22;
-export const HOUR_HEIGHT_PX = 48;
+export const HOUR_HEIGHT_PX = 56;
 export const TIME_SNAP_MINUTES = 15;
 export const DEFAULT_EVENT_DURATION_MINUTES = 60;
 
