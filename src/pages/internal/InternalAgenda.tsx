@@ -706,13 +706,41 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
   );
 }
 
-function FilterSection({ label, children }: { label: string; children: React.ReactNode }) {
+function FilterSection({
+  id, label, total, collapsed, onToggle, children,
+}: {
+  id: string;
+  label: string;
+  total: number;
+  collapsed: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground mb-3">
-        {label}
-      </div>
-      <div className="space-y-0.5">{children}</div>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={!collapsed}
+        aria-controls={`filter-group-${id}`}
+        className="group w-full flex items-center gap-1.5 mb-1.5 text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ChevronDown
+          className={cn(
+            'h-3 w-3 transition-transform duration-150',
+            collapsed && '-rotate-90'
+          )}
+        />
+        <span className="text-[10px] uppercase tracking-[0.12em] font-semibold">
+          {label}
+        </span>
+        <span className="ml-auto text-[10px] tabular-nums font-mono-data text-muted-foreground/70">
+          {total}
+        </span>
+      </button>
+      {!collapsed && (
+        <div id={`filter-group-${id}`} className="space-y-0">{children}</div>
+      )}
     </div>
   );
 }
