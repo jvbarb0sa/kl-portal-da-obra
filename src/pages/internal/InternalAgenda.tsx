@@ -130,6 +130,14 @@ export default function InternalAgenda() {
     return rawEvents.filter((ev) => !hiddenTypes.has(ev.eventType));
   }, [rawEvents, hiddenTypes]);
 
+  const countsByType = useMemo(() => {
+    const map = new Map<EventType, number>();
+    rawEvents.forEach((ev) => {
+      map.set(ev.eventType, (map.get(ev.eventType) || 0) + 1);
+    });
+    return map;
+  }, [rawEvents]);
+
   // Deep-link: ?event=ID opens the event popover (centered, no anchor)
   useEffect(() => {
     const eventId = searchParams.get('event');
@@ -381,6 +389,9 @@ export default function InternalAgenda() {
             <span className="font-mono-data text-[13px] text-foreground capitalize tracking-tight truncate">
               {periodLabel}
             </span>
+            <span className="text-[11px] text-muted-foreground tabular-nums font-mono-data">
+              · {visibleEvents.length} {visibleEvents.length === 1 ? 'evento' : 'eventos'}
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -401,7 +412,7 @@ export default function InternalAgenda() {
       <div className="flex-1 flex min-h-0">
         {/* Sidebar */}
         {!isMobile && (
-          <aside className="w-[220px] shrink-0 overflow-y-auto bg-background border-r border-border">
+          <aside className="w-[188px] shrink-0 overflow-y-auto bg-background border-r border-border">
             <div className="p-4 space-y-5">
               <div className="flex items-center gap-2 pb-2 border-b border-border">
                 <SlidersHorizontal className="h-3 w-3 text-muted-foreground" />
@@ -426,6 +437,7 @@ export default function InternalAgenda() {
                     key={type}
                     type={type}
                     checked={!hiddenTypes.has(type)}
+                    count={countsByType.get(type) || 0}
                     onChange={() => {
                       setHiddenTypes((prev) => {
                         const next = new Set(prev);
@@ -445,6 +457,7 @@ export default function InternalAgenda() {
                     key={type}
                     type={type}
                     checked={!hiddenTypes.has(type)}
+                    count={countsByType.get(type) || 0}
                     onChange={() => {
                       setHiddenTypes((prev) => {
                         const next = new Set(prev);
@@ -638,7 +651,7 @@ function FilterSection({ label, children }: { label: string; children: React.Rea
   );
 }
 
-function FilterToggle({ type, checked, onChange }: { type: EventType; checked: boolean; onChange: () => void }) {
+function FilterToggle({ type, checked, count, onChange }: { type: EventType; checked: boolean; count: number; onChange: () => void }) {
   const token = EVENT_TYPE_TOKENS[type];
   const Icon = token.icon;
 
@@ -650,7 +663,7 @@ function FilterToggle({ type, checked, onChange }: { type: EventType; checked: b
         'group w-full flex items-center gap-2.5 px-2 py-2 rounded-[6px]',
         'text-[12.5px] transition-colors duration-150',
         'hover:bg-muted',
-        !checked && 'opacity-60'
+        !checked && 'opacity-40'
       )}
       aria-pressed={checked}
     >
@@ -689,7 +702,10 @@ function FilterToggle({ type, checked, onChange }: { type: EventType; checked: b
       <Icon className="h-3 w-3 text-muted-foreground shrink-0" />
 
       {/* Label */}
-      <span className="text-foreground truncate">{token.label}</span>
+      <span className="text-foreground truncate flex-1">{token.label}</span>
+      <span className="text-[11px] text-muted-foreground tabular-nums font-mono-data shrink-0">
+        {count}
+      </span>
     </button>
   );
 }
