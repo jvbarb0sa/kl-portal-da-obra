@@ -81,14 +81,27 @@ export function ImportStagesWizard({ open, onOpenChange, existingStages, project
   const handleClose = (v: boolean) => { if (!v) reset(); onOpenChange(v); };
 
   const processFile = useCallback(async (file: File) => {
-    const XLSX = await import('xlsx');
+    const ExcelJS = (await import('exceljs')).default;
     const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array', cellDates: false });
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf);
 
     // Try to find sheet named "Etapas" or use first sheet
-    const sheetName = wb.SheetNames.find(n => n.toLowerCase().includes('etapa')) || wb.SheetNames[0];
-    const sheet = wb.Sheets[sheetName];
-    const json = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1 });
+    const sheet =
+      wb.worksheets.find((w) => w.name.toLowerCase().includes('etapa')) ||
+      wb.worksheets[0];
+    const json: any[][] = [];
+    if (sheet) {
+      sheet.eachRow({ includeEmpty: false }, (row) => {
+        const values = row.values as any[];
+        const arr = values.slice(1).map((v: any) => {
+          if (v && typeof v === 'object' && 'text' in v) return v.text;
+          if (v && typeof v === 'object' && 'result' in v) return v.result;
+          return v;
+        });
+        json.push(arr);
+      });
+    }
 
     if (json.length < 2) {
       setRows([]); setFileName(file.name); setStep('preview');
@@ -176,31 +189,36 @@ export function ImportStagesWizard({ open, onOpenChange, existingStages, project
   };
 
   const downloadTemplate = () => {
-    import('xlsx').then(XLSX => {
+    import('exceljs').then(async (mod) => {
+      const ExcelJS = mod.default;
       const members = getTeamMembers();
-      // Sheet 1: Professionals
-      const profData = [
-        ['CADASTRO DE PROFISSIONAIS'],
-        ['⚠️ Preencha os nomes abaixo. Eles aparecerão como opções na coluna RESPONSÁVEL da aba Etapas.'],
-        ['NOME DO PROFISSIONAL'],
-        ...members.map(m => [m.name]),
-      ];
-      const wsPro = XLSX.utils.aoa_to_sheet(profData);
-      wsPro['!cols'] = [{ wch: 40 }];
+      const wb = new ExcelJS.Workbook();
 
-      // Sheet 2: Stages
-      const stageData = [
-        ['NOME ETAPA', 'RESPONSÁVEL', 'DATA INICIO', 'DATA ENTREGA'],
-        ['Fundação', members[0]?.name || 'Nome do Responsável', '01/03/2026', '15/04/2026'],
-        ['Estrutura', members[1]?.name || members[0]?.name || '', '16/04/2026', '30/06/2026'],
-      ];
-      const wsStage = XLSX.utils.aoa_to_sheet(stageData);
-      wsStage['!cols'] = [{ wch: 22 }, { wch: 25 }, { wch: 14 }, { wch: 14 }];
+      const wsPro = wb.addWorksheet('Cadastro de Profissionais');
+      wsPro.columns = [{ width: 40 }];
+      wsPro.addRow(['CADASTRO DE PROFISSIONAIS']);
+      wsPro.addRow(['⚠️ Preencha os nomes abaixo. Eles aparecerão como opções na coluna RESPONSÁVEL da aba Etapas.']);
+      wsPro.addRow(['NOME DO PROFISSIONAL']);
+      members.forEach((m) => wsPro.addRow([m.name]));
 
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, wsPro, 'Cadastro de Profissionais');
-      XLSX.utils.book_append_sheet(wb, wsStage, 'Etapas');
-      XLSX.writeFile(wb, 'modelo-importar-etapas.xlsx');
+      const wsStage = wb.addWorksheet('Etapas');
+      wsStage.columns = [
+        { header: 'NOME ETAPA', width: 22 },
+        { header: 'RESPONSÁVEL', width: 25 },
+        { header: 'DATA INICIO', width: 14 },
+        { header: 'DATA ENTREGA', width: 14 },
+      ];
+      wsStage.addRow(['Fundação', members[0]?.name || 'Nome do Responsável', '01/03/2026', '15/04/2026']);
+      wsStage.addRow(['Estrutura', members[1]?.name || members[0]?.name || '', '16/04/2026', '30/06/2026']);
+
+      const out = await wb.xlsx.writeBuffer();
+      const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'modelo-importar-etapas.xlsx';
+      a.click();
+      URL.revokeObjectURL(url);
     });
   };
 

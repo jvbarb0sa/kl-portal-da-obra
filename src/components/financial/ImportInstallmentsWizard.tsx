@@ -111,11 +111,25 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
   };
 
   const processFile = useCallback(async (file: File) => {
-    const XLSX = await import('xlsx');
+    const ExcelJS = (await import('exceljs')).default;
     const buf = await file.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array', cellDates: false });
-    const sheet = wb.Sheets[wb.SheetNames[0]];
-    const json = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1 });
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf);
+    const sheet = wb.worksheets[0];
+    const json: any[][] = [];
+    if (sheet) {
+      sheet.eachRow({ includeEmpty: false }, (row) => {
+        const values = row.values as any[];
+        // exceljs values are 1-indexed; strip the leading undefined
+        const arr = values.slice(1).map((v: any) => {
+          if (v && typeof v === 'object' && 'text' in v) return v.text;
+          if (v && typeof v === 'object' && 'result' in v) return v.result;
+          if (v instanceof Date) return v;
+          return v;
+        });
+        json.push(arr);
+      });
+    }
 
     if (json.length < 2) {
       setRows([]);
@@ -255,18 +269,29 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
   };
 
   const downloadTemplate = () => {
-    import('xlsx').then(XLSX => {
-      const data = [
-        ['Descrição', 'Valor', 'Vencimento', 'Bloqueia Produção', 'Bloqueia Entrega', 'Observações'],
-        ['Entrada', 50000, '15/01/2026', 'Sim', 'Não', ''],
-        ['2ª Parcela', 30000, '15/03/2026', 'Sim', 'Não', ''],
-        ['Parcela Final', 20000, '15/06/2026', 'Não', 'Sim', 'Liberação da entrega'],
+    import('exceljs').then(async (mod) => {
+      const ExcelJS = mod.default;
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Parcelas');
+      ws.columns = [
+        { header: 'Descrição', width: 20 },
+        { header: 'Valor', width: 12 },
+        { header: 'Vencimento', width: 14 },
+        { header: 'Bloqueia Produção', width: 18 },
+        { header: 'Bloqueia Entrega', width: 16 },
+        { header: 'Observações', width: 25 },
       ];
-      const ws = XLSX.utils.aoa_to_sheet(data);
-      ws['!cols'] = [{ wch: 20 }, { wch: 12 }, { wch: 14 }, { wch: 18 }, { wch: 16 }, { wch: 25 }];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Parcelas');
-      XLSX.writeFile(wb, 'modelo-parcelas.xlsx');
+      ws.addRow(['Entrada', 50000, '15/01/2026', 'Sim', 'Não', '']);
+      ws.addRow(['2ª Parcela', 30000, '15/03/2026', 'Sim', 'Não', '']);
+      ws.addRow(['Parcela Final', 20000, '15/06/2026', 'Não', 'Sim', 'Liberação da entrega']);
+      const out = await wb.xlsx.writeBuffer();
+      const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'modelo-parcelas.xlsx';
+      a.click();
+      URL.revokeObjectURL(url);
     });
   };
 
