@@ -395,6 +395,40 @@ export function NewEventDialog({
   );
 }
 
+function TypeChip({
+  type,
+  token,
+  Icon,
+  active,
+  onClick,
+}: {
+  type: ManualEventType;
+  token: { label: string; accentClass: string };
+  Icon: typeof MapPin;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      key={type}
+      type="button"
+      onClick={onClick}
+      title={token.label}
+      aria-pressed={active}
+      className={cn(
+        'inline-flex items-center gap-1.5 h-7 px-2 rounded-[6px] border transition-colors text-[11.5px]',
+        active
+          ? 'bg-foreground/[0.04] border-foreground text-foreground font-medium'
+          : 'bg-transparent border-border text-muted-foreground hover:text-foreground hover:bg-muted/60'
+      )}
+    >
+      <span className={cn('h-1.5 w-1.5 rounded-full', token.accentClass)} aria-hidden="true" />
+      <Icon className="h-3 w-3" />
+      <span>{token.label}</span>
+    </button>
+  );
+}
+
 function CollapsibleSection({
   icon: Icon,
   label,
