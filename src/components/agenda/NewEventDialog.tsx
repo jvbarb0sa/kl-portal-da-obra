@@ -27,7 +27,7 @@ import {
 } from './types';
 import { cn } from '@/lib/utils';
 import {
-  MapPin, AlignLeft, Users, Eye, Clock, Calendar as CalendarIcon,
+  MapPin, AlignLeft, Eye, Calendar as CalendarIcon,
   Repeat, ChevronDown,
 } from 'lucide-react';
 
@@ -175,7 +175,7 @@ export function NewEventDialog({
         </DialogHeader>
 
         <ScrollArea className="max-h-[70vh]">
-          <form id="new-event-form" onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-4">
+          <form id="new-event-form" onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-5">
 
             {/* ── Title ───────────────────────────────── */}
             <div className="space-y-1.5">
@@ -193,12 +193,11 @@ export function NewEventDialog({
             </div>
 
             {/* ── Date / Time ─────────────────────────── */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                  <Label className="text-[12px] font-medium">Data e horário</Label>
-                </div>
+                <Label className="text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground">
+                  Data e horário
+                </Label>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-muted-foreground">Dia inteiro</span>
                   <Controller
@@ -238,15 +237,17 @@ export function NewEventDialog({
 
             {/* ── Event type (grouped compact chips) ─────── */}
             <div className="space-y-2">
-              <Label className="text-[11px] text-muted-foreground">Tipo</Label>
+              <Label className="text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground">
+                Tipo
+              </Label>
               <Controller
                 control={control}
                 name="eventType"
                 render={({ field }) => (
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     {/* Mais usados */}
-                    <div className="space-y-1">
-                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground/50 font-medium">Mais usados</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-muted-foreground/60 shrink-0 w-[60px]">Mais usados</span>
                       <div className="flex flex-wrap gap-1">
                         {(['meeting', 'site_visit', 'internal_task'] as ManualEventType[]).map((type) => {
                           const token = EVENT_TYPE_TOKENS[type];
@@ -266,8 +267,8 @@ export function NewEventDialog({
                       </div>
                     </div>
                     {/* Outros */}
-                    <div className="space-y-1">
-                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground/50 font-medium">Outros</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-muted-foreground/60 shrink-0 w-[60px]">Outros</span>
                       <div className="flex flex-wrap gap-1">
                         {(['focus_block', 'training', 'time_off', 'other'] as ManualEventType[]).map((type) => {
                           const token = EVENT_TYPE_TOKENS[type];
@@ -293,8 +294,8 @@ export function NewEventDialog({
 
             {/* ── Participantes (inline) ────────────── */}
             <div className="space-y-1.5">
-              <Label className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                <Users className="h-3 w-3" /> Participantes
+              <Label className="text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground">
+                Participantes
               </Label>
               <Controller
                 control={control}
