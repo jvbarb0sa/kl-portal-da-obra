@@ -27,7 +27,7 @@ import {
 } from './types';
 import { cn } from '@/lib/utils';
 import {
-  MapPin, AlignLeft, Users, Eye, Clock, Calendar as CalendarIcon,
+  MapPin, AlignLeft, Eye, Calendar as CalendarIcon,
   Repeat, ChevronDown,
 } from 'lucide-react';
 
