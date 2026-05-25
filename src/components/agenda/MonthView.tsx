@@ -138,8 +138,14 @@ export function MonthView({
           const inMonth = isSameMonth(day, anchorDate);
           const today = isToday(day);
           const isDrop = dropTargetKey === format(day, 'yyyy-MM-dd');
-          const density = Math.min(dayEvents.length, 6);
-          const densityOpacity = density === 0 ? 0 : Math.min(0.15 + density * 0.12, 0.7);
+
+          // Carga: contagem por categoria para o glifo de densidade
+          const typeCounts = new Map<string, number>();
+          dayEvents.forEach((ev) => {
+            typeCounts.set(ev.eventType, (typeCounts.get(ev.eventType) || 0) + 1);
+          });
+          const typeOrder = Array.from(typeCounts.keys()).slice(0, 5);
+          const isHeavy = inMonth && dayEvents.length >= 4;
 
           const col = idx % 7;
           const row = Math.floor(idx / 7);
@@ -149,14 +155,14 @@ export function MonthView({
               key={dayKey}
               className={cn(
                 'group relative flex flex-col text-left',
-                'min-h-[90px] cursor-pointer',
+                'min-h-[112px] cursor-pointer',
                 'transition-colors duration-150',
 
                 col > 0 && 'border-l border-border/30',
                 row > 0 && 'border-t border-border/30',
 
                 inMonth ? 'bg-card' : 'bg-muted/30 dark:bg-muted/10',
-                today && 'bg-primary/[0.045]',
+                today && 'bg-primary/[0.04]',
                 isDrop && 'bg-primary/[0.08]',
 
                 'hover:bg-muted/30 dark:hover:bg-muted/15',
@@ -166,30 +172,54 @@ export function MonthView({
               onDragLeave={handleDragLeave}
               onDrop={handleDrop(day)}
             >
-              {/* Today top accent */}
+              {/* Today: left accent bar (more presence than a top hairline) */}
               {today && (
-                <div className="absolute inset-x-0 top-0 h-[2px] bg-primary" aria-hidden="true" />
+                <div className="absolute inset-y-0 left-0 w-[2px] bg-primary" aria-hidden="true" />
               )}
-              {/* Day number */}
+              {/* Day header: number + load summary */}
               <div className="flex items-center justify-between px-2 pt-1.5 pb-1">
-                <span
-                  className={cn(
-                    'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums',
-                    !inMonth && 'text-muted-foreground/25',
-                    inMonth && !today && 'text-foreground/80',
-                    today && 'bg-primary text-primary-foreground font-semibold text-[11px]',
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span
+                    className={cn(
+                      'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums',
+                      !inMonth && 'text-muted-foreground/25',
+                      inMonth && !today && 'text-foreground/80',
+                      today && 'bg-primary text-primary-foreground font-semibold text-[11px]',
+                    )}
+                  >
+                    {format(day, 'd')}
+                  </span>
+                  {today && (
+                    <span className="text-[9px] uppercase tracking-[0.1em] font-semibold text-primary">
+                      Hoje
+                    </span>
                   )}
-                >
-                  {format(day, 'd')}
-                </span>
+                </div>
 
                 {inMonth && dayEvents.length > 0 && (
-                  <span className={cn(
-                    'text-[10px] tabular-nums font-semibold',
-                    today ? 'text-primary' : 'text-muted-foreground/70',
-                  )}>
-                    {dayEvents.length}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {/* Category mix dots — sinaliza carga e composição */}
+                    <div className="flex items-center gap-[2px]" aria-hidden="true">
+                      {typeOrder.map((t) => {
+                        const tok = EVENT_TYPE_TOKENS[t as keyof typeof EVENT_TYPE_TOKENS];
+                        return (
+                          <span
+                            key={t}
+                            className={cn('h-1.5 w-1.5 rounded-full', tok.textClass.replace('text-', 'bg-'))}
+                          />
+                        );
+                      })}
+                    </div>
+                    <span
+                      className={cn(
+                        'text-[10px] tabular-nums font-semibold',
+                        isHeavy ? 'text-foreground' : 'text-muted-foreground/70',
+                        today && 'text-primary',
+                      )}
+                    >
+                      {dayEvents.length}
+                    </span>
+                  </div>
                 )}
               </div>
 
@@ -255,9 +285,9 @@ export function MonthView({
                       onDayClick?.(day);
                     }}
                     className={cn(
-                      'h-[18px] px-1.5 rounded-[4px] text-left',
-                      'text-[10px] font-semibold tabular-nums',
-                      'text-muted-foreground hover:text-foreground',
+                      'h-[20px] px-1.5 rounded-[4px] text-left',
+                      'text-[10.5px] font-semibold tabular-nums',
+                      'text-foreground/70 hover:text-foreground',
                       'hover:bg-muted/40 transition-colors',
                     )}
                     aria-label={`Mais ${hiddenCount} eventos`}
@@ -267,14 +297,6 @@ export function MonthView({
                 )}
               </div>
 
-              {/* Density indicator */}
-              {density > 0 && (
-                <div
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-foreground"
-                  style={{ opacity: densityOpacity }}
-                  aria-hidden="true"
-                />
-              )}
             </div>
           );
         })}
