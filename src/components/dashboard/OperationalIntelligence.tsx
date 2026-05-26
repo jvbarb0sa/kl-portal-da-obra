@@ -78,11 +78,11 @@ export function OperationalIntelligence() {
       blocked += stages.filter(s => s.status === 'blocked').length;
       if (differenceInDays(new Date(p.deadline), now) < 0) overdue += 1;
     });
-    const projSignals: AgentSignal[] = [
-      { label: 'sem atualização >7d', count: stale.length, tone: 'attention' },
-      { label: 'etapas bloqueadas',   count: blocked,      tone: 'critical' },
-      { label: 'prazo ultrapassado',  count: overdue,      tone: 'critical' },
-    ].filter(s => s.count > 0);
+    const projSignals: AgentSignal[] = ([
+      { label: 'sem atualização >7d', count: stale.length, tone: 'attention' as const },
+      { label: 'etapas bloqueadas',   count: blocked,      tone: 'critical'  as const },
+      { label: 'prazo ultrapassado',  count: overdue,      tone: 'critical'  as const },
+    ] as AgentSignal[]).filter(s => s.count > 0);
     const projTotal = projSignals.reduce((a, b) => a + b.count, 0);
     const projSummary = projTotal === 0
       ? 'Operação sem gargalos detectados.'
@@ -93,18 +93,18 @@ export function OperationalIntelligence() {
         : `${stale.length} obra${stale.length > 1 ? 's' : ''} sem atualização há mais de 7 dias.`;
 
     // ── Agente de Aprovações ──
-    const appSignals: AgentSignal[] = [
-      { label: 'aprovações de cliente',  count: pendingApprovalsCount, tone: 'attention' },
-    ].filter(s => s.count > 0);
+    const appSignals: AgentSignal[] = ([
+      { label: 'aprovações de cliente',  count: pendingApprovalsCount, tone: 'attention' as const },
+    ] as AgentSignal[]).filter(s => s.count > 0);
     const appTotal = appSignals.reduce((a, b) => a + b.count, 0);
     const appSummary = appTotal === 0
       ? 'Nenhuma decisão aguardando resposta.'
       : `${pendingApprovalsCount} aprovação${pendingApprovalsCount > 1 ? 'ões' : ''} aguardam decisão.`;
 
     // ── Agente de Comunicação ──
-    const commSignals: AgentSignal[] = [
-      { label: 'mensagens não lidas', count: unreadCount, tone: 'attention' },
-    ].filter(s => s.count > 0);
+    const commSignals: AgentSignal[] = ([
+      { label: 'mensagens não lidas', count: unreadCount, tone: 'attention' as const },
+    ] as AgentSignal[]).filter(s => s.count > 0);
     const commTotal = commSignals.reduce((a, b) => a + b.count, 0);
     const commSummary = commTotal === 0
       ? 'Sem pendências de comunicação.'
