@@ -47,7 +47,7 @@ export function useChatUnreadCount() {
 
     // Realtime listener
     const channel = supabase
-      .channel('sidebar-unread')
+      .channel(`sidebar-unread-${user.id}-${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => {
         fetchUnread();
       })
