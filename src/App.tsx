@@ -42,6 +42,7 @@ const InternalAgenda = lazy(() => import("./pages/internal/InternalAgenda"));
 const InternalSocialHub = lazy(() => import("./pages/internal/InternalSocialHub"));
 const InternalDsAudit = lazy(() => import("./pages/internal/InternalDsAudit"));
 const InternalComingSoon = lazy(() => import("./pages/internal/InternalComingSoon"));
+const InternalSignals = lazy(() => import("./pages/internal/InternalSignals"));
 const ClientProjects = lazy(() => import("./pages/client/ClientProjects"));
 const ClientProjectDetail = lazy(() => import("./pages/client/ClientProjectDetail"));
 const ClientDocuments = lazy(() => import("./pages/client/ClientDocuments"));
@@ -107,6 +108,7 @@ const App = () => (
                   <Route path="agenda" element={<InternalAgenda />} />
                   <Route path="social-hub" element={<InternalSocialHub />} />
                   <Route path="ds-audit" element={<InternalDsAudit />} />
+                  <Route path="signals" element={<InternalSignals />} />
                   <Route path="proposals" element={<InternalComingSoon />} />
                   <Route path="project-reader" element={<InternalComingSoon />} />
                 </Route>
