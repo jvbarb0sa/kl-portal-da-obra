@@ -18,6 +18,7 @@ import { DeadlineHeatmap } from '@/components/dashboard/DeadlineHeatmap';
 import { AIDiagnosticBlock } from '@/components/dashboard/AIDiagnosticBlock';
 import { PendingDecisions, type DecisionItem } from '@/components/dashboard/PendingDecisions';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
+import { OperationalIntelligence } from '@/components/dashboard/OperationalIntelligence';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
@@ -503,6 +504,11 @@ const InternalDashboard = () => {
       </motion.div>
 
       {/* ═══════════ 5. DECISÃO + DIAGNÓSTICO + PRAZOS ═══════════ */}
+      {/* ═══════════ INTELIGÊNCIA OPERACIONAL ═══════════ */}
+      <motion.div variants={fadeUp} initial="hidden" animate="visible">
+        <OperationalIntelligence />
+      </motion.div>
+
       <motion.div
         className="grid grid-cols-1 lg:grid-cols-2 gap-4"
         variants={stagger}
