@@ -504,9 +504,9 @@ const InternalDashboard = () => {
       </motion.div>
 
       {/* ═══════════ 5. DECISÃO + DIAGNÓSTICO + PRAZOS ═══════════ */}
-      {/* ═══════════ INTELIGÊNCIA OPERACIONAL ═══════════ */}
+      {/* ═══════════ CENTRAL DE SINAIS ═══════════ */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible">
-        <OperationalIntelligence />
+        <SignalsCenter />
       </motion.div>
 
       <motion.div
