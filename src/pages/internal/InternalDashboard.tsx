@@ -18,7 +18,7 @@ import { DeadlineHeatmap } from '@/components/dashboard/DeadlineHeatmap';
 import { AIDiagnosticBlock } from '@/components/dashboard/AIDiagnosticBlock';
 import { PendingDecisions, type DecisionItem } from '@/components/dashboard/PendingDecisions';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
-import { OperationalIntelligence } from '@/components/dashboard/OperationalIntelligence';
+import { SignalsCenter } from '@/components/dashboard/SignalsCenter';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
