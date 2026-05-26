@@ -93,23 +93,63 @@ serve(async (req) => {
       });
     }
 
-    // Get user names for notifications (no sensitive data)
+    // Get user names + emails (via admin API) for notifications
     const userIds = [...new Set(notifications.map((n: any) => n.user_id))];
     const { data: profiles } = await supabase
       .from("profiles")
       .select("id, full_name")
       .in("id", userIds);
-
     const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]));
 
-    // Process each notification
+    const emailMap = new Map<string, string>();
+    for (const uid of userIds) {
+      const { data: u } = await supabase.auth.admin.getUserById(uid);
+      if (u?.user?.email) emailMap.set(uid, u.user.email);
+    }
+
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    const APP_URL = "https://kl-portal-da-obra.lovable.app";
+
     const processedIds: string[] = [];
     for (const notif of notifications) {
-      const profile = profileMap.get(notif.user_id);
-      
-      // TODO: When Lovable Emails is configured, send email here
-      console.log(`[NOTIFY-EMAIL] ${notif.priority.toUpperCase()}: "${notif.title}" → ${profile?.full_name || 'unknown'}`);
-      
+      const profile = profileMap.get(notif.user_id) as any;
+      const email = emailMap.get(notif.user_id);
+      const priorityLabel = notif.priority === "critical" ? "Crítico" : "Alta prioridade";
+      const link = notif.deep_link ? `${APP_URL}${notif.deep_link}` : APP_URL;
+
+      if (resendKey && email) {
+        const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Inter,sans-serif;background:#f5f5f5;margin:0;padding:24px;color:#111">
+  <div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e5e5e5;border-radius:6px;padding:24px">
+    <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#b45309;font-weight:600">${priorityLabel}</div>
+    <h1 style="font-size:18px;margin:8px 0 12px;line-height:1.3">${escapeHtml(notif.title)}</h1>
+    <p style="font-size:14px;line-height:1.5;color:#374151;margin:0 0 20px">${escapeHtml(notif.body || "")}</p>
+    <a href="${link}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-size:13px;font-weight:500;padding:10px 16px;border-radius:6px">Abrir no KL Control</a>
+    <p style="font-size:11px;color:#9ca3af;margin-top:24px">Você recebe este e-mail porque a notificação é de prioridade ${priorityLabel.toLowerCase()}. Ajuste suas preferências no app.</p>
+  </div>
+</body></html>`;
+
+        const res = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${resendKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: "KL Control <notificacoes@klcontrol.com.br>",
+            to: [email],
+            subject: `[${priorityLabel}] ${notif.title}`,
+            html,
+          }),
+        });
+        if (!res.ok) {
+          const t = await res.text();
+          console.error(`[NOTIFY-EMAIL] Resend ${res.status}:`, t);
+          continue; // do not mark as sent — retry next cycle
+        }
+      } else {
+        console.log(`[NOTIFY-EMAIL][dry] ${notif.priority}: "${notif.title}" → ${profile?.full_name || "unknown"}`);
+      }
+
       processedIds.push(notif.id);
     }
 
@@ -136,3 +176,12 @@ serve(async (req) => {
     );
   }
 });
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
